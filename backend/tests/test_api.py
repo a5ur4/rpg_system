@@ -11,6 +11,13 @@ LAN = "http://192.168.0.106:3000"
 cliente = TestClient(app)
 
 
+@pytest.fixture(autouse=True, scope="module")
+def _um_so_laco_de_eventos():
+    # Fora do `with`, cada pedido usa um laço novo, e o pool do asyncpg não passa de um a outro.
+    with cliente:
+        yield
+
+
 def test_health():
     resposta = cliente.get("/api/health", headers={"origin": LAN})
     assert resposta.status_code == 200

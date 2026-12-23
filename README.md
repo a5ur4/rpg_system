@@ -51,7 +51,7 @@ Opcional: o jogo usa SQLite. Este comando sobe um PostgreSQL descartável, sem p
 rede, aplica as migrações, roda os testes e encerra:
 
 ```sh
-scripts/docker.sh --profile postgres up --build --exit-code-from testes-postgres testes-postgres
+scripts/docker.sh --profile postgres up --build --exit-code-from testes-postgres postgres testes-postgres
 ```
 
 ## Sem Docker

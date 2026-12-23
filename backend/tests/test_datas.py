@@ -34,14 +34,10 @@ async def _ida_e_volta(url: str, *linhas: Base) -> list[Base]:
         await engine.dispose()
 
 
-def _url(pasta) -> str:
-    return f"sqlite+aiosqlite:///{pasta / 'datas.db'}"
-
-
-def test_datas_voltam_em_utc_e_o_contrato_aceita(tmp_path):
+def test_datas_voltam_em_utc_e_o_contrato_aceita(url_banco):
     imagem, personagem, evento = asyncio.run(
         _ida_e_volta(
-            _url(tmp_path),
+            url_banco,
             ImagemDB(id="mapa", tipo="mapa", arquivo="m.png", titulo="Mapa", criado_em=NOITE),
             PersonagemDB(id="p1", escolhas={}, atualizado_em=NOITE),
             EventoDB(sessao_id="mesa", tipo="texto", visibilidade="mestre", dados={}),
@@ -55,9 +51,9 @@ def test_datas_voltam_em_utc_e_o_contrato_aceita(tmp_path):
     RegistroEvento(id="e1", texto="Porta aberta.", criado_em=evento.criado_em)
 
 
-def test_data_sem_fuso_nao_e_gravada(tmp_path):
+def test_data_sem_fuso_nao_e_gravada(url_banco):
     imagem = ImagemDB(
         id="mapa", tipo="mapa", arquivo="m.png", titulo="Mapa", criado_em=datetime(2026, 1, 1)
     )
     with pytest.raises(StatementError, match="sem fuso"):
-        asyncio.run(_ida_e_volta(_url(tmp_path), imagem))
+        asyncio.run(_ida_e_volta(url_banco, imagem))

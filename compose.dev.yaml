@@ -1,0 +1,20 @@
+# Desenvolvimento, por cima do compose.yaml: o código é montado e recarrega sozinho.
+#   scripts/docker.sh -f compose.yaml -f compose.dev.yaml up --build
+# Mudou dependências ou um arquivo fora das pastas montadas? Rode de novo com --build.
+services:
+  backend:
+    image: cripta-backend-dev
+    build:
+      target: dev
+    volumes:
+      - ./backend:/app/backend
+      - ./docs:/app/docs:ro
+
+  frontend:
+    image: cripta-frontend-dev
+    build:
+      target: dev
+    environment:
+      NEXT_PUBLIC_API_PORT: "${PORTA_API:-8000}"
+    volumes:
+      - ./frontend/src:/app/frontend/src

@@ -7,6 +7,8 @@ cd "$(dirname "$0")/.."
 PORTA_API=${PORTA_API:-8000}
 PORTA_WEB=${PORTA_WEB:-3000}
 export NEXT_PUBLIC_API_PORT="$PORTA_API"
+ENDERECO_LAN=$(scripts/endereco-lan.sh)
+export ENDERECO_LAN
 
 (cd backend && uv sync --frozen && uv run alembic upgrade head)
 (cd frontend && pnpm install --frozen-lockfile)
@@ -27,9 +29,8 @@ grupos+=($!)
 (cd frontend && exec pnpm dev --hostname 0.0.0.0 --port "$PORTA_WEB") </dev/null &
 grupos+=($!)
 
-ip_rede=$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' || true)
 echo "Neste computador: http://localhost:$PORTA_WEB"
-echo "Nos celulares:    http://${ip_rede:-IP-DO-COMPUTADOR}:$PORTA_WEB"
+echo "Nos celulares:    http://${ENDERECO_LAN:-IP-DO-COMPUTADOR}:$PORTA_WEB"
 
 # Se um dos dois cair, encerra o outro.
 wait -n

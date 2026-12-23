@@ -1,7 +1,10 @@
+import re
+
 import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
+from app.config import Config
 from app.main import app
 
 LAN = "http://192.168.0.106:3000"
@@ -36,6 +39,16 @@ def test_websocket_responde_erro_a_frame_binario_e_segue():
         assert socket.receive_json()["tipo"] == "sistema.erro"
         socket.send_json({"tipo": "sistema.ping"})
         assert socket.receive_json()["tipo"] == "sistema.pong"
+
+
+def test_endereco_lan_entra_nas_origens_aceitas():
+    config = Config(_env_file=None, endereco_lan="mesa.casa")
+    assert re.fullmatch(config.cors_origin_regex, "http://mesa.casa:3000")
+    assert re.fullmatch(config.cors_origin_regex, LAN)
+    assert not re.fullmatch(config.cors_origin_regex, "http://mesaXcasa:3000")
+    assert not re.fullmatch(config.cors_origin_regex, "http://mesa.casa.exemplo.com")
+    sem = Config(_env_file=None, endereco_lan="")
+    assert not re.fullmatch(sem.cors_origin_regex, "http://mesa.casa:3000")
 
 
 def test_websocket_recusa_origem_de_fora():

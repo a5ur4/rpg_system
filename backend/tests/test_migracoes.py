@@ -17,9 +17,8 @@ def alembic(url: str, *argumentos: str) -> None:
     assert resultado.returncode == 0, resultado.stdout + resultado.stderr
 
 
-def test_migracoes_sobem_descem_e_batem_com_os_modelos(tmp_path):
-    url = f"sqlite+aiosqlite:///{tmp_path / 'novo' / 'banco.db'}"
-    alembic(url, "upgrade", "head")
-    alembic(url, "check")
-    alembic(url, "downgrade", "base")
-    alembic(url, "upgrade", "head")
+def test_migracoes_sobem_descem_e_batem_com_os_modelos(url_banco):
+    alembic(url_banco, "upgrade", "head")
+    alembic(url_banco, "check")
+    alembic(url_banco, "downgrade", "base")
+    alembic(url_banco, "upgrade", "head")

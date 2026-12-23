@@ -1,0 +1,77 @@
+# Uso real (dia do jogo). Prefira `scripts/docker.sh`, que preenche ENDERECO_LAN e o
+# seu usuário: `scripts/docker.sh up -d --build`.
+name: cripta
+
+services:
+  backend:
+    image: cripta-backend
+    build:
+      context: ./backend
+      target: prod
+    # Dono dos arquivos criados em data/.
+    user: "${CRIPTA_UID:-1000}:${CRIPTA_GID:-1000}"
+    init: true
+    restart: unless-stopped
+    environment:
+      ENDERECO_LAN: ${ENDERECO_LAN:-}
+      CORS_ORIGIN_REGEX: ${CORS_ORIGIN_REGEX:-}
+    ports:
+      - "${PORTA_API:-8000}:8000"
+    volumes:
+      - ./data:/app/data
+      - ./content:/app/content:ro
+
+  frontend:
+    image: cripta-frontend
+    build:
+      context: ./frontend
+      target: prod
+      args:
+        NEXT_PUBLIC_API_PORT: "${PORTA_API:-8000}"
+    init: true
+    restart: unless-stopped
+    environment:
+      ENDERECO_LAN: ${ENDERECO_LAN:-}
+    ports:
+      - "${PORTA_WEB:-3000}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Perfil `postgres`: só prova que as migrações e os testes passam no PostgreSQL.
+  # Sem portas publicadas, em rede isolada e com o banco em memória.
+  postgres:
+    image: postgres:18.1-alpine
+    profiles: [postgres]
+    environment:
+      POSTGRES_DB: cripta
+      POSTGRES_HOST_AUTH_METHOD: trust
+    tmpfs:
+      - /var/lib/postgresql
+    networks: [testes]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "cripta"]
+      interval: 2s
+      retries: 30
+
+  testes-postgres:
+    image: cripta-backend-dev
+    build:
+      context: ./backend
+      target: dev
+    profiles: [postgres]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres@postgres/cripta
+      TEST_DATABASE_URL: postgresql+asyncpg://postgres@postgres/cripta
+    command: sh -c "alembic upgrade head && alembic check && pytest -q -p no:cacheprovider"
+    volumes:
+      - ./content:/app/content:ro
+      - ./docs:/app/docs:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [testes]
+
+networks:
+  testes:
+    internal: true

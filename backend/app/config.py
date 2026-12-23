@@ -1,8 +1,10 @@
 """Configuração lida do ambiente e do `.env` na raiz do repositório."""
 
+import re
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -25,6 +27,16 @@ class Config(BaseSettings):
     database_url: str = f"sqlite+aiosqlite:///{RAIZ / 'data' / 'cripta.db'}"
     content_dir: Path = RAIZ / "content"
     cors_origin_regex: str = ORIGEM_REDE_LOCAL
+    # IP ou nome deste computador na rede, para CORS, QR code e links. Um contêiner não
+    # o descobre sozinho: quem preenche é `scripts/endereco-lan.sh`.
+    endereco_lan: str = ""
+
+    @model_validator(mode="after")
+    def _aceitar_endereco_lan(self) -> Config:
+        if self.endereco_lan:
+            origem = rf"https?://{re.escape(self.endereco_lan)}(:\d+)?"
+            self.cors_origin_regex = f"(?:{self.cors_origin_regex})|{origem}"
+        return self
 
 
 @lru_cache

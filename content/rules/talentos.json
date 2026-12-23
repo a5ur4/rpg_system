@@ -27,8 +27,8 @@
     "repetivel": true,
     "escolhas": [
       {
-        "id": "habilidoso-pericia",
-        "nome": "Três perícias",
+        "id": "habilidoso-proficiencia",
+        "nome": "Três perícias ou ferramentas",
         "quantidade": 3,
         "opcoes": [
           {
@@ -174,6 +174,302 @@
             "resumo": "Seguir rastros e se virar na natureza.",
             "descricao": "Você ganha proficiência em Sobrevivência.",
             "paginaSrd": 9
+          },
+          {
+            "id": "suprimentos-de-alquimista",
+            "nome": "Suprimentos de alquimista",
+            "nomeOriginal": "Alchemist's Supplies",
+            "resumo": "Identificar uma substância (CD 15) ou acender fogo (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: suprimentos de alquimista. Atributo: Inteligência. Identificar uma substância (CD 15) ou acender fogo (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 93
+          },
+          {
+            "id": "suprimentos-de-cervejeiro",
+            "nome": "Suprimentos de cervejeiro",
+            "nomeOriginal": "Brewer's Supplies",
+            "resumo": "Perceber bebida envenenada (CD 15) ou identificar um álcool (CD 10).",
+            "descricao": "Você ganha proficiência nesta ferramenta: suprimentos de cervejeiro. Atributo: Inteligência. Perceber bebida envenenada (CD 15) ou identificar um álcool (CD 10). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 93
+          },
+          {
+            "id": "suprimentos-de-caligrafo",
+            "nome": "Suprimentos de calígrafo",
+            "nomeOriginal": "Calligrapher's Supplies",
+            "resumo": "Escrever com floreios que dificultam falsificação (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: suprimentos de calígrafo. Atributo: Destreza. Escrever com floreios que dificultam falsificação (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 93
+          },
+          {
+            "id": "ferramentas-de-carpinteiro",
+            "nome": "Ferramentas de carpinteiro",
+            "nomeOriginal": "Carpenter's Tools",
+            "resumo": "Lacrar ou arrombar uma porta ou um recipiente (CD 20).",
+            "descricao": "Você ganha proficiência nesta ferramenta: ferramentas de carpinteiro. Atributo: Força. Lacrar ou arrombar uma porta ou um recipiente (CD 20). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 93
+          },
+          {
+            "id": "ferramentas-de-cartografo",
+            "nome": "Ferramentas de cartógrafo",
+            "nomeOriginal": "Cartographer's Tools",
+            "resumo": "Desenhar o mapa de uma área pequena (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: ferramentas de cartógrafo. Atributo: Sabedoria. Desenhar o mapa de uma área pequena (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 93
+          },
+          {
+            "id": "ferramentas-de-sapateiro",
+            "nome": "Ferramentas de sapateiro",
+            "nomeOriginal": "Cobbler's Tools",
+            "resumo": "Ajustar um calçado para dar vantagem no próximo teste de Destreza (Acrobacia) de quem o usa (CD 10).",
+            "descricao": "Você ganha proficiência nesta ferramenta: ferramentas de sapateiro. Atributo: Destreza. Ajustar um calçado para dar vantagem no próximo teste de Destreza (Acrobacia) de quem o usa (CD 10). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 93
+          },
+          {
+            "id": "utensilios-de-cozinheiro",
+            "nome": "Utensílios de cozinheiro",
+            "nomeOriginal": "Cook's Utensils",
+            "resumo": "Melhorar o sabor da comida (CD 10) ou perceber comida estragada ou envenenada (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: utensílios de cozinheiro. Atributo: Sabedoria. Melhorar o sabor da comida (CD 10) ou perceber comida estragada ou envenenada (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 93
+          },
+          {
+            "id": "ferramentas-de-vidreiro",
+            "nome": "Ferramentas de vidreiro",
+            "nomeOriginal": "Glassblower's Tools",
+            "resumo": "Descobrir o que um objeto de vidro guardou nas últimas 24 horas (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: ferramentas de vidreiro. Atributo: Inteligência. Descobrir o que um objeto de vidro guardou nas últimas 24 horas (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 93
+          },
+          {
+            "id": "ferramentas-de-joalheiro",
+            "nome": "Ferramentas de joalheiro",
+            "nomeOriginal": "Jeweler's Tools",
+            "resumo": "Avaliar o valor de uma pedra preciosa (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: ferramentas de joalheiro. Atributo: Inteligência. Avaliar o valor de uma pedra preciosa (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 93
+          },
+          {
+            "id": "ferramentas-de-coureiro",
+            "nome": "Ferramentas de coureiro",
+            "nomeOriginal": "Leatherworker's Tools",
+            "resumo": "Gravar um desenho num item de couro (CD 10).",
+            "descricao": "Você ganha proficiência nesta ferramenta: ferramentas de coureiro. Atributo: Destreza. Gravar um desenho num item de couro (CD 10). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 93
+          },
+          {
+            "id": "ferramentas-de-pedreiro",
+            "nome": "Ferramentas de pedreiro",
+            "nomeOriginal": "Mason's Tools",
+            "resumo": "Talhar um símbolo ou um buraco na pedra (CD 10).",
+            "descricao": "Você ganha proficiência nesta ferramenta: ferramentas de pedreiro. Atributo: Força. Talhar um símbolo ou um buraco na pedra (CD 10). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 93
+          },
+          {
+            "id": "suprimentos-de-pintor",
+            "nome": "Suprimentos de pintor",
+            "nomeOriginal": "Painter's Supplies",
+            "resumo": "Pintar uma imagem reconhecível de algo que você viu (CD 10).",
+            "descricao": "Você ganha proficiência nesta ferramenta: suprimentos de pintor. Atributo: Sabedoria. Pintar uma imagem reconhecível de algo que você viu (CD 10). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 93
+          },
+          {
+            "id": "ferramentas-de-oleiro",
+            "nome": "Ferramentas de oleiro",
+            "nomeOriginal": "Potter's Tools",
+            "resumo": "Descobrir o que um objeto de cerâmica guardou nas últimas 24 horas (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: ferramentas de oleiro. Atributo: Inteligência. Descobrir o que um objeto de cerâmica guardou nas últimas 24 horas (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 93
+          },
+          {
+            "id": "ferramentas-de-ferreiro",
+            "nome": "Ferramentas de ferreiro",
+            "nomeOriginal": "Smith's Tools",
+            "resumo": "Arrombar uma porta ou um recipiente (CD 20).",
+            "descricao": "Você ganha proficiência nesta ferramenta: ferramentas de ferreiro. Atributo: Força. Arrombar uma porta ou um recipiente (CD 20). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 93
+          },
+          {
+            "id": "ferramentas-de-funileiro",
+            "nome": "Ferramentas de funileiro",
+            "nomeOriginal": "Tinker's Tools",
+            "resumo": "Montar com sucata um objeto Miúdo que se desfaz em 1 minuto (CD 20).",
+            "descricao": "Você ganha proficiência nesta ferramenta: ferramentas de funileiro. Atributo: Destreza. Montar com sucata um objeto Miúdo que se desfaz em 1 minuto (CD 20). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "ferramentas-de-tecelao",
+            "nome": "Ferramentas de tecelão",
+            "nomeOriginal": "Weaver's Tools",
+            "resumo": "Remendar um rasgo na roupa (CD 10) ou costurar um desenho Miúdo (CD 10).",
+            "descricao": "Você ganha proficiência nesta ferramenta: ferramentas de tecelão. Atributo: Destreza. Remendar um rasgo na roupa (CD 10) ou costurar um desenho Miúdo (CD 10). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "ferramentas-de-entalhador",
+            "nome": "Ferramentas de entalhador",
+            "nomeOriginal": "Woodcarver's Tools",
+            "resumo": "Entalhar um padrão na madeira (CD 10).",
+            "descricao": "Você ganha proficiência nesta ferramenta: ferramentas de entalhador. Atributo: Destreza. Entalhar um padrão na madeira (CD 10). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "kit-de-disfarce",
+            "nome": "Kit de disfarce",
+            "nomeOriginal": "Disguise Kit",
+            "resumo": "Aplicar maquiagem (CD 10).",
+            "descricao": "Você ganha proficiência nesta ferramenta: kit de disfarce. Atributo: Carisma. Aplicar maquiagem (CD 10). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "kit-de-falsificacao",
+            "nome": "Kit de falsificação",
+            "nomeOriginal": "Forgery Kit",
+            "resumo": "Imitar até 10 palavras da letra de outra pessoa (CD 15) ou copiar um selo de cera (CD 20).",
+            "descricao": "Você ganha proficiência nesta ferramenta: kit de falsificação. Atributo: Destreza. Imitar até 10 palavras da letra de outra pessoa (CD 15) ou copiar um selo de cera (CD 20). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "kit-de-herbalismo",
+            "nome": "Kit de herbalismo",
+            "nomeOriginal": "Herbalism Kit",
+            "resumo": "Identificar uma planta (CD 10).",
+            "descricao": "Você ganha proficiência nesta ferramenta: kit de herbalismo. Atributo: Inteligência. Identificar uma planta (CD 10). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "ferramentas-de-navegador",
+            "nome": "Ferramentas de navegador",
+            "nomeOriginal": "Navigator's Tools",
+            "resumo": "Traçar uma rota (CD 10) ou achar sua posição pelas estrelas (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: ferramentas de navegador. Atributo: Sabedoria. Traçar uma rota (CD 10) ou achar sua posição pelas estrelas (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "kit-de-envenenador",
+            "nome": "Kit de envenenador",
+            "nomeOriginal": "Poisoner's Kit",
+            "resumo": "Perceber um objeto envenenado (CD 10).",
+            "descricao": "Você ganha proficiência nesta ferramenta: kit de envenenador. Atributo: Inteligência. Perceber um objeto envenenado (CD 10). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "ferramentas-de-ladrao",
+            "nome": "Ferramentas de ladrão",
+            "nomeOriginal": "Thieves' Tools",
+            "resumo": "Abrir uma fechadura (CD 15) ou desarmar uma armadilha (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: ferramentas de ladrão. Atributo: Destreza. Abrir uma fechadura (CD 15) ou desarmar uma armadilha (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "kit-de-jogo-dados",
+            "nome": "Kit de jogo: dados",
+            "nomeOriginal": "Dice",
+            "resumo": "Perceber se alguém trapaceia (CD 10) ou vencer a partida (CD 20).",
+            "descricao": "Você ganha proficiência nesta ferramenta: kit de jogo: dados. Atributo: Sabedoria. Perceber se alguém trapaceia (CD 10) ou vencer a partida (CD 20). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "kit-de-jogo-xadrez-dragao",
+            "nome": "Kit de jogo: xadrez-dragão",
+            "nomeOriginal": "Dragonchess",
+            "resumo": "Perceber se alguém trapaceia (CD 10) ou vencer a partida (CD 20).",
+            "descricao": "Você ganha proficiência nesta ferramenta: kit de jogo: xadrez-dragão. Atributo: Sabedoria. Perceber se alguém trapaceia (CD 10) ou vencer a partida (CD 20). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "kit-de-jogo-baralho",
+            "nome": "Kit de jogo: baralho",
+            "nomeOriginal": "Playing Cards",
+            "resumo": "Perceber se alguém trapaceia (CD 10) ou vencer a partida (CD 20).",
+            "descricao": "Você ganha proficiência nesta ferramenta: kit de jogo: baralho. Atributo: Sabedoria. Perceber se alguém trapaceia (CD 10) ou vencer a partida (CD 20). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "kit-de-jogo-aposta-dos-tres-dragoes",
+            "nome": "Kit de jogo: aposta dos três dragões",
+            "nomeOriginal": "Three-Dragon Ante",
+            "resumo": "Perceber se alguém trapaceia (CD 10) ou vencer a partida (CD 20).",
+            "descricao": "Você ganha proficiência nesta ferramenta: kit de jogo: aposta dos três dragões. Atributo: Sabedoria. Perceber se alguém trapaceia (CD 10) ou vencer a partida (CD 20). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "gaita-de-foles",
+            "nome": "Gaita de foles",
+            "nomeOriginal": "Bagpipes",
+            "resumo": "Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: gaita de foles. Atributo: Carisma. Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "tambor",
+            "nome": "Tambor",
+            "nomeOriginal": "Drum",
+            "resumo": "Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: tambor. Atributo: Carisma. Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "dulcimer",
+            "nome": "Dulcimer",
+            "nomeOriginal": "Dulcimer",
+            "resumo": "Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: dulcimer. Atributo: Carisma. Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "flauta",
+            "nome": "Flauta",
+            "nomeOriginal": "Flute",
+            "resumo": "Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: flauta. Atributo: Carisma. Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "trompa",
+            "nome": "Trompa",
+            "nomeOriginal": "Horn",
+            "resumo": "Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: trompa. Atributo: Carisma. Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "alaude",
+            "nome": "Alaúde",
+            "nomeOriginal": "Lute",
+            "resumo": "Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: alaúde. Atributo: Carisma. Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "lira",
+            "nome": "Lira",
+            "nomeOriginal": "Lyre",
+            "resumo": "Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: lira. Atributo: Carisma. Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "flauta-de-pa",
+            "nome": "Flauta de Pã",
+            "nomeOriginal": "Pan Flute",
+            "resumo": "Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: flauta de Pã. Atributo: Carisma. Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "charamela",
+            "nome": "Charamela",
+            "nomeOriginal": "Shawm",
+            "resumo": "Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: charamela. Atributo: Carisma. Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "viola",
+            "nome": "Viola",
+            "nomeOriginal": "Viol",
+            "resumo": "Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15).",
+            "descricao": "Você ganha proficiência nesta ferramenta: viola. Atributo: Carisma. Tocar uma música conhecida (CD 10) ou improvisar uma canção (CD 15). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
           }
         ]
       }

@@ -27,6 +27,46 @@ TALENTOS_ORIGEM = {
     "iniciado-em-magia-mago",
 }
 ESTILOS_DE_LUTA = {"arqueria", "defesa", "luta-com-armas-grandes", "luta-com-duas-armas"}
+# p. 93 e 94: cada variante de kit de jogo e de instrumento é uma proficiência separada
+FERRAMENTAS = {
+    "suprimentos-de-alquimista",
+    "suprimentos-de-cervejeiro",
+    "suprimentos-de-caligrafo",
+    "ferramentas-de-carpinteiro",
+    "ferramentas-de-cartografo",
+    "ferramentas-de-sapateiro",
+    "utensilios-de-cozinheiro",
+    "ferramentas-de-vidreiro",
+    "ferramentas-de-joalheiro",
+    "ferramentas-de-coureiro",
+    "ferramentas-de-pedreiro",
+    "suprimentos-de-pintor",
+    "ferramentas-de-oleiro",
+    "ferramentas-de-ferreiro",
+    "ferramentas-de-funileiro",
+    "ferramentas-de-tecelao",
+    "ferramentas-de-entalhador",
+    "kit-de-disfarce",
+    "kit-de-falsificacao",
+    "kit-de-herbalismo",
+    "ferramentas-de-navegador",
+    "kit-de-envenenador",
+    "ferramentas-de-ladrao",
+    "kit-de-jogo-dados",
+    "kit-de-jogo-xadrez-dragao",
+    "kit-de-jogo-baralho",
+    "kit-de-jogo-aposta-dos-tres-dragoes",
+    "gaita-de-foles",
+    "tambor",
+    "dulcimer",
+    "flauta",
+    "trompa",
+    "alaude",
+    "lira",
+    "flauta-de-pa",
+    "charamela",
+    "viola",
+}
 # lista -> (truques, magias de 1º círculo), como nas listas das p. 38, 44, 60 e 79
 MAGIAS_POR_LISTA = {
     "clerigo": (7, 15),
@@ -181,6 +221,21 @@ def test_grupos_de_escolha_apontam_para_entradas_certas(regras):
             assert set(opcoes) <= talentos, grupo.id
         elif grupo.id.endswith("-estilo"):
             assert set(opcoes) - {"guerreiro-druidico"} == ESTILOS_DE_LUTA, grupo.id
+
+
+def test_habilidoso_aceita_pericias_e_ferramentas(regras):
+    """SRD p. 87: qualquer combinação de três perícias ou ferramentas."""
+    [grupo] = por_id(regras, "talentos")["habilidoso"].escolhas
+    assert (grupo.id, grupo.quantidade) == ("habilidoso-proficiencia", 3)
+    pericias = set(por_id(regras, "pericias"))
+    assert {o.id for o in grupo.opcoes} == pericias | FERRAMENTAS
+    termos = {(t.nome_original, t.nome) for t in regras.objetos("glossario")}
+    itens = por_id(regras, "itens")
+    for opcao in grupo.opcoes:
+        if opcao.id in FERRAMENTAS:
+            assert (opcao.nome_original, opcao.nome) in termos, opcao.id
+            if opcao.id in itens:
+                assert opcao.nome == itens[opcao.id].nome
 
 
 def test_toda_maestria_e_usada(regras):

@@ -72,6 +72,12 @@
     "paginaSrd": 176
   },
   {
+    "id": "alchemists-supplies",
+    "nome": "Suprimentos de alquimista",
+    "nomeOriginal": "Alchemist's Supplies",
+    "paginaSrd": 93
+  },
+  {
     "id": "alert",
     "nome": "Alerta",
     "nomeOriginal": "Alert",
@@ -156,6 +162,12 @@
     "paginaSrd": 83
   },
   {
+    "id": "bagpipes",
+    "nome": "Gaita de foles",
+    "nomeOriginal": "Bagpipes",
+    "paginaSrd": 94
+  },
+  {
     "id": "barbarian",
     "nome": "Bárbaro",
     "nomeOriginal": "Barbarian",
@@ -198,16 +210,40 @@
     "paginaSrd": 10
   },
   {
+    "id": "brewers-supplies",
+    "nome": "Suprimentos de cervejeiro",
+    "nomeOriginal": "Brewer's Supplies",
+    "paginaSrd": 93
+  },
+  {
     "id": "bright-light",
     "nome": "luz plena",
     "nomeOriginal": "Bright Light",
     "paginaSrd": 11
   },
   {
+    "id": "calligraphers-supplies",
+    "nome": "Suprimentos de calígrafo",
+    "nomeOriginal": "Calligrapher's Supplies",
+    "paginaSrd": 93
+  },
+  {
     "id": "cantrip",
     "nome": "truque",
     "nomeOriginal": "Cantrip",
     "paginaSrd": 104
+  },
+  {
+    "id": "carpenters-tools",
+    "nome": "Ferramentas de carpinteiro",
+    "nomeOriginal": "Carpenter's Tools",
+    "paginaSrd": 93
+  },
+  {
+    "id": "cartographers-tools",
+    "nome": "Ferramentas de cartógrafo",
+    "nomeOriginal": "Cartographer's Tools",
+    "paginaSrd": 93
   },
   {
     "id": "casting-time",
@@ -264,6 +300,12 @@
     "paginaSrd": 36
   },
   {
+    "id": "cobblers-tools",
+    "nome": "Ferramentas de sapateiro",
+    "nomeOriginal": "Cobbler's Tools",
+    "paginaSrd": 93
+  },
+  {
     "id": "cold",
     "nome": "frio",
     "nomeOriginal": "Cold",
@@ -304,6 +346,12 @@
     "nome": "constructo",
     "nomeOriginal": "Construct",
     "paginaSrd": 179
+  },
+  {
+    "id": "cooks-utensils",
+    "nome": "Utensílios de cozinheiro",
+    "nomeOriginal": "Cook's Utensils",
+    "paginaSrd": 93
   },
   {
     "id": "copper-piece",
@@ -408,6 +456,12 @@
     "paginaSrd": 5
   },
   {
+    "id": "dice",
+    "nome": "Kit de jogo: dados",
+    "nomeOriginal": "Dice",
+    "paginaSrd": 94
+  },
+  {
     "id": "difficult-terrain",
     "nome": "terreno difícil",
     "nomeOriginal": "Difficult Terrain",
@@ -438,6 +492,12 @@
     "paginaSrd": 181
   },
   {
+    "id": "disguise-kit",
+    "nome": "Kit de disfarce",
+    "nomeOriginal": "Disguise Kit",
+    "paginaSrd": 94
+  },
+  {
     "id": "divination",
     "nome": "Adivinhação",
     "nomeOriginal": "Divination",
@@ -460,6 +520,24 @@
     "nome": "Draconato",
     "nomeOriginal": "Dragonborn",
     "paginaSrd": 84
+  },
+  {
+    "id": "dragonchess",
+    "nome": "Kit de jogo: xadrez-dragão",
+    "nomeOriginal": "Dragonchess",
+    "paginaSrd": 94
+  },
+  {
+    "id": "drum",
+    "nome": "Tambor",
+    "nomeOriginal": "Drum",
+    "paginaSrd": 94
+  },
+  {
+    "id": "dulcimer",
+    "nome": "Dulcimer",
+    "nomeOriginal": "Dulcimer",
+    "paginaSrd": 94
   },
   {
     "id": "dwarf",
@@ -582,10 +660,22 @@
     "paginaSrd": 180
   },
   {
+    "id": "flute",
+    "nome": "Flauta",
+    "nomeOriginal": "Flute",
+    "paginaSrd": 94
+  },
+  {
     "id": "force",
     "nome": "energia",
     "nomeOriginal": "Force",
     "paginaSrd": 180
+  },
+  {
+    "id": "forgery-kit",
+    "nome": "Kit de falsificação",
+    "nomeOriginal": "Forgery Kit",
+    "paginaSrd": 94
   },
   {
     "id": "frightened",
@@ -610,6 +700,12 @@
     "nome": "gigante",
     "nomeOriginal": "Giant",
     "paginaSrd": 179
+  },
+  {
+    "id": "glassblowers-tools",
+    "nome": "Ferramentas de vidreiro",
+    "nomeOriginal": "Glassblower's Tools",
+    "paginaSrd": 93
   },
   {
     "id": "gnome",
@@ -690,6 +786,12 @@
     "paginaSrd": 182
   },
   {
+    "id": "herbalism-kit",
+    "nome": "Kit de herbalismo",
+    "nomeOriginal": "Herbalism Kit",
+    "paginaSrd": 94
+  },
+  {
     "id": "heroic-inspiration",
     "nome": "Inspiração Heroica",
     "nomeOriginal": "Heroic Inspiration",
@@ -724,6 +826,12 @@
     "nome": "Imobilizar Pessoa",
     "nomeOriginal": "Hold Person",
     "paginaSrd": 86
+  },
+  {
+    "id": "horn",
+    "nome": "Trompa",
+    "nomeOriginal": "Horn",
+    "paginaSrd": 94
   },
   {
     "id": "huge",
@@ -804,10 +912,22 @@
     "paginaSrd": 184
   },
   {
+    "id": "jewelers-tools",
+    "nome": "Ferramentas de joalheiro",
+    "nomeOriginal": "Jeweler's Tools",
+    "paginaSrd": 93
+  },
+  {
     "id": "large",
     "nome": "Grande",
     "nomeOriginal": "Large",
     "paginaSrd": 14
+  },
+  {
+    "id": "leatherworkers-tools",
+    "nome": "Ferramentas de coureiro",
+    "nomeOriginal": "Leatherworker's Tools",
+    "paginaSrd": 93
   },
   {
     "id": "level",
@@ -852,6 +972,18 @@
     "paginaSrd": 185
   },
   {
+    "id": "lute",
+    "nome": "Alaúde",
+    "nomeOriginal": "Lute",
+    "paginaSrd": 94
+  },
+  {
+    "id": "lyre",
+    "nome": "Lira",
+    "nomeOriginal": "Lyre",
+    "paginaSrd": 94
+  },
+  {
     "id": "magic",
     "nome": "Magia",
     "nomeOriginal": "Magic",
@@ -880,6 +1012,12 @@
     "nome": "marcial (arma)",
     "nomeOriginal": "Martial",
     "paginaSrd": 89
+  },
+  {
+    "id": "masons-tools",
+    "nome": "Ferramentas de pedreiro",
+    "nomeOriginal": "Mason's Tools",
+    "paginaSrd": 93
   },
   {
     "id": "material",
@@ -936,6 +1074,12 @@
     "paginaSrd": 9
   },
   {
+    "id": "navigators-tools",
+    "nome": "Ferramentas de navegador",
+    "nomeOriginal": "Navigator's Tools",
+    "paginaSrd": 94
+  },
+  {
     "id": "necromancy",
     "nome": "Necromancia",
     "nomeOriginal": "Necromancy",
@@ -988,6 +1132,18 @@
     "nome": "talento de origem",
     "nomeOriginal": "Origin Feat",
     "paginaSrd": 87
+  },
+  {
+    "id": "painters-supplies",
+    "nome": "Suprimentos de pintor",
+    "nomeOriginal": "Painter's Supplies",
+    "paginaSrd": 93
+  },
+  {
+    "id": "pan-flute",
+    "nome": "Flauta de Pã",
+    "nomeOriginal": "Pan Flute",
+    "paginaSrd": 94
   },
   {
     "id": "paralyzed",
@@ -1050,6 +1206,12 @@
     "paginaSrd": 186
   },
   {
+    "id": "playing-cards",
+    "nome": "Kit de jogo: baralho",
+    "nomeOriginal": "Playing Cards",
+    "paginaSrd": 94
+  },
+  {
     "id": "point-cost",
     "nome": "compra de pontos",
     "nomeOriginal": "Point Cost",
@@ -1066,6 +1228,18 @@
     "nome": "Envenenado",
     "nomeOriginal": "Poisoned",
     "paginaSrd": 186
+  },
+  {
+    "id": "poisoners-kit",
+    "nome": "Kit de envenenador",
+    "nomeOriginal": "Poisoner's Kit",
+    "paginaSrd": 94
+  },
+  {
+    "id": "potters-tools",
+    "nome": "Ferramentas de oleiro",
+    "nomeOriginal": "Potter's Tools",
+    "paginaSrd": 93
   },
   {
     "id": "prepared-spell",
@@ -1218,6 +1392,12 @@
     "paginaSrd": 187
   },
   {
+    "id": "shawm",
+    "nome": "Charamela",
+    "nomeOriginal": "Shawm",
+    "paginaSrd": 94
+  },
+  {
     "id": "shield",
     "nome": "escudo",
     "nomeOriginal": "Shield",
@@ -1288,6 +1468,12 @@
     "nome": "Pequeno",
     "nomeOriginal": "Small",
     "paginaSrd": 14
+  },
+  {
+    "id": "smiths-tools",
+    "nome": "Ferramentas de ferreiro",
+    "nomeOriginal": "Smith's Tools",
+    "paginaSrd": 93
   },
   {
     "id": "soldier",
@@ -1434,6 +1620,18 @@
     "paginaSrd": 18
   },
   {
+    "id": "thieves-tools",
+    "nome": "Ferramentas de ladrão",
+    "nomeOriginal": "Thieves' Tools",
+    "paginaSrd": 94
+  },
+  {
+    "id": "three-dragon-ante",
+    "nome": "Kit de jogo: aposta dos três dragões",
+    "nomeOriginal": "Three-Dragon Ante",
+    "paginaSrd": 94
+  },
+  {
     "id": "thrown",
     "nome": "Arremesso",
     "nomeOriginal": "Thrown",
@@ -1450,6 +1648,12 @@
     "nome": "Tiferino",
     "nomeOriginal": "Tiefling",
     "paginaSrd": 86
+  },
+  {
+    "id": "tinkers-tools",
+    "nome": "Ferramentas de funileiro",
+    "nomeOriginal": "Tinker's Tools",
+    "paginaSrd": 94
   },
   {
     "id": "tiny",
@@ -1548,6 +1752,12 @@
     "paginaSrd": 90
   },
   {
+    "id": "viol",
+    "nome": "Viola",
+    "nomeOriginal": "Viol",
+    "paginaSrd": 94
+  },
+  {
     "id": "vulnerability",
     "nome": "vulnerabilidade",
     "nomeOriginal": "Vulnerability",
@@ -1560,6 +1770,12 @@
     "paginaSrd": 90
   },
   {
+    "id": "weavers-tools",
+    "nome": "Ferramentas de tecelão",
+    "nomeOriginal": "Weaver's Tools",
+    "paginaSrd": 94
+  },
+  {
     "id": "wisdom",
     "nome": "Sabedoria",
     "nomeOriginal": "Wisdom",
@@ -1570,5 +1786,11 @@
     "nome": "Mago",
     "nomeOriginal": "Wizard",
     "paginaSrd": 77
+  },
+  {
+    "id": "woodcarvers-tools",
+    "nome": "Ferramentas de entalhador",
+    "nomeOriginal": "Woodcarver's Tools",
+    "paginaSrd": 94
   }
 ]

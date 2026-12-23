@@ -110,10 +110,10 @@ Condições não se acumulam (menos Exaustão). "Vantagem contra" = quem ataca t
 | **Envenenado** | Desvantagem em ataques e testes de atributo |
 | **Exaustão** | Por nível: −2 em testes de d20 e −1,5 m; 6 níveis = morte; descanso longo tira 1 |
 | **Incapacitado** | Sem ação, ação bônus, reação ou fala; perde concentração; desvantagem na iniciativa |
-| **Inconsciente** | Incapacitado e Caído, larga tudo; falha em Força e Destreza; vantagem contra; acerto a 1,5 m é crítico |
-| **Invisível** | Vantagem na iniciativa e nos ataques; desvantagem contra |
+| **Inconsciente** | Incapacitado e Caído, deslocamento 0, larga tudo; falha em Força e Destreza; vantagem contra; acerto a 1,5 m é crítico |
+| **Invisível** | Vantagem na iniciativa e nos ataques; desvantagem contra (quem consegue vê-lo ignora os dois efeitos nos ataques) |
 | **Paralisado** | Incapacitado, deslocamento 0; falha em Força e Destreza; vantagem contra; acerto a 1,5 m é crítico |
-| **Petrificado** | Vira pedra: Incapacitado, deslocamento 0, falha em Força e Destreza; vantagem contra; resistência a todo dano; imune a veneno |
+| **Petrificado** | Vira pedra: Incapacitado, deslocamento 0, falha em Força e Destreza; vantagem contra; resistência a todo dano; imune à condição Envenenado |
 | **Surdo** | Falha no que depende de audição |
 
 ## Luz e visão (p. 11)

@@ -64,7 +64,7 @@
             "id": "barbaro-furia",
             "nome": "Fúria",
             "nomeOriginal": "Rage",
-            "resumo": "Ação bônus: bate mais forte e sofre metade do dano de armas.",
+            "resumo": "Ação bônus: bate mais forte e sofre metade do dano contundente, perfurante e cortante.",
             "descricao": "Com uma ação bônus, se não estiver de armadura pesada, entre em fúria: resistência a dano contundente, perfurante e cortante; +2 no dano de ataques com Força; vantagem em testes e salvaguardas de Força; não pode conjurar nem manter concentração. Dura até o fim do seu próximo turno; para estender por mais uma rodada, ataque um inimigo, force uma salvaguarda ou gaste uma ação bônus (máximo 10 minutos). Acaba se ficar Incapacitado ou vestir armadura pesada. 2 usos: recupera 1 num descanso curto e todos num descanso longo.",
             "paginaSrd": 28,
             "usos": {
@@ -735,7 +735,7 @@
             "id": "ladino-acao-astuta",
             "nome": "Ação Astuta",
             "nomeOriginal": "Cunning Action",
-            "resumo": "Dispare, desengaje ou esconda-se como ação bônus.",
+            "resumo": "Use Disparada, Desengajar ou Esconder-se como ação bônus.",
             "descricao": "No seu turno, pode usar a ação bônus para Disparada, Desengajar ou Esconder-se.",
             "paginaSrd": 62
           }

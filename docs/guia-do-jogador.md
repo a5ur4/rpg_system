@@ -144,8 +144,10 @@ que você vê sai do seu alcance andando, você pode dar um golpe corpo a corpo 
 ## 8. Condições
 
 São estados que atrapalham: **Caído** (no chão: gaste metade do deslocamento para
-levantar), **Envenenado** (ataques e testes com desvantagem), **Amedrontado**,
-**Agarrado**, **Incapacitado** (não pode agir), **Inconsciente** (desmaiado) e outras. O
+levantar), **Envenenado** (ataques e testes com desvantagem), **Amedrontado** (com medo:
+desvantagem em ataques e testes enquanto vir o que assusta você, e não pode chegar mais
+perto), **Agarrado** (alguém segura você: não sai do lugar e tem desvantagem para atacar
+os outros), **Incapacitado** (não pode agir), **Inconsciente** (desmaiado) e outras. O
 mestre explica quando acontecer.
 
 ## 9. Descanso

@@ -505,7 +505,7 @@
                 "nome": "Queimadura (Gigante do Fogo)",
                 "nomeOriginal": "Fire's Burn",
                 "resumo": "Dano de fogo extra.",
-                "descricao": "Ao acertar um ataque e causar dano, cause mais 1d10 de dano de fogo.",
+                "descricao": "Ao acertar um ataque e causar dano, você pode causar mais 1d10 de dano de fogo.",
                 "paginaSrd": 85
               },
               {
@@ -513,7 +513,7 @@
                 "nome": "Frio Glacial (Gigante do Gelo)",
                 "nomeOriginal": "Frost's Chill",
                 "resumo": "Dano de frio e alvo mais lento.",
-                "descricao": "Ao acertar um ataque e causar dano, cause mais 1d6 de dano de frio e reduza o deslocamento do alvo em 3 m até o início do seu próximo turno.",
+                "descricao": "Ao acertar um ataque e causar dano, você pode causar mais 1d6 de dano de frio e reduzir o deslocamento do alvo em 3 m até o início do seu próximo turno.",
                 "paginaSrd": 85
               },
               {
@@ -548,7 +548,7 @@
         "id": "golias-forma-grande",
         "nome": "Forma Grande",
         "nomeOriginal": "Large Form",
-        "resumo": "Fica enorme, só a partir do nível 5.",
+        "resumo": "Fica Grande por 10 minutos, só a partir do nível 5.",
         "descricao": "No nível 5, com uma ação bônus, fique Grande por 10 minutos, com vantagem em testes de Força e +3 m de deslocamento. Uma vez por descanso longo. Não vale no nível 1 ou 2.",
         "paginaSrd": 86
       },

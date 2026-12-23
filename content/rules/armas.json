@@ -140,7 +140,7 @@
     "nome": "Bordão",
     "nomeOriginal": "Quarterstaff",
     "resumo": "Arma simples corpo a corpo: 1d6 de dano contundente (1d8 com duas mãos); Versátil.",
-    "descricao": "Arma simples corpo a corpo. Dano 1d6 contundente. Com as duas mãos: 1d8. Versátil: usada com as duas mãos causa o dano maior. Maestria: Derrubar (só para quem tem Maestria em Arma).",
+    "descricao": "Arma simples corpo a corpo. Dano 1d6 contundente. Com as duas mãos: 1d8. Versátil: usada com as duas mãos causa o dano maior. Maestria: Derrubar (só para quem tem Maestria em Arma). O bordão da opção inicial do mago é também um foco arcano: serve no lugar de componentes materiais sem custo.",
     "paginaSrd": 91,
     "categoria": "simples",
     "dano": "1d6",

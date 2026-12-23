@@ -1,0 +1,18 @@
+[
+  {
+    "id": "guerreiro",
+    "nome": "Guerreiro",
+    "nomeOriginal": "Fighter",
+    "resumo": "Exemplo mínimo: não conferido com o SRD.",
+    "descricao": "Exemplo mínimo: não conferido com o SRD.",
+    "paginaSrd": 1,
+    "dadoDeVida": "d10",
+    "atributosPrimarios": ["forca"],
+    "salvaguardas": ["forca", "constituicao"],
+    "pericias": { "quantidade": 2, "opcoes": ["atletismo", "intimidacao"] },
+    "equipamentoInicial": [
+      { "id": "a", "itens": [{ "itemId": "espada-longa" }, { "itemId": "cota-de-malha" }] }
+    ],
+    "niveis": [{ "nivel": 1 }]
+  }
+]

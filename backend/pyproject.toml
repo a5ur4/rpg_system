@@ -1,0 +1,39 @@
+[project]
+name = "cripta-backend"
+version = "0.1.0"
+description = "API da one-shot A Cripta do Último Juramento"
+requires-python = ">=3.14"
+dependencies = [
+    "aiosqlite>=0.22.1",
+    "alembic>=1.20.1",
+    "fastapi>=0.168.4",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy[asyncio]>=2.1.10",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.2",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC"]
+
+[tool.ruff.lint.isort]
+# A pasta `alembic/` (migrações) tem o mesmo nome do pacote.
+known-third-party = ["alembic"]

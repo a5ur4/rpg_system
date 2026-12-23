@@ -1,0 +1,190 @@
+"""Personagem: escolhas do jogador, valores derivados e estado durante a sessão."""
+
+from enum import StrEnum
+from typing import Annotated
+
+from pydantic import Field
+
+from app.schemas.base import (
+    Atributo,
+    Atributos,
+    Dados,
+    Esquema,
+    Id,
+    IdAntecedente,
+    IdArma,
+    IdClasse,
+    IdCondicao,
+    IdEquipamento,
+    IdEspecie,
+    IdImagem,
+    IdMagia,
+    IdPericia,
+    IdTalento,
+    Recarga,
+    Tamanho,
+    Texto,
+    TipoDano,
+    ValoresPorAtributo,
+)
+from app.schemas.regras import EspacoMagia, Nivel
+
+type NaoNegativo = Annotated[int, Field(ge=0)]
+type ValorBase = Annotated[int, Field(ge=3, le=18)]
+
+
+class MetodoAtributos(StrEnum):
+    CONJUNTO_PADRAO = "conjunto-padrao"
+    COMPRA_PONTOS = "compra-pontos"
+    ROLAGEM = "rolagem"
+
+
+class AtributosRascunho(Esquema):
+    """Atributos base, antes dos bônus. Aceita ficha incompleta."""
+
+    forca: ValorBase | None = None
+    destreza: ValorBase | None = None
+    constituicao: ValorBase | None = None
+    inteligencia: ValorBase | None = None
+    sabedoria: ValorBase | None = None
+    carisma: ValorBase | None = None
+
+
+class Dificuldade(StrEnum):
+    FACIL = "facil"
+    MEDIA = "media"
+    DIFICIL = "dificil"
+
+
+class DetalhesPersonagem(Esquema):
+    conceito: str = ""
+    dificuldade: Dificuldade | None = None
+    papel: str = ""
+    aparencia: str = ""
+    tracos: list[Texto] = []
+    motivacao: str = ""
+    vinculo: str = ""
+    no_seu_turno: list[Texto] = []
+
+
+class EscolhasPersonagem(Esquema):
+    """O que o jogador escolhe. Tudo opcional para permitir rascunho."""
+
+    nome: str = ""
+    nivel: Nivel = 2
+    especie_id: IdEspecie | None = None
+    tamanho: Tamanho | None = None
+    classe_id: IdClasse | None = None
+    antecedente_id: IdAntecedente | None = None
+    metodo_atributos: MetodoAtributos | None = None
+    atributos_base: AtributosRascunho = AtributosRascunho()
+    bonus_antecedente: ValoresPorAtributo = ValoresPorAtributo()
+    pericias: list[IdPericia] = []
+    especializacoes: list[IdPericia] = []
+    talentos: list[IdTalento] = []
+    opcoes: dict[Id, list[Id]] = {}
+    """Id do grupo de escolha -> ids das opções escolhidas."""
+    truques: list[IdMagia] = []
+    magias: list[IdMagia] = []
+    maestrias_arma: list[IdArma] = []
+    equipamento_classe: Id | None = None
+    equipamento_antecedente: Id | None = None
+    detalhes: DetalhesPersonagem = DetalhesPersonagem()
+
+
+class Ataque(Esquema):
+    nome: Texto
+    bonus: int
+    dano: Dados
+    tipo_dano: TipoDano
+    observacao: str = ""
+
+
+class ConjuracaoDerivada(Esquema):
+    atributo: Atributo
+    cd: int
+    bonus_ataque: int
+
+
+class UsoHabilidade(Esquema):
+    id: Id
+    nome: Texto
+    maximo: Annotated[int, Field(ge=1)]
+    recupera: Recarga
+
+
+class Derivados(Esquema):
+    """Calculado pelo servidor a partir das escolhas."""
+
+    atributos: Atributos
+    modificadores: ValoresPorAtributo
+    bonus_proficiencia: Annotated[int, Field(ge=2, le=6)]
+    pv_maximo: Annotated[int, Field(ge=1)]
+    ca: Annotated[int, Field(ge=1)]
+    iniciativa: int
+    deslocamento_metros: Annotated[float, Field(ge=0)]
+    salvaguardas: ValoresPorAtributo
+    pericias: dict[IdPericia, int]
+    percepcao_passiva: int
+    ataques: list[Ataque] = []
+    conjuracao: ConjuracaoDerivada | None = None
+    espacos_magia: list[EspacoMagia] = []
+    usos: list[UsoHabilidade] = []
+
+
+class ItemInventario(Esquema):
+    item_id: IdEquipamento | None = None
+    """Nulo para item que não está nas regras (ex.: achado na aventura)."""
+    nome: Texto
+    quantidade: NaoNegativo = 1
+    equipado: bool = False
+
+
+class TestesContraMorte(Esquema):
+    sucessos: Annotated[int, Field(ge=0, le=3)] = 0
+    falhas: Annotated[int, Field(ge=0, le=3)] = 0
+
+
+class EspacoGasto(Esquema):
+    circulo: Annotated[int, Field(ge=1, le=9)]
+    gastos: NaoNegativo
+
+
+class EstadoSessao(Esquema):
+    pv_atual: NaoNegativo
+    pv_temporario: NaoNegativo = 0
+    espacos_magia_gastos: list[EspacoGasto] = []
+    usos_gastos: dict[Id, NaoNegativo] = {}
+    inventario: list[ItemInventario] = []
+    pecas_de_ouro: NaoNegativo = 0
+    condicoes: list[IdCondicao] = []
+    testes_contra_morte: TestesContraMorte = TestesContraMorte()
+    inspiracao: bool = False
+    concentracao_magia_id: IdMagia | None = None
+
+
+class Personagem(Esquema):
+    id: Id
+    jogador: str | None = None
+    retrato_imagem_id: IdImagem | None = None
+    finalizado: bool = False
+    escolhas: EscolhasPersonagem
+    derivados: Derivados | None = None
+    """Nulo enquanto o rascunho não permite o cálculo."""
+    estado: EstadoSessao | None = None
+
+
+class PersonagemResumo(Esquema):
+    """O que os outros jogadores e o telão veem de um personagem."""
+
+    id: Id
+    nome: str
+    jogador: str | None = None
+    especie_id: IdEspecie | None = None
+    classe_id: IdClasse | None = None
+    retrato_imagem_id: IdImagem | None = None
+    pv_atual: NaoNegativo | None = None
+    pv_maximo: NaoNegativo | None = None
+    ca: int | None = None
+    condicoes: list[IdCondicao] = []
+    inspiracao: bool = False

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "cota-de-malha",
+    "nome": "Cota de malha",
+    "nomeOriginal": "Chain Mail",
+    "resumo": "Exemplo mínimo: não conferido com o SRD.",
+    "descricao": "Exemplo mínimo: não conferido com o SRD.",
+    "paginaSrd": 1,
+    "categoria": "pesada",
+    "ca": 16,
+    "forcaMinima": 13,
+    "desvantagemFurtividade": true,
+    "custoPo": 75,
+    "pesoKg": 27.5
+  }
+]

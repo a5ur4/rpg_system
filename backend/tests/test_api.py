@@ -1,0 +1,35 @@
+import pytest
+from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
+
+from app.main import app
+
+LAN = "http://192.168.0.106:3000"
+cliente = TestClient(app)
+
+
+def test_health():
+    resposta = cliente.get("/api/health", headers={"origin": LAN})
+    assert resposta.status_code == 200
+    assert resposta.json() == {"status": "ok", "banco": True, "versao": "0.1.0"}
+    assert resposta.headers["access-control-allow-origin"] == LAN
+
+
+def test_cors_recusa_origem_de_fora():
+    resposta = cliente.get("/api/health", headers={"origin": "https://exemplo.com"})
+    assert "access-control-allow-origin" not in resposta.headers
+
+
+def test_websocket_saudacao_ping_e_mensagem_invalida():
+    with cliente.websocket_connect("/ws", headers={"origin": LAN}) as socket:
+        assert socket.receive_json()["tipo"] == "sistema.conectado"
+        socket.send_json({"tipo": "sistema.ping"})
+        assert socket.receive_json()["tipo"] == "sistema.pong"
+        socket.send_text("oi")
+        assert socket.receive_json()["tipo"] == "sistema.erro"
+
+
+def test_websocket_recusa_origem_de_fora():
+    with pytest.raises(WebSocketDisconnect):
+        with cliente.websocket_connect("/ws", headers={"origin": "https://exemplo.com"}):
+            pass

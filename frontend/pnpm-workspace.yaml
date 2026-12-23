@@ -1,0 +1,4 @@
+# O pnpm bloqueia scripts de instalação; só estes precisam rodar.
+allowBuilds:
+  sharp: true
+  unrs-resolver: true

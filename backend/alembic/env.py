@@ -1,0 +1,45 @@
+"""Ambiente do Alembic. A URL do banco vem de `DATABASE_URL` (ver `app.config`)."""
+
+import asyncio
+from logging.config import fileConfig
+
+from alembic import context
+from sqlalchemy.engine import Connection
+
+import app.models  # noqa: F401  (registra as tabelas)
+from app.config import obter_config
+from app.db.base import Base
+from app.db.session import criar_engine
+
+config = context.config
+
+if config.config_file_name is not None:
+    fileConfig(config.config_file_name)
+
+# render_as_batch: o SQLite não altera tabelas no lugar.
+OPCOES = {"target_metadata": Base.metadata, "render_as_batch": True}
+
+
+def run_migrations_offline() -> None:
+    context.configure(url=obter_config().database_url, literal_binds=True, **OPCOES)
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+def do_run_migrations(connection: Connection) -> None:
+    context.configure(connection=connection, **OPCOES)
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+async def run_async_migrations() -> None:
+    engine = criar_engine(obter_config().database_url)
+    async with engine.connect() as connection:
+        await connection.run_sync(do_run_migrations)
+    await engine.dispose()
+
+
+if context.is_offline_mode():
+    run_migrations_offline()
+else:
+    asyncio.run(run_async_migrations())

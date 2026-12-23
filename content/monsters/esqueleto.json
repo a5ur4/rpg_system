@@ -1,0 +1,31 @@
+{
+  "id": "esqueleto",
+  "nomeOriginal": "Skeleton",
+  "publico": { "nome": "Esqueleto", "aparencia": "Ossos amarelados que se mexem sozinhos." },
+  "mestre": {
+    "paginaSrd": 325,
+    "notas": "Exemplo mínimo: o bloco inteiro ainda precisa ser conferido com o SRD.",
+    "estatisticas": {
+      "tamanho": "medio",
+      "tipo": "Morto-vivo",
+      "alinhamento": "Leal e mau",
+      "ca": 14,
+      "pv": 13,
+      "dadosDeVida": "2d8+4",
+      "deslocamentoMetros": 9,
+      "atributos": {
+        "forca": 10,
+        "destreza": 16,
+        "constituicao": 15,
+        "inteligencia": 6,
+        "sabedoria": 8,
+        "carisma": 5
+      },
+      "salvaguardas": { "destreza": 3, "constituicao": 2, "inteligencia": -2, "sabedoria": -1 },
+      "percepcaoPassiva": 9,
+      "nivelDesafio": "1/4",
+      "xp": 50,
+      "bonusProficiencia": 2
+    }
+  }
+}

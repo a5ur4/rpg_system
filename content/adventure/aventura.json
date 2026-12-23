@@ -1,0 +1,28 @@
+{
+  "id": "a-cripta-do-ultimo-juramento",
+  "nome": "A Cripta do Último Juramento",
+  "premissa": "Exemplo mínimo: o grupo foi contratado para entrar na cripta.",
+  "salas": [
+    {
+      "id": "entrada",
+      "publico": {
+        "nome": "Entrada da cripta",
+        "textoLeitura": "Uma porta de pedra entreaberta solta um ar frio.",
+        "cenarioImagemId": "cenario-entrada"
+      },
+      "mestre": {
+        "descricao": "Exemplo mínimo de sala.",
+        "encontros": [
+          {
+            "id": "guarda",
+            "nome": "Guarda da porta",
+            "descricao": "Um esqueleto vigia a porta.",
+            "monstros": [{ "monstroId": "esqueleto", "quantidade": 1 }],
+            "npcs": ["coveiro"]
+          }
+        ],
+        "tempoMinutos": 10
+      }
+    }
+  ]
+}

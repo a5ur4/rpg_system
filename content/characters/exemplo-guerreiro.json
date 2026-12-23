@@ -1,0 +1,10 @@
+{
+  "id": "exemplo-guerreiro",
+  "escolhas": {
+    "nome": "Exemplo",
+    "nivel": 2,
+    "especieId": "humano",
+    "classeId": "guerreiro",
+    "antecedenteId": "soldado"
+  }
+}

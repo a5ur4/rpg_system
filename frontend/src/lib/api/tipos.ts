@@ -1,0 +1,918 @@
+/* Gerado dos schemas Pydantic (backend/app/schemas). Não edite: rode `pnpm gen:types`. */
+
+export type Atributo = "forca" | "destreza" | "constituicao" | "inteligencia" | "sabedoria" | "carisma";
+export type Texto = string;
+export type Id = string;
+export type IdEquipamento = string;
+export type PaginaSrd = number;
+export type IdPericia = string;
+export type IdTalento = string;
+export type CategoriaArma = "simples" | "marcial";
+export type Dados = string;
+export type IdMaestria = string;
+export type PropriedadeArma =
+  "acuidade" | "alcance" | "arremesso" | "duas-maos" | "leve" | "municao" | "pesada" | "recarga" | "versatil";
+export type TipoDano =
+  | "acido"
+  | "contundente"
+  | "cortante"
+  | "eletrico"
+  | "energia"
+  | "fogo"
+  | "frio"
+  | "necrotico"
+  | "perfurante"
+  | "psiquico"
+  | "radiante"
+  | "trovejante"
+  | "veneno";
+export type CategoriaArmadura = "leve" | "media" | "pesada" | "escudo";
+export type DificuldadeEncontro = "baixa" | "moderada" | "alta";
+export type IdMonstro = string;
+export type IdNpc = string;
+export type IdSala = string;
+export type IdImagem = string;
+export type Dado = "d4" | "d6" | "d8" | "d10" | "d12" | "d20" | "d100";
+export type Recarga = "descanso-curto" | "descanso-longo";
+export type Nivel = number;
+export type Tamanho = "miudo" | "pequeno" | "medio" | "grande" | "enorme" | "imenso";
+export type EventoJogador =
+  | Conectado
+  | Pong
+  | Erro
+  | ImagemTelao
+  | EstadoJogador
+  | SalaAtualizadaPublica
+  | CombateAtualizadoPublico
+  | RolagemRegistradaPublica
+  | RegistroAdicionadoPublico
+  | PersonagemAtualizado
+  | PersonagemResumoAtualizado;
+export type TipoImagem = "cenario" | "personagem" | "monstro" | "npc" | "mapa";
+export type IdClasse = string;
+export type IdCondicao = string;
+export type IdEspecie = string;
+export type NaoNegativo = number;
+export type TipoCombatente = "personagem" | "monstro" | "npc";
+export type Valor = number;
+export type IdAntecedente = string;
+export type ValorBase = number;
+export type Dificuldade = "facil" | "media" | "dificil";
+export type IdArma = string;
+export type IdMagia = string;
+export type MetodoAtributos = "conjunto-padrao" | "compra-pontos" | "rolagem";
+export type FonteRolagem = "fisico" | "virtual";
+export type ModoRolagem = "normal" | "vantagem" | "desvantagem";
+export type Quantidade = number;
+export type EventoMestre =
+  | Conectado
+  | Pong
+  | Erro
+  | ImagemTelao
+  | EstadoMestre
+  | SalaAtualizadaMestre
+  | CombateAtualizadoMestre
+  | RolagemRegistradaMestre
+  | RegistroAdicionadoMestre
+  | PersonagemAtualizado;
+export type Visibilidade = "publico" | "mestre";
+export type EventoTelao =
+  | Conectado
+  | Pong
+  | Erro
+  | ImagemTelao
+  | EstadoTelao
+  | SalaAtualizadaPublica
+  | CombateAtualizadoPublico
+  | RolagemRegistradaPublica
+  | RegistroAdicionadoPublico
+  | PersonagemResumoAtualizado;
+export type NomeArquivo = string;
+export type CategoriaItem = "equipamento" | "ferramenta" | "pocao" | "municao" | "pacote" | "foco";
+export type Circulo = number;
+export type Componente = "v" | "s" | "m";
+export type NivelDesafio = string;
+export type CategoriaTalento = "origem" | "geral" | "estilo-de-luta" | "dadiva-epica";
+
+/**
+ * Raiz que referencia tudo o que o frontend precisa conhecer.
+ */
+export interface Contratos {
+  antecedente: Antecedente;
+  arma: Arma;
+  armadura: Armadura;
+  aventura: Aventura;
+  classe: Classe;
+  condicao: Condicao;
+  especie: Especie;
+  eventoCliente: EventoCliente;
+  eventoJogador: EventoJogador;
+  eventoMestre: EventoMestre;
+  eventoTelao: EventoTelao;
+  imagem: Imagem;
+  item: Item;
+  maestria: Maestria;
+  magia: Magia;
+  metodosAtributos: MetodosAtributos;
+  monstro: Monstro;
+  novaRolagem: NovaRolagem;
+  npc: Npc;
+  pericia: Pericia;
+  personagem: Personagem;
+  saude: Saude;
+  talento: Talento;
+  termoGlossario: TermoGlossario;
+}
+export interface Antecedente {
+  /**
+   * @minItems 3
+   * @maxItems 3
+   */
+  atributos: Atributo[];
+  descricao: Texto;
+  equipamento: OpcaoEquipamento[];
+  ferramenta: Texto;
+  id: Id;
+  nome: Texto;
+  nomeOriginal: Texto;
+  paginaSrd: PaginaSrd;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  pericias: IdPericia[];
+  resumo: Texto;
+  talentoId: IdTalento;
+}
+export interface OpcaoEquipamento {
+  id: Id;
+  itens: ItemQuantidade[];
+  pecasDeOuro: number;
+}
+export interface ItemQuantidade {
+  itemId: IdEquipamento;
+  quantidade: number;
+}
+export interface Arma {
+  aDistancia: boolean;
+  alcance: AlcanceArma | null;
+  categoria: CategoriaArma;
+  custoPo: number;
+  dano: Dados;
+  danoVersatil: Dados | null;
+  descricao: Texto;
+  id: Id;
+  maestriaId: IdMaestria;
+  nome: Texto;
+  nomeOriginal: Texto;
+  paginaSrd: PaginaSrd;
+  pesoKg: number;
+  propriedades: PropriedadeArma[];
+  resumo: Texto;
+  tipoDano: TipoDano;
+}
+export interface AlcanceArma {
+  longoMetros: number;
+  normalMetros: number;
+}
+export interface Armadura {
+  ca: number;
+  categoria: CategoriaArmadura;
+  custoPo: number;
+  descricao: Texto;
+  desvantagemFurtividade: boolean;
+  forcaMinima: number | null;
+  id: Id;
+  maximoDestreza: number | null;
+  nome: Texto;
+  nomeOriginal: Texto;
+  paginaSrd: PaginaSrd;
+  pesoKg: number;
+  resumo: Texto;
+  somaDestreza: boolean;
+}
+export interface Aventura {
+  id: Id;
+  nome: Texto;
+  notasMestre: string;
+  premissa: Texto;
+  /**
+   * @minItems 1
+   */
+  salas: Sala[];
+}
+export interface Sala {
+  id: Id;
+  mestre: SalaMestre;
+  publico: SalaPublico;
+}
+export interface SalaMestre {
+  descricao: Texto;
+  encontros: Encontro[];
+  notas: string;
+  pistas: Pista[];
+  saidas: Saida[];
+  seTravar: string;
+  tempoMinutos: number;
+  testes: Teste[];
+}
+export interface Encontro {
+  descricao: Texto;
+  dificuldade: DificuldadeEncontro | null;
+  id: Id;
+  monstros: MonstroEncontro[];
+  nome: Texto;
+  npcs: IdNpc[];
+  opcional: boolean;
+  saidaSemCombate: string;
+}
+export interface MonstroEncontro {
+  monstroId: IdMonstro;
+  quantidade: number;
+}
+export interface Pista {
+  /**
+   * @minItems 1
+   */
+  comoObter: Texto[];
+  essencial: boolean;
+  id: Id;
+  texto: Texto;
+}
+export interface Saida {
+  descricao: Texto;
+  salaId: IdSala;
+}
+export interface Teste {
+  atributo: Atributo;
+  cd: number;
+  descricao: Texto;
+  falha: string;
+  periciaId: IdPericia | null;
+  sucesso: Texto;
+}
+export interface SalaPublico {
+  cenarioImagemId: IdImagem | null;
+  nome: Texto;
+  textoLeitura: Texto;
+}
+export interface Classe {
+  atributoConjuracao: Atributo | null;
+  /**
+   * @minItems 1
+   */
+  atributosPrimarios: Atributo[];
+  dadoDeVida: Dado;
+  descricao: Texto;
+  equipamentoInicial: OpcaoEquipamento[];
+  id: Id;
+  /**
+   * @minItems 1
+   */
+  niveis: NivelClasse[];
+  nome: Texto;
+  nomeOriginal: Texto;
+  paginaSrd: PaginaSrd;
+  pericias: EscolhaPericias;
+  proficienciasArmaduras: Texto[];
+  proficienciasArmas: Texto[];
+  proficienciasFerramentas: Texto[];
+  resumo: Texto;
+  /**
+   * @minItems 2
+   * @maxItems 2
+   */
+  salvaguardas: Atributo[];
+}
+export interface NivelClasse {
+  caracteristicas: Caracteristica[];
+  espacosMagia: EspacoMagia[];
+  magiasPreparadas: number;
+  nivel: Nivel;
+  truques: number;
+}
+export interface Caracteristica {
+  descricao: Texto;
+  escolhas: GrupoEscolha[];
+  id: Id;
+  nome: Texto;
+  nomeOriginal: Texto;
+  paginaSrd: PaginaSrd;
+  resumo: Texto;
+  usos: Usos | null;
+}
+/**
+ * Escolha dentro de uma característica, traço ou talento (ex.: linhagem élfica).
+ */
+export interface GrupoEscolha {
+  id: Id;
+  nome: Texto;
+  /**
+   * @minItems 1
+   */
+  opcoes: Opcao[];
+  quantidade: number;
+}
+export interface Opcao {
+  descricao: Texto;
+  id: Id;
+  nome: Texto;
+  nomeOriginal: Texto;
+  paginaSrd: PaginaSrd;
+  resumo: Texto;
+}
+export interface Usos {
+  maximo: number;
+  recupera: Recarga;
+}
+export interface EspacoMagia {
+  circulo: number;
+  total: number;
+}
+export interface EscolhaPericias {
+  /**
+   * @minItems 1
+   */
+  opcoes: IdPericia[];
+  quantidade: number;
+}
+export interface Condicao {
+  descricao: Texto;
+  id: Id;
+  nome: Texto;
+  nomeOriginal: Texto;
+  paginaSrd: PaginaSrd;
+  resumo: Texto;
+}
+export interface Especie {
+  descricao: Texto;
+  deslocamentoMetros: number;
+  id: Id;
+  nome: Texto;
+  nomeOriginal: Texto;
+  paginaSrd: PaginaSrd;
+  resumo: Texto;
+  /**
+   * @minItems 1
+   */
+  tamanhos: Tamanho[];
+  tracos: Caracteristica[];
+  visaoNoEscuroMetros: number;
+}
+export interface EventoCliente {
+  dados: Vazio;
+  tipo: "sistema.ping";
+}
+export interface Vazio {}
+export interface Conectado {
+  dados: DadosConectado;
+  tipo: "sistema.conectado";
+}
+export interface DadosConectado {
+  mensagem: Texto;
+  servidorEm: string;
+}
+export interface Pong {
+  dados: Vazio;
+  tipo: "sistema.pong";
+}
+export interface Erro {
+  dados: DadosErro;
+  tipo: "sistema.erro";
+}
+export interface DadosErro {
+  mensagem: Texto;
+}
+export interface ImagemTelao {
+  dados: DadosImagemTelao;
+  tipo: "telao.imagem";
+}
+export interface DadosImagemTelao {
+  imagem: ImagemPublica | null;
+}
+/**
+ * Imagem já revelada: sem o nome do arquivo em disco.
+ */
+export interface ImagemPublica {
+  id: Id;
+  tipo: TipoImagem;
+  titulo: Texto;
+  url: Texto;
+}
+export interface EstadoJogador {
+  dados: SessaoJogador;
+  tipo: "sessao.estado";
+}
+export interface SessaoJogador {
+  grupo: PersonagemResumo[];
+  id: Id;
+  imagemTelao: ImagemPublica | null;
+  iniciativa: CombatentePublico[];
+  personagem: Personagem | null;
+  registro: RegistroPublico[];
+  rodada: number;
+  rolagens: RolagemPublica[];
+  salaAtual: SalaPublico | null;
+  turnoCombatenteId: Id | null;
+}
+/**
+ * O que os outros jogadores e o telão veem de um personagem.
+ */
+export interface PersonagemResumo {
+  ca: number | null;
+  classeId: IdClasse | null;
+  condicoes: IdCondicao[];
+  especieId: IdEspecie | null;
+  id: Id;
+  inspiracao: boolean;
+  jogador: string | null;
+  nome: string;
+  pvAtual: NaoNegativo | null;
+  pvMaximo: NaoNegativo | null;
+  retratoImagemId: IdImagem | null;
+}
+export interface CombatentePublico {
+  condicoes: IdCondicao[];
+  id: Id;
+  imagemId: IdImagem | null;
+  iniciativa: number;
+  nome: Texto;
+  personagemId: Id | null;
+  tipo: TipoCombatente;
+}
+export interface Personagem {
+  derivados: Derivados | null;
+  escolhas: EscolhasPersonagem;
+  estado: EstadoSessao | null;
+  finalizado: boolean;
+  id: Id;
+  jogador: string | null;
+  retratoImagemId: IdImagem | null;
+}
+/**
+ * Calculado pelo servidor a partir das escolhas.
+ */
+export interface Derivados {
+  ataques: Ataque[];
+  atributos: Atributos;
+  bonusProficiencia: number;
+  ca: number;
+  conjuracao: ConjuracaoDerivada | null;
+  deslocamentoMetros: number;
+  espacosMagia: EspacoMagia[];
+  iniciativa: number;
+  modificadores: ValoresPorAtributo;
+  percepcaoPassiva: number;
+  pericias: {
+    [k: string]: number;
+  };
+  pvMaximo: number;
+  salvaguardas: ValoresPorAtributo;
+  usos: UsoHabilidade[];
+}
+export interface Ataque {
+  bonus: number;
+  dano: Dados;
+  nome: Texto;
+  observacao: string;
+  tipoDano: TipoDano;
+}
+/**
+ * Valores de atributo (1 a 30).
+ */
+export interface Atributos {
+  carisma: Valor;
+  constituicao: Valor;
+  destreza: Valor;
+  forca: Valor;
+  inteligencia: Valor;
+  sabedoria: Valor;
+}
+export interface ConjuracaoDerivada {
+  atributo: Atributo;
+  bonusAtaque: number;
+  cd: number;
+}
+/**
+ * Um número por atributo: modificadores, salvaguardas ou bônus.
+ */
+export interface ValoresPorAtributo {
+  carisma: number;
+  constituicao: number;
+  destreza: number;
+  forca: number;
+  inteligencia: number;
+  sabedoria: number;
+}
+export interface UsoHabilidade {
+  id: Id;
+  maximo: number;
+  nome: Texto;
+  recupera: Recarga;
+}
+/**
+ * O que o jogador escolhe. Tudo opcional para permitir rascunho.
+ */
+export interface EscolhasPersonagem {
+  antecedenteId: IdAntecedente | null;
+  atributosBase: AtributosRascunho;
+  bonusAntecedente: ValoresPorAtributo;
+  classeId: IdClasse | null;
+  detalhes: DetalhesPersonagem;
+  equipamentoAntecedente: Id | null;
+  equipamentoClasse: Id | null;
+  especializacoes: IdPericia[];
+  especieId: IdEspecie | null;
+  maestriasArma: IdArma[];
+  magias: IdMagia[];
+  metodoAtributos: MetodoAtributos | null;
+  nivel: Nivel;
+  nome: string;
+  opcoes: {
+    [k: string]: Id[];
+  };
+  pericias: IdPericia[];
+  talentos: IdTalento[];
+  tamanho: Tamanho | null;
+  truques: IdMagia[];
+}
+/**
+ * Atributos base, antes dos bônus. Aceita ficha incompleta.
+ */
+export interface AtributosRascunho {
+  carisma: ValorBase | null;
+  constituicao: ValorBase | null;
+  destreza: ValorBase | null;
+  forca: ValorBase | null;
+  inteligencia: ValorBase | null;
+  sabedoria: ValorBase | null;
+}
+export interface DetalhesPersonagem {
+  aparencia: string;
+  conceito: string;
+  dificuldade: Dificuldade | null;
+  motivacao: string;
+  noSeuTurno: Texto[];
+  papel: string;
+  tracos: Texto[];
+  vinculo: string;
+}
+export interface EstadoSessao {
+  concentracaoMagiaId: IdMagia | null;
+  condicoes: IdCondicao[];
+  espacosMagiaGastos: EspacoGasto[];
+  inspiracao: boolean;
+  inventario: ItemInventario[];
+  pecasDeOuro: NaoNegativo;
+  pvAtual: NaoNegativo;
+  pvTemporario: NaoNegativo;
+  testesContraMorte: TestesContraMorte;
+  usosGastos: {
+    [k: string]: NaoNegativo;
+  };
+}
+export interface EspacoGasto {
+  circulo: number;
+  gastos: NaoNegativo;
+}
+export interface ItemInventario {
+  equipado: boolean;
+  itemId: IdEquipamento | null;
+  nome: Texto;
+  quantidade: NaoNegativo;
+}
+export interface TestesContraMorte {
+  falhas: number;
+  sucessos: number;
+}
+export interface RegistroPublico {
+  criadoEm: string;
+  id: Id;
+  texto: Texto;
+}
+export interface RolagemPublica {
+  autorId: Id | null;
+  autorNome: Texto;
+  criadoEm: string;
+  dado: Dado;
+  fonte: FonteRolagem;
+  id: Id;
+  modificador: number;
+  modo: ModoRolagem;
+  motivo: string;
+  quantidade: Quantidade;
+  resultados: number[];
+  total: number;
+}
+export interface SalaAtualizadaPublica {
+  dados: DadosSalaPublica;
+  tipo: "sala.atualizada";
+}
+export interface DadosSalaPublica {
+  sala: SalaPublico | null;
+}
+export interface CombateAtualizadoPublico {
+  dados: CombatePublico;
+  tipo: "combate.atualizado";
+}
+export interface CombatePublico {
+  iniciativa: CombatentePublico[];
+  rodada: number;
+  turnoCombatenteId: Id | null;
+}
+export interface RolagemRegistradaPublica {
+  dados: RolagemPublica;
+  tipo: "rolagem.registrada";
+}
+export interface RegistroAdicionadoPublico {
+  dados: RegistroPublico;
+  tipo: "registro.adicionado";
+}
+export interface PersonagemAtualizado {
+  dados: Personagem;
+  tipo: "personagem.atualizado";
+}
+export interface PersonagemResumoAtualizado {
+  dados: PersonagemResumo;
+  tipo: "personagem.resumo";
+}
+export interface EstadoMestre {
+  dados: SessaoMestre;
+  tipo: "sessao.estado";
+}
+export interface SessaoMestre {
+  grupo: Personagem[];
+  id: Id;
+  imagemTelaoId: IdImagem | null;
+  imagensReveladas: IdImagem[];
+  iniciativa: CombatenteMestre[];
+  registro: RegistroEvento[];
+  rodada: number;
+  rolagens: Rolagem[];
+  salaAtual: Sala | null;
+  salaAtualId: IdSala | null;
+  turnoCombatenteId: Id | null;
+}
+export interface CombatenteMestre {
+  ca: number;
+  condicoes: IdCondicao[];
+  id: Id;
+  imagemId: IdImagem | null;
+  iniciativa: number;
+  nome: Texto;
+  oculto: boolean;
+  pvAtual: number;
+  pvMaximo: number;
+  referenciaId: Id;
+  tipo: TipoCombatente;
+}
+export interface RegistroEvento {
+  criadoEm: string;
+  id: Id;
+  texto: Texto;
+  visibilidade: Visibilidade;
+}
+export interface Rolagem {
+  autorId: Id | null;
+  autorNome: Texto;
+  criadoEm: string;
+  dado: Dado;
+  fonte: FonteRolagem;
+  id: Id;
+  modificador: number;
+  modo: ModoRolagem;
+  motivo: string;
+  quantidade: Quantidade;
+  resultados: number[];
+  secreta: boolean;
+  total: number;
+}
+export interface SalaAtualizadaMestre {
+  dados: DadosSala;
+  tipo: "sala.atualizada";
+}
+export interface DadosSala {
+  sala: Sala | null;
+}
+export interface CombateAtualizadoMestre {
+  dados: CombateMestre;
+  tipo: "combate.atualizado";
+}
+export interface CombateMestre {
+  iniciativa: CombatenteMestre[];
+  rodada: number;
+  turnoCombatenteId: Id | null;
+}
+export interface RolagemRegistradaMestre {
+  dados: Rolagem;
+  tipo: "rolagem.registrada";
+}
+export interface RegistroAdicionadoMestre {
+  dados: RegistroEvento;
+  tipo: "registro.adicionado";
+}
+export interface EstadoTelao {
+  dados: SessaoTelao;
+  tipo: "sessao.estado";
+}
+export interface SessaoTelao {
+  grupo: PersonagemResumo[];
+  id: Id;
+  imagemTelao: ImagemPublica | null;
+  iniciativa: CombatentePublico[];
+  registro: RegistroPublico[];
+  rodada: number;
+  rolagens: RolagemPublica[];
+  salaAtual: SalaPublico | null;
+  turnoCombatenteId: Id | null;
+}
+export interface Imagem {
+  arquivo: NomeArquivo;
+  id: Id;
+  tipo: TipoImagem;
+  titulo: Texto;
+}
+export interface Item {
+  categoria: CategoriaItem;
+  cura: Dados | null;
+  custoPo: number;
+  descricao: Texto;
+  id: Id;
+  nome: Texto;
+  nomeOriginal: Texto;
+  paginaSrd: PaginaSrd;
+  pesoKg: number;
+  resumo: Texto;
+}
+export interface Maestria {
+  descricao: Texto;
+  id: Id;
+  nome: Texto;
+  nomeOriginal: Texto;
+  paginaSrd: PaginaSrd;
+  resumo: Texto;
+}
+export interface Magia {
+  alcance: Texto;
+  circulo: Circulo;
+  classes: IdClasse[];
+  componentes: Componente[];
+  concentracao: boolean;
+  cura: Dados | null;
+  dano: Dados | null;
+  descricao: Texto;
+  duracao: Texto;
+  escola: Texto;
+  id: Id;
+  material: Texto | null;
+  nome: Texto;
+  nomeOriginal: Texto;
+  paginaSrd: PaginaSrd;
+  resumo: Texto;
+  ritual: boolean;
+  tempoConjuracao: Texto;
+  tipoDano: TipoDano | null;
+}
+export interface MetodosAtributos {
+  compraPontos: CompraPontos;
+  /**
+   * @minItems 6
+   * @maxItems 6
+   */
+  conjuntoPadrao: number[];
+  rolagem: RolagemAtributos;
+  sugestoes: SugestaoAtributos[];
+}
+export interface CompraPontos {
+  custos: {
+    [k: string]: number;
+  };
+  pontos: number;
+}
+export interface RolagemAtributos {
+  dado: Dado;
+  descartarMenores: number;
+  quantidade: number;
+}
+export interface SugestaoAtributos {
+  atributos: Atributos;
+  classeId: IdClasse;
+}
+export interface Monstro {
+  id: Id;
+  mestre: MonstroMestre;
+  nomeOriginal: Texto;
+  publico: CriaturaPublico;
+}
+export interface MonstroMestre {
+  adaptacao: Texto | null;
+  estatisticas: BlocoEstatisticas;
+  notas: string;
+  paginaSrd: PaginaSrd;
+  tatica: string;
+}
+export interface BlocoEstatisticas {
+  acoes: Acao[];
+  acoesBonus: Acao[];
+  alinhamento: Texto;
+  atributos: Atributos;
+  bonusProficiencia: number;
+  ca: number;
+  dadosDeVida: Dados;
+  deslocamentoMetros: number;
+  idiomas: Texto[];
+  imunidades: TipoDano[];
+  imunidadesCondicao: IdCondicao[];
+  nivelDesafio: NivelDesafio;
+  percepcaoPassiva: number;
+  pericias: {
+    [k: string]: number;
+  };
+  pv: number;
+  reacoes: Acao[];
+  resistencias: TipoDano[];
+  salvaguardas: ValoresPorAtributo;
+  sentidos: Texto[];
+  tamanho: Tamanho;
+  tipo: Texto;
+  tracos: Acao[];
+  vulnerabilidades: TipoDano[];
+  xp: number;
+}
+/**
+ * Traço, ação, ação bônus ou reação de um bloco de estatísticas.
+ */
+export interface Acao {
+  bonusAtaque: number | null;
+  cd: number | null;
+  dano: Dados | null;
+  descricao: Texto;
+  id: Id;
+  nome: Texto;
+  tipoDano: TipoDano | null;
+}
+export interface CriaturaPublico {
+  aparencia: Texto;
+  imagemId: IdImagem | null;
+  nome: Texto;
+}
+/**
+ * Enviada pelo cliente. Dado físico informa os resultados; no virtual o servidor sorteia.
+ */
+export interface NovaRolagem {
+  dado: Dado;
+  fonte: FonteRolagem;
+  modificador: number;
+  modo: ModoRolagem;
+  motivo: string;
+  quantidade: Quantidade;
+  resultados: number[] | null;
+  secreta: boolean;
+}
+export interface Npc {
+  id: Id;
+  mestre: NpcMestre;
+  nomeOriginal: Texto | null;
+  publico: CriaturaPublico;
+}
+export interface NpcMestre {
+  estatisticas: BlocoEstatisticas | null;
+  notas: string;
+  objetivo: Texto;
+  segredo: Texto;
+  voz: Texto;
+}
+export interface Pericia {
+  atributo: Atributo;
+  descricao: Texto;
+  id: Id;
+  nome: Texto;
+  nomeOriginal: Texto;
+  paginaSrd: PaginaSrd;
+  resumo: Texto;
+}
+export interface Saude {
+  banco: boolean;
+  status: "ok" | "erro";
+  versao: string;
+}
+export interface Talento {
+  categoria: CategoriaTalento;
+  descricao: Texto;
+  escolhas: GrupoEscolha[];
+  id: Id;
+  nome: Texto;
+  nomeOriginal: Texto;
+  paginaSrd: PaginaSrd;
+  preRequisito: Texto | null;
+  repetivel: boolean;
+  resumo: Texto;
+}
+/**
+ * `nome` é a tradução adotada e `nomeOriginal` o termo em inglês.
+ */
+export interface TermoGlossario {
+  id: Id;
+  nome: Texto;
+  nomeOriginal: Texto;
+}

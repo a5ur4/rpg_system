@@ -1,0 +1,20 @@
+[
+  {
+    "id": "atletismo",
+    "nome": "Atletismo",
+    "nomeOriginal": "Athletics",
+    "resumo": "Exemplo mínimo: não conferido com o SRD.",
+    "descricao": "Exemplo mínimo: não conferido com o SRD.",
+    "paginaSrd": 1,
+    "atributo": "forca"
+  },
+  {
+    "id": "intimidacao",
+    "nome": "Intimidação",
+    "nomeOriginal": "Intimidation",
+    "resumo": "Exemplo mínimo: não conferido com o SRD.",
+    "descricao": "Exemplo mínimo: não conferido com o SRD.",
+    "paginaSrd": 1,
+    "atributo": "carisma"
+  }
+]

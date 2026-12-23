@@ -1,0 +1,21 @@
+{
+  "conjuntoPadrao": [15, 14, 13, 12, 10, 8],
+  "compraPontos": {
+    "pontos": 27,
+    "custos": { "8": 0, "9": 1, "10": 2, "11": 3, "12": 4, "13": 5, "14": 7, "15": 9 }
+  },
+  "rolagem": { "quantidade": 4, "dado": "d6", "descartarMenores": 1 },
+  "sugestoes": [
+    {
+      "classeId": "guerreiro",
+      "atributos": {
+        "forca": 15,
+        "destreza": 13,
+        "constituicao": 14,
+        "inteligencia": 8,
+        "sabedoria": 12,
+        "carisma": 10
+      }
+    }
+  ]
+}

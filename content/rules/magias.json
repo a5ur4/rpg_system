@@ -1,0 +1,17 @@
+[
+  {
+    "id": "luz",
+    "nome": "Luz",
+    "nomeOriginal": "Light",
+    "resumo": "Exemplo mínimo: não conferido com o SRD.",
+    "descricao": "Exemplo mínimo: não conferido com o SRD.",
+    "paginaSrd": 1,
+    "circulo": 0,
+    "escola": "Evocação",
+    "tempoConjuracao": "Ação",
+    "alcance": "Toque",
+    "componentes": ["v", "m"],
+    "material": "um vaga-lume",
+    "duracao": "1 hora"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "pocao-de-cura",
+    "nome": "Poção de cura",
+    "nomeOriginal": "Potion of Healing",
+    "resumo": "Exemplo mínimo: não conferido com o SRD.",
+    "descricao": "Exemplo mínimo: não conferido com o SRD.",
+    "paginaSrd": 1,
+    "categoria": "pocao",
+    "cura": "2d4+2",
+    "custoPo": 50,
+    "pesoKg": 0.25
+  }
+]

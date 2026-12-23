@@ -1,0 +1,14 @@
+[
+  {
+    "id": "soldado",
+    "nome": "Soldado",
+    "nomeOriginal": "Soldier",
+    "resumo": "Exemplo mínimo: não conferido com o SRD.",
+    "descricao": "Exemplo mínimo: não conferido com o SRD.",
+    "paginaSrd": 1,
+    "atributos": ["forca", "destreza", "constituicao"],
+    "talentoId": "atacante-selvagem",
+    "pericias": ["atletismo", "intimidacao"],
+    "ferramenta": "Um tipo de jogo"
+  }
+]

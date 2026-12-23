@@ -1,0 +1,9 @@
+{
+  "id": "coveiro",
+  "publico": { "nome": "O coveiro", "aparencia": "Um homem curvado, de mãos sujas de terra." },
+  "mestre": {
+    "voz": "Fala baixo e devagar.",
+    "objetivo": "Que os mortos voltem a descansar.",
+    "segredo": "Exemplo mínimo: viu quem levou o medalhão."
+  }
+}

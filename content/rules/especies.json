@@ -1,0 +1,12 @@
+[
+  {
+    "id": "humano",
+    "nome": "Humano",
+    "nomeOriginal": "Human",
+    "resumo": "Exemplo mínimo: não conferido com o SRD.",
+    "descricao": "Exemplo mínimo: não conferido com o SRD.",
+    "paginaSrd": 1,
+    "tamanhos": ["medio", "pequeno"],
+    "deslocamentoMetros": 9
+  }
+]

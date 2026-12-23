@@ -1,0 +1,13 @@
+import type { NextConfig } from "next";
+
+// Faixas de IP privadas e nomes `.local`: os celulares abrem pelo IP do computador.
+const faixa172 = Array.from({ length: 16 }, (_, i) => `172.${16 + i}.*.*`);
+
+const config: NextConfig = {
+  allowedDevOrigins: ["*.local", "192.168.*.*", "10.*.*.*", ...faixa172],
+  // Sem isto o `next dev` cria um AGENTS.md no projeto.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+};
+
+export default config;

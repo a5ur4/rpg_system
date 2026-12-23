@@ -1,10 +1,122 @@
 [
   {
+    "id": "cego",
+    "nome": "Cego",
+    "nomeOriginal": "Blinded",
+    "resumo": "Você não enxerga: ataca pior e é atacado melhor.",
+    "descricao": "Você não enxerga e falha automaticamente em testes que dependam da visão. Ataques contra você têm vantagem e os seus têm desvantagem.",
+    "paginaSrd": 177
+  },
+  {
+    "id": "enfeiticado",
+    "nome": "Enfeitiçado",
+    "nomeOriginal": "Charmed",
+    "resumo": "Você não consegue atacar quem o enfeitiçou.",
+    "descricao": "Você não pode atacar quem o enfeitiçou nem escolhê-lo como alvo de habilidades ou efeitos mágicos que causem dano. Essa criatura tem vantagem em testes para interagir socialmente com você.",
+    "paginaSrd": 178
+  },
+  {
+    "id": "surdo",
+    "nome": "Surdo",
+    "nomeOriginal": "Deafened",
+    "resumo": "Você não ouve nada.",
+    "descricao": "Você não ouve e falha automaticamente em testes que dependam da audição.",
+    "paginaSrd": 181
+  },
+  {
+    "id": "exaustao",
+    "nome": "Exaustão",
+    "nomeOriginal": "Exhaustion",
+    "resumo": "Cansaço acumulado que piora suas rolagens e sua velocidade.",
+    "descricao": "Acumula em níveis; no nível 6 você morre. Cada teste de d20 sofre penalidade de 2 × o nível de exaustão e o deslocamento cai 1,5 m por nível. Um descanso longo remove 1 nível; no nível 0 a condição acaba.",
+    "paginaSrd": 181
+  },
+  {
+    "id": "amedrontado",
+    "nome": "Amedrontado",
+    "nomeOriginal": "Frightened",
+    "resumo": "Com o medo à vista você rola pior e não chega perto dele.",
+    "descricao": "Você tem desvantagem em testes de atributo e ataques enquanto a fonte do medo estiver à vista. Não pode se aproximar dela por vontade própria.",
+    "paginaSrd": 182
+  },
+  {
+    "id": "agarrado",
+    "nome": "Agarrado",
+    "nomeOriginal": "Grappled",
+    "resumo": "Alguém segura você: não dá para sair do lugar.",
+    "descricao": "Seu deslocamento é 0 e não pode aumentar. Você tem desvantagem em ataques contra qualquer alvo que não seja quem o agarra. Quem agarra pode arrastá-lo ou carregá-lo, gastando 1,5 m extra para cada 1,5 m, a não ser que você seja Miúdo ou duas categorias de tamanho menor. Você pode usar sua ação num teste de Força (Atletismo) ou Destreza (Acrobacia) contra a CD de fuga para se soltar.",
+    "paginaSrd": 182
+  },
+  {
+    "id": "incapacitado",
+    "nome": "Incapacitado",
+    "nomeOriginal": "Incapacitated",
+    "resumo": "Você não pode agir.",
+    "descricao": "Você não pode usar ação, ação bônus nem reação. Sua concentração é quebrada, você não pode falar e, se estiver assim ao rolar iniciativa, rola com desvantagem.",
+    "paginaSrd": 184
+  },
+  {
+    "id": "invisivel",
+    "nome": "Invisível",
+    "nomeOriginal": "Invisible",
+    "resumo": "Não podem vê-lo: você ataca melhor e é atacado pior.",
+    "descricao": "Efeitos que exigem ver o alvo não o afetam, a menos que o autor consiga vê-lo de algum modo; o que você carrega também fica oculto. Ataques contra você têm desvantagem e os seus têm vantagem (exceto contra quem consegue vê-lo). Se estiver invisível ao rolar iniciativa, rola com vantagem.",
+    "paginaSrd": 184
+  },
+  {
+    "id": "paralisado",
+    "nome": "Paralisado",
+    "nomeOriginal": "Paralyzed",
+    "resumo": "Você não se move nem age, e golpes de perto são críticos.",
+    "descricao": "Você está Incapacitado, com deslocamento 0, e falha automaticamente em salvaguardas de Força e Destreza. Ataques contra você têm vantagem, e todo acerto de um atacante a até 1,5 m é crítico.",
+    "paginaSrd": 186
+  },
+  {
+    "id": "petrificado",
+    "nome": "Petrificado",
+    "nomeOriginal": "Petrified",
+    "resumo": "Você virou pedra.",
+    "descricao": "Você e o que carrega viram uma substância sólida (em geral pedra): o peso fica 10 vezes maior e você para de envelhecer. Está Incapacitado, com deslocamento 0, falha automaticamente em salvaguardas de Força e Destreza, ataques contra você têm vantagem, você tem resistência a todo dano e é imune à condição Envenenado.",
+    "paginaSrd": 186
+  },
+  {
+    "id": "envenenado",
+    "nome": "Envenenado",
+    "nomeOriginal": "Poisoned",
+    "resumo": "Você ataca e testa com desvantagem.",
+    "descricao": "Você tem desvantagem em ataques e em testes de atributo.",
+    "paginaSrd": 186
+  },
+  {
     "id": "caido",
     "nome": "Caído",
     "nomeOriginal": "Prone",
-    "resumo": "Exemplo mínimo: não conferido com o SRD.",
-    "descricao": "Exemplo mínimo: não conferido com o SRD.",
-    "paginaSrd": 1
+    "resumo": "Você está no chão até gastar movimento para levantar.",
+    "descricao": "Você só pode rastejar ou gastar metade do seu deslocamento (arredondada para baixo) para levantar; com deslocamento 0 não dá para levantar. Seus ataques têm desvantagem. Ataques contra você têm vantagem se o atacante estiver a até 1,5 m; caso contrário, têm desvantagem.",
+    "paginaSrd": 186
+  },
+  {
+    "id": "contido",
+    "nome": "Contido",
+    "nomeOriginal": "Restrained",
+    "resumo": "Preso no lugar: ataca pior e é atacado melhor.",
+    "descricao": "Seu deslocamento é 0 e não pode aumentar. Ataques contra você têm vantagem e os seus têm desvantagem. Você tem desvantagem em salvaguardas de Destreza.",
+    "paginaSrd": 187
+  },
+  {
+    "id": "atordoado",
+    "nome": "Atordoado",
+    "nomeOriginal": "Stunned",
+    "resumo": "Zonzo: não age e é um alvo fácil.",
+    "descricao": "Você está Incapacitado, falha automaticamente em salvaguardas de Força e Destreza e ataques contra você têm vantagem.",
+    "paginaSrd": 189
+  },
+  {
+    "id": "inconsciente",
+    "nome": "Inconsciente",
+    "nomeOriginal": "Unconscious",
+    "resumo": "Desmaiado: não age, cai no chão e golpes de perto são críticos.",
+    "descricao": "Você está Incapacitado e Caído e larga o que segurava (continua caído quando a condição acaba). Seu deslocamento é 0, você não percebe o que acontece ao redor, falha automaticamente em salvaguardas de Força e Destreza e ataques contra você têm vantagem; todo acerto de um atacante a até 1,5 m é crítico.",
+    "paginaSrd": 191
   }
 ]

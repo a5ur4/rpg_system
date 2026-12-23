@@ -15,6 +15,7 @@ from app.schemas.base import (
     IdClasse,
     IdEquipamento,
     IdMaestria,
+    IdMagia,
     IdPericia,
     IdTalento,
     PaginaSrd,
@@ -43,7 +44,8 @@ class EntidadeRegra(Entidade):
 
 
 class Opcao(EntidadeRegra):
-    pass
+    magias: list[IdMagia] = []
+    """Truques e magias sempre preparadas que a opção concede até o nível 2."""
 
 
 class GrupoEscolha(Esquema):
@@ -63,6 +65,8 @@ class Usos(Esquema):
 class Caracteristica(EntidadeRegra):
     usos: Usos | None = None
     escolhas: list[GrupoEscolha] = []
+    magias: list[IdMagia] = []
+    """Truques e magias sempre preparadas que a característica concede."""
 
 
 class Especie(EntidadeRegra):
@@ -94,6 +98,10 @@ class NivelClasse(Esquema):
     truques: Annotated[int, Field(ge=0)] = 0
     magias_preparadas: Annotated[int, Field(ge=0)] = 0
     espacos_magia: list[EspacoMagia] = []
+    maestrias_arma: Annotated[int, Field(ge=0)] = 0
+    """Total de tipos de arma com maestria liberada neste nível."""
+    magias_grimorio: Annotated[int, Field(ge=0)] = 0
+    """Total de magias de 1º círculo ou mais no grimório neste nível (só o mago)."""
 
 
 class EscolhaPericias(Esquema):
@@ -146,6 +154,15 @@ class Componente(StrEnum):
     MATERIAL = "m"
 
 
+class ListaMagia(StrEnum):
+    """Listas de magia do SRD usadas aqui. A de druida não é uma classe jogável."""
+
+    CLERIGO = "clerigo"
+    DRUIDA = "druida"
+    MAGO = "mago"
+    PATRULHEIRO = "patrulheiro"
+
+
 class Magia(EntidadeRegra):
     circulo: Circulo
     """0 para truques."""
@@ -157,7 +174,8 @@ class Magia(EntidadeRegra):
     duracao: Texto
     concentracao: bool = False
     ritual: bool = False
-    classes: list[IdClasse] = []
+    classes: list[ListaMagia] = []
+    """Listas de magia em que aparece (só as usadas por este conteúdo)."""
     dano: Dados | None = None
     tipo_dano: TipoDano | None = None
     cura: Dados | None = None
@@ -244,6 +262,8 @@ class Condicao(EntidadeRegra):
 class TermoGlossario(Entidade):
     """`nome` é a tradução adotada e `nomeOriginal` o termo em inglês."""
 
+    pagina_srd: PaginaSrd | None = None
+
 
 class CompraPontos(Esquema):
     pontos: Annotated[int, Field(ge=1)]
@@ -267,3 +287,4 @@ class MetodosAtributos(Esquema):
     compra_pontos: CompraPontos
     rolagem: RolagemAtributos
     sugestoes: list[SugestaoAtributos] = []
+    pagina_srd: PaginaSrd | None = None

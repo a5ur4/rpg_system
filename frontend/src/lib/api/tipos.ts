@@ -33,6 +33,7 @@ export type IdNpc = string;
 export type IdSala = string;
 export type IdImagem = string;
 export type Dado = "d4" | "d6" | "d8" | "d10" | "d12" | "d20" | "d100";
+export type IdMagia = string;
 export type Recarga = "descanso-curto" | "descanso-longo";
 export type Nivel = number;
 export type Tamanho = "miudo" | "pequeno" | "medio" | "grande" | "enorme" | "imenso";
@@ -61,7 +62,6 @@ export type IdAntecedente = string;
 export type ValorBase = number;
 export type Dificuldade = "facil" | "media" | "dificil";
 export type IdArma = string;
-export type IdMagia = string;
 export type MetodoAtributos = "conjunto-padrao" | "compra-pontos" | "rolagem";
 export type FonteRolagem = "fisico" | "virtual";
 export type ModoRolagem = "normal" | "vantagem" | "desvantagem";
@@ -92,6 +92,10 @@ export type EventoTelao =
 export type NomeArquivo = string;
 export type CategoriaItem = "equipamento" | "ferramenta" | "pocao" | "municao" | "pacote" | "foco";
 export type Circulo = number;
+/**
+ * Listas de magia do SRD usadas aqui. A de druida não é uma classe jogável.
+ */
+export type ListaMagia = "clerigo" | "druida" | "mago" | "patrulheiro";
 export type Componente = "v" | "s" | "m";
 export type NivelDesafio = string;
 export type CategoriaTalento = "origem" | "geral" | "estilo-de-luta" | "dadiva-epica";
@@ -289,6 +293,8 @@ export interface Classe {
 export interface NivelClasse {
   caracteristicas: Caracteristica[];
   espacosMagia: EspacoMagia[];
+  maestriasArma: number;
+  magiasGrimorio: number;
   magiasPreparadas: number;
   nivel: Nivel;
   truques: number;
@@ -297,6 +303,7 @@ export interface Caracteristica {
   descricao: Texto;
   escolhas: GrupoEscolha[];
   id: Id;
+  magias: IdMagia[];
   nome: Texto;
   nomeOriginal: Texto;
   paginaSrd: PaginaSrd;
@@ -318,6 +325,7 @@ export interface GrupoEscolha {
 export interface Opcao {
   descricao: Texto;
   id: Id;
+  magias: IdMagia[];
   nome: Texto;
   nomeOriginal: Texto;
   paginaSrd: PaginaSrd;
@@ -757,7 +765,7 @@ export interface Maestria {
 export interface Magia {
   alcance: Texto;
   circulo: Circulo;
-  classes: IdClasse[];
+  classes: ListaMagia[];
   componentes: Componente[];
   concentracao: boolean;
   cura: Dados | null;
@@ -782,6 +790,7 @@ export interface MetodosAtributos {
    * @maxItems 6
    */
   conjuntoPadrao: number[];
+  paginaSrd: PaginaSrd | null;
   rolagem: RolagemAtributos;
   sugestoes: SugestaoAtributos[];
 }
@@ -919,4 +928,5 @@ export interface TermoGlossario {
   id: Id;
   nome: Texto;
   nomeOriginal: Texto;
+  paginaSrd: PaginaSrd | null;
 }

@@ -1,3 +1,1574 @@
 [
-  { "id": "armor-class", "nome": "Classe de Armadura", "nomeOriginal": "Armor Class" }
+  {
+    "id": "aberration",
+    "nome": "aberração",
+    "nomeOriginal": "Aberration",
+    "paginaSrd": 179
+  },
+  {
+    "id": "ability",
+    "nome": "atributo",
+    "nomeOriginal": "Ability",
+    "paginaSrd": 5
+  },
+  {
+    "id": "ability-check",
+    "nome": "teste de atributo",
+    "nomeOriginal": "Ability Check",
+    "paginaSrd": 6
+  },
+  {
+    "id": "ability-modifier",
+    "nome": "modificador de atributo",
+    "nomeOriginal": "Ability Modifier",
+    "paginaSrd": 5
+  },
+  {
+    "id": "ability-score",
+    "nome": "valor de atributo",
+    "nomeOriginal": "Ability Score",
+    "paginaSrd": 5
+  },
+  {
+    "id": "abjuration",
+    "nome": "Abjuração",
+    "nomeOriginal": "Abjuration",
+    "paginaSrd": 105
+  },
+  {
+    "id": "acid",
+    "nome": "ácido",
+    "nomeOriginal": "Acid",
+    "paginaSrd": 180
+  },
+  {
+    "id": "acolyte",
+    "nome": "Acólito",
+    "nomeOriginal": "Acolyte",
+    "paginaSrd": 83
+  },
+  {
+    "id": "acrobatics",
+    "nome": "Acrobacia",
+    "nomeOriginal": "Acrobatics",
+    "paginaSrd": 9
+  },
+  {
+    "id": "action",
+    "nome": "ação",
+    "nomeOriginal": "Action",
+    "paginaSrd": 9
+  },
+  {
+    "id": "advantage",
+    "nome": "vantagem",
+    "nomeOriginal": "Advantage",
+    "paginaSrd": 7
+  },
+  {
+    "id": "adventure",
+    "nome": "aventura",
+    "nomeOriginal": "Adventure",
+    "paginaSrd": 176
+  },
+  {
+    "id": "alert",
+    "nome": "Alerta",
+    "nomeOriginal": "Alert",
+    "paginaSrd": 87
+  },
+  {
+    "id": "alignment",
+    "nome": "alinhamento",
+    "nomeOriginal": "Alignment",
+    "paginaSrd": 21
+  },
+  {
+    "id": "ally",
+    "nome": "aliado",
+    "nomeOriginal": "Ally",
+    "paginaSrd": 176
+  },
+  {
+    "id": "ammunition",
+    "nome": "Munição",
+    "nomeOriginal": "Ammunition",
+    "paginaSrd": 89
+  },
+  {
+    "id": "animal-handling",
+    "nome": "Lidar com Animais",
+    "nomeOriginal": "Animal Handling",
+    "paginaSrd": 9
+  },
+  {
+    "id": "arcana",
+    "nome": "Arcanismo",
+    "nomeOriginal": "Arcana",
+    "paginaSrd": 9
+  },
+  {
+    "id": "archery",
+    "nome": "Arqueria",
+    "nomeOriginal": "Archery",
+    "paginaSrd": 87
+  },
+  {
+    "id": "area-of-effect",
+    "nome": "área de efeito",
+    "nomeOriginal": "Area of Effect",
+    "paginaSrd": 177
+  },
+  {
+    "id": "armor-class",
+    "nome": "Classe de Armadura (CA)",
+    "nomeOriginal": "Armor Class",
+    "paginaSrd": 7
+  },
+  {
+    "id": "armor-training",
+    "nome": "treinamento em armadura",
+    "nomeOriginal": "Armor Training",
+    "paginaSrd": 92
+  },
+  {
+    "id": "athletics",
+    "nome": "Atletismo",
+    "nomeOriginal": "Athletics",
+    "paginaSrd": 9
+  },
+  {
+    "id": "attack",
+    "nome": "Atacar",
+    "nomeOriginal": "Attack",
+    "paginaSrd": 177
+  },
+  {
+    "id": "attack-roll",
+    "nome": "jogada de ataque",
+    "nomeOriginal": "Attack Roll",
+    "paginaSrd": 7
+  },
+  {
+    "id": "background",
+    "nome": "antecedente",
+    "nomeOriginal": "Background",
+    "paginaSrd": 83
+  },
+  {
+    "id": "barbarian",
+    "nome": "Bárbaro",
+    "nomeOriginal": "Barbarian",
+    "paginaSrd": 28
+  },
+  {
+    "id": "beast",
+    "nome": "fera",
+    "nomeOriginal": "Beast",
+    "paginaSrd": 179
+  },
+  {
+    "id": "blinded",
+    "nome": "Cego",
+    "nomeOriginal": "Blinded",
+    "paginaSrd": 177
+  },
+  {
+    "id": "blindsight",
+    "nome": "Percepção às Cegas",
+    "nomeOriginal": "Blindsight",
+    "paginaSrd": 177
+  },
+  {
+    "id": "bloodied",
+    "nome": "Ferido (metade dos PV ou menos)",
+    "nomeOriginal": "Bloodied",
+    "paginaSrd": 177
+  },
+  {
+    "id": "bludgeoning",
+    "nome": "contundente",
+    "nomeOriginal": "Bludgeoning",
+    "paginaSrd": 180
+  },
+  {
+    "id": "bonus-action",
+    "nome": "ação bônus",
+    "nomeOriginal": "Bonus Action",
+    "paginaSrd": 10
+  },
+  {
+    "id": "bright-light",
+    "nome": "luz plena",
+    "nomeOriginal": "Bright Light",
+    "paginaSrd": 11
+  },
+  {
+    "id": "cantrip",
+    "nome": "truque",
+    "nomeOriginal": "Cantrip",
+    "paginaSrd": 104
+  },
+  {
+    "id": "casting-time",
+    "nome": "tempo de conjuração",
+    "nomeOriginal": "Casting Time",
+    "paginaSrd": 105
+  },
+  {
+    "id": "celestial",
+    "nome": "celestial",
+    "nomeOriginal": "Celestial",
+    "paginaSrd": 179
+  },
+  {
+    "id": "challenge-rating",
+    "nome": "Nível de Desafio (ND)",
+    "nomeOriginal": "Challenge Rating",
+    "paginaSrd": 178
+  },
+  {
+    "id": "character-sheet",
+    "nome": "ficha",
+    "nomeOriginal": "Character Sheet",
+    "paginaSrd": 19
+  },
+  {
+    "id": "charisma",
+    "nome": "Carisma",
+    "nomeOriginal": "Charisma",
+    "paginaSrd": 5
+  },
+  {
+    "id": "charmed",
+    "nome": "Enfeitiçado",
+    "nomeOriginal": "Charmed",
+    "paginaSrd": 178
+  },
+  {
+    "id": "class",
+    "nome": "classe",
+    "nomeOriginal": "Class",
+    "paginaSrd": 19
+  },
+  {
+    "id": "cleave",
+    "nome": "Trespassar",
+    "nomeOriginal": "Cleave",
+    "paginaSrd": 90
+  },
+  {
+    "id": "cleric",
+    "nome": "Clérigo",
+    "nomeOriginal": "Cleric",
+    "paginaSrd": 36
+  },
+  {
+    "id": "cold",
+    "nome": "frio",
+    "nomeOriginal": "Cold",
+    "paginaSrd": 180
+  },
+  {
+    "id": "combat",
+    "nome": "combate",
+    "nomeOriginal": "Combat",
+    "paginaSrd": 13
+  },
+  {
+    "id": "concentration",
+    "nome": "concentração",
+    "nomeOriginal": "Concentration",
+    "paginaSrd": 179
+  },
+  {
+    "id": "cone",
+    "nome": "cone",
+    "nomeOriginal": "Cone",
+    "paginaSrd": 179
+  },
+  {
+    "id": "conjuration",
+    "nome": "Conjuração (escola)",
+    "nomeOriginal": "Conjuration",
+    "paginaSrd": 105
+  },
+  {
+    "id": "constitution",
+    "nome": "Constituição",
+    "nomeOriginal": "Constitution",
+    "paginaSrd": 5
+  },
+  {
+    "id": "construct",
+    "nome": "constructo",
+    "nomeOriginal": "Construct",
+    "paginaSrd": 179
+  },
+  {
+    "id": "copper-piece",
+    "nome": "peça de cobre (PC)",
+    "nomeOriginal": "Copper Piece",
+    "paginaSrd": 89
+  },
+  {
+    "id": "cover",
+    "nome": "cobertura",
+    "nomeOriginal": "Cover",
+    "paginaSrd": 15
+  },
+  {
+    "id": "creature",
+    "nome": "criatura",
+    "nomeOriginal": "Creature",
+    "paginaSrd": 179
+  },
+  {
+    "id": "criminal",
+    "nome": "Criminoso",
+    "nomeOriginal": "Criminal",
+    "paginaSrd": 83
+  },
+  {
+    "id": "critical-hit",
+    "nome": "acerto crítico",
+    "nomeOriginal": "Critical Hit",
+    "paginaSrd": 179
+  },
+  {
+    "id": "cube",
+    "nome": "cubo",
+    "nomeOriginal": "Cube",
+    "paginaSrd": 179
+  },
+  {
+    "id": "cylinder",
+    "nome": "cilindro",
+    "nomeOriginal": "Cylinder",
+    "paginaSrd": 180
+  },
+  {
+    "id": "d20-test",
+    "nome": "teste de d20",
+    "nomeOriginal": "D20 Test",
+    "paginaSrd": 6
+  },
+  {
+    "id": "damage-roll",
+    "nome": "jogada de dano",
+    "nomeOriginal": "Damage Roll",
+    "paginaSrd": 16
+  },
+  {
+    "id": "darkness",
+    "nome": "escuridão",
+    "nomeOriginal": "Darkness",
+    "paginaSrd": 11
+  },
+  {
+    "id": "darkvision",
+    "nome": "Visão no Escuro",
+    "nomeOriginal": "Darkvision",
+    "paginaSrd": 180
+  },
+  {
+    "id": "dash",
+    "nome": "Disparada",
+    "nomeOriginal": "Dash",
+    "paginaSrd": 180
+  },
+  {
+    "id": "deafened",
+    "nome": "Surdo",
+    "nomeOriginal": "Deafened",
+    "paginaSrd": 181
+  },
+  {
+    "id": "death-saving-throw",
+    "nome": "salvaguarda contra a morte",
+    "nomeOriginal": "Death Saving Throw",
+    "paginaSrd": 17
+  },
+  {
+    "id": "deception",
+    "nome": "Enganação",
+    "nomeOriginal": "Deception",
+    "paginaSrd": 9
+  },
+  {
+    "id": "defense",
+    "nome": "Defesa",
+    "nomeOriginal": "Defense",
+    "paginaSrd": 88
+  },
+  {
+    "id": "dexterity",
+    "nome": "Destreza",
+    "nomeOriginal": "Dexterity",
+    "paginaSrd": 5
+  },
+  {
+    "id": "difficult-terrain",
+    "nome": "terreno difícil",
+    "nomeOriginal": "Difficult Terrain",
+    "paginaSrd": 14
+  },
+  {
+    "id": "difficulty-class",
+    "nome": "Classe de Dificuldade (CD)",
+    "nomeOriginal": "Difficulty Class",
+    "paginaSrd": 6
+  },
+  {
+    "id": "dim-light",
+    "nome": "penumbra",
+    "nomeOriginal": "Dim Light",
+    "paginaSrd": 11
+  },
+  {
+    "id": "disadvantage",
+    "nome": "desvantagem",
+    "nomeOriginal": "Disadvantage",
+    "paginaSrd": 7
+  },
+  {
+    "id": "disengage",
+    "nome": "Desengajar",
+    "nomeOriginal": "Disengage",
+    "paginaSrd": 181
+  },
+  {
+    "id": "divination",
+    "nome": "Adivinhação",
+    "nomeOriginal": "Divination",
+    "paginaSrd": 105
+  },
+  {
+    "id": "dodge",
+    "nome": "Esquivar",
+    "nomeOriginal": "Dodge",
+    "paginaSrd": 181
+  },
+  {
+    "id": "dragon",
+    "nome": "dragão",
+    "nomeOriginal": "Dragon",
+    "paginaSrd": 179
+  },
+  {
+    "id": "dragonborn",
+    "nome": "Draconato",
+    "nomeOriginal": "Dragonborn",
+    "paginaSrd": 84
+  },
+  {
+    "id": "dwarf",
+    "nome": "Anão",
+    "nomeOriginal": "Dwarf",
+    "paginaSrd": 84
+  },
+  {
+    "id": "elemental",
+    "nome": "elemental",
+    "nomeOriginal": "Elemental",
+    "paginaSrd": 179
+  },
+  {
+    "id": "elf",
+    "nome": "Elfo",
+    "nomeOriginal": "Elf",
+    "paginaSrd": 84
+  },
+  {
+    "id": "emanation",
+    "nome": "emanação",
+    "nomeOriginal": "Emanation",
+    "paginaSrd": 181
+  },
+  {
+    "id": "enchantment",
+    "nome": "Encantamento",
+    "nomeOriginal": "Enchantment",
+    "paginaSrd": 105
+  },
+  {
+    "id": "encounter",
+    "nome": "encontro",
+    "nomeOriginal": "Encounter",
+    "paginaSrd": 181
+  },
+  {
+    "id": "enemy",
+    "nome": "inimigo",
+    "nomeOriginal": "Enemy",
+    "paginaSrd": 181
+  },
+  {
+    "id": "evocation",
+    "nome": "Evocação",
+    "nomeOriginal": "Evocation",
+    "paginaSrd": 105
+  },
+  {
+    "id": "exhaustion",
+    "nome": "Exaustão",
+    "nomeOriginal": "Exhaustion",
+    "paginaSrd": 181
+  },
+  {
+    "id": "experience-points",
+    "nome": "Pontos de Experiência (XP)",
+    "nomeOriginal": "Experience Points",
+    "paginaSrd": 182
+  },
+  {
+    "id": "expertise",
+    "nome": "Especialização",
+    "nomeOriginal": "Expertise",
+    "paginaSrd": 182
+  },
+  {
+    "id": "faerie-fire",
+    "nome": "Fogo das Fadas",
+    "nomeOriginal": "Faerie Fire",
+    "paginaSrd": 129
+  },
+  {
+    "id": "feat",
+    "nome": "talento",
+    "nomeOriginal": "Feat",
+    "paginaSrd": 87
+  },
+  {
+    "id": "feature",
+    "nome": "característica",
+    "nomeOriginal": "Feature",
+    "paginaSrd": 22
+  },
+  {
+    "id": "fey",
+    "nome": "fada",
+    "nomeOriginal": "Fey",
+    "paginaSrd": 179
+  },
+  {
+    "id": "fiend",
+    "nome": "ínfero",
+    "nomeOriginal": "Fiend",
+    "paginaSrd": 179
+  },
+  {
+    "id": "fighter",
+    "nome": "Guerreiro",
+    "nomeOriginal": "Fighter",
+    "paginaSrd": 47
+  },
+  {
+    "id": "fighting-style",
+    "nome": "Estilo de Luta",
+    "nomeOriginal": "Fighting Style",
+    "paginaSrd": 87
+  },
+  {
+    "id": "finesse",
+    "nome": "Acuidade",
+    "nomeOriginal": "Finesse",
+    "paginaSrd": 89
+  },
+  {
+    "id": "fire",
+    "nome": "fogo",
+    "nomeOriginal": "Fire",
+    "paginaSrd": 180
+  },
+  {
+    "id": "force",
+    "nome": "energia",
+    "nomeOriginal": "Force",
+    "paginaSrd": 180
+  },
+  {
+    "id": "frightened",
+    "nome": "Amedrontado",
+    "nomeOriginal": "Frightened",
+    "paginaSrd": 182
+  },
+  {
+    "id": "game-master",
+    "nome": "Mestre",
+    "nomeOriginal": "Game Master",
+    "paginaSrd": 5
+  },
+  {
+    "id": "gargantuan",
+    "nome": "Imenso",
+    "nomeOriginal": "Gargantuan",
+    "paginaSrd": 14
+  },
+  {
+    "id": "giant",
+    "nome": "gigante",
+    "nomeOriginal": "Giant",
+    "paginaSrd": 179
+  },
+  {
+    "id": "gnome",
+    "nome": "Gnomo",
+    "nomeOriginal": "Gnome",
+    "paginaSrd": 85
+  },
+  {
+    "id": "gold-piece",
+    "nome": "peça de ouro (PO)",
+    "nomeOriginal": "Gold Piece",
+    "paginaSrd": 89
+  },
+  {
+    "id": "goliath",
+    "nome": "Golias",
+    "nomeOriginal": "Goliath",
+    "paginaSrd": 85
+  },
+  {
+    "id": "grappled",
+    "nome": "Agarrado",
+    "nomeOriginal": "Grappled",
+    "paginaSrd": 182
+  },
+  {
+    "id": "grappling",
+    "nome": "agarrar",
+    "nomeOriginal": "Grappling",
+    "paginaSrd": 182
+  },
+  {
+    "id": "graze",
+    "nome": "De Raspão",
+    "nomeOriginal": "Graze",
+    "paginaSrd": 90
+  },
+  {
+    "id": "great-weapon-fighting",
+    "nome": "Luta com Armas Grandes",
+    "nomeOriginal": "Great Weapon Fighting",
+    "paginaSrd": 88
+  },
+  {
+    "id": "halfling",
+    "nome": "Halfling",
+    "nomeOriginal": "Halfling",
+    "paginaSrd": 86
+  },
+  {
+    "id": "healing",
+    "nome": "cura",
+    "nomeOriginal": "Healing",
+    "paginaSrd": 17
+  },
+  {
+    "id": "heavily-obscured",
+    "nome": "totalmente obscurecido",
+    "nomeOriginal": "Heavily Obscured",
+    "paginaSrd": 11
+  },
+  {
+    "id": "heavy",
+    "nome": "Pesada",
+    "nomeOriginal": "Heavy",
+    "paginaSrd": 89
+  },
+  {
+    "id": "hellish-rebuke",
+    "nome": "Repreensão Infernal",
+    "nomeOriginal": "Hellish Rebuke",
+    "paginaSrd": 86
+  },
+  {
+    "id": "help",
+    "nome": "Ajudar",
+    "nomeOriginal": "Help",
+    "paginaSrd": 182
+  },
+  {
+    "id": "heroic-inspiration",
+    "nome": "Inspiração Heroica",
+    "nomeOriginal": "Heroic Inspiration",
+    "paginaSrd": 183
+  },
+  {
+    "id": "hide",
+    "nome": "Esconder-se",
+    "nomeOriginal": "Hide",
+    "paginaSrd": 183
+  },
+  {
+    "id": "history",
+    "nome": "História",
+    "nomeOriginal": "History",
+    "paginaSrd": 9
+  },
+  {
+    "id": "hit-point-dice",
+    "nome": "Dados de Vida",
+    "nomeOriginal": "Hit Point Dice",
+    "paginaSrd": 183
+  },
+  {
+    "id": "hit-points",
+    "nome": "Pontos de Vida (PV)",
+    "nomeOriginal": "Hit Points",
+    "paginaSrd": 16
+  },
+  {
+    "id": "hold-person",
+    "nome": "Imobilizar Pessoa",
+    "nomeOriginal": "Hold Person",
+    "paginaSrd": 86
+  },
+  {
+    "id": "huge",
+    "nome": "Enorme",
+    "nomeOriginal": "Huge",
+    "paginaSrd": 14
+  },
+  {
+    "id": "human",
+    "nome": "Humano",
+    "nomeOriginal": "Human",
+    "paginaSrd": 86
+  },
+  {
+    "id": "humanoid",
+    "nome": "humanoide",
+    "nomeOriginal": "Humanoid",
+    "paginaSrd": 179
+  },
+  {
+    "id": "illusion",
+    "nome": "Ilusão",
+    "nomeOriginal": "Illusion",
+    "paginaSrd": 105
+  },
+  {
+    "id": "immunity",
+    "nome": "imunidade",
+    "nomeOriginal": "Immunity",
+    "paginaSrd": 17
+  },
+  {
+    "id": "incapacitated",
+    "nome": "Incapacitado",
+    "nomeOriginal": "Incapacitated",
+    "paginaSrd": 184
+  },
+  {
+    "id": "influence",
+    "nome": "Influenciar",
+    "nomeOriginal": "Influence",
+    "paginaSrd": 184
+  },
+  {
+    "id": "initiative",
+    "nome": "iniciativa",
+    "nomeOriginal": "Initiative",
+    "paginaSrd": 13
+  },
+  {
+    "id": "insight",
+    "nome": "Intuição",
+    "nomeOriginal": "Insight",
+    "paginaSrd": 9
+  },
+  {
+    "id": "intelligence",
+    "nome": "Inteligência",
+    "nomeOriginal": "Intelligence",
+    "paginaSrd": 5
+  },
+  {
+    "id": "intimidation",
+    "nome": "Intimidação",
+    "nomeOriginal": "Intimidation",
+    "paginaSrd": 9
+  },
+  {
+    "id": "investigation",
+    "nome": "Investigação",
+    "nomeOriginal": "Investigation",
+    "paginaSrd": 9
+  },
+  {
+    "id": "invisible",
+    "nome": "Invisível",
+    "nomeOriginal": "Invisible",
+    "paginaSrd": 184
+  },
+  {
+    "id": "large",
+    "nome": "Grande",
+    "nomeOriginal": "Large",
+    "paginaSrd": 14
+  },
+  {
+    "id": "level",
+    "nome": "nível",
+    "nomeOriginal": "Level",
+    "paginaSrd": 23
+  },
+  {
+    "id": "light",
+    "nome": "Leve",
+    "nomeOriginal": "Light",
+    "paginaSrd": 89
+  },
+  {
+    "id": "lightly-obscured",
+    "nome": "levemente obscurecido",
+    "nomeOriginal": "Lightly Obscured",
+    "paginaSrd": 11
+  },
+  {
+    "id": "lightning",
+    "nome": "elétrico",
+    "nomeOriginal": "Lightning",
+    "paginaSrd": 180
+  },
+  {
+    "id": "line",
+    "nome": "linha",
+    "nomeOriginal": "Line",
+    "paginaSrd": 184
+  },
+  {
+    "id": "loading",
+    "nome": "Recarga",
+    "nomeOriginal": "Loading",
+    "paginaSrd": 90
+  },
+  {
+    "id": "long-rest",
+    "nome": "descanso longo",
+    "nomeOriginal": "Long Rest",
+    "paginaSrd": 185
+  },
+  {
+    "id": "magic",
+    "nome": "Magia",
+    "nomeOriginal": "Magic",
+    "paginaSrd": 185
+  },
+  {
+    "id": "magic-initiate-cleric",
+    "nome": "Iniciado em Magia (Clérigo)",
+    "nomeOriginal": "Magic Initiate (Cleric)",
+    "paginaSrd": 87
+  },
+  {
+    "id": "magic-initiate-druid",
+    "nome": "Iniciado em Magia (Druida)",
+    "nomeOriginal": "Magic Initiate (Druid)",
+    "paginaSrd": 87
+  },
+  {
+    "id": "magic-initiate-wizard",
+    "nome": "Iniciado em Magia (Mago)",
+    "nomeOriginal": "Magic Initiate (Wizard)",
+    "paginaSrd": 87
+  },
+  {
+    "id": "martial",
+    "nome": "marcial (arma)",
+    "nomeOriginal": "Martial",
+    "paginaSrd": 89
+  },
+  {
+    "id": "material",
+    "nome": "material (M)",
+    "nomeOriginal": "Material",
+    "paginaSrd": 105
+  },
+  {
+    "id": "medicine",
+    "nome": "Medicina",
+    "nomeOriginal": "Medicine",
+    "paginaSrd": 9
+  },
+  {
+    "id": "medium",
+    "nome": "Médio",
+    "nomeOriginal": "Medium",
+    "paginaSrd": 14
+  },
+  {
+    "id": "melee",
+    "nome": "corpo a corpo",
+    "nomeOriginal": "Melee",
+    "paginaSrd": 89
+  },
+  {
+    "id": "misty-step",
+    "nome": "Passo Nebuloso",
+    "nomeOriginal": "Misty Step",
+    "paginaSrd": 85
+  },
+  {
+    "id": "monster",
+    "nome": "monstro",
+    "nomeOriginal": "Monster",
+    "paginaSrd": 185
+  },
+  {
+    "id": "monstrosity",
+    "nome": "monstruosidade",
+    "nomeOriginal": "Monstrosity",
+    "paginaSrd": 179
+  },
+  {
+    "id": "natural-20",
+    "nome": "20 natural",
+    "nomeOriginal": "Natural 20",
+    "paginaSrd": 7
+  },
+  {
+    "id": "nature",
+    "nome": "Natureza",
+    "nomeOriginal": "Nature",
+    "paginaSrd": 9
+  },
+  {
+    "id": "necromancy",
+    "nome": "Necromancia",
+    "nomeOriginal": "Necromancy",
+    "paginaSrd": 105
+  },
+  {
+    "id": "necrotic",
+    "nome": "necrótico",
+    "nomeOriginal": "Necrotic",
+    "paginaSrd": 180
+  },
+  {
+    "id": "nick",
+    "nome": "Talho Rápido",
+    "nomeOriginal": "Nick",
+    "paginaSrd": 90
+  },
+  {
+    "id": "nonplayer-character",
+    "nome": "personagem do mestre (PNJ)",
+    "nomeOriginal": "Nonplayer Character",
+    "paginaSrd": 185
+  },
+  {
+    "id": "object",
+    "nome": "objeto",
+    "nomeOriginal": "Object",
+    "paginaSrd": 185
+  },
+  {
+    "id": "ooze",
+    "nome": "limo",
+    "nomeOriginal": "Ooze",
+    "paginaSrd": 179
+  },
+  {
+    "id": "opportunity-attack",
+    "nome": "ataque de oportunidade",
+    "nomeOriginal": "Opportunity Attack",
+    "paginaSrd": 15
+  },
+  {
+    "id": "orc",
+    "nome": "Orc",
+    "nomeOriginal": "Orc",
+    "paginaSrd": 86
+  },
+  {
+    "id": "origin-feat",
+    "nome": "talento de origem",
+    "nomeOriginal": "Origin Feat",
+    "paginaSrd": 87
+  },
+  {
+    "id": "paralyzed",
+    "nome": "Paralisado",
+    "nomeOriginal": "Paralyzed",
+    "paginaSrd": 186
+  },
+  {
+    "id": "pass-without-trace",
+    "nome": "Passos sem Rastro",
+    "nomeOriginal": "Pass without Trace",
+    "paginaSrd": 85
+  },
+  {
+    "id": "passive-perception",
+    "nome": "Percepção Passiva",
+    "nomeOriginal": "Passive Perception",
+    "paginaSrd": 186
+  },
+  {
+    "id": "perception",
+    "nome": "Percepção",
+    "nomeOriginal": "Perception",
+    "paginaSrd": 9
+  },
+  {
+    "id": "performance",
+    "nome": "Atuação",
+    "nomeOriginal": "Performance",
+    "paginaSrd": 9
+  },
+  {
+    "id": "persuasion",
+    "nome": "Persuasão",
+    "nomeOriginal": "Persuasion",
+    "paginaSrd": 9
+  },
+  {
+    "id": "petrified",
+    "nome": "Petrificado",
+    "nomeOriginal": "Petrified",
+    "paginaSrd": 186
+  },
+  {
+    "id": "piercing",
+    "nome": "perfurante",
+    "nomeOriginal": "Piercing",
+    "paginaSrd": 180
+  },
+  {
+    "id": "plant",
+    "nome": "planta",
+    "nomeOriginal": "Plant",
+    "paginaSrd": 179
+  },
+  {
+    "id": "player-character",
+    "nome": "personagem do jogador",
+    "nomeOriginal": "Player Character",
+    "paginaSrd": 186
+  },
+  {
+    "id": "point-cost",
+    "nome": "compra de pontos",
+    "nomeOriginal": "Point Cost",
+    "paginaSrd": 21
+  },
+  {
+    "id": "poison",
+    "nome": "veneno",
+    "nomeOriginal": "Poison",
+    "paginaSrd": 180
+  },
+  {
+    "id": "poisoned",
+    "nome": "Envenenado",
+    "nomeOriginal": "Poisoned",
+    "paginaSrd": 186
+  },
+  {
+    "id": "prepared-spell",
+    "nome": "magia preparada",
+    "nomeOriginal": "Prepared Spell",
+    "paginaSrd": 104
+  },
+  {
+    "id": "proficiency",
+    "nome": "proficiência",
+    "nomeOriginal": "Proficiency",
+    "paginaSrd": 8
+  },
+  {
+    "id": "proficiency-bonus",
+    "nome": "bônus de proficiência",
+    "nomeOriginal": "Proficiency Bonus",
+    "paginaSrd": 8
+  },
+  {
+    "id": "prone",
+    "nome": "Caído",
+    "nomeOriginal": "Prone",
+    "paginaSrd": 186
+  },
+  {
+    "id": "psychic",
+    "nome": "psíquico",
+    "nomeOriginal": "Psychic",
+    "paginaSrd": 180
+  },
+  {
+    "id": "push",
+    "nome": "Empurrar",
+    "nomeOriginal": "Push",
+    "paginaSrd": 90
+  },
+  {
+    "id": "radiant",
+    "nome": "radiante",
+    "nomeOriginal": "Radiant",
+    "paginaSrd": 180
+  },
+  {
+    "id": "range",
+    "nome": "alcance",
+    "nomeOriginal": "Range",
+    "paginaSrd": 15
+  },
+  {
+    "id": "ranged",
+    "nome": "à distância",
+    "nomeOriginal": "Ranged",
+    "paginaSrd": 89
+  },
+  {
+    "id": "ranger",
+    "nome": "Patrulheiro",
+    "nomeOriginal": "Ranger",
+    "paginaSrd": 57
+  },
+  {
+    "id": "ray-of-enfeeblement",
+    "nome": "Raio do Enfraquecimento",
+    "nomeOriginal": "Ray of Enfeeblement",
+    "paginaSrd": 86
+  },
+  {
+    "id": "reach",
+    "nome": "alcance corpo a corpo",
+    "nomeOriginal": "Reach",
+    "paginaSrd": 15
+  },
+  {
+    "id": "reaction",
+    "nome": "reação",
+    "nomeOriginal": "Reaction",
+    "paginaSrd": 10
+  },
+  {
+    "id": "ready",
+    "nome": "Preparar",
+    "nomeOriginal": "Ready",
+    "paginaSrd": 186
+  },
+  {
+    "id": "religion",
+    "nome": "Religião",
+    "nomeOriginal": "Religion",
+    "paginaSrd": 9
+  },
+  {
+    "id": "resistance",
+    "nome": "resistência",
+    "nomeOriginal": "Resistance",
+    "paginaSrd": 17
+  },
+  {
+    "id": "restrained",
+    "nome": "Contido",
+    "nomeOriginal": "Restrained",
+    "paginaSrd": 187
+  },
+  {
+    "id": "ritual",
+    "nome": "ritual",
+    "nomeOriginal": "Ritual",
+    "paginaSrd": 187
+  },
+  {
+    "id": "rogue",
+    "nome": "Ladino",
+    "nomeOriginal": "Rogue",
+    "paginaSrd": 61
+  },
+  {
+    "id": "round",
+    "nome": "rodada",
+    "nomeOriginal": "Round",
+    "paginaSrd": 13
+  },
+  {
+    "id": "sage",
+    "nome": "Sábio",
+    "nomeOriginal": "Sage",
+    "paginaSrd": 83
+  },
+  {
+    "id": "sap",
+    "nome": "Drenar",
+    "nomeOriginal": "Sap",
+    "paginaSrd": 90
+  },
+  {
+    "id": "savage-attacker",
+    "nome": "Atacante Selvagem",
+    "nomeOriginal": "Savage Attacker",
+    "paginaSrd": 87
+  },
+  {
+    "id": "saving-throw",
+    "nome": "salvaguarda",
+    "nomeOriginal": "Saving Throw",
+    "paginaSrd": 7
+  },
+  {
+    "id": "search",
+    "nome": "Procurar",
+    "nomeOriginal": "Search",
+    "paginaSrd": 187
+  },
+  {
+    "id": "shield",
+    "nome": "escudo",
+    "nomeOriginal": "Shield",
+    "paginaSrd": 92
+  },
+  {
+    "id": "short-rest",
+    "nome": "descanso curto",
+    "nomeOriginal": "Short Rest",
+    "paginaSrd": 187
+  },
+  {
+    "id": "shove",
+    "nome": "empurrão",
+    "nomeOriginal": "Shove",
+    "paginaSrd": 190
+  },
+  {
+    "id": "silver-piece",
+    "nome": "peça de prata (PP)",
+    "nomeOriginal": "Silver Piece",
+    "paginaSrd": 89
+  },
+  {
+    "id": "simple",
+    "nome": "simples (arma)",
+    "nomeOriginal": "Simple",
+    "paginaSrd": 89
+  },
+  {
+    "id": "size",
+    "nome": "tamanho",
+    "nomeOriginal": "Size",
+    "paginaSrd": 188
+  },
+  {
+    "id": "skill",
+    "nome": "perícia",
+    "nomeOriginal": "Skill",
+    "paginaSrd": 188
+  },
+  {
+    "id": "skilled",
+    "nome": "Habilidoso",
+    "nomeOriginal": "Skilled",
+    "paginaSrd": 87
+  },
+  {
+    "id": "slashing",
+    "nome": "cortante",
+    "nomeOriginal": "Slashing",
+    "paginaSrd": 180
+  },
+  {
+    "id": "sleight-of-hand",
+    "nome": "Prestidigitação",
+    "nomeOriginal": "Sleight of Hand",
+    "paginaSrd": 9
+  },
+  {
+    "id": "slow",
+    "nome": "Retardar",
+    "nomeOriginal": "Slow",
+    "paginaSrd": 90
+  },
+  {
+    "id": "small",
+    "nome": "Pequeno",
+    "nomeOriginal": "Small",
+    "paginaSrd": 14
+  },
+  {
+    "id": "soldier",
+    "nome": "Soldado",
+    "nomeOriginal": "Soldier",
+    "paginaSrd": 83
+  },
+  {
+    "id": "somatic",
+    "nome": "somático (S)",
+    "nomeOriginal": "Somatic",
+    "paginaSrd": 105
+  },
+  {
+    "id": "species",
+    "nome": "espécie",
+    "nomeOriginal": "Species",
+    "paginaSrd": 83
+  },
+  {
+    "id": "speed",
+    "nome": "deslocamento",
+    "nomeOriginal": "Speed",
+    "paginaSrd": 188
+  },
+  {
+    "id": "spell",
+    "nome": "magia",
+    "nomeOriginal": "Spell",
+    "paginaSrd": 104
+  },
+  {
+    "id": "spell-attack",
+    "nome": "ataque mágico",
+    "nomeOriginal": "Spell Attack",
+    "paginaSrd": 188
+  },
+  {
+    "id": "spell-level",
+    "nome": "círculo da magia",
+    "nomeOriginal": "Spell Level",
+    "paginaSrd": 104
+  },
+  {
+    "id": "spell-save-dc",
+    "nome": "CD das suas magias",
+    "nomeOriginal": "Spell Save DC",
+    "paginaSrd": 106
+  },
+  {
+    "id": "spell-slot",
+    "nome": "espaço de magia",
+    "nomeOriginal": "Spell Slot",
+    "paginaSrd": 104
+  },
+  {
+    "id": "spellbook",
+    "nome": "grimório",
+    "nomeOriginal": "Spellbook",
+    "paginaSrd": 78
+  },
+  {
+    "id": "spellcasting",
+    "nome": "Conjuração",
+    "nomeOriginal": "Spellcasting",
+    "paginaSrd": 104
+  },
+  {
+    "id": "spellcasting-ability",
+    "nome": "atributo de conjuração",
+    "nomeOriginal": "Spellcasting Ability",
+    "paginaSrd": 106
+  },
+  {
+    "id": "spellcasting-focus",
+    "nome": "foco de conjuração",
+    "nomeOriginal": "Spellcasting Focus",
+    "paginaSrd": 188
+  },
+  {
+    "id": "sphere",
+    "nome": "esfera",
+    "nomeOriginal": "Sphere",
+    "paginaSrd": 188
+  },
+  {
+    "id": "stable",
+    "nome": "Estável",
+    "nomeOriginal": "Stable",
+    "paginaSrd": 18
+  },
+  {
+    "id": "standard-array",
+    "nome": "conjunto padrão",
+    "nomeOriginal": "Standard Array",
+    "paginaSrd": 21
+  },
+  {
+    "id": "stealth",
+    "nome": "Furtividade",
+    "nomeOriginal": "Stealth",
+    "paginaSrd": 9
+  },
+  {
+    "id": "strength",
+    "nome": "Força",
+    "nomeOriginal": "Strength",
+    "paginaSrd": 5
+  },
+  {
+    "id": "study",
+    "nome": "Estudar",
+    "nomeOriginal": "Study",
+    "paginaSrd": 189
+  },
+  {
+    "id": "stunned",
+    "nome": "Atordoado",
+    "nomeOriginal": "Stunned",
+    "paginaSrd": 189
+  },
+  {
+    "id": "subclass",
+    "nome": "subclasse",
+    "nomeOriginal": "Subclass",
+    "paginaSrd": 29
+  },
+  {
+    "id": "surprise",
+    "nome": "surpresa",
+    "nomeOriginal": "Surprise",
+    "paginaSrd": 13
+  },
+  {
+    "id": "survival",
+    "nome": "Sobrevivência",
+    "nomeOriginal": "Survival",
+    "paginaSrd": 9
+  },
+  {
+    "id": "temporary-hit-points",
+    "nome": "PV temporários",
+    "nomeOriginal": "Temporary Hit Points",
+    "paginaSrd": 18
+  },
+  {
+    "id": "thrown",
+    "nome": "Arremesso",
+    "nomeOriginal": "Thrown",
+    "paginaSrd": 90
+  },
+  {
+    "id": "thunder",
+    "nome": "trovejante",
+    "nomeOriginal": "Thunder",
+    "paginaSrd": 180
+  },
+  {
+    "id": "tiefling",
+    "nome": "Tiferino",
+    "nomeOriginal": "Tiefling",
+    "paginaSrd": 86
+  },
+  {
+    "id": "tiny",
+    "nome": "Miúdo",
+    "nomeOriginal": "Tiny",
+    "paginaSrd": 14
+  },
+  {
+    "id": "topple",
+    "nome": "Derrubar",
+    "nomeOriginal": "Topple",
+    "paginaSrd": 90
+  },
+  {
+    "id": "trait",
+    "nome": "traço",
+    "nomeOriginal": "Trait",
+    "paginaSrd": 84
+  },
+  {
+    "id": "transmutation",
+    "nome": "Transmutação",
+    "nomeOriginal": "Transmutation",
+    "paginaSrd": 105
+  },
+  {
+    "id": "tremorsense",
+    "nome": "Sentido Sísmico",
+    "nomeOriginal": "Tremorsense",
+    "paginaSrd": 190
+  },
+  {
+    "id": "truesight",
+    "nome": "Visão Verdadeira",
+    "nomeOriginal": "Truesight",
+    "paginaSrd": 190
+  },
+  {
+    "id": "turn",
+    "nome": "turno",
+    "nomeOriginal": "Turn",
+    "paginaSrd": 13
+  },
+  {
+    "id": "two-handed",
+    "nome": "Duas Mãos",
+    "nomeOriginal": "Two-Handed",
+    "paginaSrd": 90
+  },
+  {
+    "id": "two-weapon-fighting",
+    "nome": "Luta com Duas Armas",
+    "nomeOriginal": "Two-Weapon Fighting",
+    "paginaSrd": 88
+  },
+  {
+    "id": "unarmed-strike",
+    "nome": "Ataque Desarmado",
+    "nomeOriginal": "Unarmed Strike",
+    "paginaSrd": 190
+  },
+  {
+    "id": "unconscious",
+    "nome": "Inconsciente",
+    "nomeOriginal": "Unconscious",
+    "paginaSrd": 191
+  },
+  {
+    "id": "undead",
+    "nome": "morto-vivo",
+    "nomeOriginal": "Undead",
+    "paginaSrd": 179
+  },
+  {
+    "id": "utilize",
+    "nome": "Usar um Objeto",
+    "nomeOriginal": "Utilize",
+    "paginaSrd": 191
+  },
+  {
+    "id": "verbal",
+    "nome": "verbal (V)",
+    "nomeOriginal": "Verbal",
+    "paginaSrd": 105
+  },
+  {
+    "id": "versatile",
+    "nome": "Versátil",
+    "nomeOriginal": "Versatile",
+    "paginaSrd": 90
+  },
+  {
+    "id": "vex",
+    "nome": "Atormentar",
+    "nomeOriginal": "Vex",
+    "paginaSrd": 90
+  },
+  {
+    "id": "vulnerability",
+    "nome": "vulnerabilidade",
+    "nomeOriginal": "Vulnerability",
+    "paginaSrd": 17
+  },
+  {
+    "id": "weapon-mastery",
+    "nome": "Maestria em Arma",
+    "nomeOriginal": "Weapon Mastery",
+    "paginaSrd": 90
+  },
+  {
+    "id": "wisdom",
+    "nome": "Sabedoria",
+    "nomeOriginal": "Wisdom",
+    "paginaSrd": 5
+  },
+  {
+    "id": "wizard",
+    "nome": "Mago",
+    "nomeOriginal": "Wizard",
+    "paginaSrd": 77
+  }
 ]

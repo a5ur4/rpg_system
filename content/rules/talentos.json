@@ -1,11 +1,352 @@
 [
   {
+    "id": "alerta",
+    "nome": "Alerta",
+    "nomeOriginal": "Alert",
+    "resumo": "Some seu bônus de proficiência na iniciativa e troque de lugar com um aliado.",
+    "descricao": "Ao rolar iniciativa, some o seu bônus de proficiência. Logo depois de rolar, você pode trocar sua iniciativa com a de um aliado voluntário no mesmo combate, se nenhum dos dois estiver Incapacitado.",
+    "paginaSrd": 87,
+    "categoria": "origem"
+  },
+  {
     "id": "atacante-selvagem",
     "nome": "Atacante Selvagem",
     "nomeOriginal": "Savage Attacker",
-    "resumo": "Exemplo mínimo: não conferido com o SRD.",
-    "descricao": "Exemplo mínimo: não conferido com o SRD.",
-    "paginaSrd": 1,
+    "resumo": "Uma vez por turno, role o dano da arma duas vezes e escolha.",
+    "descricao": "Uma vez por turno, ao acertar um alvo com uma arma, role os dados de dano da arma duas vezes e use o resultado que quiser.",
+    "paginaSrd": 87,
     "categoria": "origem"
+  },
+  {
+    "id": "habilidoso",
+    "nome": "Habilidoso",
+    "nomeOriginal": "Skilled",
+    "resumo": "Ganhe três perícias ou ferramentas novas.",
+    "descricao": "Você ganha proficiência em três perícias ou ferramentas, na combinação que quiser. Pode pegar este talento mais de uma vez.",
+    "paginaSrd": 87,
+    "repetivel": true,
+    "escolhas": [
+      {
+        "id": "habilidoso-pericia",
+        "nome": "Três perícias",
+        "quantidade": 3,
+        "opcoes": [
+          {
+            "id": "acrobacia",
+            "nome": "Acrobacia",
+            "nomeOriginal": "Acrobatics",
+            "resumo": "Equilibrar-se e fazer manobras.",
+            "descricao": "Você ganha proficiência em Acrobacia.",
+            "paginaSrd": 9
+          },
+          {
+            "id": "lidar-com-animais",
+            "nome": "Lidar com Animais",
+            "nomeOriginal": "Animal Handling",
+            "resumo": "Acalmar e conduzir animais.",
+            "descricao": "Você ganha proficiência em Lidar com Animais.",
+            "paginaSrd": 9
+          },
+          {
+            "id": "arcanismo",
+            "nome": "Arcanismo",
+            "nomeOriginal": "Arcana",
+            "resumo": "Saber sobre magia.",
+            "descricao": "Você ganha proficiência em Arcanismo.",
+            "paginaSrd": 9
+          },
+          {
+            "id": "atletismo",
+            "nome": "Atletismo",
+            "nomeOriginal": "Athletics",
+            "resumo": "Escalar, saltar, nadar e arrombar na força.",
+            "descricao": "Você ganha proficiência em Atletismo.",
+            "paginaSrd": 9
+          },
+          {
+            "id": "enganacao",
+            "nome": "Enganação",
+            "nomeOriginal": "Deception",
+            "resumo": "Mentir e disfarçar-se.",
+            "descricao": "Você ganha proficiência em Enganação.",
+            "paginaSrd": 9
+          },
+          {
+            "id": "historia",
+            "nome": "História",
+            "nomeOriginal": "History",
+            "resumo": "Saber sobre o passado.",
+            "descricao": "Você ganha proficiência em História.",
+            "paginaSrd": 9
+          },
+          {
+            "id": "intuicao",
+            "nome": "Intuição",
+            "nomeOriginal": "Insight",
+            "resumo": "Perceber o que alguém sente ou pretende.",
+            "descricao": "Você ganha proficiência em Intuição.",
+            "paginaSrd": 9
+          },
+          {
+            "id": "intimidacao",
+            "nome": "Intimidação",
+            "nomeOriginal": "Intimidation",
+            "resumo": "Assustar ou ameaçar.",
+            "descricao": "Você ganha proficiência em Intimidação.",
+            "paginaSrd": 9
+          },
+          {
+            "id": "investigacao",
+            "nome": "Investigação",
+            "nomeOriginal": "Investigation",
+            "resumo": "Procurar pistas e deduzir como algo funciona.",
+            "descricao": "Você ganha proficiência em Investigação.",
+            "paginaSrd": 9
+          },
+          {
+            "id": "medicina",
+            "nome": "Medicina",
+            "nomeOriginal": "Medicine",
+            "resumo": "Cuidar de feridos e reconhecer doenças.",
+            "descricao": "Você ganha proficiência em Medicina.",
+            "paginaSrd": 9
+          },
+          {
+            "id": "natureza",
+            "nome": "Natureza",
+            "nomeOriginal": "Nature",
+            "resumo": "Saber sobre terrenos, plantas e animais.",
+            "descricao": "Você ganha proficiência em Natureza.",
+            "paginaSrd": 9
+          },
+          {
+            "id": "percepcao",
+            "nome": "Percepção",
+            "nomeOriginal": "Perception",
+            "resumo": "Notar o que passa despercebido.",
+            "descricao": "Você ganha proficiência em Percepção.",
+            "paginaSrd": 9
+          },
+          {
+            "id": "atuacao",
+            "nome": "Atuação",
+            "nomeOriginal": "Performance",
+            "resumo": "Entreter uma plateia.",
+            "descricao": "Você ganha proficiência em Atuação.",
+            "paginaSrd": 9
+          },
+          {
+            "id": "persuasao",
+            "nome": "Persuasão",
+            "nomeOriginal": "Persuasion",
+            "resumo": "Convencer com sinceridade e educação.",
+            "descricao": "Você ganha proficiência em Persuasão.",
+            "paginaSrd": 9
+          },
+          {
+            "id": "religiao",
+            "nome": "Religião",
+            "nomeOriginal": "Religion",
+            "resumo": "Saber sobre deuses e rituais.",
+            "descricao": "Você ganha proficiência em Religião.",
+            "paginaSrd": 9
+          },
+          {
+            "id": "prestidigitacao",
+            "nome": "Prestidigitação",
+            "nomeOriginal": "Sleight of Hand",
+            "resumo": "Truques de mão e furtos discretos.",
+            "descricao": "Você ganha proficiência em Prestidigitação.",
+            "paginaSrd": 9
+          },
+          {
+            "id": "furtividade",
+            "nome": "Furtividade",
+            "nomeOriginal": "Stealth",
+            "resumo": "Mover-se sem ser visto nem ouvido.",
+            "descricao": "Você ganha proficiência em Furtividade.",
+            "paginaSrd": 9
+          },
+          {
+            "id": "sobrevivencia",
+            "nome": "Sobrevivência",
+            "nomeOriginal": "Survival",
+            "resumo": "Seguir rastros e se virar na natureza.",
+            "descricao": "Você ganha proficiência em Sobrevivência.",
+            "paginaSrd": 9
+          }
+        ]
+      }
+    ],
+    "categoria": "origem"
+  },
+  {
+    "id": "iniciado-em-magia-clerigo",
+    "nome": "Iniciado em Magia (Clérigo)",
+    "nomeOriginal": "Magic Initiate (Cleric)",
+    "resumo": "Dois truques e uma magia de 1º círculo da lista de clérigo.",
+    "descricao": "Você aprende dois truques e uma magia de 1º círculo da lista de clérigo. A magia de 1º círculo está sempre preparada: você pode conjurá-la uma vez sem gastar espaço de magia (volta num descanso longo) ou usando seus espaços. Escolha Inteligência, Sabedoria ou Carisma como atributo dessas magias. Ao subir de nível, pode trocar uma delas por outra do mesmo círculo e lista. Pode pegar o talento de novo, mas escolhendo outra lista.",
+    "paginaSrd": 87,
+    "repetivel": true,
+    "escolhas": [
+      {
+        "id": "iniciado-em-magia-clerigo-atributo",
+        "nome": "Atributo das magias",
+        "quantidade": 1,
+        "opcoes": [
+          {
+            "id": "inteligencia",
+            "nome": "Inteligência",
+            "nomeOriginal": "Intelligence",
+            "resumo": "Suas magias daqui usam Inteligência.",
+            "descricao": "Inteligência é o atributo de conjuração das magias deste traço ou talento.",
+            "paginaSrd": 87
+          },
+          {
+            "id": "sabedoria",
+            "nome": "Sabedoria",
+            "nomeOriginal": "Wisdom",
+            "resumo": "Suas magias daqui usam Sabedoria.",
+            "descricao": "Sabedoria é o atributo de conjuração das magias deste traço ou talento.",
+            "paginaSrd": 87
+          },
+          {
+            "id": "carisma",
+            "nome": "Carisma",
+            "nomeOriginal": "Charisma",
+            "resumo": "Suas magias daqui usam Carisma.",
+            "descricao": "Carisma é o atributo de conjuração das magias deste traço ou talento.",
+            "paginaSrd": 87
+          }
+        ]
+      }
+    ],
+    "categoria": "origem"
+  },
+  {
+    "id": "iniciado-em-magia-druida",
+    "nome": "Iniciado em Magia (Druida)",
+    "nomeOriginal": "Magic Initiate (Druid)",
+    "resumo": "Dois truques e uma magia de 1º círculo da lista de druida.",
+    "descricao": "Você aprende dois truques e uma magia de 1º círculo da lista de druida. A magia de 1º círculo está sempre preparada: você pode conjurá-la uma vez sem gastar espaço de magia (volta num descanso longo) ou usando seus espaços. Escolha Inteligência, Sabedoria ou Carisma como atributo dessas magias. Ao subir de nível, pode trocar uma delas por outra do mesmo círculo e lista. Pode pegar o talento de novo, mas escolhendo outra lista.",
+    "paginaSrd": 87,
+    "repetivel": true,
+    "escolhas": [
+      {
+        "id": "iniciado-em-magia-druida-atributo",
+        "nome": "Atributo das magias",
+        "quantidade": 1,
+        "opcoes": [
+          {
+            "id": "inteligencia",
+            "nome": "Inteligência",
+            "nomeOriginal": "Intelligence",
+            "resumo": "Suas magias daqui usam Inteligência.",
+            "descricao": "Inteligência é o atributo de conjuração das magias deste traço ou talento.",
+            "paginaSrd": 87
+          },
+          {
+            "id": "sabedoria",
+            "nome": "Sabedoria",
+            "nomeOriginal": "Wisdom",
+            "resumo": "Suas magias daqui usam Sabedoria.",
+            "descricao": "Sabedoria é o atributo de conjuração das magias deste traço ou talento.",
+            "paginaSrd": 87
+          },
+          {
+            "id": "carisma",
+            "nome": "Carisma",
+            "nomeOriginal": "Charisma",
+            "resumo": "Suas magias daqui usam Carisma.",
+            "descricao": "Carisma é o atributo de conjuração das magias deste traço ou talento.",
+            "paginaSrd": 87
+          }
+        ]
+      }
+    ],
+    "categoria": "origem"
+  },
+  {
+    "id": "iniciado-em-magia-mago",
+    "nome": "Iniciado em Magia (Mago)",
+    "nomeOriginal": "Magic Initiate (Wizard)",
+    "resumo": "Dois truques e uma magia de 1º círculo da lista de mago.",
+    "descricao": "Você aprende dois truques e uma magia de 1º círculo da lista de mago. A magia de 1º círculo está sempre preparada: você pode conjurá-la uma vez sem gastar espaço de magia (volta num descanso longo) ou usando seus espaços. Escolha Inteligência, Sabedoria ou Carisma como atributo dessas magias. Ao subir de nível, pode trocar uma delas por outra do mesmo círculo e lista. Pode pegar o talento de novo, mas escolhendo outra lista.",
+    "paginaSrd": 87,
+    "repetivel": true,
+    "escolhas": [
+      {
+        "id": "iniciado-em-magia-mago-atributo",
+        "nome": "Atributo das magias",
+        "quantidade": 1,
+        "opcoes": [
+          {
+            "id": "inteligencia",
+            "nome": "Inteligência",
+            "nomeOriginal": "Intelligence",
+            "resumo": "Suas magias daqui usam Inteligência.",
+            "descricao": "Inteligência é o atributo de conjuração das magias deste traço ou talento.",
+            "paginaSrd": 87
+          },
+          {
+            "id": "sabedoria",
+            "nome": "Sabedoria",
+            "nomeOriginal": "Wisdom",
+            "resumo": "Suas magias daqui usam Sabedoria.",
+            "descricao": "Sabedoria é o atributo de conjuração das magias deste traço ou talento.",
+            "paginaSrd": 87
+          },
+          {
+            "id": "carisma",
+            "nome": "Carisma",
+            "nomeOriginal": "Charisma",
+            "resumo": "Suas magias daqui usam Carisma.",
+            "descricao": "Carisma é o atributo de conjuração das magias deste traço ou talento.",
+            "paginaSrd": 87
+          }
+        ]
+      }
+    ],
+    "categoria": "origem"
+  },
+  {
+    "id": "arqueria",
+    "nome": "Arqueria",
+    "nomeOriginal": "Archery",
+    "resumo": "+2 para acertar com armas à distância.",
+    "descricao": "Você ganha +2 nas jogadas de ataque com armas à distância.",
+    "paginaSrd": 87,
+    "preRequisito": "Característica Estilo de Luta",
+    "categoria": "estilo-de-luta"
+  },
+  {
+    "id": "defesa",
+    "nome": "Defesa",
+    "nomeOriginal": "Defense",
+    "resumo": "+1 na CA usando armadura.",
+    "descricao": "Enquanto usa armadura leve, média ou pesada, você ganha +1 na CA.",
+    "paginaSrd": 88,
+    "preRequisito": "Característica Estilo de Luta",
+    "categoria": "estilo-de-luta"
+  },
+  {
+    "id": "luta-com-armas-grandes",
+    "nome": "Luta com Armas Grandes",
+    "nomeOriginal": "Great Weapon Fighting",
+    "resumo": "Com arma de duas mãos, 1 e 2 no dado de dano viram 3.",
+    "descricao": "Ao rolar o dano de um ataque com arma corpo a corpo empunhada com as duas mãos, trate qualquer 1 ou 2 no dado como 3. A arma precisa ter a propriedade Duas Mãos ou Versátil.",
+    "paginaSrd": 88,
+    "preRequisito": "Característica Estilo de Luta",
+    "categoria": "estilo-de-luta"
+  },
+  {
+    "id": "luta-com-duas-armas",
+    "nome": "Luta com Duas Armas",
+    "nomeOriginal": "Two-Weapon Fighting",
+    "resumo": "Some o atributo no dano do ataque extra com a segunda arma.",
+    "descricao": "Ao fazer o ataque extra de uma arma Leve, some o modificador de atributo ao dano desse ataque, se ainda não estiver somando.",
+    "paginaSrd": 88,
+    "preRequisito": "Característica Estilo de Luta",
+    "categoria": "estilo-de-luta"
   }
 ]

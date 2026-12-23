@@ -1,18 +1,755 @@
 [
   {
-    "id": "espada-longa",
-    "nome": "Espada longa",
-    "nomeOriginal": "Longsword",
-    "resumo": "Exemplo mínimo: não conferido com o SRD.",
-    "descricao": "Exemplo mínimo: não conferido com o SRD.",
-    "paginaSrd": 1,
+    "id": "porrete",
+    "nome": "Porrete",
+    "nomeOriginal": "Club",
+    "resumo": "Arma simples corpo a corpo: 1d4 de dano contundente; Leve.",
+    "descricao": "Arma simples corpo a corpo. Dano 1d4 contundente. Leve: ao atacar com ela, você pode fazer um ataque extra como ação bônus com outra arma leve, sem somar o modificador de atributo ao dano (a não ser que seja negativo). Maestria: Retardar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "simples",
+    "dano": "1d4",
+    "tipoDano": "contundente",
+    "propriedades": [
+      "leve"
+    ],
+    "maestriaId": "retardar",
+    "custoPo": 0.1,
+    "pesoKg": 1.0
+  },
+  {
+    "id": "adaga",
+    "nome": "Adaga",
+    "nomeOriginal": "Dagger",
+    "resumo": "Arma simples corpo a corpo: 1d4 de dano perfurante; Acuidade, Leve, Arremesso.",
+    "descricao": "Arma simples corpo a corpo. Dano 1d4 perfurante. Alcance 6/18 m (além do primeiro número, desvantagem). Acuidade: use Força ou Destreza no ataque e no dano (o mesmo atributo nos dois). Leve: ao atacar com ela, você pode fazer um ataque extra como ação bônus com outra arma leve, sem somar o modificador de atributo ao dano (a não ser que seja negativo). Arremesso: pode ser lançada num ataque à distância; sacá-la faz parte do ataque. Maestria: Talho Rápido (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "simples",
+    "dano": "1d4",
+    "tipoDano": "perfurante",
+    "propriedades": [
+      "acuidade",
+      "leve",
+      "arremesso"
+    ],
+    "maestriaId": "talho-rapido",
+    "alcance": {
+      "normalMetros": 6,
+      "longoMetros": 18
+    },
+    "custoPo": 2,
+    "pesoKg": 0.5
+  },
+  {
+    "id": "clava-grande",
+    "nome": "Clava grande",
+    "nomeOriginal": "Greatclub",
+    "resumo": "Arma simples corpo a corpo: 1d8 de dano contundente; Duas Mãos.",
+    "descricao": "Arma simples corpo a corpo. Dano 1d8 contundente. Duas Mãos: exige as duas mãos para atacar. Maestria: Empurrar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "simples",
+    "dano": "1d8",
+    "tipoDano": "contundente",
+    "propriedades": [
+      "duas-maos"
+    ],
+    "maestriaId": "empurrar",
+    "custoPo": 0.2,
+    "pesoKg": 5.0
+  },
+  {
+    "id": "machadinha",
+    "nome": "Machadinha",
+    "nomeOriginal": "Handaxe",
+    "resumo": "Arma simples corpo a corpo: 1d6 de dano cortante; Leve, Arremesso.",
+    "descricao": "Arma simples corpo a corpo. Dano 1d6 cortante. Alcance 6/18 m (além do primeiro número, desvantagem). Leve: ao atacar com ela, você pode fazer um ataque extra como ação bônus com outra arma leve, sem somar o modificador de atributo ao dano (a não ser que seja negativo). Arremesso: pode ser lançada num ataque à distância; sacá-la faz parte do ataque. Maestria: Atormentar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "simples",
+    "dano": "1d6",
+    "tipoDano": "cortante",
+    "propriedades": [
+      "leve",
+      "arremesso"
+    ],
+    "maestriaId": "atormentar",
+    "alcance": {
+      "normalMetros": 6,
+      "longoMetros": 18
+    },
+    "custoPo": 5,
+    "pesoKg": 1.0
+  },
+  {
+    "id": "azagaia",
+    "nome": "Azagaia",
+    "nomeOriginal": "Javelin",
+    "resumo": "Arma simples corpo a corpo: 1d6 de dano perfurante; Arremesso.",
+    "descricao": "Arma simples corpo a corpo. Dano 1d6 perfurante. Alcance 9/36 m (além do primeiro número, desvantagem). Arremesso: pode ser lançada num ataque à distância; sacá-la faz parte do ataque. Maestria: Retardar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "simples",
+    "dano": "1d6",
+    "tipoDano": "perfurante",
+    "propriedades": [
+      "arremesso"
+    ],
+    "maestriaId": "retardar",
+    "alcance": {
+      "normalMetros": 9,
+      "longoMetros": 36
+    },
+    "custoPo": 0.5,
+    "pesoKg": 1.0
+  },
+  {
+    "id": "martelo-leve",
+    "nome": "Martelo leve",
+    "nomeOriginal": "Light Hammer",
+    "resumo": "Arma simples corpo a corpo: 1d4 de dano contundente; Leve, Arremesso.",
+    "descricao": "Arma simples corpo a corpo. Dano 1d4 contundente. Alcance 6/18 m (além do primeiro número, desvantagem). Leve: ao atacar com ela, você pode fazer um ataque extra como ação bônus com outra arma leve, sem somar o modificador de atributo ao dano (a não ser que seja negativo). Arremesso: pode ser lançada num ataque à distância; sacá-la faz parte do ataque. Maestria: Talho Rápido (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "simples",
+    "dano": "1d4",
+    "tipoDano": "contundente",
+    "propriedades": [
+      "leve",
+      "arremesso"
+    ],
+    "maestriaId": "talho-rapido",
+    "alcance": {
+      "normalMetros": 6,
+      "longoMetros": 18
+    },
+    "custoPo": 2,
+    "pesoKg": 1.0
+  },
+  {
+    "id": "maca",
+    "nome": "Maça",
+    "nomeOriginal": "Mace",
+    "resumo": "Arma simples corpo a corpo: 1d6 de dano contundente.",
+    "descricao": "Arma simples corpo a corpo. Dano 1d6 contundente. Maestria: Drenar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "simples",
+    "dano": "1d6",
+    "tipoDano": "contundente",
+    "maestriaId": "drenar",
+    "custoPo": 5,
+    "pesoKg": 2.0
+  },
+  {
+    "id": "bordao",
+    "nome": "Bordão",
+    "nomeOriginal": "Quarterstaff",
+    "resumo": "Arma simples corpo a corpo: 1d6 de dano contundente (1d8 com duas mãos); Versátil.",
+    "descricao": "Arma simples corpo a corpo. Dano 1d6 contundente. Com as duas mãos: 1d8. Versátil: usada com as duas mãos causa o dano maior. Maestria: Derrubar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "simples",
+    "dano": "1d6",
+    "danoVersatil": "1d8",
+    "tipoDano": "contundente",
+    "propriedades": [
+      "versatil"
+    ],
+    "maestriaId": "derrubar",
+    "custoPo": 0.2,
+    "pesoKg": 2.0
+  },
+  {
+    "id": "foice-curta",
+    "nome": "Foice curta",
+    "nomeOriginal": "Sickle",
+    "resumo": "Arma simples corpo a corpo: 1d4 de dano cortante; Leve.",
+    "descricao": "Arma simples corpo a corpo. Dano 1d4 cortante. Leve: ao atacar com ela, você pode fazer um ataque extra como ação bônus com outra arma leve, sem somar o modificador de atributo ao dano (a não ser que seja negativo). Maestria: Talho Rápido (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "simples",
+    "dano": "1d4",
+    "tipoDano": "cortante",
+    "propriedades": [
+      "leve"
+    ],
+    "maestriaId": "talho-rapido",
+    "custoPo": 1,
+    "pesoKg": 1.0
+  },
+  {
+    "id": "lanca",
+    "nome": "Lança",
+    "nomeOriginal": "Spear",
+    "resumo": "Arma simples corpo a corpo: 1d6 de dano perfurante (1d8 com duas mãos); Arremesso, Versátil.",
+    "descricao": "Arma simples corpo a corpo. Dano 1d6 perfurante. Com as duas mãos: 1d8. Alcance 6/18 m (além do primeiro número, desvantagem). Arremesso: pode ser lançada num ataque à distância; sacá-la faz parte do ataque. Versátil: usada com as duas mãos causa o dano maior. Maestria: Drenar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "simples",
+    "dano": "1d6",
+    "danoVersatil": "1d8",
+    "tipoDano": "perfurante",
+    "propriedades": [
+      "arremesso",
+      "versatil"
+    ],
+    "maestriaId": "drenar",
+    "alcance": {
+      "normalMetros": 6,
+      "longoMetros": 18
+    },
+    "custoPo": 1,
+    "pesoKg": 1.5
+  },
+  {
+    "id": "dardo",
+    "nome": "Dardo",
+    "nomeOriginal": "Dart",
+    "resumo": "Arma simples à distância: 1d4 de dano perfurante; Acuidade, Arremesso.",
+    "descricao": "Arma simples à distância. Dano 1d4 perfurante. Alcance 6/18 m (além do primeiro número, desvantagem). Acuidade: use Força ou Destreza no ataque e no dano (o mesmo atributo nos dois). Arremesso: pode ser lançada num ataque à distância; sacá-la faz parte do ataque. Maestria: Atormentar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "simples",
+    "aDistancia": true,
+    "dano": "1d4",
+    "tipoDano": "perfurante",
+    "propriedades": [
+      "acuidade",
+      "arremesso"
+    ],
+    "maestriaId": "atormentar",
+    "alcance": {
+      "normalMetros": 6,
+      "longoMetros": 18
+    },
+    "custoPo": 0.05,
+    "pesoKg": 0.125
+  },
+  {
+    "id": "besta-leve",
+    "nome": "Besta leve",
+    "nomeOriginal": "Light Crossbow",
+    "resumo": "Arma simples à distância: 1d8 de dano perfurante; Munição, Recarga, Duas Mãos.",
+    "descricao": "Arma simples à distância. Dano 1d8 perfurante. Alcance 24/96 m (além do primeiro número, desvantagem). Munição: virote. Munição: cada ataque gasta uma peça de munição; após a luta, 1 minuto recupera metade. Recarga: dispara só uma vez por ação, ação bônus ou reação. Duas Mãos: exige as duas mãos para atacar. Maestria: Retardar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "simples",
+    "aDistancia": true,
+    "dano": "1d8",
+    "tipoDano": "perfurante",
+    "propriedades": [
+      "municao",
+      "recarga",
+      "duas-maos"
+    ],
+    "maestriaId": "retardar",
+    "alcance": {
+      "normalMetros": 24,
+      "longoMetros": 96
+    },
+    "custoPo": 25,
+    "pesoKg": 2.5
+  },
+  {
+    "id": "arco-curto",
+    "nome": "Arco curto",
+    "nomeOriginal": "Shortbow",
+    "resumo": "Arma simples à distância: 1d6 de dano perfurante; Munição, Duas Mãos.",
+    "descricao": "Arma simples à distância. Dano 1d6 perfurante. Alcance 24/96 m (além do primeiro número, desvantagem). Munição: flecha. Munição: cada ataque gasta uma peça de munição; após a luta, 1 minuto recupera metade. Duas Mãos: exige as duas mãos para atacar. Maestria: Atormentar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "simples",
+    "aDistancia": true,
+    "dano": "1d6",
+    "tipoDano": "perfurante",
+    "propriedades": [
+      "municao",
+      "duas-maos"
+    ],
+    "maestriaId": "atormentar",
+    "alcance": {
+      "normalMetros": 24,
+      "longoMetros": 96
+    },
+    "custoPo": 25,
+    "pesoKg": 1.0
+  },
+  {
+    "id": "funda",
+    "nome": "Funda",
+    "nomeOriginal": "Sling",
+    "resumo": "Arma simples à distância: 1d4 de dano contundente; Munição.",
+    "descricao": "Arma simples à distância. Dano 1d4 contundente. Alcance 9/36 m (além do primeiro número, desvantagem). Munição: bala de funda. Munição: cada ataque gasta uma peça de munição; após a luta, 1 minuto recupera metade. Maestria: Retardar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "simples",
+    "aDistancia": true,
+    "dano": "1d4",
+    "tipoDano": "contundente",
+    "propriedades": [
+      "municao"
+    ],
+    "maestriaId": "retardar",
+    "alcance": {
+      "normalMetros": 9,
+      "longoMetros": 36
+    },
+    "custoPo": 0.1,
+    "pesoKg": 0.0
+  },
+  {
+    "id": "machado-de-batalha",
+    "nome": "Machado de batalha",
+    "nomeOriginal": "Battleaxe",
+    "resumo": "Arma marcial corpo a corpo: 1d8 de dano cortante (1d10 com duas mãos); Versátil.",
+    "descricao": "Arma marcial corpo a corpo. Dano 1d8 cortante. Com as duas mãos: 1d10. Versátil: usada com as duas mãos causa o dano maior. Maestria: Derrubar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
     "categoria": "marcial",
     "dano": "1d8",
     "danoVersatil": "1d10",
     "tipoDano": "cortante",
-    "propriedades": ["versatil"],
+    "propriedades": [
+      "versatil"
+    ],
+    "maestriaId": "derrubar",
+    "custoPo": 10,
+    "pesoKg": 2.0
+  },
+  {
+    "id": "mangual",
+    "nome": "Mangual",
+    "nomeOriginal": "Flail",
+    "resumo": "Arma marcial corpo a corpo: 1d8 de dano contundente.",
+    "descricao": "Arma marcial corpo a corpo. Dano 1d8 contundente. Maestria: Drenar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "dano": "1d8",
+    "tipoDano": "contundente",
+    "maestriaId": "drenar",
+    "custoPo": 10,
+    "pesoKg": 1.0
+  },
+  {
+    "id": "glaive",
+    "nome": "Glaive",
+    "nomeOriginal": "Glaive",
+    "resumo": "Arma marcial corpo a corpo: 1d10 de dano cortante; Pesada, Alcance, Duas Mãos.",
+    "descricao": "Arma marcial corpo a corpo. Dano 1d10 cortante. Pesada: desvantagem no ataque se o atributo (Força para corpo a corpo, Destreza para distância) for menor que 13. Alcance: acrescenta 1,5 m ao seu alcance. Duas Mãos: exige as duas mãos para atacar. Maestria: De Raspão (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "dano": "1d10",
+    "tipoDano": "cortante",
+    "propriedades": [
+      "pesada",
+      "alcance",
+      "duas-maos"
+    ],
+    "maestriaId": "de-raspao",
+    "custoPo": 20,
+    "pesoKg": 3.0
+  },
+  {
+    "id": "machado-grande",
+    "nome": "Machado grande",
+    "nomeOriginal": "Greataxe",
+    "resumo": "Arma marcial corpo a corpo: 1d12 de dano cortante; Pesada, Duas Mãos.",
+    "descricao": "Arma marcial corpo a corpo. Dano 1d12 cortante. Pesada: desvantagem no ataque se o atributo (Força para corpo a corpo, Destreza para distância) for menor que 13. Duas Mãos: exige as duas mãos para atacar. Maestria: Trespassar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "dano": "1d12",
+    "tipoDano": "cortante",
+    "propriedades": [
+      "pesada",
+      "duas-maos"
+    ],
+    "maestriaId": "trespassar",
+    "custoPo": 30,
+    "pesoKg": 3.5
+  },
+  {
+    "id": "espada-grande",
+    "nome": "Espada grande",
+    "nomeOriginal": "Greatsword",
+    "resumo": "Arma marcial corpo a corpo: 2d6 de dano cortante; Pesada, Duas Mãos.",
+    "descricao": "Arma marcial corpo a corpo. Dano 2d6 cortante. Pesada: desvantagem no ataque se o atributo (Força para corpo a corpo, Destreza para distância) for menor que 13. Duas Mãos: exige as duas mãos para atacar. Maestria: De Raspão (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "dano": "2d6",
+    "tipoDano": "cortante",
+    "propriedades": [
+      "pesada",
+      "duas-maos"
+    ],
+    "maestriaId": "de-raspao",
+    "custoPo": 50,
+    "pesoKg": 3.0
+  },
+  {
+    "id": "alabarda",
+    "nome": "Alabarda",
+    "nomeOriginal": "Halberd",
+    "resumo": "Arma marcial corpo a corpo: 1d10 de dano cortante; Pesada, Alcance, Duas Mãos.",
+    "descricao": "Arma marcial corpo a corpo. Dano 1d10 cortante. Pesada: desvantagem no ataque se o atributo (Força para corpo a corpo, Destreza para distância) for menor que 13. Alcance: acrescenta 1,5 m ao seu alcance. Duas Mãos: exige as duas mãos para atacar. Maestria: Trespassar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "dano": "1d10",
+    "tipoDano": "cortante",
+    "propriedades": [
+      "pesada",
+      "alcance",
+      "duas-maos"
+    ],
+    "maestriaId": "trespassar",
+    "custoPo": 20,
+    "pesoKg": 3.0
+  },
+  {
+    "id": "lanca-de-cavalaria",
+    "nome": "Lança de cavalaria",
+    "nomeOriginal": "Lance",
+    "resumo": "Arma marcial corpo a corpo: 1d10 de dano perfurante; Pesada, Alcance, Duas Mãos.",
+    "descricao": "Arma marcial corpo a corpo. Dano 1d10 perfurante. Pesada: desvantagem no ataque se o atributo (Força para corpo a corpo, Destreza para distância) for menor que 13. Alcance: acrescenta 1,5 m ao seu alcance. Duas Mãos: exige as duas mãos para atacar. Montado, não exige as duas mãos. Maestria: Derrubar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "dano": "1d10",
+    "tipoDano": "perfurante",
+    "propriedades": [
+      "pesada",
+      "alcance",
+      "duas-maos"
+    ],
+    "maestriaId": "derrubar",
+    "custoPo": 10,
+    "pesoKg": 3.0
+  },
+  {
+    "id": "espada-longa",
+    "nome": "Espada longa",
+    "nomeOriginal": "Longsword",
+    "resumo": "Arma marcial corpo a corpo: 1d8 de dano cortante (1d10 com duas mãos); Versátil.",
+    "descricao": "Arma marcial corpo a corpo. Dano 1d8 cortante. Com as duas mãos: 1d10. Versátil: usada com as duas mãos causa o dano maior. Maestria: Drenar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "dano": "1d8",
+    "danoVersatil": "1d10",
+    "tipoDano": "cortante",
+    "propriedades": [
+      "versatil"
+    ],
     "maestriaId": "drenar",
     "custoPo": 15,
+    "pesoKg": 1.5
+  },
+  {
+    "id": "malho",
+    "nome": "Malho",
+    "nomeOriginal": "Maul",
+    "resumo": "Arma marcial corpo a corpo: 2d6 de dano contundente; Pesada, Duas Mãos.",
+    "descricao": "Arma marcial corpo a corpo. Dano 2d6 contundente. Pesada: desvantagem no ataque se o atributo (Força para corpo a corpo, Destreza para distância) for menor que 13. Duas Mãos: exige as duas mãos para atacar. Maestria: Derrubar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "dano": "2d6",
+    "tipoDano": "contundente",
+    "propriedades": [
+      "pesada",
+      "duas-maos"
+    ],
+    "maestriaId": "derrubar",
+    "custoPo": 10,
+    "pesoKg": 5.0
+  },
+  {
+    "id": "maca-estrela",
+    "nome": "Maça estrela",
+    "nomeOriginal": "Morningstar",
+    "resumo": "Arma marcial corpo a corpo: 1d8 de dano perfurante.",
+    "descricao": "Arma marcial corpo a corpo. Dano 1d8 perfurante. Maestria: Drenar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "dano": "1d8",
+    "tipoDano": "perfurante",
+    "maestriaId": "drenar",
+    "custoPo": 15,
+    "pesoKg": 2.0
+  },
+  {
+    "id": "pique",
+    "nome": "Pique",
+    "nomeOriginal": "Pike",
+    "resumo": "Arma marcial corpo a corpo: 1d10 de dano perfurante; Pesada, Alcance, Duas Mãos.",
+    "descricao": "Arma marcial corpo a corpo. Dano 1d10 perfurante. Pesada: desvantagem no ataque se o atributo (Força para corpo a corpo, Destreza para distância) for menor que 13. Alcance: acrescenta 1,5 m ao seu alcance. Duas Mãos: exige as duas mãos para atacar. Maestria: Empurrar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "dano": "1d10",
+    "tipoDano": "perfurante",
+    "propriedades": [
+      "pesada",
+      "alcance",
+      "duas-maos"
+    ],
+    "maestriaId": "empurrar",
+    "custoPo": 5,
+    "pesoKg": 9.0
+  },
+  {
+    "id": "rapieira",
+    "nome": "Rapieira",
+    "nomeOriginal": "Rapier",
+    "resumo": "Arma marcial corpo a corpo: 1d8 de dano perfurante; Acuidade.",
+    "descricao": "Arma marcial corpo a corpo. Dano 1d8 perfurante. Acuidade: use Força ou Destreza no ataque e no dano (o mesmo atributo nos dois). Maestria: Atormentar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "dano": "1d8",
+    "tipoDano": "perfurante",
+    "propriedades": [
+      "acuidade"
+    ],
+    "maestriaId": "atormentar",
+    "custoPo": 25,
+    "pesoKg": 1.0
+  },
+  {
+    "id": "cimitarra",
+    "nome": "Cimitarra",
+    "nomeOriginal": "Scimitar",
+    "resumo": "Arma marcial corpo a corpo: 1d6 de dano cortante; Acuidade, Leve.",
+    "descricao": "Arma marcial corpo a corpo. Dano 1d6 cortante. Acuidade: use Força ou Destreza no ataque e no dano (o mesmo atributo nos dois). Leve: ao atacar com ela, você pode fazer um ataque extra como ação bônus com outra arma leve, sem somar o modificador de atributo ao dano (a não ser que seja negativo). Maestria: Talho Rápido (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "dano": "1d6",
+    "tipoDano": "cortante",
+    "propriedades": [
+      "acuidade",
+      "leve"
+    ],
+    "maestriaId": "talho-rapido",
+    "custoPo": 25,
+    "pesoKg": 1.5
+  },
+  {
+    "id": "espada-curta",
+    "nome": "Espada curta",
+    "nomeOriginal": "Shortsword",
+    "resumo": "Arma marcial corpo a corpo: 1d6 de dano perfurante; Acuidade, Leve.",
+    "descricao": "Arma marcial corpo a corpo. Dano 1d6 perfurante. Acuidade: use Força ou Destreza no ataque e no dano (o mesmo atributo nos dois). Leve: ao atacar com ela, você pode fazer um ataque extra como ação bônus com outra arma leve, sem somar o modificador de atributo ao dano (a não ser que seja negativo). Maestria: Atormentar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "dano": "1d6",
+    "tipoDano": "perfurante",
+    "propriedades": [
+      "acuidade",
+      "leve"
+    ],
+    "maestriaId": "atormentar",
+    "custoPo": 10,
+    "pesoKg": 1.0
+  },
+  {
+    "id": "tridente",
+    "nome": "Tridente",
+    "nomeOriginal": "Trident",
+    "resumo": "Arma marcial corpo a corpo: 1d8 de dano perfurante (1d10 com duas mãos); Arremesso, Versátil.",
+    "descricao": "Arma marcial corpo a corpo. Dano 1d8 perfurante. Com as duas mãos: 1d10. Alcance 6/18 m (além do primeiro número, desvantagem). Arremesso: pode ser lançada num ataque à distância; sacá-la faz parte do ataque. Versátil: usada com as duas mãos causa o dano maior. Maestria: Derrubar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "dano": "1d8",
+    "danoVersatil": "1d10",
+    "tipoDano": "perfurante",
+    "propriedades": [
+      "arremesso",
+      "versatil"
+    ],
+    "maestriaId": "derrubar",
+    "alcance": {
+      "normalMetros": 6,
+      "longoMetros": 18
+    },
+    "custoPo": 5,
+    "pesoKg": 2.0
+  },
+  {
+    "id": "martelo-de-guerra",
+    "nome": "Martelo de guerra",
+    "nomeOriginal": "Warhammer",
+    "resumo": "Arma marcial corpo a corpo: 1d8 de dano contundente (1d10 com duas mãos); Versátil.",
+    "descricao": "Arma marcial corpo a corpo. Dano 1d8 contundente. Com as duas mãos: 1d10. Versátil: usada com as duas mãos causa o dano maior. Maestria: Empurrar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "dano": "1d8",
+    "danoVersatil": "1d10",
+    "tipoDano": "contundente",
+    "propriedades": [
+      "versatil"
+    ],
+    "maestriaId": "empurrar",
+    "custoPo": 15,
+    "pesoKg": 2.5
+  },
+  {
+    "id": "picareta-de-guerra",
+    "nome": "Picareta de guerra",
+    "nomeOriginal": "War Pick",
+    "resumo": "Arma marcial corpo a corpo: 1d8 de dano perfurante (1d10 com duas mãos); Versátil.",
+    "descricao": "Arma marcial corpo a corpo. Dano 1d8 perfurante. Com as duas mãos: 1d10. Versátil: usada com as duas mãos causa o dano maior. Maestria: Drenar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "dano": "1d8",
+    "danoVersatil": "1d10",
+    "tipoDano": "perfurante",
+    "propriedades": [
+      "versatil"
+    ],
+    "maestriaId": "drenar",
+    "custoPo": 5,
+    "pesoKg": 1.0
+  },
+  {
+    "id": "chicote",
+    "nome": "Chicote",
+    "nomeOriginal": "Whip",
+    "resumo": "Arma marcial corpo a corpo: 1d4 de dano cortante; Acuidade, Alcance.",
+    "descricao": "Arma marcial corpo a corpo. Dano 1d4 cortante. Acuidade: use Força ou Destreza no ataque e no dano (o mesmo atributo nos dois). Alcance: acrescenta 1,5 m ao seu alcance. Maestria: Retardar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "dano": "1d4",
+    "tipoDano": "cortante",
+    "propriedades": [
+      "acuidade",
+      "alcance"
+    ],
+    "maestriaId": "retardar",
+    "custoPo": 2,
+    "pesoKg": 1.5
+  },
+  {
+    "id": "zarabatana",
+    "nome": "Zarabatana",
+    "nomeOriginal": "Blowgun",
+    "resumo": "Arma marcial à distância: 1 de dano perfurante; Munição, Recarga.",
+    "descricao": "Arma marcial à distância. Dano 1 perfurante. Alcance 7,5/30 m (além do primeiro número, desvantagem). Munição: agulha. Munição: cada ataque gasta uma peça de munição; após a luta, 1 minuto recupera metade. Recarga: dispara só uma vez por ação, ação bônus ou reação. Maestria: Atormentar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "aDistancia": true,
+    "dano": "1",
+    "tipoDano": "perfurante",
+    "propriedades": [
+      "municao",
+      "recarga"
+    ],
+    "maestriaId": "atormentar",
+    "alcance": {
+      "normalMetros": 7.5,
+      "longoMetros": 30
+    },
+    "custoPo": 10,
+    "pesoKg": 0.5
+  },
+  {
+    "id": "besta-de-mao",
+    "nome": "Besta de mão",
+    "nomeOriginal": "Hand Crossbow",
+    "resumo": "Arma marcial à distância: 1d6 de dano perfurante; Munição, Leve, Recarga.",
+    "descricao": "Arma marcial à distância. Dano 1d6 perfurante. Alcance 9/36 m (além do primeiro número, desvantagem). Munição: virote. Munição: cada ataque gasta uma peça de munição; após a luta, 1 minuto recupera metade. Leve: ao atacar com ela, você pode fazer um ataque extra como ação bônus com outra arma leve, sem somar o modificador de atributo ao dano (a não ser que seja negativo). Recarga: dispara só uma vez por ação, ação bônus ou reação. Maestria: Atormentar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "aDistancia": true,
+    "dano": "1d6",
+    "tipoDano": "perfurante",
+    "propriedades": [
+      "municao",
+      "leve",
+      "recarga"
+    ],
+    "maestriaId": "atormentar",
+    "alcance": {
+      "normalMetros": 9,
+      "longoMetros": 36
+    },
+    "custoPo": 75,
+    "pesoKg": 1.5
+  },
+  {
+    "id": "besta-pesada",
+    "nome": "Besta pesada",
+    "nomeOriginal": "Heavy Crossbow",
+    "resumo": "Arma marcial à distância: 1d10 de dano perfurante; Munição, Pesada, Recarga, Duas Mãos.",
+    "descricao": "Arma marcial à distância. Dano 1d10 perfurante. Alcance 30/120 m (além do primeiro número, desvantagem). Munição: virote. Munição: cada ataque gasta uma peça de munição; após a luta, 1 minuto recupera metade. Pesada: desvantagem no ataque se o atributo (Força para corpo a corpo, Destreza para distância) for menor que 13. Recarga: dispara só uma vez por ação, ação bônus ou reação. Duas Mãos: exige as duas mãos para atacar. Maestria: Empurrar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "aDistancia": true,
+    "dano": "1d10",
+    "tipoDano": "perfurante",
+    "propriedades": [
+      "municao",
+      "pesada",
+      "recarga",
+      "duas-maos"
+    ],
+    "maestriaId": "empurrar",
+    "alcance": {
+      "normalMetros": 30,
+      "longoMetros": 120
+    },
+    "custoPo": 50,
+    "pesoKg": 9.0
+  },
+  {
+    "id": "arco-longo",
+    "nome": "Arco longo",
+    "nomeOriginal": "Longbow",
+    "resumo": "Arma marcial à distância: 1d8 de dano perfurante; Munição, Pesada, Duas Mãos.",
+    "descricao": "Arma marcial à distância. Dano 1d8 perfurante. Alcance 45/180 m (além do primeiro número, desvantagem). Munição: flecha. Munição: cada ataque gasta uma peça de munição; após a luta, 1 minuto recupera metade. Pesada: desvantagem no ataque se o atributo (Força para corpo a corpo, Destreza para distância) for menor que 13. Duas Mãos: exige as duas mãos para atacar. Maestria: Retardar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "aDistancia": true,
+    "dano": "1d8",
+    "tipoDano": "perfurante",
+    "propriedades": [
+      "municao",
+      "pesada",
+      "duas-maos"
+    ],
+    "maestriaId": "retardar",
+    "alcance": {
+      "normalMetros": 45,
+      "longoMetros": 180
+    },
+    "custoPo": 50,
+    "pesoKg": 1.0
+  },
+  {
+    "id": "mosquete",
+    "nome": "Mosquete",
+    "nomeOriginal": "Musket",
+    "resumo": "Arma marcial à distância: 1d12 de dano perfurante; Munição, Recarga, Duas Mãos.",
+    "descricao": "Arma marcial à distância. Dano 1d12 perfurante. Alcance 12/36 m (além do primeiro número, desvantagem). Munição: bala de arma de fogo. Munição: cada ataque gasta uma peça de munição; após a luta, 1 minuto recupera metade. Recarga: dispara só uma vez por ação, ação bônus ou reação. Duas Mãos: exige as duas mãos para atacar. Maestria: Retardar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "aDistancia": true,
+    "dano": "1d12",
+    "tipoDano": "perfurante",
+    "propriedades": [
+      "municao",
+      "recarga",
+      "duas-maos"
+    ],
+    "maestriaId": "retardar",
+    "alcance": {
+      "normalMetros": 12,
+      "longoMetros": 36
+    },
+    "custoPo": 500,
+    "pesoKg": 5.0
+  },
+  {
+    "id": "pistola",
+    "nome": "Pistola",
+    "nomeOriginal": "Pistol",
+    "resumo": "Arma marcial à distância: 1d10 de dano perfurante; Munição, Recarga.",
+    "descricao": "Arma marcial à distância. Dano 1d10 perfurante. Alcance 9/27 m (além do primeiro número, desvantagem). Munição: bala de arma de fogo. Munição: cada ataque gasta uma peça de munição; após a luta, 1 minuto recupera metade. Recarga: dispara só uma vez por ação, ação bônus ou reação. Maestria: Atormentar (só para quem tem Maestria em Arma).",
+    "paginaSrd": 91,
+    "categoria": "marcial",
+    "aDistancia": true,
+    "dano": "1d10",
+    "tipoDano": "perfurante",
+    "propriedades": [
+      "municao",
+      "recarga"
+    ],
+    "maestriaId": "atormentar",
+    "alcance": {
+      "normalMetros": 9,
+      "longoMetros": 27
+    },
+    "custoPo": 250,
     "pesoKg": 1.5
   }
 ]

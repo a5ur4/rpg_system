@@ -1,10 +1,66 @@
 [
   {
+    "id": "trespassar",
+    "nome": "Trespassar",
+    "nomeOriginal": "Cleave",
+    "resumo": "Acertou um inimigo? Ataque outro que esteja colado nele.",
+    "descricao": "Ao acertar uma criatura com um ataque corpo a corpo desta arma, você pode fazer outro ataque com ela contra uma segunda criatura a até 1,5 m da primeira e dentro do seu alcance. Se acertar, ela sofre o dano da arma, sem o seu modificador de atributo (a não ser que ele seja negativo). Só uma vez por turno.",
+    "paginaSrd": 90
+  },
+  {
+    "id": "de-raspao",
+    "nome": "De Raspão",
+    "nomeOriginal": "Graze",
+    "resumo": "Mesmo errando, você causa um pouco de dano.",
+    "descricao": "Se o seu ataque com esta arma errar, a criatura sofre dano igual ao modificador de atributo usado no ataque, do mesmo tipo da arma. Só aumentando esse modificador esse dano aumenta.",
+    "paginaSrd": 90
+  },
+  {
+    "id": "talho-rapido",
+    "nome": "Talho Rápido",
+    "nomeOriginal": "Nick",
+    "resumo": "O ataque extra com arma leve não gasta sua ação bônus.",
+    "descricao": "O ataque extra da propriedade Leve pode ser feito como parte da ação Atacar, em vez de usar a ação bônus. Só uma vez por turno.",
+    "paginaSrd": 90
+  },
+  {
+    "id": "empurrar",
+    "nome": "Empurrar",
+    "nomeOriginal": "Push",
+    "resumo": "Quem você acerta pode ser empurrado 3 m.",
+    "descricao": "Ao acertar uma criatura de tamanho Grande ou menor, você pode empurrá-la até 3 m em linha reta para longe de você.",
+    "paginaSrd": 90
+  },
+  {
     "id": "drenar",
     "nome": "Drenar",
     "nomeOriginal": "Sap",
-    "resumo": "Exemplo mínimo: não conferido com o SRD.",
-    "descricao": "Exemplo mínimo: não conferido com o SRD.",
-    "paginaSrd": 1
+    "resumo": "Quem você acerta ataca pior em seguida.",
+    "descricao": "Ao acertar uma criatura, ela tem desvantagem no próximo ataque que fizer antes do início do seu próximo turno.",
+    "paginaSrd": 90
+  },
+  {
+    "id": "retardar",
+    "nome": "Retardar",
+    "nomeOriginal": "Slow",
+    "resumo": "Quem você acerta fica mais lento.",
+    "descricao": "Ao acertar e causar dano, você pode reduzir o deslocamento da criatura em 3 m até o início do seu próximo turno. Vários acertos com esta propriedade não somam: a redução não passa de 3 m.",
+    "paginaSrd": 90
+  },
+  {
+    "id": "derrubar",
+    "nome": "Derrubar",
+    "nomeOriginal": "Topple",
+    "resumo": "Quem você acerta pode cair no chão.",
+    "descricao": "Ao acertar uma criatura, você pode obrigá-la a fazer uma salvaguarda de Constituição (CD 8 + o modificador de atributo usado no ataque + seu bônus de proficiência). Se falhar, ela fica Caída.",
+    "paginaSrd": 90
+  },
+  {
+    "id": "atormentar",
+    "nome": "Atormentar",
+    "nomeOriginal": "Vex",
+    "resumo": "Depois de acertar, seu próximo ataque no mesmo alvo tem vantagem.",
+    "descricao": "Ao acertar e causar dano a uma criatura, você tem vantagem no próximo ataque contra ela antes do fim do seu próximo turno.",
+    "paginaSrd": 90
   }
 ]

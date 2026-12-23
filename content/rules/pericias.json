@@ -1,20 +1,164 @@
 [
   {
+    "id": "acrobacia",
+    "nome": "Acrobacia",
+    "nomeOriginal": "Acrobatics",
+    "resumo": "Equilibrar-se e fazer manobras.",
+    "descricao": "Manter-se de pé numa situação difícil ou fazer uma manobra acrobática.",
+    "paginaSrd": 9,
+    "atributo": "destreza"
+  },
+  {
+    "id": "lidar-com-animais",
+    "nome": "Lidar com Animais",
+    "nomeOriginal": "Animal Handling",
+    "resumo": "Acalmar e conduzir animais.",
+    "descricao": "Acalmar ou treinar um animal, ou fazê-lo agir de certo modo.",
+    "paginaSrd": 9,
+    "atributo": "sabedoria"
+  },
+  {
+    "id": "arcanismo",
+    "nome": "Arcanismo",
+    "nomeOriginal": "Arcana",
+    "resumo": "Saber sobre magia.",
+    "descricao": "Lembrar o que se sabe sobre magias, itens mágicos e planos de existência.",
+    "paginaSrd": 9,
+    "atributo": "inteligencia"
+  },
+  {
     "id": "atletismo",
     "nome": "Atletismo",
     "nomeOriginal": "Athletics",
-    "resumo": "Exemplo mínimo: não conferido com o SRD.",
-    "descricao": "Exemplo mínimo: não conferido com o SRD.",
-    "paginaSrd": 1,
+    "resumo": "Escalar, saltar, nadar e arrombar na força.",
+    "descricao": "Saltar mais longe que o normal, manter-se à tona em água agitada ou quebrar algo.",
+    "paginaSrd": 9,
     "atributo": "forca"
+  },
+  {
+    "id": "enganacao",
+    "nome": "Enganação",
+    "nomeOriginal": "Deception",
+    "resumo": "Mentir e disfarçar-se.",
+    "descricao": "Contar uma mentira convincente ou usar um disfarce de forma convincente.",
+    "paginaSrd": 9,
+    "atributo": "carisma"
+  },
+  {
+    "id": "historia",
+    "nome": "História",
+    "nomeOriginal": "History",
+    "resumo": "Saber sobre o passado.",
+    "descricao": "Lembrar o que se sabe sobre fatos históricos, pessoas, nações e culturas.",
+    "paginaSrd": 9,
+    "atributo": "inteligencia"
+  },
+  {
+    "id": "intuicao",
+    "nome": "Intuição",
+    "nomeOriginal": "Insight",
+    "resumo": "Perceber o que alguém sente ou pretende.",
+    "descricao": "Perceber o humor e as intenções de uma pessoa.",
+    "paginaSrd": 9,
+    "atributo": "sabedoria"
   },
   {
     "id": "intimidacao",
     "nome": "Intimidação",
     "nomeOriginal": "Intimidation",
-    "resumo": "Exemplo mínimo: não conferido com o SRD.",
-    "descricao": "Exemplo mínimo: não conferido com o SRD.",
-    "paginaSrd": 1,
+    "resumo": "Assustar ou ameaçar.",
+    "descricao": "Impressionar ou ameaçar alguém para que faça o que você quer.",
+    "paginaSrd": 9,
     "atributo": "carisma"
+  },
+  {
+    "id": "investigacao",
+    "nome": "Investigação",
+    "nomeOriginal": "Investigation",
+    "resumo": "Procurar pistas e deduzir como algo funciona.",
+    "descricao": "Achar informação escondida em livros ou deduzir como algo funciona.",
+    "paginaSrd": 9,
+    "atributo": "inteligencia"
+  },
+  {
+    "id": "medicina",
+    "nome": "Medicina",
+    "nomeOriginal": "Medicine",
+    "resumo": "Cuidar de feridos e reconhecer doenças.",
+    "descricao": "Diagnosticar uma doença ou descobrir o que matou alguém há pouco.",
+    "paginaSrd": 9,
+    "atributo": "sabedoria"
+  },
+  {
+    "id": "natureza",
+    "nome": "Natureza",
+    "nomeOriginal": "Nature",
+    "resumo": "Saber sobre terrenos, plantas e animais.",
+    "descricao": "Lembrar o que se sabe sobre terrenos, plantas, animais e clima.",
+    "paginaSrd": 9,
+    "atributo": "inteligencia"
+  },
+  {
+    "id": "percepcao",
+    "nome": "Percepção",
+    "nomeOriginal": "Perception",
+    "resumo": "Notar o que passa despercebido.",
+    "descricao": "Usar os sentidos para notar algo fácil de deixar passar.",
+    "paginaSrd": 9,
+    "atributo": "sabedoria"
+  },
+  {
+    "id": "atuacao",
+    "nome": "Atuação",
+    "nomeOriginal": "Performance",
+    "resumo": "Entreter uma plateia.",
+    "descricao": "Atuar, contar uma história, tocar música ou dançar.",
+    "paginaSrd": 9,
+    "atributo": "carisma"
+  },
+  {
+    "id": "persuasao",
+    "nome": "Persuasão",
+    "nomeOriginal": "Persuasion",
+    "resumo": "Convencer com sinceridade e educação.",
+    "descricao": "Convencer alguém de algo de forma honesta e gentil.",
+    "paginaSrd": 9,
+    "atributo": "carisma"
+  },
+  {
+    "id": "religiao",
+    "nome": "Religião",
+    "nomeOriginal": "Religion",
+    "resumo": "Saber sobre deuses e rituais.",
+    "descricao": "Lembrar o que se sabe sobre deuses, rituais religiosos e símbolos sagrados.",
+    "paginaSrd": 9,
+    "atributo": "inteligencia"
+  },
+  {
+    "id": "prestidigitacao",
+    "nome": "Prestidigitação",
+    "nomeOriginal": "Sleight of Hand",
+    "resumo": "Truques de mão e furtos discretos.",
+    "descricao": "Bater uma carteira, esconder um objeto pequeno na mão ou fazer truques manuais.",
+    "paginaSrd": 9,
+    "atributo": "destreza"
+  },
+  {
+    "id": "furtividade",
+    "nome": "Furtividade",
+    "nomeOriginal": "Stealth",
+    "resumo": "Mover-se sem ser visto nem ouvido.",
+    "descricao": "Passar despercebido movendo-se em silêncio e escondendo-se atrás de coisas.",
+    "paginaSrd": 9,
+    "atributo": "destreza"
+  },
+  {
+    "id": "sobrevivencia",
+    "nome": "Sobrevivência",
+    "nomeOriginal": "Survival",
+    "resumo": "Seguir rastros e se virar na natureza.",
+    "descricao": "Seguir rastros, caçar comida, achar uma trilha ou evitar perigos naturais.",
+    "paginaSrd": 9,
+    "atributo": "sabedoria"
   }
 ]

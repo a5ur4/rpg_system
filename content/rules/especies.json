@@ -1,12 +1,1025 @@
 [
   {
+    "id": "anao",
+    "nome": "Anão",
+    "nomeOriginal": "Dwarf",
+    "resumo": "Resistente, enxerga longe no escuro e aguenta venenos.",
+    "descricao": "Humanoide de tamanho Médio (cerca de 1,2 a 1,5 m), com deslocamento de 9 m.",
+    "paginaSrd": 84,
+    "tamanhos": [
+      "medio"
+    ],
+    "deslocamentoMetros": 9,
+    "visaoNoEscuroMetros": 36,
+    "tracos": [
+      {
+        "id": "anao-visao-no-escuro",
+        "nome": "Visão no Escuro",
+        "nomeOriginal": "Darkvision",
+        "resumo": "Enxerga no escuro até 36 m.",
+        "descricao": "Em penumbra, você enxerga como se fosse luz plena até 36 m; na escuridão, como se fosse penumbra, mas só em tons de cinza.",
+        "paginaSrd": 84
+      },
+      {
+        "id": "anao-resiliencia",
+        "nome": "Resiliência Anã",
+        "nomeOriginal": "Dwarven Resilience",
+        "resumo": "Resiste a veneno.",
+        "descricao": "Você tem resistência a dano de veneno e vantagem em salvaguardas para evitar ou encerrar a condição Envenenado.",
+        "paginaSrd": 84
+      },
+      {
+        "id": "anao-robustez",
+        "nome": "Robustez Anã",
+        "nomeOriginal": "Dwarven Toughness",
+        "resumo": "+1 PV por nível.",
+        "descricao": "Seu máximo de PV aumenta em 1 e aumenta mais 1 a cada nível que você ganha (+2 no nível 2).",
+        "paginaSrd": 84
+      },
+      {
+        "id": "anao-ligacao-com-pedra",
+        "nome": "Ligação com Pedra",
+        "nomeOriginal": "Stonecunning",
+        "resumo": "Sente pelo chão de pedra o que se mexe por perto.",
+        "descricao": "Com uma ação bônus, ganha Sentido Sísmico de 18 m por 10 minutos, desde que esteja sobre pedra ou tocando pedra. Usos iguais ao bônus de proficiência (2 no nível 2), recuperados num descanso longo.",
+        "paginaSrd": 84,
+        "usos": {
+          "maximo": 2,
+          "recupera": "descanso-longo"
+        }
+      }
+    ]
+  },
+  {
+    "id": "draconato",
+    "nome": "Draconato",
+    "nomeOriginal": "Dragonborn",
+    "resumo": "Humanoide com herança de dragão, que cospe energia.",
+    "descricao": "Humanoide de tamanho Médio (cerca de 1,5 a 2,1 m), com deslocamento de 9 m.",
+    "paginaSrd": 84,
+    "tamanhos": [
+      "medio"
+    ],
+    "deslocamentoMetros": 9,
+    "visaoNoEscuroMetros": 18,
+    "tracos": [
+      {
+        "id": "draconato-ancestralidade",
+        "nome": "Ancestralidade Dracônica",
+        "nomeOriginal": "Draconic Ancestry",
+        "resumo": "Escolha o tipo de dragão: ele define seu sopro e sua resistência.",
+        "descricao": "Escolha um tipo de dragão. A escolha define o dano do Ataque de Sopro, a Resistência a Dano e a sua aparência.",
+        "paginaSrd": 84,
+        "escolhas": [
+          {
+            "id": "draconato-ancestral",
+            "nome": "Dragão ancestral",
+            "quantidade": 1,
+            "opcoes": [
+              {
+                "id": "dragao-negro",
+                "nome": "Dragão Negro",
+                "nomeOriginal": "Black",
+                "resumo": "Sopro e resistência de ácido.",
+                "descricao": "Seu Ataque de Sopro causa dano ácido e você tem resistência a dano ácido.",
+                "paginaSrd": 84
+              },
+              {
+                "id": "dragao-azul",
+                "nome": "Dragão Azul",
+                "nomeOriginal": "Blue",
+                "resumo": "Sopro e resistência de elétrico.",
+                "descricao": "Seu Ataque de Sopro causa dano elétrico e você tem resistência a dano elétrico.",
+                "paginaSrd": 84
+              },
+              {
+                "id": "dragao-latao",
+                "nome": "Dragão de Latão",
+                "nomeOriginal": "Brass",
+                "resumo": "Sopro e resistência de fogo.",
+                "descricao": "Seu Ataque de Sopro causa dano fogo e você tem resistência a dano fogo.",
+                "paginaSrd": 84
+              },
+              {
+                "id": "dragao-bronze",
+                "nome": "Dragão de Bronze",
+                "nomeOriginal": "Bronze",
+                "resumo": "Sopro e resistência de elétrico.",
+                "descricao": "Seu Ataque de Sopro causa dano elétrico e você tem resistência a dano elétrico.",
+                "paginaSrd": 84
+              },
+              {
+                "id": "dragao-cobre",
+                "nome": "Dragão de Cobre",
+                "nomeOriginal": "Copper",
+                "resumo": "Sopro e resistência de ácido.",
+                "descricao": "Seu Ataque de Sopro causa dano ácido e você tem resistência a dano ácido.",
+                "paginaSrd": 84
+              },
+              {
+                "id": "dragao-ouro",
+                "nome": "Dragão de Ouro",
+                "nomeOriginal": "Gold",
+                "resumo": "Sopro e resistência de fogo.",
+                "descricao": "Seu Ataque de Sopro causa dano fogo e você tem resistência a dano fogo.",
+                "paginaSrd": 84
+              },
+              {
+                "id": "dragao-verde",
+                "nome": "Dragão Verde",
+                "nomeOriginal": "Green",
+                "resumo": "Sopro e resistência de veneno.",
+                "descricao": "Seu Ataque de Sopro causa dano veneno e você tem resistência a dano veneno.",
+                "paginaSrd": 84
+              },
+              {
+                "id": "dragao-vermelho",
+                "nome": "Dragão Vermelho",
+                "nomeOriginal": "Red",
+                "resumo": "Sopro e resistência de fogo.",
+                "descricao": "Seu Ataque de Sopro causa dano fogo e você tem resistência a dano fogo.",
+                "paginaSrd": 84
+              },
+              {
+                "id": "dragao-prata",
+                "nome": "Dragão de Prata",
+                "nomeOriginal": "Silver",
+                "resumo": "Sopro e resistência de frio.",
+                "descricao": "Seu Ataque de Sopro causa dano frio e você tem resistência a dano frio.",
+                "paginaSrd": 84
+              },
+              {
+                "id": "dragao-branco",
+                "nome": "Dragão Branco",
+                "nomeOriginal": "White",
+                "resumo": "Sopro e resistência de frio.",
+                "descricao": "Seu Ataque de Sopro causa dano frio e você tem resistência a dano frio.",
+                "paginaSrd": 84
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "draconato-sopro",
+        "nome": "Ataque de Sopro",
+        "nomeOriginal": "Breath Weapon",
+        "resumo": "Troque um ataque por um sopro em área (1d10).",
+        "descricao": "Na ação Atacar, troque um dos ataques por um sopro em cone de 4,5 m ou linha de 9 m por 1,5 m (escolha na hora). Cada criatura na área faz salvaguarda de Destreza (CD 8 + mod. de Constituição + proficiência): 1d10 de dano do seu tipo se falhar, metade se passar. O dano aumenta nos níveis 5, 11 e 17. Usos iguais ao bônus de proficiência (2 no nível 2), recuperados num descanso longo.",
+        "paginaSrd": 84,
+        "usos": {
+          "maximo": 2,
+          "recupera": "descanso-longo"
+        }
+      },
+      {
+        "id": "draconato-resistencia",
+        "nome": "Resistência a Dano",
+        "nomeOriginal": "Damage Resistance",
+        "resumo": "Metade do dano do tipo do seu dragão.",
+        "descricao": "Você tem resistência ao tipo de dano da sua Ancestralidade Dracônica: sofre só metade dele.",
+        "paginaSrd": 84
+      },
+      {
+        "id": "draconato-visao-no-escuro",
+        "nome": "Visão no Escuro",
+        "nomeOriginal": "Darkvision",
+        "resumo": "Enxerga no escuro até 18 m.",
+        "descricao": "Em penumbra, você enxerga como se fosse luz plena até 18 m; na escuridão, como se fosse penumbra, mas só em tons de cinza.",
+        "paginaSrd": 84
+      },
+      {
+        "id": "draconato-voo",
+        "nome": "Voo Dracônico",
+        "nomeOriginal": "Draconic Flight",
+        "resumo": "Asas temporárias, só a partir do nível 5.",
+        "descricao": "No nível 5, com uma ação bônus, você cria asas espectrais por 10 minutos e voa com deslocamento igual ao seu. Uma vez por descanso longo. Não vale no nível 1 ou 2.",
+        "paginaSrd": 84
+      }
+    ]
+  },
+  {
+    "id": "elfo",
+    "nome": "Elfo",
+    "nomeOriginal": "Elf",
+    "resumo": "Ágil, com sentidos aguçados e um pouco de magia.",
+    "descricao": "Humanoide de tamanho Médio (cerca de 1,5 a 1,8 m), com deslocamento de 9 m.",
+    "paginaSrd": 84,
+    "tamanhos": [
+      "medio"
+    ],
+    "deslocamentoMetros": 9,
+    "visaoNoEscuroMetros": 18,
+    "tracos": [
+      {
+        "id": "elfo-visao-no-escuro",
+        "nome": "Visão no Escuro",
+        "nomeOriginal": "Darkvision",
+        "resumo": "Enxerga no escuro até 18 m.",
+        "descricao": "Em penumbra, você enxerga como se fosse luz plena até 18 m; na escuridão, como se fosse penumbra, mas só em tons de cinza.",
+        "paginaSrd": 84
+      },
+      {
+        "id": "elfo-linhagem-elfica",
+        "nome": "Linhagem Élfica",
+        "nomeOriginal": "Elven Lineage",
+        "resumo": "Escolha drow, alto elfo ou elfo silvestre; cada um dá um truque.",
+        "descricao": "Escolha uma linhagem e receba o benefício de nível 1. Nos níveis 3 e 5 você aprende magias maiores, sempre preparadas. Escolha Inteligência, Sabedoria ou Carisma para as magias deste traço.",
+        "paginaSrd": 84,
+        "escolhas": [
+          {
+            "id": "elfo-linhagem",
+            "nome": "Linhagem",
+            "quantidade": 1,
+            "opcoes": [
+              {
+                "id": "drow",
+                "nome": "Drow",
+                "nomeOriginal": "Drow",
+                "resumo": "Visão no escuro de 36 m e o truque Luzes Dançantes.",
+                "descricao": "Sua Visão no Escuro passa a 36 m e você conhece o truque Luzes Dançantes. Nível 3: Fogo das Fadas. Nível 5: Escuridão.",
+                "paginaSrd": 85,
+                "magias": [
+                  "luzes-dancantes"
+                ]
+              },
+              {
+                "id": "alto-elfo",
+                "nome": "Alto Elfo",
+                "nomeOriginal": "High Elf",
+                "resumo": "O truque Prestidigitação Arcana, que pode ser trocado.",
+                "descricao": "Você conhece o truque Prestidigitação Arcana e, a cada descanso longo, pode trocá-lo por outro truque de mago. Nível 3: Detectar Magia. Nível 5: Passo Nebuloso.",
+                "paginaSrd": 85,
+                "magias": [
+                  "prestidigitacao-arcana"
+                ]
+              },
+              {
+                "id": "elfo-silvestre",
+                "nome": "Elfo Silvestre",
+                "nomeOriginal": "Wood Elf",
+                "resumo": "Deslocamento 10,5 m e o truque Artifício Druídico.",
+                "descricao": "Seu deslocamento passa a 10,5 m e você conhece o truque Artifício Druídico. Nível 3: Passos Longos. Nível 5: Passos sem Rastro.",
+                "paginaSrd": 85,
+                "magias": [
+                  "artificio-druidico"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "elfo-atributo",
+            "nome": "Atributo das magias",
+            "quantidade": 1,
+            "opcoes": [
+              {
+                "id": "inteligencia",
+                "nome": "Inteligência",
+                "nomeOriginal": "Intelligence",
+                "resumo": "Suas magias daqui usam Inteligência.",
+                "descricao": "Inteligência é o atributo de conjuração das magias deste traço ou talento.",
+                "paginaSrd": 85
+              },
+              {
+                "id": "sabedoria",
+                "nome": "Sabedoria",
+                "nomeOriginal": "Wisdom",
+                "resumo": "Suas magias daqui usam Sabedoria.",
+                "descricao": "Sabedoria é o atributo de conjuração das magias deste traço ou talento.",
+                "paginaSrd": 85
+              },
+              {
+                "id": "carisma",
+                "nome": "Carisma",
+                "nomeOriginal": "Charisma",
+                "resumo": "Suas magias daqui usam Carisma.",
+                "descricao": "Carisma é o atributo de conjuração das magias deste traço ou talento.",
+                "paginaSrd": 85
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "elfo-ancestralidade-feerica",
+        "nome": "Ancestralidade Feérica",
+        "nomeOriginal": "Fey Ancestry",
+        "resumo": "Difícil de enfeitiçar.",
+        "descricao": "Você tem vantagem em salvaguardas para evitar ou encerrar a condição Enfeitiçado.",
+        "paginaSrd": 85
+      },
+      {
+        "id": "elfo-sentidos-agucados",
+        "nome": "Sentidos Aguçados",
+        "nomeOriginal": "Keen Senses",
+        "resumo": "Ganhe Intuição, Percepção ou Sobrevivência.",
+        "descricao": "Você tem proficiência em uma destas perícias: Intuição, Percepção ou Sobrevivência.",
+        "paginaSrd": 85,
+        "escolhas": [
+          {
+            "id": "elfo-sentidos-pericia",
+            "nome": "Perícia",
+            "quantidade": 1,
+            "opcoes": [
+              {
+                "id": "intuicao",
+                "nome": "Intuição",
+                "nomeOriginal": "Insight",
+                "resumo": "Perceber o que alguém sente ou pretende.",
+                "descricao": "Você ganha proficiência em Intuição.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "percepcao",
+                "nome": "Percepção",
+                "nomeOriginal": "Perception",
+                "resumo": "Notar o que passa despercebido.",
+                "descricao": "Você ganha proficiência em Percepção.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "sobrevivencia",
+                "nome": "Sobrevivência",
+                "nomeOriginal": "Survival",
+                "resumo": "Seguir rastros e se virar na natureza.",
+                "descricao": "Você ganha proficiência em Sobrevivência.",
+                "paginaSrd": 9
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "elfo-transe",
+        "nome": "Transe",
+        "nomeOriginal": "Trance",
+        "resumo": "Não dorme: medita 4 horas e descansa.",
+        "descricao": "Você não precisa dormir e a magia não pode fazê-lo dormir. Faz um descanso longo em 4 horas de meditação, consciente.",
+        "paginaSrd": 85
+      }
+    ]
+  },
+  {
+    "id": "gnomo",
+    "nome": "Gnomo",
+    "nomeOriginal": "Gnome",
+    "resumo": "Pequeno, esperto e difícil de enganar com magia.",
+    "descricao": "Humanoide de tamanho Pequeno (cerca de 0,9 a 1,2 m), com deslocamento de 9 m.",
+    "paginaSrd": 85,
+    "tamanhos": [
+      "pequeno"
+    ],
+    "deslocamentoMetros": 9,
+    "visaoNoEscuroMetros": 18,
+    "tracos": [
+      {
+        "id": "gnomo-visao-no-escuro",
+        "nome": "Visão no Escuro",
+        "nomeOriginal": "Darkvision",
+        "resumo": "Enxerga no escuro até 18 m.",
+        "descricao": "Em penumbra, você enxerga como se fosse luz plena até 18 m; na escuridão, como se fosse penumbra, mas só em tons de cinza.",
+        "paginaSrd": 85
+      },
+      {
+        "id": "gnomo-esperteza",
+        "nome": "Esperteza Gnômica",
+        "nomeOriginal": "Gnomish Cunning",
+        "resumo": "Vantagem em salvaguardas mentais.",
+        "descricao": "Você tem vantagem em salvaguardas de Inteligência, Sabedoria e Carisma.",
+        "paginaSrd": 85
+      },
+      {
+        "id": "gnomo-linhagem-gnomica",
+        "nome": "Linhagem Gnômica",
+        "nomeOriginal": "Gnomish Lineage",
+        "resumo": "Gnomo do bosque ou das rochas, cada um com sua magia.",
+        "descricao": "Escolha uma linhagem e Inteligência, Sabedoria ou Carisma para as magias deste traço.",
+        "paginaSrd": 85,
+        "escolhas": [
+          {
+            "id": "gnomo-linhagem",
+            "nome": "Linhagem",
+            "quantidade": 1,
+            "opcoes": [
+              {
+                "id": "gnomo-do-bosque",
+                "nome": "Gnomo do Bosque",
+                "nomeOriginal": "Forest Gnome",
+                "resumo": "Ilusão Menor e conversa com animais.",
+                "descricao": "Você conhece o truque Ilusão Menor e tem Falar com Animais sempre preparada. Pode conjurá-la sem espaço de magia um número de vezes igual ao bônus de proficiência (2 no nível 2), recuperando num descanso longo, ou usando seus espaços.",
+                "paginaSrd": 85,
+                "magias": [
+                  "ilusao-menor",
+                  "falar-com-animais"
+                ]
+              },
+              {
+                "id": "gnomo-das-rochas",
+                "nome": "Gnomo das Rochas",
+                "nomeOriginal": "Rock Gnome",
+                "resumo": "Remendar, Prestidigitação e engenhocas.",
+                "descricao": "Você conhece os truques Remendar e Prestidigitação Arcana. Gastando 10 minutos com Prestidigitação Arcana, cria um dispositivo mecânico Miúdo (CA 5, 1 PV) que repete um efeito do truque quando alguém o toca com uma ação bônus. Até três ao mesmo tempo; cada um se desfaz em 8 horas.",
+                "paginaSrd": 85,
+                "magias": [
+                  "remendar",
+                  "prestidigitacao-arcana"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "gnomo-atributo",
+            "nome": "Atributo das magias",
+            "quantidade": 1,
+            "opcoes": [
+              {
+                "id": "inteligencia",
+                "nome": "Inteligência",
+                "nomeOriginal": "Intelligence",
+                "resumo": "Suas magias daqui usam Inteligência.",
+                "descricao": "Inteligência é o atributo de conjuração das magias deste traço ou talento.",
+                "paginaSrd": 85
+              },
+              {
+                "id": "sabedoria",
+                "nome": "Sabedoria",
+                "nomeOriginal": "Wisdom",
+                "resumo": "Suas magias daqui usam Sabedoria.",
+                "descricao": "Sabedoria é o atributo de conjuração das magias deste traço ou talento.",
+                "paginaSrd": 85
+              },
+              {
+                "id": "carisma",
+                "nome": "Carisma",
+                "nomeOriginal": "Charisma",
+                "resumo": "Suas magias daqui usam Carisma.",
+                "descricao": "Carisma é o atributo de conjuração das magias deste traço ou talento.",
+                "paginaSrd": 85
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "golias",
+    "nome": "Golias",
+    "nomeOriginal": "Goliath",
+    "resumo": "Grande e forte, com um dom herdado dos gigantes.",
+    "descricao": "Humanoide de tamanho Médio (cerca de 2,1 a 2,4 m), com deslocamento de 10,5 m.",
+    "paginaSrd": 85,
+    "tamanhos": [
+      "medio"
+    ],
+    "deslocamentoMetros": 10.5,
+    "visaoNoEscuroMetros": 0,
+    "tracos": [
+      {
+        "id": "golias-ancestralidade-gigante",
+        "nome": "Ancestralidade Gigante",
+        "nomeOriginal": "Giant Ancestry",
+        "resumo": "Escolha um dom de gigante.",
+        "descricao": "Escolha um dos benefícios. Usos iguais ao bônus de proficiência (2 no nível 2), recuperados num descanso longo.",
+        "paginaSrd": 85,
+        "usos": {
+          "maximo": 2,
+          "recupera": "descanso-longo"
+        },
+        "escolhas": [
+          {
+            "id": "golias-dom",
+            "nome": "Dom de gigante",
+            "quantidade": 1,
+            "opcoes": [
+              {
+                "id": "salto-das-nuvens",
+                "nome": "Salto das Nuvens (Gigante das Nuvens)",
+                "nomeOriginal": "Cloud's Jaunt",
+                "resumo": "Teleporte curto.",
+                "descricao": "Com uma ação bônus, teleporte-se até 9 m para um espaço livre que você vê.",
+                "paginaSrd": 85
+              },
+              {
+                "id": "queimadura-de-fogo",
+                "nome": "Queimadura (Gigante do Fogo)",
+                "nomeOriginal": "Fire's Burn",
+                "resumo": "Dano de fogo extra.",
+                "descricao": "Ao acertar um ataque e causar dano, cause mais 1d10 de dano de fogo.",
+                "paginaSrd": 85
+              },
+              {
+                "id": "frio-glacial",
+                "nome": "Frio Glacial (Gigante do Gelo)",
+                "nomeOriginal": "Frost's Chill",
+                "resumo": "Dano de frio e alvo mais lento.",
+                "descricao": "Ao acertar um ataque e causar dano, cause mais 1d6 de dano de frio e reduza o deslocamento do alvo em 3 m até o início do seu próximo turno.",
+                "paginaSrd": 85
+              },
+              {
+                "id": "tombo-da-colina",
+                "nome": "Tombo da Colina (Gigante das Colinas)",
+                "nomeOriginal": "Hill's Tumble",
+                "resumo": "Derrube quem você acertar.",
+                "descricao": "Ao acertar e causar dano a uma criatura Grande ou menor, você pode deixá-la Caída.",
+                "paginaSrd": 85
+              },
+              {
+                "id": "resistencia-da-pedra",
+                "nome": "Resistência da Pedra (Gigante de Pedra)",
+                "nomeOriginal": "Stone's Endurance",
+                "resumo": "Reduza o dano que sofrer.",
+                "descricao": "Ao sofrer dano, use sua reação: role 1d12, some o mod. de Constituição e reduza o dano por esse total.",
+                "paginaSrd": 85
+              },
+              {
+                "id": "trovao-da-tempestade",
+                "nome": "Trovão da Tempestade (Gigante da Tempestade)",
+                "nomeOriginal": "Storm's Thunder",
+                "resumo": "Revide com trovão.",
+                "descricao": "Ao sofrer dano de uma criatura a até 18 m, use sua reação para causar 1d8 de dano trovejante nela.",
+                "paginaSrd": 86
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "golias-forma-grande",
+        "nome": "Forma Grande",
+        "nomeOriginal": "Large Form",
+        "resumo": "Fica enorme, só a partir do nível 5.",
+        "descricao": "No nível 5, com uma ação bônus, fique Grande por 10 minutos, com vantagem em testes de Força e +3 m de deslocamento. Uma vez por descanso longo. Não vale no nível 1 ou 2.",
+        "paginaSrd": 86
+      },
+      {
+        "id": "golias-porte-poderoso",
+        "nome": "Porte Poderoso",
+        "nomeOriginal": "Powerful Build",
+        "resumo": "Solta-se melhor de agarrões e carrega mais.",
+        "descricao": "Você tem vantagem em testes para encerrar a condição Agarrado e conta como um tamanho maior para capacidade de carga.",
+        "paginaSrd": 86
+      }
+    ]
+  },
+  {
+    "id": "halfling",
+    "nome": "Halfling",
+    "nomeOriginal": "Halfling",
+    "resumo": "Pequeno, corajoso e sortudo.",
+    "descricao": "Humanoide de tamanho Pequeno (cerca de 0,6 a 0,9 m), com deslocamento de 9 m.",
+    "paginaSrd": 86,
+    "tamanhos": [
+      "pequeno"
+    ],
+    "deslocamentoMetros": 9,
+    "visaoNoEscuroMetros": 0,
+    "tracos": [
+      {
+        "id": "halfling-bravura",
+        "nome": "Bravura",
+        "nomeOriginal": "Brave",
+        "resumo": "Difícil de assustar.",
+        "descricao": "Você tem vantagem em salvaguardas para evitar ou encerrar a condição Amedrontado.",
+        "paginaSrd": 86
+      },
+      {
+        "id": "halfling-agilidade",
+        "nome": "Agilidade Halfling",
+        "nomeOriginal": "Halfling Nimbleness",
+        "resumo": "Passa entre criaturas maiores.",
+        "descricao": "Você pode atravessar o espaço de qualquer criatura de tamanho maior que o seu, mas não pode parar nele.",
+        "paginaSrd": 86
+      },
+      {
+        "id": "halfling-sorte",
+        "nome": "Sorte",
+        "nomeOriginal": "Luck",
+        "resumo": "Tirou 1 no d20? Role de novo.",
+        "descricao": "Quando rolar 1 no d20 de um teste de d20, você pode rolar de novo e deve usar o novo resultado.",
+        "paginaSrd": 86
+      },
+      {
+        "id": "halfling-furtividade-natural",
+        "nome": "Furtividade Natural",
+        "nomeOriginal": "Naturally Stealthy",
+        "resumo": "Esconde-se atrás de aliados maiores.",
+        "descricao": "Você pode realizar a ação Esconder-se mesmo encoberto apenas por uma criatura pelo menos um tamanho maior que você.",
+        "paginaSrd": 86
+      }
+    ]
+  },
+  {
     "id": "humano",
     "nome": "Humano",
     "nomeOriginal": "Human",
-    "resumo": "Exemplo mínimo: não conferido com o SRD.",
-    "descricao": "Exemplo mínimo: não conferido com o SRD.",
-    "paginaSrd": 1,
-    "tamanhos": ["medio", "pequeno"],
-    "deslocamentoMetros": 9
+    "resumo": "Versátil: uma perícia e um talento a mais.",
+    "descricao": "Humanoide de tamanho Médio (cerca de 1,2 a 2,1 m) ou Pequeno (cerca de 0,6 a 1,2 m), à sua escolha, com deslocamento de 9 m.",
+    "paginaSrd": 86,
+    "tamanhos": [
+      "medio",
+      "pequeno"
+    ],
+    "deslocamentoMetros": 9,
+    "visaoNoEscuroMetros": 0,
+    "tracos": [
+      {
+        "id": "humano-engenhoso",
+        "nome": "Engenhoso",
+        "nomeOriginal": "Resourceful",
+        "resumo": "Ganha Inspiração Heroica a cada descanso longo.",
+        "descricao": "Você ganha Inspiração Heroica sempre que termina um descanso longo: pode gastá-la para rolar de novo um dado.",
+        "paginaSrd": 86
+      },
+      {
+        "id": "humano-habilidoso",
+        "nome": "Habilidade Humana",
+        "nomeOriginal": "Skillful",
+        "resumo": "Uma perícia a mais.",
+        "descricao": "Você ganha proficiência em uma perícia à sua escolha.",
+        "paginaSrd": 86,
+        "escolhas": [
+          {
+            "id": "humano-pericia",
+            "nome": "Perícia",
+            "quantidade": 1,
+            "opcoes": [
+              {
+                "id": "acrobacia",
+                "nome": "Acrobacia",
+                "nomeOriginal": "Acrobatics",
+                "resumo": "Equilibrar-se e fazer manobras.",
+                "descricao": "Você ganha proficiência em Acrobacia.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "lidar-com-animais",
+                "nome": "Lidar com Animais",
+                "nomeOriginal": "Animal Handling",
+                "resumo": "Acalmar e conduzir animais.",
+                "descricao": "Você ganha proficiência em Lidar com Animais.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "arcanismo",
+                "nome": "Arcanismo",
+                "nomeOriginal": "Arcana",
+                "resumo": "Saber sobre magia.",
+                "descricao": "Você ganha proficiência em Arcanismo.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "atletismo",
+                "nome": "Atletismo",
+                "nomeOriginal": "Athletics",
+                "resumo": "Escalar, saltar, nadar e arrombar na força.",
+                "descricao": "Você ganha proficiência em Atletismo.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "enganacao",
+                "nome": "Enganação",
+                "nomeOriginal": "Deception",
+                "resumo": "Mentir e disfarçar-se.",
+                "descricao": "Você ganha proficiência em Enganação.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "historia",
+                "nome": "História",
+                "nomeOriginal": "History",
+                "resumo": "Saber sobre o passado.",
+                "descricao": "Você ganha proficiência em História.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "intuicao",
+                "nome": "Intuição",
+                "nomeOriginal": "Insight",
+                "resumo": "Perceber o que alguém sente ou pretende.",
+                "descricao": "Você ganha proficiência em Intuição.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "intimidacao",
+                "nome": "Intimidação",
+                "nomeOriginal": "Intimidation",
+                "resumo": "Assustar ou ameaçar.",
+                "descricao": "Você ganha proficiência em Intimidação.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "investigacao",
+                "nome": "Investigação",
+                "nomeOriginal": "Investigation",
+                "resumo": "Procurar pistas e deduzir como algo funciona.",
+                "descricao": "Você ganha proficiência em Investigação.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "medicina",
+                "nome": "Medicina",
+                "nomeOriginal": "Medicine",
+                "resumo": "Cuidar de feridos e reconhecer doenças.",
+                "descricao": "Você ganha proficiência em Medicina.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "natureza",
+                "nome": "Natureza",
+                "nomeOriginal": "Nature",
+                "resumo": "Saber sobre terrenos, plantas e animais.",
+                "descricao": "Você ganha proficiência em Natureza.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "percepcao",
+                "nome": "Percepção",
+                "nomeOriginal": "Perception",
+                "resumo": "Notar o que passa despercebido.",
+                "descricao": "Você ganha proficiência em Percepção.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "atuacao",
+                "nome": "Atuação",
+                "nomeOriginal": "Performance",
+                "resumo": "Entreter uma plateia.",
+                "descricao": "Você ganha proficiência em Atuação.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "persuasao",
+                "nome": "Persuasão",
+                "nomeOriginal": "Persuasion",
+                "resumo": "Convencer com sinceridade e educação.",
+                "descricao": "Você ganha proficiência em Persuasão.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "religiao",
+                "nome": "Religião",
+                "nomeOriginal": "Religion",
+                "resumo": "Saber sobre deuses e rituais.",
+                "descricao": "Você ganha proficiência em Religião.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "prestidigitacao",
+                "nome": "Prestidigitação",
+                "nomeOriginal": "Sleight of Hand",
+                "resumo": "Truques de mão e furtos discretos.",
+                "descricao": "Você ganha proficiência em Prestidigitação.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "furtividade",
+                "nome": "Furtividade",
+                "nomeOriginal": "Stealth",
+                "resumo": "Mover-se sem ser visto nem ouvido.",
+                "descricao": "Você ganha proficiência em Furtividade.",
+                "paginaSrd": 9
+              },
+              {
+                "id": "sobrevivencia",
+                "nome": "Sobrevivência",
+                "nomeOriginal": "Survival",
+                "resumo": "Seguir rastros e se virar na natureza.",
+                "descricao": "Você ganha proficiência em Sobrevivência.",
+                "paginaSrd": 9
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "humano-versatil",
+        "nome": "Versátil",
+        "nomeOriginal": "Versatile",
+        "resumo": "Um talento de origem a mais.",
+        "descricao": "Você ganha um talento de origem à sua escolha (o SRD recomenda Habilidoso).",
+        "paginaSrd": 86,
+        "escolhas": [
+          {
+            "id": "humano-talento",
+            "nome": "Talento de origem",
+            "quantidade": 1,
+            "opcoes": [
+              {
+                "id": "alerta",
+                "nome": "Alerta",
+                "nomeOriginal": "Alert",
+                "resumo": "Some seu bônus de proficiência na iniciativa e troque de lugar com um aliado.",
+                "descricao": "Ao rolar iniciativa, some o seu bônus de proficiência. Logo depois de rolar, você pode trocar sua iniciativa com a de um aliado voluntário no mesmo combate, se nenhum dos dois estiver Incapacitado.",
+                "paginaSrd": 87
+              },
+              {
+                "id": "atacante-selvagem",
+                "nome": "Atacante Selvagem",
+                "nomeOriginal": "Savage Attacker",
+                "resumo": "Uma vez por turno, role o dano da arma duas vezes e escolha.",
+                "descricao": "Uma vez por turno, ao acertar um alvo com uma arma, role os dados de dano da arma duas vezes e use o resultado que quiser.",
+                "paginaSrd": 87
+              },
+              {
+                "id": "habilidoso",
+                "nome": "Habilidoso",
+                "nomeOriginal": "Skilled",
+                "resumo": "Ganhe três perícias ou ferramentas novas.",
+                "descricao": "Você ganha proficiência em três perícias ou ferramentas, na combinação que quiser. Pode pegar este talento mais de uma vez.",
+                "paginaSrd": 87
+              },
+              {
+                "id": "iniciado-em-magia-clerigo",
+                "nome": "Iniciado em Magia (Clérigo)",
+                "nomeOriginal": "Magic Initiate (Cleric)",
+                "resumo": "Dois truques e uma magia de 1º círculo da lista de clérigo.",
+                "descricao": "Você aprende dois truques e uma magia de 1º círculo da lista de clérigo. A magia de 1º círculo está sempre preparada: você pode conjurá-la uma vez sem gastar espaço de magia (volta num descanso longo) ou usando seus espaços. Escolha Inteligência, Sabedoria ou Carisma como atributo dessas magias. Ao subir de nível, pode trocar uma delas por outra do mesmo círculo e lista. Pode pegar o talento de novo, mas escolhendo outra lista.",
+                "paginaSrd": 87
+              },
+              {
+                "id": "iniciado-em-magia-druida",
+                "nome": "Iniciado em Magia (Druida)",
+                "nomeOriginal": "Magic Initiate (Druid)",
+                "resumo": "Dois truques e uma magia de 1º círculo da lista de druida.",
+                "descricao": "Você aprende dois truques e uma magia de 1º círculo da lista de druida. A magia de 1º círculo está sempre preparada: você pode conjurá-la uma vez sem gastar espaço de magia (volta num descanso longo) ou usando seus espaços. Escolha Inteligência, Sabedoria ou Carisma como atributo dessas magias. Ao subir de nível, pode trocar uma delas por outra do mesmo círculo e lista. Pode pegar o talento de novo, mas escolhendo outra lista.",
+                "paginaSrd": 87
+              },
+              {
+                "id": "iniciado-em-magia-mago",
+                "nome": "Iniciado em Magia (Mago)",
+                "nomeOriginal": "Magic Initiate (Wizard)",
+                "resumo": "Dois truques e uma magia de 1º círculo da lista de mago.",
+                "descricao": "Você aprende dois truques e uma magia de 1º círculo da lista de mago. A magia de 1º círculo está sempre preparada: você pode conjurá-la uma vez sem gastar espaço de magia (volta num descanso longo) ou usando seus espaços. Escolha Inteligência, Sabedoria ou Carisma como atributo dessas magias. Ao subir de nível, pode trocar uma delas por outra do mesmo círculo e lista. Pode pegar o talento de novo, mas escolhendo outra lista.",
+                "paginaSrd": 87
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "orc",
+    "nome": "Orc",
+    "nomeOriginal": "Orc",
+    "resumo": "Impetuoso e difícil de derrubar.",
+    "descricao": "Humanoide de tamanho Médio (cerca de 1,8 a 2,1 m), com deslocamento de 9 m.",
+    "paginaSrd": 86,
+    "tamanhos": [
+      "medio"
+    ],
+    "deslocamentoMetros": 9,
+    "visaoNoEscuroMetros": 36,
+    "tracos": [
+      {
+        "id": "orc-surto-de-adrenalina",
+        "nome": "Surto de Adrenalina",
+        "nomeOriginal": "Adrenaline Rush",
+        "resumo": "Corre como ação bônus e ganha PV temporários.",
+        "descricao": "Realize a ação Disparada como ação bônus e ganhe PV temporários iguais ao bônus de proficiência (2 no nível 2). Usos iguais ao bônus de proficiência, recuperados num descanso curto ou longo.",
+        "paginaSrd": 86,
+        "usos": {
+          "maximo": 2,
+          "recupera": "descanso-curto"
+        }
+      },
+      {
+        "id": "orc-visao-no-escuro",
+        "nome": "Visão no Escuro",
+        "nomeOriginal": "Darkvision",
+        "resumo": "Enxerga no escuro até 36 m.",
+        "descricao": "Em penumbra, você enxerga como se fosse luz plena até 36 m; na escuridão, como se fosse penumbra, mas só em tons de cinza.",
+        "paginaSrd": 86
+      },
+      {
+        "id": "orc-resistencia-implacavel",
+        "nome": "Resistência Implacável",
+        "nomeOriginal": "Relentless Endurance",
+        "resumo": "Uma vez, fica com 1 PV em vez de cair.",
+        "descricao": "Quando cair a 0 PV sem morrer na hora, você pode ficar com 1 PV. Uma vez por descanso longo.",
+        "paginaSrd": 86,
+        "usos": {
+          "maximo": 1,
+          "recupera": "descanso-longo"
+        }
+      }
+    ]
+  },
+  {
+    "id": "tiferino",
+    "nome": "Tiferino",
+    "nomeOriginal": "Tiefling",
+    "resumo": "Herança ínfera: resistência e truques mágicos.",
+    "descricao": "Humanoide de tamanho Médio (cerca de 1,2 a 2,1 m) ou Pequeno (cerca de 0,9 a 1,2 m), à sua escolha, com deslocamento de 9 m.",
+    "paginaSrd": 86,
+    "tamanhos": [
+      "medio",
+      "pequeno"
+    ],
+    "deslocamentoMetros": 9,
+    "visaoNoEscuroMetros": 18,
+    "tracos": [
+      {
+        "id": "tiferino-visao-no-escuro",
+        "nome": "Visão no Escuro",
+        "nomeOriginal": "Darkvision",
+        "resumo": "Enxerga no escuro até 18 m.",
+        "descricao": "Em penumbra, você enxerga como se fosse luz plena até 18 m; na escuridão, como se fosse penumbra, mas só em tons de cinza.",
+        "paginaSrd": 86
+      },
+      {
+        "id": "tiferino-legado-infero",
+        "nome": "Legado Ínfero",
+        "nomeOriginal": "Fiendish Legacy",
+        "resumo": "Escolha abissal, ctônico ou infernal.",
+        "descricao": "Escolha um legado e receba o benefício de nível 1. Nos níveis 3 e 5 você aprende magias maiores, sempre preparadas. Escolha Inteligência, Sabedoria ou Carisma para as magias deste traço.",
+        "paginaSrd": 86,
+        "escolhas": [
+          {
+            "id": "tiferino-legado",
+            "nome": "Legado",
+            "quantidade": 1,
+            "opcoes": [
+              {
+                "id": "legado-abissal",
+                "nome": "Abissal",
+                "nomeOriginal": "Abyssal",
+                "resumo": "Resiste a veneno; truque Borrifada Venenosa.",
+                "descricao": "Você tem resistência a dano de veneno e conhece o truque Borrifada Venenosa. Nível 3: Raio Adoecente. Nível 5: Imobilizar Pessoa.",
+                "paginaSrd": 86,
+                "magias": [
+                  "borrifada-venenosa"
+                ]
+              },
+              {
+                "id": "legado-ctonico",
+                "nome": "Ctônico",
+                "nomeOriginal": "Chthonic",
+                "resumo": "Resiste a necrótico; truque Toque Arrepiante.",
+                "descricao": "Você tem resistência a dano necrótico e conhece o truque Toque Arrepiante. Nível 3: Vida Falsa. Nível 5: Raio do Enfraquecimento.",
+                "paginaSrd": 86,
+                "magias": [
+                  "toque-arrepiante"
+                ]
+              },
+              {
+                "id": "legado-infernal",
+                "nome": "Infernal",
+                "nomeOriginal": "Infernal",
+                "resumo": "Resiste a fogo; truque Raio de Fogo.",
+                "descricao": "Você tem resistência a dano de fogo e conhece o truque Raio de Fogo. Nível 3: Repreensão Infernal. Nível 5: Escuridão.",
+                "paginaSrd": 86,
+                "magias": [
+                  "raio-de-fogo"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "tiferino-atributo",
+            "nome": "Atributo das magias",
+            "quantidade": 1,
+            "opcoes": [
+              {
+                "id": "inteligencia",
+                "nome": "Inteligência",
+                "nomeOriginal": "Intelligence",
+                "resumo": "Suas magias daqui usam Inteligência.",
+                "descricao": "Inteligência é o atributo de conjuração das magias deste traço ou talento.",
+                "paginaSrd": 86
+              },
+              {
+                "id": "sabedoria",
+                "nome": "Sabedoria",
+                "nomeOriginal": "Wisdom",
+                "resumo": "Suas magias daqui usam Sabedoria.",
+                "descricao": "Sabedoria é o atributo de conjuração das magias deste traço ou talento.",
+                "paginaSrd": 86
+              },
+              {
+                "id": "carisma",
+                "nome": "Carisma",
+                "nomeOriginal": "Charisma",
+                "resumo": "Suas magias daqui usam Carisma.",
+                "descricao": "Carisma é o atributo de conjuração das magias deste traço ou talento.",
+                "paginaSrd": 86
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tiferino-presenca-sobrenatural",
+        "nome": "Presença Sobrenatural",
+        "nomeOriginal": "Otherworldly Presence",
+        "resumo": "Você conhece o truque Taumaturgia.",
+        "descricao": "Você conhece o truque Taumaturgia, com o mesmo atributo de conjuração do Legado Ínfero.",
+        "paginaSrd": 86,
+        "magias": [
+          "taumaturgia"
+        ]
+      }
+    ]
   }
 ]

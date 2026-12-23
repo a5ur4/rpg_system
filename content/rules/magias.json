@@ -1,17 +1,1646 @@
 [
   {
+    "id": "artificio-druidico",
+    "nome": "Artifício Druídico",
+    "nomeOriginal": "Druidcraft",
+    "resumo": "Pequenos truques da natureza: prever o tempo, abrir flores.",
+    "descricao": "Crie um destes efeitos: um sinal minúsculo que prevê o tempo nas próximas 24 horas; fazer uma flor abrir ou um broto desabrochar; um efeito sensorial inofensivo (folhas caindo, brisa, som de animal) num cubo de 1,5 m; ou acender ou apagar vela, tocha ou fogueira.",
+    "paginaSrd": 126,
+    "escola": "Transmutação",
+    "tempoConjuracao": "Ação",
+    "alcance": "9 m",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "druida"
+    ]
+  },
+  {
+    "id": "bordao-mistico",
+    "nome": "Bordão Místico",
+    "nomeOriginal": "Shillelagh",
+    "resumo": "Encanta um porrete ou bordão para bater com sua magia.",
+    "descricao": "O porrete ou bordão que você segura usa o seu atributo de conjuração em vez de Força no ataque e no dano corpo a corpo, e o dado de dano vira d8. O dano pode ser de energia ou o da arma. Acaba se você soltar a arma ou conjurar de novo. O dado aumenta nos níveis 5, 11 e 17.",
+    "paginaSrd": 162,
+    "escola": "Transmutação",
+    "tempoConjuracao": "Ação bônus",
+    "alcance": "Pessoal",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "1 minuto",
+    "material": "visco",
+    "classes": [
+      "druida"
+    ],
+    "dano": "1d8",
+    "tipoDano": "energia"
+  },
+  {
+    "id": "borrifada-venenosa",
+    "nome": "Borrifada Venenosa",
+    "nomeOriginal": "Poison Spray",
+    "resumo": "Um jato de névoa tóxica contra um inimigo.",
+    "descricao": "Faça um ataque mágico à distância contra uma criatura. Se acertar, causa 1d12 de dano de veneno. O dano aumenta nos níveis 5, 11 e 17 do personagem.",
+    "paginaSrd": 153,
+    "escola": "Necromancia",
+    "tempoConjuracao": "Ação",
+    "alcance": "9 m",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "druida",
+      "mago"
+    ],
+    "dano": "1d12",
+    "tipoDano": "veneno"
+  },
+  {
+    "id": "borrifo-acido",
+    "nome": "Borrifo Ácido",
+    "nomeOriginal": "Acid Splash",
+    "resumo": "Uma bolha de ácido explode e pode atingir inimigos próximos.",
+    "descricao": "A bolha explode num ponto no alcance, numa esfera de 1,5 m de raio. Cada criatura na área faz uma salvaguarda de Destreza ou sofre 1d6 de dano ácido. O dano aumenta nos níveis 5, 11 e 17 do personagem.",
+    "paginaSrd": 107,
+    "escola": "Evocação",
+    "tempoConjuracao": "Ação",
+    "alcance": "18 m",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "mago"
+    ],
+    "dano": "1d6",
+    "tipoDano": "acido"
+  },
+  {
+    "id": "chama-sagrada",
+    "nome": "Chama Sagrada",
+    "nomeOriginal": "Sacred Flame",
+    "resumo": "Luz sagrada cai sobre um inimigo que você vê.",
+    "descricao": "Uma criatura que você vê no alcance faz uma salvaguarda de Destreza ou sofre 1d8 de dano radiante. Meia cobertura e três quartos de cobertura não ajudam nessa salvaguarda. O dano aumenta nos níveis 5, 11 e 17 do personagem.",
+    "paginaSrd": 159,
+    "escola": "Evocação",
+    "tempoConjuracao": "Ação",
+    "alcance": "18 m",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "clerigo"
+    ],
+    "dano": "1d8",
+    "tipoDano": "radiante"
+  },
+  {
+    "id": "criar-chamas",
+    "nome": "Criar Chamas",
+    "nomeOriginal": "Produce Flame",
+    "resumo": "Uma chama na mão que ilumina e pode ser arremessada.",
+    "descricao": "Uma chama aparece na sua mão, sem queimar nada, com luz plena em 6 m e penumbra por mais 6 m. Até a magia acabar, use a ação Magia para arremessar fogo em um alvo a até 18 m: ataque mágico à distância, 1d8 de dano de fogo. O dano aumenta nos níveis 5, 11 e 17 do personagem.",
+    "paginaSrd": 156,
+    "escola": "Conjuração",
+    "tempoConjuracao": "Ação bônus",
+    "alcance": "Pessoal",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "10 minutos",
+    "classes": [
+      "druida"
+    ],
+    "dano": "1d8",
+    "tipoDano": "fogo"
+  },
+  {
+    "id": "elementalismo",
+    "nome": "Elementalismo",
+    "nomeOriginal": "Elementalism",
+    "resumo": "Pequenos truques com ar, terra, fogo e água.",
+    "descricao": "Crie um destes efeitos: brisa que agita tecidos, poeira e folhas e fecha portas abertas, num cubo de 1,5 m; fina camada de poeira ou areia em 1,5 m quadrado, ou uma palavra escrita na terra; brasas inofensivas e fumaça colorida e perfumada que acendem velas e tochas num cubo de 1,5 m; névoa fresca num cubo de 1,5 m ou uma xícara de água limpa; ou dar forma grosseira, por 1 hora, a terra, areia, fogo, fumaça, névoa ou água que caiba num cubo de 30 cm.",
+    "paginaSrd": 127,
+    "escola": "Transmutação",
+    "tempoConjuracao": "Ação",
+    "alcance": "9 m",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "druida",
+      "mago"
+    ]
+  },
+  {
+    "id": "fagulha-estelar",
+    "nome": "Fagulha Estelar",
+    "nomeOriginal": "Starry Wisp",
+    "resumo": "Lança um ponto de luz que fere e revela o alvo.",
+    "descricao": "Faça um ataque mágico à distância contra uma criatura ou objeto. Se acertar, causa 1d8 de dano radiante e, até o fim do seu próximo turno, o alvo emite penumbra em 3 m e não se beneficia da condição Invisível. O dano aumenta nos níveis 5, 11 e 17 do personagem.",
+    "paginaSrd": 165,
+    "escola": "Evocação",
+    "tempoConjuracao": "Ação",
+    "alcance": "18 m",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "druida"
+    ],
+    "dano": "1d8",
+    "tipoDano": "radiante"
+  },
+  {
+    "id": "golpe-certeiro",
+    "nome": "Golpe Certeiro",
+    "nomeOriginal": "True Strike",
+    "resumo": "Ataca com uma arma usando seu atributo de magia.",
+    "descricao": "Faça um ataque com a arma usada na conjuração, usando o seu atributo de conjuração no ataque e no dano em vez de Força ou Destreza. O dano pode ser radiante ou o da arma, à sua escolha. Nos níveis 5, 11 e 17 causa dano radiante extra.",
+    "paginaSrd": 171,
+    "escola": "Adivinhação",
+    "tempoConjuracao": "Ação",
+    "alcance": "Pessoal",
+    "circulo": 0,
+    "componentes": [
+      "s",
+      "m"
+    ],
+    "duracao": "Instantânea",
+    "material": "uma arma com a qual você tenha proficiência, no valor de 1 PC ou mais",
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "ilusao-menor",
+    "nome": "Ilusão Menor",
+    "nomeOriginal": "Minor Illusion",
+    "resumo": "Cria um som ou a imagem de um objeto para enganar.",
+    "descricao": "Crie um som (de um sussurro a um grito) ou a imagem de um objeto de até um cubo de 1,5 m, sem som, luz ou cheiro. Tocar a imagem revela a ilusão. Quem gastar a ação Estudar e passar num teste de Inteligência (Investigação) contra a sua CD de magia percebe o truque. A ilusão acaba se você conjurar a magia de novo.",
+    "paginaSrd": 149,
+    "escola": "Ilusão",
+    "tempoConjuracao": "Ação",
+    "alcance": "9 m",
+    "circulo": 0,
+    "componentes": [
+      "s",
+      "m"
+    ],
+    "duracao": "1 minuto",
+    "material": "um pouco de lã",
+    "classes": [
+      "mago"
+    ]
+  },
+  {
     "id": "luz",
     "nome": "Luz",
     "nomeOriginal": "Light",
-    "resumo": "Exemplo mínimo: não conferido com o SRD.",
-    "descricao": "Exemplo mínimo: não conferido com o SRD.",
-    "paginaSrd": 1,
-    "circulo": 0,
+    "resumo": "Um objeto passa a brilhar como uma tocha.",
+    "descricao": "Toque um objeto Grande ou menor que ninguém mais esteja usando ou carregando. Ele emite luz plena em 6 m de raio e penumbra por mais 6 m, da cor que você quiser. Cobrir o objeto bloqueia a luz. A magia acaba se você a conjurar de novo.",
+    "paginaSrd": 144,
     "escola": "Evocação",
     "tempoConjuracao": "Ação",
     "alcance": "Toque",
-    "componentes": ["v", "m"],
-    "material": "um vaga-lume",
-    "duracao": "1 hora"
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "m"
+    ],
+    "duracao": "1 hora",
+    "material": "um vaga-lume ou musgo fosforescente",
+    "classes": [
+      "clerigo",
+      "mago"
+    ]
+  },
+  {
+    "id": "luzes-dancantes",
+    "nome": "Luzes Dançantes",
+    "nomeOriginal": "Dancing Lights",
+    "resumo": "Quatro luzinhas flutuantes que você move.",
+    "descricao": "Crie até quatro luzes como tochas, lanternas ou esferas, ou una-as numa forma vagamente humana de tamanho Médio. Cada uma emite penumbra em 3 m de raio. Com uma ação bônus, mova-as até 18 m; cada luz deve ficar a até 6 m de outra e some se sair do alcance.",
+    "paginaSrd": 121,
+    "escola": "Ilusão",
+    "tempoConjuracao": "Ação",
+    "alcance": "36 m",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "Concentração, até 1 minuto",
+    "material": "um pedacinho de fósforo",
+    "concentracao": true,
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "mensagem",
+    "nome": "Mensagem",
+    "nomeOriginal": "Message",
+    "resumo": "Sussurra um recado que só o alvo ouve, e ele pode responder.",
+    "descricao": "Aponte para uma criatura e sussurre: só ela ouve e pode responder num sussurro que só você ouve. Atravessa objetos sólidos se você conhece o alvo e sabe que ele está do outro lado. Silêncio mágico, 30 cm de pedra, metal ou madeira, ou uma folha fina de chumbo bloqueiam.",
+    "paginaSrd": 148,
+    "escola": "Transmutação",
+    "tempoConjuracao": "Ação",
+    "alcance": "36 m",
+    "circulo": 0,
+    "componentes": [
+      "s",
+      "m"
+    ],
+    "duracao": "1 rodada",
+    "material": "um fio de cobre",
+    "classes": [
+      "druida",
+      "mago"
+    ]
+  },
+  {
+    "id": "maos-magicas",
+    "nome": "Mãos Mágicas",
+    "nomeOriginal": "Mage Hand",
+    "resumo": "Uma mão espectral pega e move coisas à distância.",
+    "descricao": "Uma mão flutuante aparece num ponto no alcance. Ela pode manipular um objeto, abrir uma porta ou recipiente destrancado, guardar ou tirar um item, ou despejar um frasco. Nos turnos seguintes, use a ação Magia para controlá-la e movê-la até 9 m. Ela não ataca, não ativa itens mágicos nem carrega mais de 5 kg, e some se ficar a mais de 9 m de você ou se você conjurar a magia de novo.",
+    "paginaSrd": 145,
+    "escola": "Conjuração",
+    "tempoConjuracao": "Ação",
+    "alcance": "9 m",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "1 minuto",
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "orientacao",
+    "nome": "Orientação",
+    "nomeOriginal": "Guidance",
+    "resumo": "Dá um dado extra (1d4) numa perícia de um companheiro.",
+    "descricao": "Toque uma criatura voluntária e escolha uma perícia. Até a magia acabar, ela soma 1d4 aos testes de atributo que usem essa perícia.",
+    "paginaSrd": 138,
+    "escola": "Adivinhação",
+    "tempoConjuracao": "Ação",
+    "alcance": "Toque",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Concentração, até 1 minuto",
+    "concentracao": true,
+    "classes": [
+      "clerigo",
+      "druida"
+    ]
+  },
+  {
+    "id": "poupar-os-moribundos",
+    "nome": "Poupar os Moribundos",
+    "nomeOriginal": "Spare the Dying",
+    "resumo": "Impede que um companheiro caído morra.",
+    "descricao": "Uma criatura no alcance com 0 PV e que não esteja morta fica Estável. O alcance dobra nos níveis 5, 11 e 17.",
+    "paginaSrd": 163,
+    "escola": "Necromancia",
+    "tempoConjuracao": "Ação",
+    "alcance": "4,5 m",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "clerigo",
+      "druida"
+    ]
+  },
+  {
+    "id": "prestidigitacao-arcana",
+    "nome": "Prestidigitação Arcana",
+    "nomeOriginal": "Prestidigitation",
+    "resumo": "Pequenos efeitos mágicos do dia a dia: limpar, acender, marcar.",
+    "descricao": "Escolha um efeito: sensação inofensiva (faíscas, vento, notas musicais, cheiro); acender ou apagar vela, tocha ou fogueira pequena; limpar ou sujar um objeto de até 30 cm de lado; esfriar, aquecer ou temperar matéria sem vida por 1 hora; fazer surgir uma cor ou símbolo numa superfície por 1 hora; ou criar uma bugiganga ou imagem que caiba na mão, até o fim do seu próximo turno. Até três efeitos duradouros ao mesmo tempo.",
+    "paginaSrd": 154,
+    "escola": "Transmutação",
+    "tempoConjuracao": "Ação",
+    "alcance": "3 m",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Até 1 hora",
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "raio-de-fogo",
+    "nome": "Raio de Fogo",
+    "nomeOriginal": "Fire Bolt",
+    "resumo": "Dispara uma bola de fogo pequena à distância.",
+    "descricao": "Faça um ataque mágico à distância contra uma criatura ou objeto. Se acertar, causa 1d10 de dano de fogo; objetos inflamáveis que ninguém esteja usando ou carregando pegam fogo. O dano aumenta nos níveis 5, 11 e 17 do personagem.",
+    "paginaSrd": 132,
+    "escola": "Evocação",
+    "tempoConjuracao": "Ação",
+    "alcance": "36 m",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "mago"
+    ],
+    "dano": "1d10",
+    "tipoDano": "fogo"
+  },
+  {
+    "id": "raio-de-gelo",
+    "nome": "Raio de Gelo",
+    "nomeOriginal": "Ray of Frost",
+    "resumo": "Um raio gelado que fere e deixa o alvo lento.",
+    "descricao": "Faça um ataque mágico à distância contra uma criatura. Se acertar, causa 1d8 de dano de frio e o deslocamento dela cai 3 m até o início do seu próximo turno. O dano aumenta nos níveis 5, 11 e 17 do personagem.",
+    "paginaSrd": 157,
+    "escola": "Evocação",
+    "tempoConjuracao": "Ação",
+    "alcance": "18 m",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "mago"
+    ],
+    "dano": "1d8",
+    "tipoDano": "frio"
+  },
+  {
+    "id": "remendar",
+    "nome": "Remendar",
+    "nomeOriginal": "Mending",
+    "resumo": "Conserta um rasgo ou uma quebra pequena.",
+    "descricao": "Repara uma única quebra ou rasgo de até 30 cm num objeto tocado (um elo de corrente, uma chave partida, uma capa rasgada) sem deixar marca. Pode consertar fisicamente um item mágico, mas não devolve a magia dele.",
+    "paginaSrd": 148,
+    "escola": "Transmutação",
+    "tempoConjuracao": "1 minuto",
+    "alcance": "Toque",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "Instantânea",
+    "material": "duas pedras-ímãs",
+    "classes": [
+      "clerigo",
+      "druida",
+      "mago"
+    ]
+  },
+  {
+    "id": "resistencia",
+    "nome": "Resistência",
+    "nomeOriginal": "Resistance",
+    "resumo": "Reduz um pouco um tipo de dano que um companheiro sofrer.",
+    "descricao": "Toque uma criatura voluntária e escolha um tipo de dano (ácido, contundente, cortante, elétrico, fogo, frio, necrótico, perfurante, radiante, trovejante ou veneno). Quando ela sofrer dano desse tipo, reduz o total em 1d4. Só uma vez por turno.",
+    "paginaSrd": 158,
+    "escola": "Abjuração",
+    "tempoConjuracao": "Ação",
+    "alcance": "Toque",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Concentração, até 1 minuto",
+    "concentracao": true,
+    "classes": [
+      "clerigo",
+      "druida"
+    ]
+  },
+  {
+    "id": "taumaturgia",
+    "nome": "Taumaturgia",
+    "nomeOriginal": "Thaumaturgy",
+    "resumo": "Pequenos prodígios: voz de trovão, chamas que tremem, portas que batem.",
+    "descricao": "Crie um destes efeitos no alcance: mudar a aparência dos seus olhos; voz até três vezes mais alta (vantagem em testes de Carisma (Intimidação)); fazer chamas tremerem, brilharem ou mudarem de cor; abrir ou bater uma porta ou janela destrancada; criar um som num ponto escolhido; ou tremores inofensivos no chão. Até três efeitos de 1 minuto podem estar ativos ao mesmo tempo.",
+    "paginaSrd": 169,
+    "escola": "Transmutação",
+    "tempoConjuracao": "Ação",
+    "alcance": "9 m",
+    "circulo": 0,
+    "componentes": [
+      "v"
+    ],
+    "duracao": "Até 1 minuto",
+    "classes": [
+      "clerigo"
+    ]
+  },
+  {
+    "id": "toque-arrepiante",
+    "nome": "Toque Arrepiante",
+    "nomeOriginal": "Chill Touch",
+    "resumo": "Um toque gelado da morte que impede o alvo de se curar.",
+    "descricao": "Faça um ataque mágico corpo a corpo contra um alvo ao seu alcance. Se acertar, ele sofre 1d10 de dano necrótico e não recupera PV até o fim do seu próximo turno. O dano aumenta nos níveis 5, 11 e 17 do personagem.",
+    "paginaSrd": 115,
+    "escola": "Necromancia",
+    "tempoConjuracao": "Ação",
+    "alcance": "Toque",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "mago"
+    ],
+    "dano": "1d10",
+    "tipoDano": "necrotico"
+  },
+  {
+    "id": "toque-chocante",
+    "nome": "Toque Chocante",
+    "nomeOriginal": "Shocking Grasp",
+    "resumo": "Um choque no toque; o alvo não faz ataque de oportunidade.",
+    "descricao": "Faça um ataque mágico corpo a corpo. Se acertar, causa 1d8 de dano elétrico e o alvo não pode fazer ataques de oportunidade até o início do próximo turno dele. O dano aumenta nos níveis 5, 11 e 17 do personagem.",
+    "paginaSrd": 162,
+    "escola": "Evocação",
+    "tempoConjuracao": "Ação",
+    "alcance": "Toque",
+    "circulo": 0,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "mago"
+    ],
+    "dano": "1d8",
+    "tipoDano": "eletrico"
+  },
+  {
+    "id": "alarme",
+    "nome": "Alarme",
+    "nomeOriginal": "Alarm",
+    "resumo": "Avisa quando alguém entra numa área vigiada.",
+    "descricao": "Vigie uma porta, janela ou área de até um cubo de 6 m. O alarme avisa quando uma criatura tocar ou entrar (você pode isentar criaturas). Sonoro: sino por 10 segundos, ouvido a 18 m. Mental: um aviso só para você, a até 1,6 km, que o acorda.",
+    "paginaSrd": 107,
+    "escola": "Abjuração",
+    "tempoConjuracao": "1 minuto ou ritual",
+    "alcance": "9 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "8 horas",
+    "material": "um sino e um fio de prata",
+    "ritual": true,
+    "classes": [
+      "patrulheiro",
+      "mago"
+    ]
+  },
+  {
+    "id": "amizade-animal",
+    "nome": "Amizade Animal",
+    "nomeOriginal": "Animal Friendship",
+    "resumo": "Faz um animal ficar amigável.",
+    "descricao": "Uma fera que você vê faz uma salvaguarda de Sabedoria ou fica Enfeitiçada. Acaba se você ou seus aliados causarem dano a ela. Com um espaço de magia de círculo maior, uma fera a mais por círculo acima do 1º.",
+    "paginaSrd": 107,
+    "escola": "Encantamento",
+    "tempoConjuracao": "Ação",
+    "alcance": "9 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "24 horas",
+    "material": "um petisco",
+    "classes": [
+      "druida",
+      "patrulheiro"
+    ]
+  },
+  {
+    "id": "armadura-arcana",
+    "nome": "Armadura Arcana",
+    "nomeOriginal": "Mage Armor",
+    "resumo": "Armadura invisível para quem não usa armadura.",
+    "descricao": "A criatura voluntária sem armadura passa a ter CA base 13 + modificador de Destreza. Acaba se ela vestir uma armadura.",
+    "paginaSrd": 145,
+    "escola": "Abjuração",
+    "tempoConjuracao": "Ação",
+    "alcance": "Toque",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "8 horas",
+    "material": "um pedaço de couro curtido",
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "bom-fruto",
+    "nome": "Bom Fruto",
+    "nomeOriginal": "Goodberry",
+    "resumo": "Dez frutinhas que curam 1 PV cada e alimentam.",
+    "descricao": "Surgem dez frutinhas na sua mão. Com uma ação bônus, uma criatura come uma e recupera 1 PV; cada fruta alimenta por um dia. As que sobram somem quando a magia acaba.",
+    "paginaSrd": 137,
+    "escola": "Conjuração",
+    "tempoConjuracao": "Ação",
+    "alcance": "Pessoal",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "24 horas",
+    "material": "um ramo de visco",
+    "classes": [
+      "druida",
+      "patrulheiro"
+    ],
+    "cura": "1"
+  },
+  {
+    "id": "bencao",
+    "nome": "Bênção",
+    "nomeOriginal": "Bless",
+    "resumo": "Até três aliados somam 1d4 em ataques e salvaguardas.",
+    "descricao": "Abençoe até três criaturas no alcance: cada uma soma 1d4 às jogadas de ataque e salvaguardas até a magia acabar. Com um espaço de magia de círculo maior, um alvo a mais por círculo acima do 1º.",
+    "paginaSrd": 113,
+    "escola": "Encantamento",
+    "tempoConjuracao": "Ação",
+    "alcance": "9 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "Concentração, até 1 minuto",
+    "material": "um símbolo sagrado no valor de 5 PO ou mais",
+    "concentracao": true,
+    "classes": [
+      "clerigo"
+    ]
+  },
+  {
+    "id": "comando",
+    "nome": "Comando",
+    "nomeOriginal": "Command",
+    "resumo": "Uma ordem de uma palavra que o alvo pode ter de obedecer.",
+    "descricao": "Uma criatura que você vê faz uma salvaguarda de Sabedoria; se falhar, obedece no próximo turno dela. Ordens: Aproxime-se (vem até você e para a 1,5 m); Solte (larga o que segura e encerra o turno); Fuja (afasta-se de você); Ajoelhe-se (fica Caído e encerra o turno); Pare (não se move nem usa ação ou ação bônus). Com um espaço de magia de círculo maior, uma criatura a mais por círculo acima do 1º.",
+    "paginaSrd": 116,
+    "escola": "Encantamento",
+    "tempoConjuracao": "Ação",
+    "alcance": "18 m",
+    "circulo": 1,
+    "componentes": [
+      "v"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "clerigo"
+    ]
+  },
+  {
+    "id": "compreender-idiomas",
+    "nome": "Compreender Idiomas",
+    "nomeOriginal": "Comprehend Languages",
+    "resumo": "Entende qualquer idioma falado ou escrito.",
+    "descricao": "Você entende o sentido literal de qualquer idioma ouvido ou sinalizado e lê o que estiver tocando (cerca de 1 minuto por página). Não decifra códigos nem mensagens secretas.",
+    "paginaSrd": 117,
+    "escola": "Adivinhação",
+    "tempoConjuracao": "Ação ou ritual",
+    "alcance": "Pessoal",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "1 hora",
+    "material": "uma pitada de fuligem e sal",
+    "ritual": true,
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "constricao",
+    "nome": "Constrição",
+    "nomeOriginal": "Entangle",
+    "resumo": "Plantas brotam e prendem quem está na área.",
+    "descricao": "Plantas cobrem um quadrado de 6 m, que vira terreno difícil. Cada criatura na área (menos você) faz uma salvaguarda de Força ou fica Contida. Quem está Contido pode usar a ação num teste de Força (Atletismo) contra a sua CD para se soltar.",
+    "paginaSrd": 128,
+    "escola": "Conjuração",
+    "tempoConjuracao": "Ação",
+    "alcance": "27 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Concentração, até 1 minuto",
+    "concentracao": true,
+    "classes": [
+      "druida",
+      "patrulheiro"
+    ]
+  },
+  {
+    "id": "criar-ou-destruir-agua",
+    "nome": "Criar ou Destruir Água",
+    "nomeOriginal": "Create or Destroy Water",
+    "resumo": "Faz surgir ou sumir água.",
+    "descricao": "Crie até 40 litros de água limpa num recipiente aberto (ou como chuva num cubo de 9 m, apagando chamas expostas), ou destrua até 40 litros num recipiente aberto (ou a neblina num cubo de 9 m). Com um espaço de magia de círculo maior, mais 40 litros ou mais 1,5 m de cubo por círculo acima do 1º.",
+    "paginaSrd": 121,
+    "escola": "Transmutação",
+    "tempoConjuracao": "Ação",
+    "alcance": "9 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "Instantânea",
+    "material": "uma mistura de água e areia",
+    "classes": [
+      "clerigo",
+      "druida"
+    ]
+  },
+  {
+    "id": "curar-ferimentos",
+    "nome": "Curar Ferimentos",
+    "nomeOriginal": "Cure Wounds",
+    "resumo": "Toque que recupera bastante PV.",
+    "descricao": "A criatura tocada recupera 2d8 + o seu modificador de conjuração em PV. Com um espaço de magia de círculo maior, mais 2d8 por círculo acima do 1º.",
+    "paginaSrd": 121,
+    "escola": "Abjuração",
+    "tempoConjuracao": "Ação",
+    "alcance": "Toque",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "clerigo",
+      "druida",
+      "patrulheiro"
+    ],
+    "cura": "2d8"
+  },
+  {
+    "id": "detectar-magia",
+    "nome": "Detectar Magia",
+    "nomeOriginal": "Detect Magic",
+    "resumo": "Sente se há magia por perto.",
+    "descricao": "Você sente a presença de magia a até 9 m. Com a ação Magia, vê uma aura fraca em torno de criaturas ou objetos visíveis que tenham magia e, se for de uma magia, descobre a escola. É bloqueada por 30 cm de pedra, terra ou madeira, 2,5 cm de metal ou uma folha de chumbo.",
+    "paginaSrd": 123,
+    "escola": "Adivinhação",
+    "tempoConjuracao": "Ação ou ritual",
+    "alcance": "Pessoal",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Concentração, até 10 minutos",
+    "concentracao": true,
+    "ritual": true,
+    "classes": [
+      "clerigo",
+      "druida",
+      "patrulheiro",
+      "mago"
+    ]
+  },
+  {
+    "id": "detectar-veneno-e-doenca",
+    "nome": "Detectar Veneno e Doença",
+    "nomeOriginal": "Detect Poison and Disease",
+    "resumo": "Sente venenos, criaturas venenosas e pragas mágicas.",
+    "descricao": "Você sente onde há venenos, criaturas venenosas ou peçonhentas e contágios mágicos a até 9 m, e que tipo é cada um. É bloqueada por 30 cm de pedra, terra ou madeira, 2,5 cm de metal ou uma folha de chumbo.",
+    "paginaSrd": 123,
+    "escola": "Adivinhação",
+    "tempoConjuracao": "Ação ou ritual",
+    "alcance": "Pessoal",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "Concentração, até 10 minutos",
+    "material": "uma folha de teixo",
+    "concentracao": true,
+    "ritual": true,
+    "classes": [
+      "clerigo",
+      "druida",
+      "patrulheiro"
+    ]
+  },
+  {
+    "id": "detectar-o-bem-e-o-mal",
+    "nome": "Detectar o Bem e o Mal",
+    "nomeOriginal": "Detect Evil and Good",
+    "resumo": "Sente criaturas sobrenaturais por perto.",
+    "descricao": "Você sente onde há aberrações, celestiais, elementais, fadas, ínferos ou mortos-vivos a até 9 m, e se há um local consagrado (magia Consagrar). É bloqueada por 30 cm de pedra, terra ou madeira, 2,5 cm de metal ou uma folha de chumbo.",
+    "paginaSrd": 123,
+    "escola": "Adivinhação",
+    "tempoConjuracao": "Ação",
+    "alcance": "Pessoal",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Concentração, até 10 minutos",
+    "concentracao": true,
+    "classes": [
+      "clerigo"
+    ]
+  },
+  {
+    "id": "disco-flutuante",
+    "nome": "Disco Flutuante",
+    "nomeOriginal": "Floating Disk",
+    "resumo": "Um disco que carrega peso e segue você.",
+    "descricao": "Cria um disco de força de 90 cm a 90 cm do chão, que aguenta até 250 kg (acima disso a magia acaba). Fica parado enquanto você está a até 6 m; se você se afastar, ele o segue. Não vence desníveis de 3 m ou mais, e a magia acaba se você ficar a mais de 30 m dele.",
+    "paginaSrd": 133,
+    "escola": "Conjuração",
+    "tempoConjuracao": "Ação ou ritual",
+    "alcance": "9 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "1 hora",
+    "material": "uma gota de mercúrio",
+    "ritual": true,
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "disfarcar-se",
+    "nome": "Disfarçar-se",
+    "nomeOriginal": "Disguise Self",
+    "resumo": "Muda a sua aparência com uma ilusão.",
+    "descricao": "Você, com roupas e equipamento, passa a parecer diferente: até 30 cm mais alto ou mais baixo, mais gordo ou magro, mantendo o mesmo formato de corpo. O toque revela a ilusão. Quem gastar a ação Estudar e passar num teste de Inteligência (Investigação) contra a sua CD percebe o disfarce.",
+    "paginaSrd": 124,
+    "escola": "Ilusão",
+    "tempoConjuracao": "Ação",
+    "alcance": "Pessoal",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "1 hora",
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "encontrar-familiar",
+    "nome": "Encontrar Familiar",
+    "nomeOriginal": "Find Familiar",
+    "resumo": "Chama um bichinho mágico que ajuda e espiona.",
+    "descricao": "Você ganha um familiar em forma de animal (morcego, gato, sapo, falcão, lagarto, polvo, coruja, rato, corvo, aranha, doninha ou outro animal de ND 0), que é celestial, fada ou ínfero. Ele obedece, age no próprio turno e não ataca. A até 30 m, vocês se comunicam por telepatia; com uma ação bônus você vê e ouve por ele; ele pode entregar suas magias de toque usando a reação dele. Some ao chegar a 0 PV e volta se você conjurar a magia de novo. Só um familiar por vez.",
+    "paginaSrd": 130,
+    "escola": "Conjuração",
+    "tempoConjuracao": "1 hora ou ritual",
+    "alcance": "3 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "Instantânea",
+    "material": "incenso aceso no valor de 10 PO ou mais, consumido pela magia",
+    "ritual": true,
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "enfeiticar-pessoa",
+    "nome": "Enfeitiçar Pessoa",
+    "nomeOriginal": "Charm Person",
+    "resumo": "Um humanoide passa a tratá-lo como amigo.",
+    "descricao": "Um humanoide que você vê faz uma salvaguarda de Sabedoria (com vantagem se vocês estiverem lutando com ele). Se falhar, fica Enfeitiçado e Amistoso até a magia acabar ou até você ou seus aliados o ferirem. Depois, ele sabe que foi enfeitiçado. Com um espaço de magia de círculo maior, um alvo a mais por círculo acima do 1º.",
+    "paginaSrd": 115,
+    "escola": "Encantamento",
+    "tempoConjuracao": "Ação",
+    "alcance": "9 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "1 hora",
+    "classes": [
+      "druida",
+      "mago"
+    ]
+  },
+  {
+    "id": "escrita-ilusoria",
+    "nome": "Escrita Ilusória",
+    "nomeOriginal": "Illusory Script",
+    "resumo": "Uma mensagem que só quem você quiser consegue ler.",
+    "descricao": "Você escreve num material adequado um texto que só você e quem você escolher leem corretamente; para os outros parece escrita desconhecida ou outro texto. Se a magia for dissipada, o texto e a ilusão somem. Quem tem Visão Verdadeira lê a mensagem oculta.",
+    "paginaSrd": 142,
+    "escola": "Ilusão",
+    "tempoConjuracao": "1 minuto ou ritual",
+    "alcance": "Toque",
+    "circulo": 1,
+    "componentes": [
+      "s",
+      "m"
+    ],
+    "duracao": "10 dias",
+    "material": "tinta no valor de 10 PO ou mais, consumida pela magia",
+    "ritual": true,
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "escudo-arcano",
+    "nome": "Escudo Arcano",
+    "nomeOriginal": "Shield",
+    "resumo": "Como reação, +5 na CA até o seu próximo turno.",
+    "descricao": "Reação, quando você for atingido por um ataque ou for alvo de Mísseis Mágicos. Até o início do seu próximo turno você tem +5 na CA (inclusive contra o ataque que disparou a magia) e não sofre dano de Mísseis Mágicos.",
+    "paginaSrd": 161,
+    "escola": "Abjuração",
+    "tempoConjuracao": "Reação",
+    "alcance": "Pessoal",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "1 rodada",
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "escudo-da-fe",
+    "nome": "Escudo da Fé",
+    "nomeOriginal": "Shield of Faith",
+    "resumo": "Um aliado ganha +2 na CA.",
+    "descricao": "Um campo cintilante envolve uma criatura no alcance, que ganha +2 na CA enquanto durar a concentração.",
+    "paginaSrd": 162,
+    "escola": "Abjuração",
+    "tempoConjuracao": "Ação bônus",
+    "alcance": "18 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "Concentração, até 10 minutos",
+    "material": "um pergaminho com uma oração",
+    "concentracao": true,
+    "classes": [
+      "clerigo"
+    ]
+  },
+  {
+    "id": "faca-de-gelo",
+    "nome": "Faca de Gelo",
+    "nomeOriginal": "Ice Knife",
+    "resumo": "Um estilhaço de gelo que fere e explode.",
+    "descricao": "Faça um ataque mágico à distância: se acertar, 1d10 de dano perfurante. Acertando ou errando, o estilhaço explode: o alvo e quem estiver a até 1,5 m dele fazem salvaguarda de Destreza ou sofrem 2d6 de dano de frio. Com um espaço de magia de círculo maior, mais 1d6 de frio por círculo acima do 1º.",
+    "paginaSrd": 141,
+    "escola": "Conjuração",
+    "tempoConjuracao": "Ação",
+    "alcance": "18 m",
+    "circulo": 1,
+    "componentes": [
+      "s",
+      "m"
+    ],
+    "duracao": "Instantânea",
+    "material": "uma gota de água ou um pedaço de gelo",
+    "classes": [
+      "druida",
+      "mago"
+    ],
+    "dano": "1d10",
+    "tipoDano": "perfurante"
+  },
+  {
+    "id": "falar-com-animais",
+    "nome": "Falar com Animais",
+    "nomeOriginal": "Speak with Animals",
+    "resumo": "Conversa com animais.",
+    "descricao": "Você entende e se comunica com feras e pode usar as perícias da ação Influenciar com elas. A maioria só fala de sobrevivência e companhia, mas conta o que percebeu por perto no último dia.",
+    "paginaSrd": 164,
+    "escola": "Adivinhação",
+    "tempoConjuracao": "Ação ou ritual",
+    "alcance": "Pessoal",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "10 minutos",
+    "ritual": true,
+    "classes": [
+      "druida",
+      "patrulheiro"
+    ]
+  },
+  {
+    "id": "fogo-das-fadas",
+    "nome": "Fogo das Fadas",
+    "nomeOriginal": "Faerie Fire",
+    "resumo": "Contorna inimigos com luz: fica fácil acertá-los.",
+    "descricao": "Objetos num cubo de 6 m ficam contornados de luz; cada criatura faz uma salvaguarda de Destreza ou também fica. Os afetados emitem penumbra em 3 m, não se beneficiam da condição Invisível e os ataques contra eles têm vantagem se o atacante puder vê-los.",
+    "paginaSrd": 129,
+    "escola": "Evocação",
+    "tempoConjuracao": "Ação",
+    "alcance": "18 m",
+    "circulo": 1,
+    "componentes": [
+      "v"
+    ],
+    "duracao": "Concentração, até 1 minuto",
+    "concentracao": true,
+    "classes": [
+      "druida"
+    ]
+  },
+  {
+    "id": "golpe-constritor",
+    "nome": "Golpe Constritor",
+    "nomeOriginal": "Ensnaring Strike",
+    "resumo": "Ao acertar um golpe, vinhas prendem o alvo.",
+    "descricao": "Ação bônus logo após acertar uma criatura com uma arma. Ela faz uma salvaguarda de Força (com vantagem se for Grande ou maior) ou fica Contida e sofre 1d6 de dano perfurante no início de cada turno. Ela, ou alguém ao alcance, pode usar a ação num teste de Força (Atletismo) contra a sua CD para acabar com a magia. Com um espaço de magia de círculo maior, mais 1d6 por círculo acima do 1º.",
+    "paginaSrd": 128,
+    "escola": "Conjuração",
+    "tempoConjuracao": "Ação bônus, logo após acertar",
+    "alcance": "Pessoal",
+    "circulo": 1,
+    "componentes": [
+      "v"
+    ],
+    "duracao": "Concentração, até 1 minuto",
+    "concentracao": true,
+    "classes": [
+      "patrulheiro"
+    ],
+    "dano": "1d6",
+    "tipoDano": "perfurante"
+  },
+  {
+    "id": "graxa",
+    "nome": "Graxa",
+    "nomeOriginal": "Grease",
+    "resumo": "Chão escorregadio que derruba quem pisa.",
+    "descricao": "Cobre um quadrado de 3 m com graxa, que vira terreno difícil. Quem estiver na área quando ela surgir, entrar ou terminar o turno ali faz uma salvaguarda de Destreza ou fica Caído.",
+    "paginaSrd": 137,
+    "escola": "Conjuração",
+    "tempoConjuracao": "Ação",
+    "alcance": "18 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "1 minuto",
+    "material": "um pouco de torresmo ou manteiga",
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "identificacao",
+    "nome": "Identificação",
+    "nomeOriginal": "Identify",
+    "resumo": "Descobre o que um item mágico faz.",
+    "descricao": "Tocando um objeto durante toda a conjuração, você aprende suas propriedades mágicas e como usá-las, se exige sintonização, quantas cargas tem e que magias o afetam. Tocando uma criatura, aprende que magias a afetam.",
+    "paginaSrd": 142,
+    "escola": "Adivinhação",
+    "tempoConjuracao": "1 minuto ou ritual",
+    "alcance": "Toque",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "Instantânea",
+    "material": "uma pérola no valor de 100 PO ou mais",
+    "ritual": true,
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "imagem-silenciosa",
+    "nome": "Imagem Silenciosa",
+    "nomeOriginal": "Silent Image",
+    "resumo": "Uma ilusão visual grande, que você move.",
+    "descricao": "Cria a imagem de um objeto, criatura ou fenômeno de até um cubo de 4,5 m, só visual. Com a ação Magia, mova-a no alcance. Tocá-la revela a ilusão; quem gastar a ação Estudar e passar num teste de Inteligência (Investigação) contra a sua CD vê através dela.",
+    "paginaSrd": 162,
+    "escola": "Ilusão",
+    "tempoConjuracao": "Ação",
+    "alcance": "18 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "Concentração, até 10 minutos",
+    "material": "um pouco de lã",
+    "concentracao": true,
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "infligir-ferimentos",
+    "nome": "Infligir Ferimentos",
+    "nomeOriginal": "Inflict Wounds",
+    "resumo": "Um toque que causa muito dano necrótico.",
+    "descricao": "A criatura tocada faz uma salvaguarda de Constituição: sofre 2d10 de dano necrótico se falhar, ou metade se passar. Com um espaço de magia de círculo maior, mais 1d10 por círculo acima do 1º.",
+    "paginaSrd": 143,
+    "escola": "Necromancia",
+    "tempoConjuracao": "Ação",
+    "alcance": "Toque",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "clerigo"
+    ],
+    "dano": "2d10",
+    "tipoDano": "necrotico"
+  },
+  {
+    "id": "leque-cromatico",
+    "nome": "Leque Cromático",
+    "nomeOriginal": "Color Spray",
+    "resumo": "Luzes coloridas que cegam quem está à frente.",
+    "descricao": "Cada criatura num cone de 4,5 m faz uma salvaguarda de Constituição ou fica Cega até o fim do seu próximo turno.",
+    "paginaSrd": 116,
+    "escola": "Ilusão",
+    "tempoConjuracao": "Ação",
+    "alcance": "Pessoal",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "Instantânea",
+    "material": "uma pitada de areia colorida",
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "marca-do-cacador",
+    "nome": "Marca do Caçador",
+    "nomeOriginal": "Hunter's Mark",
+    "resumo": "Marca uma presa e causa 1d6 extra nela.",
+    "descricao": "Marque uma criatura que você vê: sempre que a acertar com um ataque, causa 1d6 de dano de energia extra, e você tem vantagem em testes de Sabedoria (Percepção ou Sobrevivência) para encontrá-la. Se ela cair a 0 PV, use uma ação bônus para marcar outra. Espaços de 3º círculo ou mais permitem concentrar por mais tempo.",
+    "paginaSrd": 141,
+    "escola": "Adivinhação",
+    "tempoConjuracao": "Ação bônus",
+    "alcance": "27 m",
+    "circulo": 1,
+    "componentes": [
+      "v"
+    ],
+    "duracao": "Concentração, até 1 hora",
+    "concentracao": true,
+    "classes": [
+      "patrulheiro"
+    ],
+    "dano": "1d6",
+    "tipoDano": "energia"
+  },
+  {
+    "id": "maos-flamejantes",
+    "nome": "Mãos Flamejantes",
+    "nomeOriginal": "Burning Hands",
+    "resumo": "Um leque de chamas sai das suas mãos.",
+    "descricao": "Cada criatura num cone de 4,5 m faz uma salvaguarda de Destreza: 3d6 de dano de fogo se falhar, metade se passar. Objetos inflamáveis soltos pegam fogo. Com um espaço de magia de círculo maior, mais 1d6 por círculo acima do 1º.",
+    "paginaSrd": 114,
+    "escola": "Evocação",
+    "tempoConjuracao": "Ação",
+    "alcance": "Pessoal",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "mago"
+    ],
+    "dano": "3d6",
+    "tipoDano": "fogo"
+  },
+  {
+    "id": "misseis-magicos",
+    "nome": "Mísseis Mágicos",
+    "nomeOriginal": "Magic Missile",
+    "resumo": "Três dardos de energia que nunca erram.",
+    "descricao": "Cria três dardos; cada um atinge uma criatura que você vê e causa 1d4 + 1 de dano de energia. Eles acertam ao mesmo tempo, num alvo só ou em vários. Com um espaço de magia de círculo maior, um dardo a mais por círculo acima do 1º.",
+    "paginaSrd": 146,
+    "escola": "Evocação",
+    "tempoConjuracao": "Ação",
+    "alcance": "36 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "mago"
+    ],
+    "dano": "1d4+1",
+    "tipoDano": "energia"
+  },
+  {
+    "id": "nevoa-obscurecente",
+    "nome": "Névoa Obscurecente",
+    "nomeOriginal": "Fog Cloud",
+    "resumo": "Uma nuvem de neblina que esconde tudo.",
+    "descricao": "Cria uma esfera de neblina de 6 m de raio, totalmente obscurecida. Vento forte a dispersa. Com um espaço de magia de círculo maior, mais 6 m de raio por círculo acima do 1º.",
+    "paginaSrd": 133,
+    "escola": "Conjuração",
+    "tempoConjuracao": "Ação",
+    "alcance": "36 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Concentração, até 1 hora",
+    "concentracao": true,
+    "classes": [
+      "druida",
+      "patrulheiro",
+      "mago"
+    ]
+  },
+  {
+    "id": "onda-trovejante",
+    "nome": "Onda Trovejante",
+    "nomeOriginal": "Thunderwave",
+    "resumo": "Um estrondo que fere e empurra quem está perto.",
+    "descricao": "Cada criatura num cubo de 4,5 m a partir de você faz uma salvaguarda de Constituição: se falhar, 2d8 de dano trovejante e é empurrada 3 m; se passar, só metade do dano. Objetos soltos na área são empurrados 3 m e o estrondo se ouve a 90 m. Com um espaço de magia de círculo maior, mais 1d8 por círculo acima do 1º.",
+    "paginaSrd": 169,
+    "escola": "Evocação",
+    "tempoConjuracao": "Ação",
+    "alcance": "Pessoal",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "druida",
+      "mago"
+    ],
+    "dano": "2d8",
+    "tipoDano": "trovejante"
+  },
+  {
+    "id": "orbe-cromatico",
+    "nome": "Orbe Cromático",
+    "nomeOriginal": "Chromatic Orb",
+    "resumo": "Esfera de energia do tipo que você escolher.",
+    "descricao": "Escolha ácido, frio, fogo, elétrico, veneno ou trovejante e faça um ataque mágico à distância: 3d8 de dano do tipo. Se dois ou mais d8 derem o mesmo número, o orbe salta para outro alvo a até 9 m (novo ataque e novo dano). Com um espaço de magia de círculo maior, mais 1d8 por círculo acima do 1º e mais saltos.",
+    "paginaSrd": 115,
+    "escola": "Evocação",
+    "tempoConjuracao": "Ação",
+    "alcance": "27 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "Instantânea",
+    "material": "um diamante no valor de 50 PO ou mais",
+    "classes": [
+      "mago"
+    ],
+    "dano": "3d8"
+  },
+  {
+    "id": "palavra-curativa",
+    "nome": "Palavra Curativa",
+    "nomeOriginal": "Healing Word",
+    "resumo": "Cura à distância usando só a ação bônus.",
+    "descricao": "Uma criatura que você vê recupera 2d4 + o seu modificador de conjuração em PV. Com um espaço de magia de círculo maior, mais 2d4 por círculo acima do 1º.",
+    "paginaSrd": 139,
+    "escola": "Abjuração",
+    "tempoConjuracao": "Ação bônus",
+    "alcance": "18 m",
+    "circulo": 1,
+    "componentes": [
+      "v"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "clerigo",
+      "druida"
+    ],
+    "cura": "2d4"
+  },
+  {
+    "id": "passos-longos",
+    "nome": "Passos Longos",
+    "nomeOriginal": "Longstrider",
+    "resumo": "Deixa uma criatura mais rápida por 1 hora.",
+    "descricao": "O deslocamento da criatura tocada aumenta 3 m até a magia acabar. Com um espaço de magia de círculo maior, um alvo a mais por círculo acima do 1º.",
+    "paginaSrd": 145,
+    "escola": "Transmutação",
+    "tempoConjuracao": "Ação",
+    "alcance": "Toque",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "1 hora",
+    "material": "uma pitada de terra",
+    "classes": [
+      "druida",
+      "patrulheiro",
+      "mago"
+    ]
+  },
+  {
+    "id": "perdicao",
+    "nome": "Perdição",
+    "nomeOriginal": "Bane",
+    "resumo": "Até três inimigos passam a rolar pior.",
+    "descricao": "Até três criaturas que você vê fazem uma salvaguarda de Carisma. Quem falhar subtrai 1d4 de cada jogada de ataque e salvaguarda até a magia acabar. Com um espaço de magia de círculo maior, um alvo a mais por círculo acima do 1º.",
+    "paginaSrd": 112,
+    "escola": "Encantamento",
+    "tempoConjuracao": "Ação",
+    "alcance": "9 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "Concentração, até 1 minuto",
+    "material": "uma gota de sangue",
+    "concentracao": true,
+    "classes": [
+      "clerigo"
+    ]
+  },
+  {
+    "id": "protecao-contra-o-bem-e-o-mal",
+    "nome": "Proteção contra o Bem e o Mal",
+    "nomeOriginal": "Protection from Evil and Good",
+    "resumo": "Protege um aliado de mortos-vivos, demônios e afins.",
+    "descricao": "A criatura tocada fica protegida contra aberrações, celestiais, elementais, fadas, ínferos e mortos-vivos: eles atacam-na com desvantagem, e ela não pode ser possuída, enfeitiçada nem amedrontada por eles. Se já estiver sob um desses efeitos, tem vantagem na nova salvaguarda.",
+    "paginaSrd": 157,
+    "escola": "Abjuração",
+    "tempoConjuracao": "Ação",
+    "alcance": "Toque",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "Concentração, até 10 minutos",
+    "material": "um frasco de água benta no valor de 25 PO ou mais, consumido pela magia",
+    "concentracao": true,
+    "classes": [
+      "clerigo",
+      "druida",
+      "mago"
+    ]
+  },
+  {
+    "id": "purificar-alimentos-e-bebidas",
+    "nome": "Purificar Alimentos e Bebidas",
+    "nomeOriginal": "Purify Food and Drink",
+    "resumo": "Tira veneno e podridão da comida.",
+    "descricao": "Remove veneno e podridão de comida e bebida não mágicas numa esfera de 1,5 m de raio.",
+    "paginaSrd": 157,
+    "escola": "Transmutação",
+    "tempoConjuracao": "Ação ou ritual",
+    "alcance": "3 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Instantânea",
+    "ritual": true,
+    "classes": [
+      "clerigo",
+      "druida"
+    ]
+  },
+  {
+    "id": "queda-suave",
+    "nome": "Queda Suave",
+    "nomeOriginal": "Feather Fall",
+    "resumo": "Como reação, faz quem cai descer devagar.",
+    "descricao": "Reação, quando você ou uma criatura que você vê a até 18 m cair. Até cinco criaturas caindo passam a descer 18 m por rodada e não sofrem dano se pousarem antes de a magia acabar.",
+    "paginaSrd": 130,
+    "escola": "Transmutação",
+    "tempoConjuracao": "Reação",
+    "alcance": "18 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "m"
+    ],
+    "duracao": "1 minuto",
+    "material": "uma peninha",
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "raio-adoecente",
+    "nome": "Raio Adoecente",
+    "nomeOriginal": "Ray of Sickness",
+    "resumo": "Raio que fere e envenena o alvo.",
+    "descricao": "Faça um ataque mágico à distância: se acertar, 2d8 de dano de veneno e o alvo fica Envenenado até o fim do seu próximo turno. Com um espaço de magia de círculo maior, mais 1d8 por círculo acima do 1º.",
+    "paginaSrd": 158,
+    "escola": "Necromancia",
+    "tempoConjuracao": "Ação",
+    "alcance": "18 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Instantânea",
+    "classes": [
+      "mago"
+    ],
+    "dano": "2d8",
+    "tipoDano": "veneno"
+  },
+  {
+    "id": "raio-guiador",
+    "nome": "Raio Guiador",
+    "nomeOriginal": "Guiding Bolt",
+    "resumo": "Raio de luz forte que ajuda o próximo ataque no alvo.",
+    "descricao": "Faça um ataque mágico à distância contra uma criatura. Se acertar, causa 4d6 de dano radiante e a próxima jogada de ataque contra ela, antes do fim do seu próximo turno, tem vantagem. Com um espaço de magia de círculo maior, mais 1d6 por círculo acima do 1º.",
+    "paginaSrd": 138,
+    "escola": "Evocação",
+    "tempoConjuracao": "Ação",
+    "alcance": "36 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "1 rodada",
+    "classes": [
+      "clerigo"
+    ],
+    "dano": "4d6",
+    "tipoDano": "radiante"
+  },
+  {
+    "id": "recuo-acelerado",
+    "nome": "Recuo Acelerado",
+    "nomeOriginal": "Expeditious Retreat",
+    "resumo": "Permite Disparar como ação bônus todo turno.",
+    "descricao": "Você realiza a ação Disparada e, até a magia acabar, pode repeti-la como ação bônus.",
+    "paginaSrd": 129,
+    "escola": "Transmutação",
+    "tempoConjuracao": "Ação bônus",
+    "alcance": "Pessoal",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s"
+    ],
+    "duracao": "Concentração, até 10 minutos",
+    "concentracao": true,
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "riso-histerico",
+    "nome": "Riso Histérico",
+    "nomeOriginal": "Hideous Laughter",
+    "resumo": "O alvo cai de tanto rir e não consegue agir.",
+    "descricao": "Uma criatura faz uma salvaguarda de Sabedoria; se falhar, fica Caída e Incapacitada, rindo sem parar. Repete a salvaguarda no fim de cada turno e ao sofrer dano (com vantagem neste caso). Se passar, a magia acaba. Com um espaço de magia de círculo maior, um alvo a mais por círculo acima do 1º.",
+    "paginaSrd": 140,
+    "escola": "Encantamento",
+    "tempoConjuracao": "Ação",
+    "alcance": "9 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "Concentração, até 1 minuto",
+    "material": "uma torta e uma pena",
+    "concentracao": true,
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "salto",
+    "nome": "Salto",
+    "nomeOriginal": "Jump",
+    "resumo": "Permite dar saltos enormes.",
+    "descricao": "A criatura voluntária tocada pode, uma vez em cada turno, saltar até 9 m gastando 3 m de movimento. Com um espaço de magia de círculo maior, um alvo a mais por círculo acima do 1º.",
+    "paginaSrd": 143,
+    "escola": "Transmutação",
+    "tempoConjuracao": "Ação bônus",
+    "alcance": "Toque",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "1 minuto",
+    "material": "a perna traseira de um gafanhoto",
+    "classes": [
+      "druida",
+      "patrulheiro",
+      "mago"
+    ]
+  },
+  {
+    "id": "santuario",
+    "nome": "Santuário",
+    "nomeOriginal": "Sanctuary",
+    "resumo": "Fica difícil atacar quem você protege.",
+    "descricao": "Quem tentar atingir a criatura protegida com um ataque ou magia de dano faz uma salvaguarda de Sabedoria; se falhar, escolhe outro alvo ou perde o ataque ou a magia. Não protege de efeitos em área. Acaba se a criatura protegida atacar, conjurar uma magia ou causar dano.",
+    "paginaSrd": 159,
+    "escola": "Abjuração",
+    "tempoConjuracao": "Ação bônus",
+    "alcance": "9 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "1 minuto",
+    "material": "um caco de vidro de espelho",
+    "classes": [
+      "clerigo"
+    ]
+  },
+  {
+    "id": "servo-invisivel",
+    "nome": "Servo Invisível",
+    "nomeOriginal": "Unseen Servant",
+    "resumo": "Um ajudante invisível para tarefas simples.",
+    "descricao": "Cria uma força invisível (CA 10, 1 PV, Força 2) que não ataca e faz tarefas simples. Com uma ação bônus, mande-a mover-se até 4,5 m e interagir com um objeto. Acaba se chegar a 0 PV ou se a tarefa a levar a mais de 18 m de você.",
+    "paginaSrd": 171,
+    "escola": "Conjuração",
+    "tempoConjuracao": "Ação ou ritual",
+    "alcance": "18 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "1 hora",
+    "material": "um pedaço de barbante e de madeira",
+    "ritual": true,
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "sono",
+    "nome": "Sono",
+    "nomeOriginal": "Sleep",
+    "resumo": "Faz inimigos próximos adormecerem.",
+    "descricao": "Cada criatura escolhida numa esfera de 1,5 m de raio faz uma salvaguarda de Sabedoria ou fica Incapacitada até o fim do próximo turno dela, quando repete a salvaguarda; se falhar de novo, fica Inconsciente enquanto durar. Acaba para quem sofrer dano ou for sacudido por alguém a até 1,5 m. Quem não dorme (como elfos) ou é imune a exaustão passa automaticamente.",
+    "paginaSrd": 163,
+    "escola": "Encantamento",
+    "tempoConjuracao": "Ação",
+    "alcance": "18 m",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "Concentração, até 1 minuto",
+    "material": "uma pitada de areia ou pétalas de rosa",
+    "concentracao": true,
+    "classes": [
+      "mago"
+    ]
+  },
+  {
+    "id": "vida-falsa",
+    "nome": "Vida Falsa",
+    "nomeOriginal": "False Life",
+    "resumo": "Ganha PV temporários.",
+    "descricao": "Você ganha 2d4 + 4 PV temporários. Com um espaço de magia de círculo maior, mais 5 PV temporários por círculo acima do 1º.",
+    "paginaSrd": 129,
+    "escola": "Necromancia",
+    "tempoConjuracao": "Ação",
+    "alcance": "Pessoal",
+    "circulo": 1,
+    "componentes": [
+      "v",
+      "s",
+      "m"
+    ],
+    "duracao": "Instantânea",
+    "material": "uma gota de álcool",
+    "classes": [
+      "mago"
+    ]
   }
 ]

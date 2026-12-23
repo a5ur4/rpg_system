@@ -1,14 +1,197 @@
 [
   {
+    "id": "acolito",
+    "nome": "Acólito",
+    "nomeOriginal": "Acolyte",
+    "resumo": "Você serviu num templo e conhece os ritos.",
+    "descricao": "Atributos: Inteligência, Sabedoria, Carisma. Talento: Iniciado em Magia (Clérigo). Perícias: Intuição e Religião. Ferramenta: suprimentos de calígrafo. Aumente um dos três atributos em 2 e outro em 1, ou os três em 1 (máximo 20).",
+    "paginaSrd": 83,
+    "atributos": [
+      "inteligencia",
+      "sabedoria",
+      "carisma"
+    ],
+    "talentoId": "iniciado-em-magia-clerigo",
+    "pericias": [
+      "intuicao",
+      "religiao"
+    ],
+    "ferramenta": "Suprimentos de calígrafo",
+    "equipamento": [
+      {
+        "id": "a",
+        "itens": [
+          {
+            "itemId": "suprimentos-de-caligrafo"
+          },
+          {
+            "itemId": "livro"
+          },
+          {
+            "itemId": "simbolo-sagrado"
+          },
+          {
+            "itemId": "pergaminho",
+            "quantidade": 10
+          },
+          {
+            "itemId": "tunica"
+          }
+        ],
+        "pecasDeOuro": 8
+      },
+      {
+        "id": "b",
+        "pecasDeOuro": 50
+      }
+    ]
+  },
+  {
+    "id": "criminoso",
+    "nome": "Criminoso",
+    "nomeOriginal": "Criminal",
+    "resumo": "Você viveu de furtos e golpes e sabe se esconder.",
+    "descricao": "Atributos: Destreza, Constituição, Inteligência. Talento: Alerta. Perícias: Prestidigitação e Furtividade. Ferramenta: ferramentas de ladrão. Aumente um dos três atributos em 2 e outro em 1, ou os três em 1 (máximo 20).",
+    "paginaSrd": 83,
+    "atributos": [
+      "destreza",
+      "constituicao",
+      "inteligencia"
+    ],
+    "talentoId": "alerta",
+    "pericias": [
+      "prestidigitacao",
+      "furtividade"
+    ],
+    "ferramenta": "Ferramentas de ladrão",
+    "equipamento": [
+      {
+        "id": "a",
+        "itens": [
+          {
+            "itemId": "adaga",
+            "quantidade": 2
+          },
+          {
+            "itemId": "ferramentas-de-ladrao"
+          },
+          {
+            "itemId": "pe-de-cabra"
+          },
+          {
+            "itemId": "bolsa",
+            "quantidade": 2
+          },
+          {
+            "itemId": "roupas-de-viajante"
+          }
+        ],
+        "pecasDeOuro": 16
+      },
+      {
+        "id": "b",
+        "pecasDeOuro": 50
+      }
+    ]
+  },
+  {
+    "id": "sabio",
+    "nome": "Sábio",
+    "nomeOriginal": "Sage",
+    "resumo": "Você passou anos entre livros e pergaminhos.",
+    "descricao": "Atributos: Constituição, Inteligência, Sabedoria. Talento: Iniciado em Magia (Mago). Perícias: Arcanismo e História. Ferramenta: suprimentos de calígrafo. Aumente um dos três atributos em 2 e outro em 1, ou os três em 1 (máximo 20).",
+    "paginaSrd": 83,
+    "atributos": [
+      "constituicao",
+      "inteligencia",
+      "sabedoria"
+    ],
+    "talentoId": "iniciado-em-magia-mago",
+    "pericias": [
+      "arcanismo",
+      "historia"
+    ],
+    "ferramenta": "Suprimentos de calígrafo",
+    "equipamento": [
+      {
+        "id": "a",
+        "itens": [
+          {
+            "itemId": "bordao"
+          },
+          {
+            "itemId": "suprimentos-de-caligrafo"
+          },
+          {
+            "itemId": "livro"
+          },
+          {
+            "itemId": "pergaminho",
+            "quantidade": 8
+          },
+          {
+            "itemId": "tunica"
+          }
+        ],
+        "pecasDeOuro": 8
+      },
+      {
+        "id": "b",
+        "pecasDeOuro": 50
+      }
+    ]
+  },
+  {
     "id": "soldado",
     "nome": "Soldado",
     "nomeOriginal": "Soldier",
-    "resumo": "Exemplo mínimo: não conferido com o SRD.",
-    "descricao": "Exemplo mínimo: não conferido com o SRD.",
-    "paginaSrd": 1,
-    "atributos": ["forca", "destreza", "constituicao"],
+    "resumo": "Você treinou para a guerra e serviu num exército.",
+    "descricao": "Atributos: Força, Destreza, Constituição. Talento: Atacante Selvagem. Perícias: Atletismo e Intimidação. Ferramenta: um tipo de kit de jogo à escolha. Aumente um dos três atributos em 2 e outro em 1, ou os três em 1 (máximo 20).",
+    "paginaSrd": 83,
+    "atributos": [
+      "forca",
+      "destreza",
+      "constituicao"
+    ],
     "talentoId": "atacante-selvagem",
-    "pericias": ["atletismo", "intimidacao"],
-    "ferramenta": "Um tipo de jogo"
+    "pericias": [
+      "atletismo",
+      "intimidacao"
+    ],
+    "ferramenta": "Um tipo de kit de jogo",
+    "equipamento": [
+      {
+        "id": "a",
+        "itens": [
+          {
+            "itemId": "lanca"
+          },
+          {
+            "itemId": "arco-curto"
+          },
+          {
+            "itemId": "flecha",
+            "quantidade": 20
+          },
+          {
+            "itemId": "kit-de-jogo"
+          },
+          {
+            "itemId": "kit-de-curandeiro"
+          },
+          {
+            "itemId": "aljava"
+          },
+          {
+            "itemId": "roupas-de-viajante"
+          }
+        ],
+        "pecasDeOuro": 14
+      },
+      {
+        "id": "b",
+        "pecasDeOuro": 50
+      }
+    ]
   }
 ]

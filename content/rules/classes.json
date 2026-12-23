@@ -1,18 +1,1284 @@
 [
   {
+    "id": "barbaro",
+    "nome": "Bárbaro",
+    "nomeOriginal": "Barbarian",
+    "resumo": "Guerreiro feroz que entra em fúria e aguenta pancada.",
+    "descricao": "Dado de vida d12. PV no nível 1: 12 + mod. de Constituição; por nível depois: 7 + mod. de Constituição. Atributo principal: Força.",
+    "paginaSrd": 28,
+    "dadoDeVida": "d12",
+    "atributosPrimarios": [
+      "forca"
+    ],
+    "salvaguardas": [
+      "forca",
+      "constituicao"
+    ],
+    "pericias": {
+      "quantidade": 2,
+      "opcoes": [
+        "lidar-com-animais",
+        "atletismo",
+        "intimidacao",
+        "natureza",
+        "percepcao",
+        "sobrevivencia"
+      ]
+    },
+    "proficienciasArmas": [
+      "Armas simples",
+      "Armas marciais"
+    ],
+    "proficienciasArmaduras": [
+      "Armaduras leves",
+      "Armaduras médias",
+      "Escudos"
+    ],
+    "equipamentoInicial": [
+      {
+        "id": "a",
+        "itens": [
+          {
+            "itemId": "machado-grande"
+          },
+          {
+            "itemId": "machadinha",
+            "quantidade": 4
+          },
+          {
+            "itemId": "pacote-de-aventureiro"
+          }
+        ],
+        "pecasDeOuro": 15
+      },
+      {
+        "id": "b",
+        "pecasDeOuro": 75
+      }
+    ],
+    "niveis": [
+      {
+        "nivel": 1,
+        "caracteristicas": [
+          {
+            "id": "barbaro-furia",
+            "nome": "Fúria",
+            "nomeOriginal": "Rage",
+            "resumo": "Ação bônus: bate mais forte e sofre metade do dano de armas.",
+            "descricao": "Com uma ação bônus, se não estiver de armadura pesada, entre em fúria: resistência a dano contundente, perfurante e cortante; +2 no dano de ataques com Força; vantagem em testes e salvaguardas de Força; não pode conjurar nem manter concentração. Dura até o fim do seu próximo turno; para estender por mais uma rodada, ataque um inimigo, force uma salvaguarda ou gaste uma ação bônus (máximo 10 minutos). Acaba se ficar Incapacitado ou vestir armadura pesada. 2 usos: recupera 1 num descanso curto e todos num descanso longo.",
+            "paginaSrd": 28,
+            "usos": {
+              "maximo": 2,
+              "recupera": "descanso-longo"
+            }
+          },
+          {
+            "id": "barbaro-defesa-sem-armadura",
+            "nome": "Defesa sem Armadura",
+            "nomeOriginal": "Unarmored Defense",
+            "resumo": "Sem armadura, CA = 10 + Destreza + Constituição.",
+            "descricao": "Sem vestir armadura, sua CA base é 10 + mod. de Destreza + mod. de Constituição. Pode usar escudo.",
+            "paginaSrd": 29
+          },
+          {
+            "id": "barbaro-maestria-em-arma",
+            "nome": "Maestria em Arma",
+            "nomeOriginal": "Weapon Mastery",
+            "resumo": "Use a maestria de 2 tipos de arma corpo a corpo.",
+            "descricao": "Você usa a propriedade de maestria de dois tipos de arma corpo a corpo simples ou marciais, como machado grande e machadinha. Num descanso longo, pode trocar uma das escolhas.",
+            "paginaSrd": 29
+          }
+        ],
+        "maestriasArma": 2
+      },
+      {
+        "nivel": 2,
+        "caracteristicas": [
+          {
+            "id": "barbaro-sentido-de-perigo",
+            "nome": "Sentido de Perigo",
+            "nomeOriginal": "Danger Sense",
+            "resumo": "Vantagem para escapar de perigos.",
+            "descricao": "Você tem vantagem em salvaguardas de Destreza, a não ser que esteja Incapacitado.",
+            "paginaSrd": 29
+          },
+          {
+            "id": "barbaro-ataque-imprudente",
+            "nome": "Ataque Imprudente",
+            "nomeOriginal": "Reckless Attack",
+            "resumo": "Ataca com vantagem, mas fica mais fácil de acertar.",
+            "descricao": "Na primeira jogada de ataque do seu turno, pode atacar sem cautela: tem vantagem nos ataques com Força até o início do seu próximo turno, e os ataques contra você também têm vantagem nesse período.",
+            "paginaSrd": 29
+          }
+        ],
+        "maestriasArma": 2
+      }
+    ]
+  },
+  {
+    "id": "clerigo",
+    "nome": "Clérigo",
+    "nomeOriginal": "Cleric",
+    "resumo": "Servo dos deuses: cura e protege o grupo.",
+    "descricao": "Dado de vida d8. PV no nível 1: 8 + mod. de Constituição; por nível depois: 5 + mod. de Constituição. Atributo principal: Sabedoria.",
+    "paginaSrd": 36,
+    "dadoDeVida": "d8",
+    "atributosPrimarios": [
+      "sabedoria"
+    ],
+    "salvaguardas": [
+      "sabedoria",
+      "carisma"
+    ],
+    "pericias": {
+      "quantidade": 2,
+      "opcoes": [
+        "historia",
+        "intuicao",
+        "medicina",
+        "persuasao",
+        "religiao"
+      ]
+    },
+    "proficienciasArmas": [
+      "Armas simples"
+    ],
+    "proficienciasArmaduras": [
+      "Armaduras leves",
+      "Armaduras médias",
+      "Escudos"
+    ],
+    "atributoConjuracao": "sabedoria",
+    "equipamentoInicial": [
+      {
+        "id": "a",
+        "itens": [
+          {
+            "itemId": "camisao-de-malha"
+          },
+          {
+            "itemId": "escudo"
+          },
+          {
+            "itemId": "maca"
+          },
+          {
+            "itemId": "simbolo-sagrado"
+          },
+          {
+            "itemId": "pacote-de-sacerdote"
+          }
+        ],
+        "pecasDeOuro": 7
+      },
+      {
+        "id": "b",
+        "pecasDeOuro": 110
+      }
+    ],
+    "niveis": [
+      {
+        "nivel": 1,
+        "caracteristicas": [
+          {
+            "id": "clerigo-conjuracao",
+            "nome": "Conjuração",
+            "nomeOriginal": "Spellcasting",
+            "resumo": "Conhece 3 truques e prepara magias de clérigo usando Sabedoria.",
+            "descricao": "Você conhece 3 truques de clérigo (trocáveis um por nível) e prepara magias de 1º círculo da lista de clérigo: 4 no nível 1 e 5 no nível 2, com 2 e 3 espaços de magia. Os espaços voltam num descanso longo, quando você também pode trocar as magias preparadas. Atributo de conjuração: Sabedoria. Foco: símbolo sagrado.",
+            "paginaSrd": 36
+          },
+          {
+            "id": "clerigo-ordem-divina",
+            "nome": "Ordem Divina",
+            "nomeOriginal": "Divine Order",
+            "resumo": "Escolha lutar na frente (Protetor) ou usar mais magia (Taumaturgo).",
+            "descricao": "Escolha um papel sagrado.",
+            "paginaSrd": 37,
+            "escolhas": [
+              {
+                "id": "clerigo-ordem",
+                "nome": "Ordem divina",
+                "quantidade": 1,
+                "opcoes": [
+                  {
+                    "id": "protetor",
+                    "nome": "Protetor",
+                    "nomeOriginal": "Protector",
+                    "resumo": "Armas marciais e armadura pesada.",
+                    "descricao": "Você ganha proficiência com armas marciais e treinamento em armaduras pesadas.",
+                    "paginaSrd": 37
+                  },
+                  {
+                    "id": "taumaturgo",
+                    "nome": "Taumaturgo",
+                    "nomeOriginal": "Thaumaturge",
+                    "resumo": "Um truque a mais e bônus em Arcanismo e Religião.",
+                    "descricao": "Você conhece um truque extra da lista de clérigo e soma o mod. de Sabedoria (mínimo +1) aos testes de Inteligência (Arcanismo ou Religião).",
+                    "paginaSrd": 37
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "truques": 3,
+        "magiasPreparadas": 4,
+        "espacosMagia": [
+          {
+            "circulo": 1,
+            "total": 2
+          }
+        ]
+      },
+      {
+        "nivel": 2,
+        "caracteristicas": [
+          {
+            "id": "clerigo-canalizar-divindade",
+            "nome": "Canalizar Divindade",
+            "nomeOriginal": "Channel Divinity",
+            "resumo": "Centelha Divina (cura ou fere) ou Expulsar Mortos-Vivos.",
+            "descricao": "A cada uso, escolha um efeito (ação Magia). Centelha Divina: aponte o símbolo para outra criatura a até 9 m e role 1d8 + mod. de Sabedoria; ela recupera esse total em PV, ou faz salvaguarda de Constituição e sofre esse total de dano necrótico ou radiante (metade se passar). Expulsar Mortos-Vivos: cada morto-vivo escolhido a até 9 m faz salvaguarda de Sabedoria; se falhar, fica Amedrontado e Incapacitado por 1 minuto e tenta se afastar; acaba se sofrer dano, se você ficar Incapacitado ou morrer. A CD é a das suas magias. 2 usos: recupera 1 num descanso curto e todos num descanso longo.",
+            "paginaSrd": 37,
+            "usos": {
+              "maximo": 2,
+              "recupera": "descanso-longo"
+            }
+          }
+        ],
+        "truques": 3,
+        "magiasPreparadas": 5,
+        "espacosMagia": [
+          {
+            "circulo": 1,
+            "total": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "guerreiro",
     "nome": "Guerreiro",
     "nomeOriginal": "Fighter",
-    "resumo": "Exemplo mínimo: não conferido com o SRD.",
-    "descricao": "Exemplo mínimo: não conferido com o SRD.",
-    "paginaSrd": 1,
+    "resumo": "Especialista em armas e armaduras. O mais simples de jogar.",
+    "descricao": "Dado de vida d10. PV no nível 1: 10 + mod. de Constituição; por nível depois: 6 + mod. de Constituição. Atributo principal: Força ou Destreza.",
+    "paginaSrd": 47,
     "dadoDeVida": "d10",
-    "atributosPrimarios": ["forca"],
-    "salvaguardas": ["forca", "constituicao"],
-    "pericias": { "quantidade": 2, "opcoes": ["atletismo", "intimidacao"] },
-    "equipamentoInicial": [
-      { "id": "a", "itens": [{ "itemId": "espada-longa" }, { "itemId": "cota-de-malha" }] }
+    "atributosPrimarios": [
+      "forca",
+      "destreza"
     ],
-    "niveis": [{ "nivel": 1 }]
+    "salvaguardas": [
+      "forca",
+      "constituicao"
+    ],
+    "pericias": {
+      "quantidade": 2,
+      "opcoes": [
+        "acrobacia",
+        "lidar-com-animais",
+        "atletismo",
+        "historia",
+        "intuicao",
+        "intimidacao",
+        "persuasao",
+        "percepcao",
+        "sobrevivencia"
+      ]
+    },
+    "proficienciasArmas": [
+      "Armas simples",
+      "Armas marciais"
+    ],
+    "proficienciasArmaduras": [
+      "Armaduras leves",
+      "Armaduras médias",
+      "Armaduras pesadas",
+      "Escudos"
+    ],
+    "equipamentoInicial": [
+      {
+        "id": "a",
+        "itens": [
+          {
+            "itemId": "cota-de-malha"
+          },
+          {
+            "itemId": "espada-grande"
+          },
+          {
+            "itemId": "mangual"
+          },
+          {
+            "itemId": "azagaia",
+            "quantidade": 8
+          },
+          {
+            "itemId": "pacote-de-masmorra"
+          }
+        ],
+        "pecasDeOuro": 4
+      },
+      {
+        "id": "b",
+        "itens": [
+          {
+            "itemId": "couro-batido"
+          },
+          {
+            "itemId": "cimitarra"
+          },
+          {
+            "itemId": "espada-curta"
+          },
+          {
+            "itemId": "arco-longo"
+          },
+          {
+            "itemId": "flecha",
+            "quantidade": 20
+          },
+          {
+            "itemId": "aljava"
+          },
+          {
+            "itemId": "pacote-de-masmorra"
+          }
+        ],
+        "pecasDeOuro": 11
+      },
+      {
+        "id": "c",
+        "pecasDeOuro": 155
+      }
+    ],
+    "niveis": [
+      {
+        "nivel": 1,
+        "caracteristicas": [
+          {
+            "id": "guerreiro-estilo-de-luta",
+            "nome": "Estilo de Luta",
+            "nomeOriginal": "Fighting Style",
+            "resumo": "Um talento de combate (Defesa é o recomendado).",
+            "descricao": "Você ganha um talento de Estilo de Luta. Ao ganhar um nível de guerreiro, pode trocá-lo por outro.",
+            "paginaSrd": 47,
+            "escolhas": [
+              {
+                "id": "guerreiro-estilo",
+                "nome": "Estilo de luta",
+                "quantidade": 1,
+                "opcoes": [
+                  {
+                    "id": "arqueria",
+                    "nome": "Arqueria",
+                    "nomeOriginal": "Archery",
+                    "resumo": "+2 para acertar com armas à distância.",
+                    "descricao": "Você ganha +2 nas jogadas de ataque com armas à distância.",
+                    "paginaSrd": 87
+                  },
+                  {
+                    "id": "defesa",
+                    "nome": "Defesa",
+                    "nomeOriginal": "Defense",
+                    "resumo": "+1 na CA usando armadura.",
+                    "descricao": "Enquanto usa armadura leve, média ou pesada, você ganha +1 na CA.",
+                    "paginaSrd": 88
+                  },
+                  {
+                    "id": "luta-com-armas-grandes",
+                    "nome": "Luta com Armas Grandes",
+                    "nomeOriginal": "Great Weapon Fighting",
+                    "resumo": "Com arma de duas mãos, 1 e 2 no dado de dano viram 3.",
+                    "descricao": "Ao rolar o dano de um ataque com arma corpo a corpo empunhada com as duas mãos, trate qualquer 1 ou 2 no dado como 3. A arma precisa ter a propriedade Duas Mãos ou Versátil.",
+                    "paginaSrd": 88
+                  },
+                  {
+                    "id": "luta-com-duas-armas",
+                    "nome": "Luta com Duas Armas",
+                    "nomeOriginal": "Two-Weapon Fighting",
+                    "resumo": "Some o atributo no dano do ataque extra com a segunda arma.",
+                    "descricao": "Ao fazer o ataque extra de uma arma Leve, some o modificador de atributo ao dano desse ataque, se ainda não estiver somando.",
+                    "paginaSrd": 88
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "guerreiro-retomar-o-folego",
+            "nome": "Retomar o Fôlego",
+            "nomeOriginal": "Second Wind",
+            "resumo": "Ação bônus para recuperar 1d10 + seu nível em PV.",
+            "descricao": "Com uma ação bônus, recupere 1d10 + nível de guerreiro em PV. 2 usos: recupera 1 num descanso curto e todos num descanso longo.",
+            "paginaSrd": 48,
+            "usos": {
+              "maximo": 2,
+              "recupera": "descanso-longo"
+            }
+          },
+          {
+            "id": "guerreiro-maestria-em-arma",
+            "nome": "Maestria em Arma",
+            "nomeOriginal": "Weapon Mastery",
+            "resumo": "Use a maestria de 3 tipos de arma.",
+            "descricao": "Você usa a propriedade de maestria de três tipos de arma simples ou marciais. Num descanso longo, pode trocar uma das escolhas.",
+            "paginaSrd": 48
+          }
+        ],
+        "maestriasArma": 3
+      },
+      {
+        "nivel": 2,
+        "caracteristicas": [
+          {
+            "id": "guerreiro-surto-de-acao",
+            "nome": "Surto de Ação",
+            "nomeOriginal": "Action Surge",
+            "resumo": "Uma ação extra no seu turno.",
+            "descricao": "No seu turno, realize uma ação adicional, exceto a ação Magia. Uma vez por descanso curto ou longo.",
+            "paginaSrd": 48,
+            "usos": {
+              "maximo": 1,
+              "recupera": "descanso-curto"
+            }
+          },
+          {
+            "id": "guerreiro-mente-tatica",
+            "nome": "Mente Tática",
+            "nomeOriginal": "Tactical Mind",
+            "resumo": "Falhou num teste? Gaste um Retomar o Fôlego para somar 1d10.",
+            "descricao": "Ao falhar num teste de atributo, gaste um uso de Retomar o Fôlego: em vez de recuperar PV, role 1d10 e some ao teste. Se ainda falhar, o uso não é gasto.",
+            "paginaSrd": 48
+          }
+        ],
+        "maestriasArma": 3
+      }
+    ]
+  },
+  {
+    "id": "ladino",
+    "nome": "Ladino",
+    "nomeOriginal": "Rogue",
+    "resumo": "Furtivo e preciso: ataca pontos fracos e resolve fechaduras.",
+    "descricao": "Dado de vida d8. PV no nível 1: 8 + mod. de Constituição; por nível depois: 5 + mod. de Constituição. Atributo principal: Destreza.",
+    "paginaSrd": 61,
+    "dadoDeVida": "d8",
+    "atributosPrimarios": [
+      "destreza"
+    ],
+    "salvaguardas": [
+      "destreza",
+      "inteligencia"
+    ],
+    "pericias": {
+      "quantidade": 4,
+      "opcoes": [
+        "acrobacia",
+        "atletismo",
+        "enganacao",
+        "intuicao",
+        "intimidacao",
+        "investigacao",
+        "percepcao",
+        "persuasao",
+        "prestidigitacao",
+        "furtividade"
+      ]
+    },
+    "proficienciasArmas": [
+      "Armas simples",
+      "Armas marciais com Acuidade ou Leve"
+    ],
+    "proficienciasArmaduras": [
+      "Armaduras leves"
+    ],
+    "proficienciasFerramentas": [
+      "Ferramentas de ladrão"
+    ],
+    "equipamentoInicial": [
+      {
+        "id": "a",
+        "itens": [
+          {
+            "itemId": "armadura-de-couro"
+          },
+          {
+            "itemId": "adaga",
+            "quantidade": 2
+          },
+          {
+            "itemId": "espada-curta"
+          },
+          {
+            "itemId": "arco-curto"
+          },
+          {
+            "itemId": "flecha",
+            "quantidade": 20
+          },
+          {
+            "itemId": "aljava"
+          },
+          {
+            "itemId": "ferramentas-de-ladrao"
+          },
+          {
+            "itemId": "pacote-de-assaltante"
+          }
+        ],
+        "pecasDeOuro": 8
+      },
+      {
+        "id": "b",
+        "pecasDeOuro": 100
+      }
+    ],
+    "niveis": [
+      {
+        "nivel": 1,
+        "caracteristicas": [
+          {
+            "id": "ladino-especializacao-em-pericias",
+            "nome": "Especialização",
+            "nomeOriginal": "Expertise",
+            "resumo": "Dobre o bônus de proficiência em 2 perícias.",
+            "descricao": "Escolha duas perícias em que você tenha proficiência: nelas o bônus de proficiência conta em dobro. O SRD recomenda Prestidigitação e Furtividade.",
+            "paginaSrd": 61,
+            "escolhas": [
+              {
+                "id": "ladino-especializacao",
+                "nome": "Especialização",
+                "quantidade": 2,
+                "opcoes": [
+                  {
+                    "id": "acrobacia",
+                    "nome": "Acrobacia",
+                    "nomeOriginal": "Acrobatics",
+                    "resumo": "Equilibrar-se e fazer manobras.",
+                    "descricao": "Especialização em Acrobacia: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "lidar-com-animais",
+                    "nome": "Lidar com Animais",
+                    "nomeOriginal": "Animal Handling",
+                    "resumo": "Acalmar e conduzir animais.",
+                    "descricao": "Especialização em Lidar com Animais: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "arcanismo",
+                    "nome": "Arcanismo",
+                    "nomeOriginal": "Arcana",
+                    "resumo": "Saber sobre magia.",
+                    "descricao": "Especialização em Arcanismo: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "atletismo",
+                    "nome": "Atletismo",
+                    "nomeOriginal": "Athletics",
+                    "resumo": "Escalar, saltar, nadar e arrombar na força.",
+                    "descricao": "Especialização em Atletismo: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "enganacao",
+                    "nome": "Enganação",
+                    "nomeOriginal": "Deception",
+                    "resumo": "Mentir e disfarçar-se.",
+                    "descricao": "Especialização em Enganação: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "historia",
+                    "nome": "História",
+                    "nomeOriginal": "History",
+                    "resumo": "Saber sobre o passado.",
+                    "descricao": "Especialização em História: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "intuicao",
+                    "nome": "Intuição",
+                    "nomeOriginal": "Insight",
+                    "resumo": "Perceber o que alguém sente ou pretende.",
+                    "descricao": "Especialização em Intuição: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "intimidacao",
+                    "nome": "Intimidação",
+                    "nomeOriginal": "Intimidation",
+                    "resumo": "Assustar ou ameaçar.",
+                    "descricao": "Especialização em Intimidação: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "investigacao",
+                    "nome": "Investigação",
+                    "nomeOriginal": "Investigation",
+                    "resumo": "Procurar pistas e deduzir como algo funciona.",
+                    "descricao": "Especialização em Investigação: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "medicina",
+                    "nome": "Medicina",
+                    "nomeOriginal": "Medicine",
+                    "resumo": "Cuidar de feridos e reconhecer doenças.",
+                    "descricao": "Especialização em Medicina: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "natureza",
+                    "nome": "Natureza",
+                    "nomeOriginal": "Nature",
+                    "resumo": "Saber sobre terrenos, plantas e animais.",
+                    "descricao": "Especialização em Natureza: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "percepcao",
+                    "nome": "Percepção",
+                    "nomeOriginal": "Perception",
+                    "resumo": "Notar o que passa despercebido.",
+                    "descricao": "Especialização em Percepção: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "atuacao",
+                    "nome": "Atuação",
+                    "nomeOriginal": "Performance",
+                    "resumo": "Entreter uma plateia.",
+                    "descricao": "Especialização em Atuação: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "persuasao",
+                    "nome": "Persuasão",
+                    "nomeOriginal": "Persuasion",
+                    "resumo": "Convencer com sinceridade e educação.",
+                    "descricao": "Especialização em Persuasão: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "religiao",
+                    "nome": "Religião",
+                    "nomeOriginal": "Religion",
+                    "resumo": "Saber sobre deuses e rituais.",
+                    "descricao": "Especialização em Religião: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "prestidigitacao",
+                    "nome": "Prestidigitação",
+                    "nomeOriginal": "Sleight of Hand",
+                    "resumo": "Truques de mão e furtos discretos.",
+                    "descricao": "Especialização em Prestidigitação: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "furtividade",
+                    "nome": "Furtividade",
+                    "nomeOriginal": "Stealth",
+                    "resumo": "Mover-se sem ser visto nem ouvido.",
+                    "descricao": "Especialização em Furtividade: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "sobrevivencia",
+                    "nome": "Sobrevivência",
+                    "nomeOriginal": "Survival",
+                    "resumo": "Seguir rastros e se virar na natureza.",
+                    "descricao": "Especialização em Sobrevivência: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ladino-ataque-furtivo",
+            "nome": "Ataque Furtivo",
+            "nomeOriginal": "Sneak Attack",
+            "resumo": "+1d6 de dano quando o alvo está distraído.",
+            "descricao": "Uma vez por turno, cause 1d6 de dano extra a quem acertar com um ataque de arma com Acuidade ou à distância, se você tiver vantagem, ou se um aliado não Incapacitado estiver a até 1,5 m do alvo e você não tiver desvantagem. O tipo de dano é o da arma.",
+            "paginaSrd": 61
+          },
+          {
+            "id": "ladino-giria-de-ladrao",
+            "nome": "Gíria de Ladrão",
+            "nomeOriginal": "Thieves' Cant",
+            "resumo": "Fala em código com outros ladrões.",
+            "descricao": "Você conhece a Gíria de Ladrão e mais um idioma à sua escolha.",
+            "paginaSrd": 62
+          },
+          {
+            "id": "ladino-maestria-em-arma",
+            "nome": "Maestria em Arma",
+            "nomeOriginal": "Weapon Mastery",
+            "resumo": "Use a maestria de 2 tipos de arma.",
+            "descricao": "Você usa a propriedade de maestria de dois tipos de arma com que tenha proficiência, como adagas e arcos curtos. Num descanso longo, pode trocar as escolhas.",
+            "paginaSrd": 62
+          }
+        ],
+        "maestriasArma": 2
+      },
+      {
+        "nivel": 2,
+        "caracteristicas": [
+          {
+            "id": "ladino-acao-astuta",
+            "nome": "Ação Astuta",
+            "nomeOriginal": "Cunning Action",
+            "resumo": "Dispare, desengaje ou esconda-se como ação bônus.",
+            "descricao": "No seu turno, pode usar a ação bônus para Disparada, Desengajar ou Esconder-se.",
+            "paginaSrd": 62
+          }
+        ],
+        "maestriasArma": 2
+      }
+    ]
+  },
+  {
+    "id": "mago",
+    "nome": "Mago",
+    "nomeOriginal": "Wizard",
+    "resumo": "Estudioso com o maior repertório de magias, mas frágil.",
+    "descricao": "Dado de vida d6. PV no nível 1: 6 + mod. de Constituição; por nível depois: 4 + mod. de Constituição. Atributo principal: Inteligência.",
+    "paginaSrd": 77,
+    "dadoDeVida": "d6",
+    "atributosPrimarios": [
+      "inteligencia"
+    ],
+    "salvaguardas": [
+      "inteligencia",
+      "sabedoria"
+    ],
+    "pericias": {
+      "quantidade": 2,
+      "opcoes": [
+        "arcanismo",
+        "historia",
+        "intuicao",
+        "investigacao",
+        "medicina",
+        "natureza",
+        "religiao"
+      ]
+    },
+    "proficienciasArmas": [
+      "Armas simples"
+    ],
+    "atributoConjuracao": "inteligencia",
+    "equipamentoInicial": [
+      {
+        "id": "a",
+        "itens": [
+          {
+            "itemId": "adaga",
+            "quantidade": 2
+          },
+          {
+            "itemId": "bordao"
+          },
+          {
+            "itemId": "tunica"
+          },
+          {
+            "itemId": "grimorio"
+          },
+          {
+            "itemId": "pacote-de-estudioso"
+          }
+        ],
+        "pecasDeOuro": 5
+      },
+      {
+        "id": "b",
+        "pecasDeOuro": 55
+      }
+    ],
+    "niveis": [
+      {
+        "nivel": 1,
+        "caracteristicas": [
+          {
+            "id": "mago-conjuracao",
+            "nome": "Conjuração",
+            "nomeOriginal": "Spellcasting",
+            "resumo": "3 truques e um grimório com magias de mago, usando Inteligência.",
+            "descricao": "Você conhece 3 truques de mago (trocáveis um por descanso longo). Seu grimório começa com 6 magias de 1º círculo de mago e ganha 2 a cada nível (8 no nível 2). Prepare dentre elas 4 magias no nível 1 e 5 no nível 2; você tem 2 e 3 espaços de magia. Espaços e preparação voltam ou mudam num descanso longo. Atributo: Inteligência. Foco: foco arcano ou o grimório.",
+            "paginaSrd": 77
+          },
+          {
+            "id": "mago-adepto-de-rituais",
+            "nome": "Adepto de Rituais",
+            "nomeOriginal": "Ritual Adept",
+            "resumo": "Conjura rituais do grimório sem prepará-los.",
+            "descricao": "Você pode conjurar como ritual qualquer magia do seu grimório que tenha a marca de ritual, sem prepará-la, lendo o livro.",
+            "paginaSrd": 78
+          },
+          {
+            "id": "mago-recuperacao-arcana",
+            "nome": "Recuperação Arcana",
+            "nomeOriginal": "Arcane Recovery",
+            "resumo": "Num descanso curto, recupere um espaço de 1º círculo.",
+            "descricao": "Ao terminar um descanso curto, recupere espaços gastos com soma de círculos de até metade do seu nível de mago, arredondada para cima (1 círculo nos níveis 1 e 2). Uma vez por descanso longo.",
+            "paginaSrd": 78,
+            "usos": {
+              "maximo": 1,
+              "recupera": "descanso-longo"
+            }
+          }
+        ],
+        "truques": 3,
+        "magiasPreparadas": 4,
+        "espacosMagia": [
+          {
+            "circulo": 1,
+            "total": 2
+          }
+        ],
+        "magiasGrimorio": 6
+      },
+      {
+        "nivel": 2,
+        "caracteristicas": [
+          {
+            "id": "mago-estudioso",
+            "nome": "Estudioso",
+            "nomeOriginal": "Scholar",
+            "resumo": "Dobre o bônus em uma perícia de estudo.",
+            "descricao": "Escolha uma perícia em que tenha proficiência entre Arcanismo, História, Investigação, Medicina, Natureza e Religião: você tem Especialização nela.",
+            "paginaSrd": 78,
+            "escolhas": [
+              {
+                "id": "mago-especializacao",
+                "nome": "Especialização",
+                "quantidade": 1,
+                "opcoes": [
+                  {
+                    "id": "arcanismo",
+                    "nome": "Arcanismo",
+                    "nomeOriginal": "Arcana",
+                    "resumo": "Saber sobre magia.",
+                    "descricao": "Especialização em Arcanismo: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "historia",
+                    "nome": "História",
+                    "nomeOriginal": "History",
+                    "resumo": "Saber sobre o passado.",
+                    "descricao": "Especialização em História: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "investigacao",
+                    "nome": "Investigação",
+                    "nomeOriginal": "Investigation",
+                    "resumo": "Procurar pistas e deduzir como algo funciona.",
+                    "descricao": "Especialização em Investigação: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "medicina",
+                    "nome": "Medicina",
+                    "nomeOriginal": "Medicine",
+                    "resumo": "Cuidar de feridos e reconhecer doenças.",
+                    "descricao": "Especialização em Medicina: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "natureza",
+                    "nome": "Natureza",
+                    "nomeOriginal": "Nature",
+                    "resumo": "Saber sobre terrenos, plantas e animais.",
+                    "descricao": "Especialização em Natureza: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "religiao",
+                    "nome": "Religião",
+                    "nomeOriginal": "Religion",
+                    "resumo": "Saber sobre deuses e rituais.",
+                    "descricao": "Especialização em Religião: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "truques": 3,
+        "magiasPreparadas": 5,
+        "espacosMagia": [
+          {
+            "circulo": 1,
+            "total": 3
+          }
+        ],
+        "magiasGrimorio": 8
+      }
+    ]
+  },
+  {
+    "id": "patrulheiro",
+    "nome": "Patrulheiro",
+    "nomeOriginal": "Ranger",
+    "resumo": "Caçador das matas: arco, rastros e magia da natureza.",
+    "descricao": "Dado de vida d10. PV no nível 1: 10 + mod. de Constituição; por nível depois: 6 + mod. de Constituição. Atributos principais: Destreza e Sabedoria.",
+    "paginaSrd": 57,
+    "dadoDeVida": "d10",
+    "atributosPrimarios": [
+      "destreza",
+      "sabedoria"
+    ],
+    "salvaguardas": [
+      "forca",
+      "destreza"
+    ],
+    "pericias": {
+      "quantidade": 3,
+      "opcoes": [
+        "lidar-com-animais",
+        "atletismo",
+        "intuicao",
+        "investigacao",
+        "natureza",
+        "percepcao",
+        "furtividade",
+        "sobrevivencia"
+      ]
+    },
+    "proficienciasArmas": [
+      "Armas simples",
+      "Armas marciais"
+    ],
+    "proficienciasArmaduras": [
+      "Armaduras leves",
+      "Armaduras médias",
+      "Escudos"
+    ],
+    "atributoConjuracao": "sabedoria",
+    "equipamentoInicial": [
+      {
+        "id": "a",
+        "itens": [
+          {
+            "itemId": "couro-batido"
+          },
+          {
+            "itemId": "cimitarra"
+          },
+          {
+            "itemId": "espada-curta"
+          },
+          {
+            "itemId": "arco-longo"
+          },
+          {
+            "itemId": "flecha",
+            "quantidade": 20
+          },
+          {
+            "itemId": "aljava"
+          },
+          {
+            "itemId": "ramo-de-visco"
+          },
+          {
+            "itemId": "pacote-de-aventureiro"
+          }
+        ],
+        "pecasDeOuro": 7
+      },
+      {
+        "id": "b",
+        "pecasDeOuro": 150
+      }
+    ],
+    "niveis": [
+      {
+        "nivel": 1,
+        "caracteristicas": [
+          {
+            "id": "patrulheiro-conjuracao",
+            "nome": "Conjuração",
+            "nomeOriginal": "Spellcasting",
+            "resumo": "Prepara magias da natureza usando Sabedoria.",
+            "descricao": "Você prepara magias de 1º círculo da lista de patrulheiro: 2 no nível 1 e 3 no nível 2, com 2 espaços de magia. Os espaços voltam num descanso longo, quando você pode trocar uma magia preparada. Atributo: Sabedoria. Foco: foco druídico.",
+            "paginaSrd": 57
+          },
+          {
+            "id": "patrulheiro-inimigo-favorito",
+            "nome": "Inimigo Favorito",
+            "nomeOriginal": "Favored Enemy",
+            "resumo": "Marca do Caçador sempre preparada e 2 usos grátis.",
+            "descricao": "Você tem Marca do Caçador sempre preparada (não conta no limite) e pode conjurá-la 2 vezes sem gastar espaço de magia, recuperando num descanso longo.",
+            "paginaSrd": 58,
+            "usos": {
+              "maximo": 2,
+              "recupera": "descanso-longo"
+            },
+            "magias": [
+              "marca-do-cacador"
+            ]
+          },
+          {
+            "id": "patrulheiro-maestria-em-arma",
+            "nome": "Maestria em Arma",
+            "nomeOriginal": "Weapon Mastery",
+            "resumo": "Use a maestria de 2 tipos de arma.",
+            "descricao": "Você usa a propriedade de maestria de dois tipos de arma com que tenha proficiência, como arcos longos e espadas curtas. Num descanso longo, pode trocar as escolhas.",
+            "paginaSrd": 58
+          }
+        ],
+        "magiasPreparadas": 2,
+        "espacosMagia": [
+          {
+            "circulo": 1,
+            "total": 2
+          }
+        ],
+        "maestriasArma": 2
+      },
+      {
+        "nivel": 2,
+        "caracteristicas": [
+          {
+            "id": "patrulheiro-explorador-habil",
+            "nome": "Explorador Hábil",
+            "nomeOriginal": "Deft Explorer",
+            "resumo": "Uma Especialização e dois idiomas.",
+            "descricao": "Escolha uma perícia em que tenha proficiência: você ganha Especialização nela. Você também aprende dois idiomas.",
+            "paginaSrd": 59,
+            "escolhas": [
+              {
+                "id": "patrulheiro-especializacao",
+                "nome": "Especialização",
+                "quantidade": 1,
+                "opcoes": [
+                  {
+                    "id": "acrobacia",
+                    "nome": "Acrobacia",
+                    "nomeOriginal": "Acrobatics",
+                    "resumo": "Equilibrar-se e fazer manobras.",
+                    "descricao": "Especialização em Acrobacia: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "lidar-com-animais",
+                    "nome": "Lidar com Animais",
+                    "nomeOriginal": "Animal Handling",
+                    "resumo": "Acalmar e conduzir animais.",
+                    "descricao": "Especialização em Lidar com Animais: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "arcanismo",
+                    "nome": "Arcanismo",
+                    "nomeOriginal": "Arcana",
+                    "resumo": "Saber sobre magia.",
+                    "descricao": "Especialização em Arcanismo: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "atletismo",
+                    "nome": "Atletismo",
+                    "nomeOriginal": "Athletics",
+                    "resumo": "Escalar, saltar, nadar e arrombar na força.",
+                    "descricao": "Especialização em Atletismo: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "enganacao",
+                    "nome": "Enganação",
+                    "nomeOriginal": "Deception",
+                    "resumo": "Mentir e disfarçar-se.",
+                    "descricao": "Especialização em Enganação: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "historia",
+                    "nome": "História",
+                    "nomeOriginal": "History",
+                    "resumo": "Saber sobre o passado.",
+                    "descricao": "Especialização em História: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "intuicao",
+                    "nome": "Intuição",
+                    "nomeOriginal": "Insight",
+                    "resumo": "Perceber o que alguém sente ou pretende.",
+                    "descricao": "Especialização em Intuição: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "intimidacao",
+                    "nome": "Intimidação",
+                    "nomeOriginal": "Intimidation",
+                    "resumo": "Assustar ou ameaçar.",
+                    "descricao": "Especialização em Intimidação: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "investigacao",
+                    "nome": "Investigação",
+                    "nomeOriginal": "Investigation",
+                    "resumo": "Procurar pistas e deduzir como algo funciona.",
+                    "descricao": "Especialização em Investigação: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "medicina",
+                    "nome": "Medicina",
+                    "nomeOriginal": "Medicine",
+                    "resumo": "Cuidar de feridos e reconhecer doenças.",
+                    "descricao": "Especialização em Medicina: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "natureza",
+                    "nome": "Natureza",
+                    "nomeOriginal": "Nature",
+                    "resumo": "Saber sobre terrenos, plantas e animais.",
+                    "descricao": "Especialização em Natureza: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "percepcao",
+                    "nome": "Percepção",
+                    "nomeOriginal": "Perception",
+                    "resumo": "Notar o que passa despercebido.",
+                    "descricao": "Especialização em Percepção: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "atuacao",
+                    "nome": "Atuação",
+                    "nomeOriginal": "Performance",
+                    "resumo": "Entreter uma plateia.",
+                    "descricao": "Especialização em Atuação: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "persuasao",
+                    "nome": "Persuasão",
+                    "nomeOriginal": "Persuasion",
+                    "resumo": "Convencer com sinceridade e educação.",
+                    "descricao": "Especialização em Persuasão: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "religiao",
+                    "nome": "Religião",
+                    "nomeOriginal": "Religion",
+                    "resumo": "Saber sobre deuses e rituais.",
+                    "descricao": "Especialização em Religião: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "prestidigitacao",
+                    "nome": "Prestidigitação",
+                    "nomeOriginal": "Sleight of Hand",
+                    "resumo": "Truques de mão e furtos discretos.",
+                    "descricao": "Especialização em Prestidigitação: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "furtividade",
+                    "nome": "Furtividade",
+                    "nomeOriginal": "Stealth",
+                    "resumo": "Mover-se sem ser visto nem ouvido.",
+                    "descricao": "Especialização em Furtividade: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  },
+                  {
+                    "id": "sobrevivencia",
+                    "nome": "Sobrevivência",
+                    "nomeOriginal": "Survival",
+                    "resumo": "Seguir rastros e se virar na natureza.",
+                    "descricao": "Especialização em Sobrevivência: o bônus de proficiência conta em dobro nessa perícia. Exige já ter proficiência.",
+                    "paginaSrd": 9
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "patrulheiro-estilo-de-luta",
+            "nome": "Estilo de Luta",
+            "nomeOriginal": "Fighting Style",
+            "resumo": "Um talento de combate ou dois truques de druida.",
+            "descricao": "Ganhe um talento de Estilo de Luta, ou a opção Guerreiro Druídico.",
+            "paginaSrd": 59,
+            "escolhas": [
+              {
+                "id": "patrulheiro-estilo",
+                "nome": "Estilo de luta",
+                "quantidade": 1,
+                "opcoes": [
+                  {
+                    "id": "arqueria",
+                    "nome": "Arqueria",
+                    "nomeOriginal": "Archery",
+                    "resumo": "+2 para acertar com armas à distância.",
+                    "descricao": "Você ganha +2 nas jogadas de ataque com armas à distância.",
+                    "paginaSrd": 87
+                  },
+                  {
+                    "id": "defesa",
+                    "nome": "Defesa",
+                    "nomeOriginal": "Defense",
+                    "resumo": "+1 na CA usando armadura.",
+                    "descricao": "Enquanto usa armadura leve, média ou pesada, você ganha +1 na CA.",
+                    "paginaSrd": 88
+                  },
+                  {
+                    "id": "luta-com-armas-grandes",
+                    "nome": "Luta com Armas Grandes",
+                    "nomeOriginal": "Great Weapon Fighting",
+                    "resumo": "Com arma de duas mãos, 1 e 2 no dado de dano viram 3.",
+                    "descricao": "Ao rolar o dano de um ataque com arma corpo a corpo empunhada com as duas mãos, trate qualquer 1 ou 2 no dado como 3. A arma precisa ter a propriedade Duas Mãos ou Versátil.",
+                    "paginaSrd": 88
+                  },
+                  {
+                    "id": "luta-com-duas-armas",
+                    "nome": "Luta com Duas Armas",
+                    "nomeOriginal": "Two-Weapon Fighting",
+                    "resumo": "Some o atributo no dano do ataque extra com a segunda arma.",
+                    "descricao": "Ao fazer o ataque extra de uma arma Leve, some o modificador de atributo ao dano desse ataque, se ainda não estiver somando.",
+                    "paginaSrd": 88
+                  },
+                  {
+                    "id": "guerreiro-druidico",
+                    "nome": "Guerreiro Druídico",
+                    "nomeOriginal": "Druidic Warrior",
+                    "resumo": "Dois truques de druida em vez de um talento de combate.",
+                    "descricao": "Aprenda dois truques da lista de druida (o SRD recomenda Orientação e Fagulha Estelar). Eles contam como magias de patrulheiro, usam Sabedoria, e um pode ser trocado a cada nível.",
+                    "paginaSrd": 59
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "magiasPreparadas": 3,
+        "espacosMagia": [
+          {
+            "circulo": 1,
+            "total": 2
+          }
+        ],
+        "maestriasArma": 2
+      }
+    ]
   }
 ]

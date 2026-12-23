@@ -6,10 +6,11 @@ As colunas JSON guardam objetos validados pelos schemas de `app.schemas`.
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, ForeignKey, String
+from sqlalchemy import JSON, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
+from app.db.tipos import DataHoraUTC
 
 
 def agora() -> datetime:
@@ -23,7 +24,7 @@ class ImagemDB(Base):
     tipo: Mapped[str] = mapped_column(String(20))
     arquivo: Mapped[str] = mapped_column(String(200))
     titulo: Mapped[str] = mapped_column(String(200))
-    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
+    criado_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=agora)
 
 
 class PersonagemDB(Base):
@@ -37,9 +38,7 @@ class PersonagemDB(Base):
     escolhas: Mapped[dict[str, Any]] = mapped_column(JSON)
     derivados: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     estado: Mapped[dict[str, Any] | None] = mapped_column(JSON)
-    atualizado_em: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=agora, onupdate=agora
-    )
+    atualizado_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=agora, onupdate=agora)
 
 
 class SessaoDB(Base):
@@ -64,4 +63,4 @@ class EventoDB(Base):
     tipo: Mapped[str] = mapped_column(String(40))
     visibilidade: Mapped[str] = mapped_column(String(10))
     dados: Mapped[dict[str, Any]] = mapped_column(JSON)
-    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
+    criado_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=agora)

@@ -229,6 +229,69 @@ def test_rolagem_incoerente(dados):
         NovaRolagem.model_validate(dados)
 
 
+REGISTRADA = {
+    "id": "r1",
+    "autorNome": "Mestre",
+    "dado": "d20",
+    "quantidade": 1,
+    "fonte": "fisico",
+    "criadoEm": AGORA,
+}
+
+
+@pytest.mark.parametrize(("modo", "total"), [("vantagem", 19), ("desvantagem", 7)])
+def test_vantagem_e_desvantagem_levam_os_dois_d20(modo, total):
+    NovaRolagem.model_validate({"dado": "d20", "modo": modo, "resultados": [5, 17]})
+    NovaRolagem.model_validate({"dado": "d20", "modo": modo, "fonte": "virtual"})
+    dados = {"modo": modo, "resultados": [5, 17], "modificador": 2, "total": total}
+    Rolagem.model_validate(REGISTRADA | dados)
+
+
+@pytest.mark.parametrize(
+    "dados",
+    [
+        {"dado": "d20", "modo": "vantagem", "resultados": [17]},
+        {"dado": "d20", "modo": "vantagem", "quantidade": 2, "resultados": [5, 17]},
+        {"dado": "d6", "modo": "vantagem", "resultados": [2, 5]},
+        {"dado": "d6", "modo": "desvantagem", "fonte": "virtual"},
+        {"dado": "d20", "modo": "normal", "resultados": [5, 17]},
+        {"dado": "d20", "modo": "vantagem", "resultados": [5, 21]},
+    ],
+    ids=["um-so", "quantidade-2", "d6", "d6-virtual", "normal-com-dois", "fora-do-dado"],
+)
+def test_vantagem_incoerente(dados):
+    with pytest.raises(ValidationError):
+        NovaRolagem.model_validate(dados)
+
+
+@pytest.mark.parametrize(
+    "dados",
+    [
+        {"modo": "vantagem", "resultados": [5, 17], "total": 22},
+        {"modo": "desvantagem", "resultados": [5, 17], "total": 17},
+        {"modo": "normal", "quantidade": 2, "resultados": [5, 17], "total": 17},
+        {"modo": "normal", "resultados": [5], "modificador": 3, "total": 5},
+    ],
+    ids=["vantagem-somada", "desvantagem-com-o-maior", "normal-sem-soma", "sem-modificador"],
+)
+def test_total_incoerente(dados):
+    with pytest.raises(ValidationError, match="total deve ser"):
+        Rolagem.model_validate(REGISTRADA | dados)
+
+
+@pytest.mark.parametrize(
+    ("schema", "base", "campo", "limite"),
+    [
+        (Imagem, {"id": "m", "tipo": "mapa", "arquivo": "m.png"}, "titulo", 200),
+        (Personagem, {"id": "p", "escolhas": {}}, "jogador", 80),
+    ],
+)
+def test_textos_cabem_nas_colunas(schema, base, campo, limite):
+    schema.model_validate(base | {campo: "a" * limite})
+    with pytest.raises(ValidationError):
+        schema.model_validate(base | {campo: "a" * (limite + 1)})
+
+
 def test_json_sai_em_camel_case():
     personagem = Personagem.model_validate({"id": "p", "escolhas": {"especieId": "humano"}})
     dados = personagem.model_dump(mode="json")

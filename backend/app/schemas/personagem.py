@@ -30,6 +30,7 @@ from app.schemas.base import (
 from app.schemas.regras import EspacoMagia, Nivel
 
 type NaoNegativo = Annotated[int, Field(ge=0)]
+type NomeJogador = Annotated[str, Field(max_length=80)]
 type ValorBase = Annotated[int, Field(ge=3, le=18)]
 
 
@@ -165,7 +166,7 @@ class EstadoSessao(Esquema):
 
 class Personagem(Esquema):
     id: Id
-    jogador: str | None = None
+    jogador: NomeJogador | None = None
     retrato_imagem_id: IdImagem | None = None
     finalizado: bool = False
     escolhas: EscolhasPersonagem
@@ -179,7 +180,7 @@ class PersonagemResumo(Esquema):
 
     id: Id
     nome: str
-    jogador: str | None = None
+    jogador: NomeJogador | None = None
     especie_id: IdEspecie | None = None
     classe_id: IdClasse | None = None
     retrato_imagem_id: IdImagem | None = None

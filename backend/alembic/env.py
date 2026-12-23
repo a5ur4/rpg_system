@@ -10,14 +10,27 @@ import app.models  # noqa: F401  (registra as tabelas)
 from app.config import obter_config
 from app.db.base import Base
 from app.db.session import criar_engine
+from app.db.tipos import DataHoraUTC
 
 config = context.config
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
+
+def escrever_tipo(categoria: str, objeto: object, _contexto) -> str | bool:
+    """Nas migrações geradas, `DataHoraUTC` sai como o tipo do banco, sem importar `app`."""
+    if categoria == "type" and isinstance(objeto, DataHoraUTC):
+        return "sa.DateTime(timezone=True)"
+    return False
+
+
 # render_as_batch: o SQLite não altera tabelas no lugar.
-OPCOES = {"target_metadata": Base.metadata, "render_as_batch": True}
+OPCOES = {
+    "target_metadata": Base.metadata,
+    "render_as_batch": True,
+    "render_item": escrever_tipo,
+}
 
 
 def run_migrations_offline() -> None:

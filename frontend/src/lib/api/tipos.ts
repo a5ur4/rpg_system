@@ -49,9 +49,11 @@ export type EventoJogador =
   | PersonagemAtualizado
   | PersonagemResumoAtualizado;
 export type TipoImagem = "cenario" | "personagem" | "monstro" | "npc" | "mapa";
+export type TituloImagem = string;
 export type IdClasse = string;
 export type IdCondicao = string;
 export type IdEspecie = string;
+export type NomeJogador = string;
 export type NaoNegativo = number;
 export type TipoCombatente = "personagem" | "monstro" | "npc";
 export type Valor = number;
@@ -396,7 +398,7 @@ export interface DadosImagemTelao {
 export interface ImagemPublica {
   id: Id;
   tipo: TipoImagem;
-  titulo: Texto;
+  titulo: TituloImagem;
   url: Texto;
 }
 export interface EstadoJogador {
@@ -425,7 +427,7 @@ export interface PersonagemResumo {
   especieId: IdEspecie | null;
   id: Id;
   inspiracao: boolean;
-  jogador: string | null;
+  jogador: NomeJogador | null;
   nome: string;
   pvAtual: NaoNegativo | null;
   pvMaximo: NaoNegativo | null;
@@ -446,7 +448,7 @@ export interface Personagem {
   estado: EstadoSessao | null;
   finalizado: boolean;
   id: Id;
-  jogador: string | null;
+  jogador: NomeJogador | null;
   retratoImagemId: IdImagem | null;
 }
 /**
@@ -730,7 +732,7 @@ export interface Imagem {
   arquivo: NomeArquivo;
   id: Id;
   tipo: TipoImagem;
-  titulo: Texto;
+  titulo: TituloImagem;
 }
 export interface Item {
   categoria: CategoriaItem;
@@ -858,6 +860,8 @@ export interface CriaturaPublico {
 }
 /**
  * Enviada pelo cliente. Dado físico informa os resultados; no virtual o servidor sorteia.
+ *
+ * Com vantagem ou desvantagem: só d20, `quantidade` 1 e `resultados` com os dois d20.
  */
 export interface NovaRolagem {
   dado: Dado;

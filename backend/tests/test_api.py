@@ -29,6 +29,15 @@ def test_websocket_saudacao_ping_e_mensagem_invalida():
         assert socket.receive_json()["tipo"] == "sistema.erro"
 
 
+def test_websocket_responde_erro_a_frame_binario_e_segue():
+    with cliente.websocket_connect("/ws", headers={"origin": LAN}) as socket:
+        socket.receive_json()
+        socket.send_bytes(b'{"tipo": "sistema.ping"}')
+        assert socket.receive_json()["tipo"] == "sistema.erro"
+        socket.send_json({"tipo": "sistema.ping"})
+        assert socket.receive_json()["tipo"] == "sistema.pong"
+
+
 def test_websocket_recusa_origem_de_fora():
     with pytest.raises(WebSocketDisconnect):
         with cliente.websocket_connect("/ws", headers={"origin": "https://exemplo.com"}):

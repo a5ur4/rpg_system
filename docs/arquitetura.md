@@ -62,6 +62,24 @@ Para marcar que um campo aponta para outra entidade, use os tipos `IdEspecie`,
 `fonte` é `fisico` (o padrão) ou `virtual`; dados d4, d6, d8, d10, d12, d20 e d100.
 Em `NovaRolagem`, o dado físico informa os `resultados`; no virtual o servidor sorteia.
 
+Regra única, validada pelos schemas (`NovaRolagem`, `Rolagem` e `RolagemPublica`):
+
+| `modo` | Dado e `quantidade` | `resultados` | `total` |
+|---|---|---|---|
+| `normal` | qualquer dado, 1 a 20 | um por dado | soma + `modificador` |
+| `vantagem` | só `d20`, `quantidade` 1 | os **dois** d20 rolados | o maior + `modificador` |
+| `desvantagem` | só `d20`, `quantidade` 1 | os **dois** d20 rolados | o menor + `modificador` |
+
+`quantidade` conta os dados que entram no `total`, por isso continua 1 com vantagem.
+Vale igual para dado físico (o jogador informa os dois) e virtual (o servidor sorteia
+os dois).
+
+### Datas
+
+Toda data dos contratos tem fuso. Nas tabelas, use `app.db.tipos.DataHoraUTC` (nunca
+`DateTime` direto): o SQLite descarta o fuso, e esse tipo grava em UTC, devolve com fuso e
+recusa data sem fuso.
+
 ## Conteúdo
 
 | Arquivo | Formato |

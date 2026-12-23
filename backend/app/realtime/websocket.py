@@ -29,9 +29,12 @@ async def conectar(socket: WebSocket) -> None:
     try:
         await socket.send_text(boas_vindas.model_dump_json())
         while True:
-            texto = await socket.receive_text()
+            # `receive_text` quebra com frame binário, que não traz "text".
+            mensagem = await socket.receive()
+            if mensagem["type"] == "websocket.disconnect":
+                break
             try:
-                Ping.model_validate_json(texto)
+                Ping.model_validate_json(mensagem.get("text") or "")
                 resposta: Pong | Erro = Pong()
             except ValidationError:
                 resposta = Erro(dados=DadosErro(mensagem="Mensagem não reconhecida."))

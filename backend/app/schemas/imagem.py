@@ -12,6 +12,10 @@ type NomeArquivo = Annotated[
 ]
 """Só o nome do arquivo, sem pastas."""
 
+type TituloImagem = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
+]
+
 
 class TipoImagem(StrEnum):
     CENARIO = "cenario"
@@ -25,7 +29,7 @@ class Imagem(Esquema):
     id: Id
     tipo: TipoImagem
     arquivo: NomeArquivo
-    titulo: Texto
+    titulo: TituloImagem
 
 
 class ImagemPublica(Esquema):
@@ -33,5 +37,5 @@ class ImagemPublica(Esquema):
 
     id: Id
     tipo: TipoImagem
-    titulo: Texto
+    titulo: TituloImagem
     url: Texto

@@ -28,15 +28,26 @@ class ModoRolagem(StrEnum):
     DESVANTAGEM = "desvantagem"
 
 
-def _conferir_resultados(dado: Dado, quantidade: int, resultados: list[int]) -> None:
-    if len(resultados) != quantidade:
-        raise ValueError(f"esperados {quantidade} resultados, vieram {len(resultados)}")
+def _conferir_modo(dado: Dado, quantidade: int, modo: ModoRolagem) -> None:
+    if modo != ModoRolagem.NORMAL and (dado != Dado.D20 or quantidade != 1):
+        raise ValueError("vantagem e desvantagem só valem para um d20 (quantidade 1)")
+
+
+def _conferir_resultados(
+    dado: Dado, quantidade: int, modo: ModoRolagem, resultados: list[int]
+) -> None:
+    esperados = quantidade if modo == ModoRolagem.NORMAL else 2
+    if len(resultados) != esperados:
+        raise ValueError(f"esperados {esperados} resultados, vieram {len(resultados)}")
     if any(not 1 <= r <= dado.faces for r in resultados):
         raise ValueError(f"resultado fora do intervalo de um {dado.value}")
 
 
 class NovaRolagem(Esquema):
-    """Enviada pelo cliente. Dado físico informa os resultados; no virtual o servidor sorteia."""
+    """Enviada pelo cliente. Dado físico informa os resultados; no virtual o servidor sorteia.
+
+    Com vantagem ou desvantagem: só d20, `quantidade` 1 e `resultados` com os dois d20.
+    """
 
     dado: Dado
     quantidade: Quantidade = 1
@@ -49,17 +60,24 @@ class NovaRolagem(Esquema):
 
     @model_validator(mode="after")
     def _validar(self) -> Self:
+        _conferir_modo(self.dado, self.quantidade, self.modo)
         if self.fonte == FonteRolagem.VIRTUAL:
             if self.resultados is not None:
                 raise ValueError("rolagem virtual não recebe resultados do cliente")
         elif self.resultados is None:
             raise ValueError("rolagem com dado físico precisa dos resultados")
         else:
-            _conferir_resultados(self.dado, self.quantidade, self.resultados)
+            _conferir_resultados(self.dado, self.quantidade, self.modo, self.resultados)
         return self
 
 
 class _Rolagem(Esquema):
+    """Rolagem registrada. `total` é a soma dos `resultados` mais o `modificador`.
+
+    Com vantagem ou desvantagem, `resultados` traz os dois d20 e `total` usa só o maior
+    ou o menor deles.
+    """
+
     id: Id
     autor_id: Id | None = None
     """Id do personagem; nulo quando é o mestre."""
@@ -76,7 +94,16 @@ class _Rolagem(Esquema):
 
     @model_validator(mode="after")
     def _validar(self) -> Self:
-        _conferir_resultados(self.dado, self.quantidade, self.resultados)
+        _conferir_modo(self.dado, self.quantidade, self.modo)
+        _conferir_resultados(self.dado, self.quantidade, self.modo, self.resultados)
+        escolher = {
+            ModoRolagem.NORMAL: sum,
+            ModoRolagem.VANTAGEM: max,
+            ModoRolagem.DESVANTAGEM: min,
+        }[self.modo]
+        total = escolher(self.resultados) + self.modificador
+        if self.total != total:
+            raise ValueError(f"total deve ser {total}, veio {self.total}")
         return self
 
 
@@ -96,7 +123,8 @@ class TipoCombatente(StrEnum):
 
 class _Combatente(Esquema):
     id: Id
-    """Id desta criatura no combate (ex.: "goblin-2")."""
+    """Id desta criatura no combate. Vai para a visão pública: use um id opaco (ex.: "c-3"),
+    nunca um que revele o monstro."""
     tipo: TipoCombatente
     nome: Texto
     iniciativa: int

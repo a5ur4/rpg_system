@@ -22,6 +22,11 @@ from app.schemas.base import (
 type NivelDesafio = Annotated[str, StringConstraints(pattern=r"^(0|1/8|1/4|1/2|[1-9][0-9]?)$")]
 
 
+class Dano(Esquema):
+    dano: Dados
+    tipo_dano: TipoDano
+
+
 class Acao(Esquema):
     """Traço, ação, ação bônus ou reação de um bloco de estatísticas."""
 
@@ -29,8 +34,8 @@ class Acao(Esquema):
     nome: Texto
     descricao: Texto
     bonus_ataque: int | None = None
-    dano: Dados | None = None
-    tipo_dano: TipoDano | None = None
+    danos: list[Dano] = []
+    """Um item por tipo de dano do mesmo acerto (ex.: cortante e necrótico)."""
     cd: int | None = None
 
 
@@ -69,7 +74,8 @@ class CriaturaPublico(Esquema):
 
 class MonstroMestre(Esquema):
     estatisticas: BlocoEstatisticas
-    pagina_srd: PaginaSrd
+    pagina_srd: PaginaSrd | None = None
+    """Nulo em monstro criado pelo mestre. Em `content/`, só em adaptação."""
     adaptacao: Texto | None = None
     """Preenchido quando o bloco é uma adaptação nossa do SRD."""
     tatica: str = ""
@@ -78,7 +84,7 @@ class MonstroMestre(Esquema):
 
 class Monstro(Esquema):
     id: Id
-    nome_original: Texto
+    nome_original: Texto | None = None
     publico: CriaturaPublico
     mestre: MonstroMestre
 

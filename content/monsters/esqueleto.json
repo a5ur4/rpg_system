@@ -25,7 +25,23 @@
       "percepcaoPassiva": 9,
       "nivelDesafio": "1/4",
       "xp": 50,
-      "bonusProficiencia": 2
+      "bonusProficiencia": 2,
+      "acoes": [
+        {
+          "id": "espada-curta",
+          "nome": "Espada curta",
+          "descricao": "Ataque corpo a corpo: +5, alcance 1,5 m.",
+          "bonusAtaque": 5,
+          "danos": [{ "dano": "1d6+3", "tipoDano": "perfurante" }]
+        },
+        {
+          "id": "arco-curto",
+          "nome": "Arco curto",
+          "descricao": "Ataque à distância: +5, alcance 24/96 m.",
+          "bonusAtaque": 5,
+          "danos": [{ "dano": "1d6+3", "tipoDano": "perfurante" }]
+        }
+      ]
     }
   }
 }

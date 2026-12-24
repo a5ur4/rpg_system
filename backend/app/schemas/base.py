@@ -49,6 +49,7 @@ type IdMaestria = Annotated[Id, Ref(("maestrias",))]
 type IdMonstro = Annotated[Id, Ref(("monstros",))]
 type IdNpc = Annotated[Id, Ref(("npcs",))]
 type IdSala = Annotated[Id, Ref(("salas",))]
+type IdPista = Annotated[Id, Ref(("pistas",))]
 type IdImagem = Annotated[Id, Ref(("imagens",))]
 
 

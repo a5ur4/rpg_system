@@ -56,6 +56,10 @@ export type IdCondicao = string;
 export type IdEspecie = string;
 export type NomeJogador = string;
 export type NaoNegativo = number;
+/**
+ * O que jogador e telão sabem da vida de um monstro ou NPC, no lugar dos PV.
+ */
+export type EstadoCriatura = "ileso" | "ferido" | "muito-ferido" | "derrotado";
 export type TipoCombatente = "personagem" | "monstro" | "npc";
 export type Valor = number;
 export type IdAntecedente = string;
@@ -66,6 +70,7 @@ export type MetodoAtributos = "conjunto-padrao" | "compra-pontos" | "rolagem";
 export type FonteRolagem = "fisico" | "virtual";
 export type ModoRolagem = "normal" | "vantagem" | "desvantagem";
 export type Quantidade = number;
+export type SituacaoSessao = "preparacao" | "em-andamento" | "pausada" | "encerrada";
 export type EventoMestre =
   | Conectado
   | Pong
@@ -77,6 +82,8 @@ export type EventoMestre =
   | RolagemRegistradaMestre
   | RegistroAdicionadoMestre
   | PersonagemAtualizado;
+export type ModoTelao = "espera" | "cenario" | "imagem" | "mapa" | "combate";
+export type IdPista = string;
 export type Visibilidade = "publico" | "mestre";
 export type EventoTelao =
   | Conectado
@@ -414,15 +421,20 @@ export interface EstadoJogador {
   tipo: "sessao.estado";
 }
 export interface SessaoJogador {
+  dadosVirtuais: boolean;
   grupo: PersonagemResumo[];
   id: Id;
   imagemTelao: ImagemPublica | null;
+  imagensReveladas: ImagemPublica[];
   iniciativa: CombatentePublico[];
+  npcs: NpcPublico[];
   personagem: Personagem | null;
+  pistas: PistaPublica[];
   registro: RegistroPublico[];
   rodada: number;
   rolagens: RolagemPublica[];
   salaAtual: SalaPublico | null;
+  situacao: SituacaoSessao;
   turnoCombatenteId: Id | null;
 }
 /**
@@ -443,12 +455,19 @@ export interface PersonagemResumo {
 }
 export interface CombatentePublico {
   condicoes: IdCondicao[];
+  estado: EstadoCriatura | null;
   id: Id;
   imagemId: IdImagem | null;
   iniciativa: number;
   nome: Texto;
   personagemId: Id | null;
   tipo: TipoCombatente;
+}
+export interface NpcPublico {
+  aparencia: Texto;
+  id: Id;
+  imagem: ImagemPublica | null;
+  nome: Texto;
 }
 export interface Personagem {
   derivados: Derivados | null;
@@ -533,6 +552,7 @@ export interface EscolhasPersonagem {
   equipamentoClasse: Id | null;
   especializacoes: IdPericia[];
   especieId: IdEspecie | null;
+  grimorio: IdMagia[];
   maestriasArma: IdArma[];
   magias: IdMagia[];
   metodoAtributos: MetodoAtributos | null;
@@ -595,6 +615,10 @@ export interface TestesContraMorte {
   falhas: number;
   sucessos: number;
 }
+export interface PistaPublica {
+  id: Id;
+  texto: Texto;
+}
 export interface RegistroPublico {
   criadoEm: string;
   id: Id;
@@ -651,17 +675,31 @@ export interface EstadoMestre {
   tipo: "sessao.estado";
 }
 export interface SessaoMestre {
+  dadosVirtuais: DadosVirtuais;
   grupo: Personagem[];
   id: Id;
   imagemTelaoId: IdImagem | null;
   imagensReveladas: IdImagem[];
   iniciativa: CombatenteMestre[];
+  modoTelao: ModoTelao;
+  npcsRevelados: NpcRevelado[];
+  pistasReveladas: PistaRevelada[];
   registro: RegistroEvento[];
   rodada: number;
   rolagens: Rolagem[];
   salaAtual: Sala | null;
   salaAtualId: IdSala | null;
+  situacao: SituacaoSessao;
   turnoCombatenteId: Id | null;
+}
+/**
+ * Ajuste do mestre. Vale `porJogador[id]`, se houver; senão, `todos`.
+ */
+export interface DadosVirtuais {
+  porJogador: {
+    [k: string]: boolean;
+  };
+  todos: boolean;
 }
 export interface CombatenteMestre {
   ca: number;
@@ -675,6 +713,20 @@ export interface CombatenteMestre {
   pvMaximo: number;
   referenciaId: Id;
   tipo: TipoCombatente;
+}
+/**
+ * O que o mestre registra ao revelar um NPC.
+ */
+export interface NpcRevelado {
+  id: Id;
+  npcId: IdNpc;
+}
+/**
+ * O que o mestre registra ao revelar uma pista.
+ */
+export interface PistaRevelada {
+  id: Id;
+  pistaId: IdPista;
 }
 export interface RegistroEvento {
   criadoEm: string;
@@ -729,11 +781,16 @@ export interface SessaoTelao {
   grupo: PersonagemResumo[];
   id: Id;
   imagemTelao: ImagemPublica | null;
+  imagensReveladas: ImagemPublica[];
   iniciativa: CombatentePublico[];
+  modo: ModoTelao;
+  npcs: NpcPublico[];
+  pistas: PistaPublica[];
   registro: RegistroPublico[];
   rodada: number;
   rolagens: RolagemPublica[];
   salaAtual: SalaPublico | null;
+  situacao: SituacaoSessao;
   turnoCombatenteId: Id | null;
 }
 export interface Imagem {
@@ -812,14 +869,14 @@ export interface SugestaoAtributos {
 export interface Monstro {
   id: Id;
   mestre: MonstroMestre;
-  nomeOriginal: Texto;
+  nomeOriginal: Texto | null;
   publico: CriaturaPublico;
 }
 export interface MonstroMestre {
   adaptacao: Texto | null;
   estatisticas: BlocoEstatisticas;
   notas: string;
-  paginaSrd: PaginaSrd;
+  paginaSrd: PaginaSrd | null;
   tatica: string;
 }
 export interface BlocoEstatisticas {
@@ -856,11 +913,14 @@ export interface BlocoEstatisticas {
 export interface Acao {
   bonusAtaque: number | null;
   cd: number | null;
-  dano: Dados | null;
+  danos: Dano[];
   descricao: Texto;
   id: Id;
   nome: Texto;
-  tipoDano: TipoDano | null;
+}
+export interface Dano {
+  dano: Dados;
+  tipoDano: TipoDano;
 }
 export interface CriaturaPublico {
   aparencia: Texto;

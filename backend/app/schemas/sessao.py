@@ -10,7 +10,17 @@ from typing import Annotated, Self
 from pydantic import AwareDatetime, Field, model_validator
 
 from app.schemas.aventura import Sala, SalaPublico
-from app.schemas.base import Dado, Esquema, Id, IdCondicao, IdImagem, IdSala, Texto
+from app.schemas.base import (
+    Dado,
+    Esquema,
+    Id,
+    IdCondicao,
+    IdImagem,
+    IdNpc,
+    IdPista,
+    IdSala,
+    Texto,
+)
 from app.schemas.imagem import ImagemPublica
 from app.schemas.personagem import Personagem, PersonagemResumo
 
@@ -132,8 +142,25 @@ class _Combatente(Esquema):
     condicoes: list[IdCondicao] = []
 
 
+class EstadoCriatura(StrEnum):
+    """O que jogador e telão sabem da vida de um monstro ou NPC, no lugar dos PV."""
+
+    ILESO = "ileso"
+    FERIDO = "ferido"
+    MUITO_FERIDO = "muito-ferido"
+    DERROTADO = "derrotado"
+
+
 class CombatentePublico(_Combatente):
     personagem_id: Id | None = None
+    estado: EstadoCriatura | None = None
+    """Obrigatório para monstro e NPC. Os PV de personagem vão em `grupo`."""
+
+    @model_validator(mode="after")
+    def _validar(self) -> Self:
+        if self.tipo != TipoCombatente.PERSONAGEM and self.estado is None:
+            raise ValueError("monstro e NPC precisam do estado aproximado")
+        return self
 
 
 class CombatenteMestre(_Combatente):
@@ -178,12 +205,70 @@ class CombatePublico(_Combate):
     iniciativa: list[CombatentePublico] = []
 
 
+class SituacaoSessao(StrEnum):
+    PREPARACAO = "preparacao"
+    EM_ANDAMENTO = "em-andamento"
+    PAUSADA = "pausada"
+    ENCERRADA = "encerrada"
+
+
+class ModoTelao(StrEnum):
+    ESPERA = "espera"
+    CENARIO = "cenario"
+    IMAGEM = "imagem"
+    MAPA = "mapa"
+    COMBATE = "combate"
+
+
+class DadosVirtuais(Esquema):
+    """Ajuste do mestre. Vale `porJogador[id]`, se houver; senão, `todos`."""
+
+    todos: bool = False
+    por_jogador: dict[Id, bool] = {}
+    """Id do personagem -> dados virtuais liberados ou não."""
+
+
+class PistaRevelada(Esquema):
+    """O que o mestre registra ao revelar uma pista."""
+
+    id: Id
+    """Id que vai para jogador e telão: use um opaco (ex.: "p-1")."""
+    pista_id: IdPista
+
+
+class NpcRevelado(Esquema):
+    """O que o mestre registra ao revelar um NPC."""
+
+    id: Id
+    """Id que vai para jogador e telão: use um opaco (ex.: "n-1")."""
+    npc_id: IdNpc
+
+
+class PistaPublica(Esquema):
+    id: Id
+    """O `id` de `PistaRevelada`, nunca o da pista na aventura."""
+    texto: Texto
+
+
+class NpcPublico(Esquema):
+    id: Id
+    """O `id` de `NpcRevelado`, nunca o do NPC."""
+    nome: Texto
+    aparencia: Texto
+    imagem: ImagemPublica | None = None
+
+
 class SessaoMestre(CombateMestre):
     id: Id
+    situacao: SituacaoSessao = SituacaoSessao.PREPARACAO
     sala_atual_id: IdSala | None = None
     sala_atual: Sala | None = None
+    modo_telao: ModoTelao = ModoTelao.ESPERA
     imagem_telao_id: IdImagem | None = None
     imagens_reveladas: list[IdImagem] = []
+    pistas_reveladas: list[PistaRevelada] = []
+    npcs_revelados: list[NpcRevelado] = []
+    dados_virtuais: DadosVirtuais = DadosVirtuais()
     grupo: list[Personagem] = []
     rolagens: list[Rolagem] = []
     registro: list[RegistroEvento] = []
@@ -191,8 +276,12 @@ class SessaoMestre(CombateMestre):
 
 class _SessaoPublica(CombatePublico):
     id: Id
+    situacao: SituacaoSessao = SituacaoSessao.PREPARACAO
     sala_atual: SalaPublico | None = None
     imagem_telao: ImagemPublica | None = None
+    imagens_reveladas: list[ImagemPublica] = []
+    pistas: list[PistaPublica] = []
+    npcs: list[NpcPublico] = []
     grupo: list[PersonagemResumo] = []
     rolagens: list[RolagemPublica] = []
     registro: list[RegistroPublico] = []
@@ -201,7 +290,9 @@ class _SessaoPublica(CombatePublico):
 class SessaoJogador(_SessaoPublica):
     personagem: Personagem | None = None
     """A ficha completa do próprio jogador."""
+    dados_virtuais: bool = False
+    """Se este jogador pode usar dados virtuais."""
 
 
 class SessaoTelao(_SessaoPublica):
-    pass
+    modo: ModoTelao = ModoTelao.ESPERA

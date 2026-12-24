@@ -1,7 +1,16 @@
+import asyncio
 import os
 import subprocess
 import sys
 from pathlib import Path
+
+from pydantic.alias_generators import to_camel
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import async_sessionmaker
+
+from app.db.session import criar_engine
+from app.models import SessaoDB
+from app.schemas.sessao import DadosVirtuais, SessaoMestre
 
 BACKEND = Path(__file__).resolve().parents[1]
 
@@ -22,3 +31,64 @@ def test_migracoes_sobem_descem_e_batem_com_os_modelos(url_banco):
     alembic(url_banco, "check")
     alembic(url_banco, "downgrade", "base")
     alembic(url_banco, "upgrade", "head")
+
+
+def test_sessao_antiga_ganha_os_padroes(url_banco):
+    alembic(url_banco, "upgrade", "0001")
+    asyncio.run(_inserir_sessao_antiga(url_banco))
+    alembic(url_banco, "upgrade", "head")
+    sessao = asyncio.run(_ler_sessao(url_banco))
+    assert (sessao.situacao, sessao.modo_telao) == ("preparacao", "espera")
+    assert (sessao.pistas_reveladas, sessao.npcs_revelados) == ([], [])
+    assert DadosVirtuais.model_validate(sessao.dados_virtuais) == DadosVirtuais()
+
+
+def test_estado_da_sessao_persiste(url_banco):
+    alembic(url_banco, "upgrade", "head")
+    mestre = SessaoMestre.model_validate(
+        {
+            "id": "mesa",
+            "situacao": "pausada",
+            "modoTelao": "mapa",
+            "pistasReveladas": [{"id": "p-1", "pistaId": "terra"}],
+            "npcsRevelados": [{"id": "n-1", "npcId": "coveiro"}],
+            "dadosVirtuais": {"todos": True, "porJogador": {"ana": False}},
+        }
+    )
+    campos = ["situacao", "modo_telao", "pistas_reveladas", "npcs_revelados", "dados_virtuais"]
+    dados = mestre.model_dump(mode="json", by_alias=True)
+    colunas = {campo: dados[to_camel(campo)] for campo in campos}
+    asyncio.run(_gravar(url_banco, SessaoDB(id="mesa", **colunas)))
+    lida = asyncio.run(_ler_sessao(url_banco))
+    relida = SessaoMestre.model_validate(
+        {"id": lida.id} | {to_camel(campo): getattr(lida, campo) for campo in campos}
+    )
+    assert relida == mestre
+
+
+async def _inserir_sessao_antiga(url: str) -> None:
+    engine = criar_engine(url)
+    async with engine.begin() as conexao:
+        await conexao.execute(
+            text(
+                "INSERT INTO sessoes (id, imagens_reveladas, iniciativa, rodada)"
+                " VALUES ('mesa', '[]', '[]', 0)"
+            )
+        )
+    await engine.dispose()
+
+
+async def _gravar(url: str, objeto: SessaoDB) -> None:
+    engine = criar_engine(url)
+    async with async_sessionmaker(engine)() as sessao:
+        sessao.add(objeto)
+        await sessao.commit()
+    await engine.dispose()
+
+
+async def _ler_sessao(url: str) -> SessaoDB:
+    engine = criar_engine(url)
+    async with async_sessionmaker(engine)() as sessao:
+        lida = await sessao.get_one(SessaoDB, "mesa")
+    await engine.dispose()
+    return lida

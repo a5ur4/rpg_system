@@ -165,7 +165,11 @@ def _conferir_ids(conteudo: Conteudo, problemas: list[Problema]) -> None:
                 registrar(colecao, id_, entrada.arquivo, f"{prefixo}id")
             if isinstance(entrada.objeto, Aventura):
                 for i, sala in enumerate(entrada.objeto.salas):
-                    registrar("salas", sala.id, entrada.arquivo, f"{prefixo}salas[{i}].id")
+                    campo = f"{prefixo}salas[{i}]"
+                    registrar("salas", sala.id, entrada.arquivo, f"{campo}.id")
+                    for j, pista in enumerate(sala.mestre.pistas):
+                        onde = f"{campo}.mestre.pistas[{j}].id"
+                        registrar("pistas", pista.id, entrada.arquivo, onde)
 
     for entradas in conteudo.colecoes.values():
         for entrada in entradas:
@@ -176,6 +180,22 @@ def _conferir_ids(conteudo: Conteudo, problemas: list[Problema]) -> None:
                     onde = " ou ".join(ref.colecoes)
                     mensagem = f'id "{id_}" não existe em {onde}'
                     problemas.append(Problema(entrada.arquivo, campo, mensagem))
+
+
+def _conferir_origem(conteudo: Conteudo, problemas: list[Problema]) -> None:
+    """Monstro de `content/` que não é adaptação nossa precisa dizer de onde veio no SRD."""
+    for entrada in conteudo.colecoes.get("monstros", []):
+        monstro = entrada.objeto
+        if monstro.mestre.adaptacao is not None:
+            continue
+        origem = {
+            "nomeOriginal": monstro.nome_original,
+            "mestre.paginaSrd": monstro.mestre.pagina_srd,
+        }
+        for campo, valor in origem.items():
+            if valor is None:
+                mensagem = "obrigatório para monstro do SRD que não é adaptação"
+                problemas.append(Problema(entrada.arquivo, campo, mensagem))
 
 
 def carregar_conteudo(raiz: Path) -> tuple[Conteudo, list[Problema]]:
@@ -209,4 +229,5 @@ def carregar_conteudo(raiz: Path) -> tuple[Conteudo, list[Problema]]:
     # Com arquivo inválido os ids dele faltam, e as referências gerariam ruído.
     if not problemas:
         _conferir_ids(conteudo, problemas)
+    _conferir_origem(conteudo, problemas)
     return conteudo, problemas

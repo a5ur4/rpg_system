@@ -179,7 +179,7 @@ CASOS = [
         {"arquivo": "../../etc/passwd"},
     ),
     (SessaoMestre, {"id": "mesa"}, {"rodada": -1}),
-    (SessaoJogador, {"id": "mesa"}, {"imagensReveladas": []}),
+    (SessaoJogador, {"id": "mesa"}, {"salaAtualId": "entrada"}),
     (SessaoTelao, {"id": "mesa"}, {"personagem": None}),
     (NovaRolagem, ROLAGEM, {"resultados": [21]}),
     (

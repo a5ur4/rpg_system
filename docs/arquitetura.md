@@ -57,6 +57,41 @@ arquivo gerado. `scripts/check.sh` falha se ele estiver desatualizado.
 Para marcar que um campo aponta para outra entidade, use os tipos `IdEspecie`,
 `IdMonstro` etc. de `base.py`: a validação de conteúdo confere a referência sozinha.
 
+### Sessão
+
+`situacao` (`preparacao`, o padrão, `em-andamento`, `pausada` ou `encerrada`) vai para os
+três papéis. O que muda de um papel para outro:
+
+| Dado | Mestre | Jogador | Telão |
+|---|---|---|---|
+| Vida de monstro e NPC no combate | `pvAtual`, `pvMaximo`, `ca` | `estado` | `estado` |
+| Imagens reveladas | `imagensReveladas` (ids) | `imagensReveladas` (`ImagemPublica`) | igual ao jogador |
+| Pistas reveladas | `pistasReveladas`: `id`, `pistaId` | `pistas`: `id`, `texto` | igual ao jogador |
+| NPCs revelados | `npcsRevelados`: `id`, `npcId` | `npcs`: `id`, `nome`, `aparencia`, `imagem` | igual ao jogador |
+| Dados virtuais | `dadosVirtuais`: `todos` e `porJogador` | `dadosVirtuais`: sim ou não | não recebe |
+| Modo do telão | `modoTelao` | não recebe | `modo` |
+
+- **Estado aproximado**: `ileso`, `ferido`, `muito-ferido` ou `derrotado`. É obrigatório
+  para monstro e NPC em `CombatentePublico`. Os limites de PV de cada um são regra do
+  servidor, não do contrato.
+- **Dados virtuais**: vêm desligados. Vale `porJogador[id do personagem]`, se houver;
+  senão, `todos`. O servidor resolve isso e manda a cada jogador só o booleano dele.
+- **Revelados**: o `id` público é o que o mestre gravou em `pistasReveladas` e
+  `npcsRevelados`. Use um opaco ("p-1", "n-1"), nunca o id da pista ou do NPC.
+- **Telão**: `modo` é `espera` (o padrão), `cenario`, `imagem`, `mapa` ou `combate`.
+  `imagemTelao` é a imagem exibida em `cenario`, `imagem` e `mapa`. As áreas reveladas do
+  mapa ainda não têm contrato.
+
+Esses campos chegam em `sessao.estado`; não há evento próprio para cada um.
+
+### Personagens, monstros e NPCs
+
+- `escolhas.magias` são as magias preparadas; `escolhas.grimorio`, as do grimório do mago.
+  Quantidade e legalidade ficam com o cálculo da ficha.
+- `Acao.danos` é uma lista de `{dano, tipoDano}`, um item por tipo do mesmo acerto.
+- `nomeOriginal` e `mestre.paginaSrd` de monstro são opcionais (monstro criado pelo
+  mestre). Em `content/`, só podem faltar quando há `mestre.adaptacao`.
+
 ### Rolagens
 
 `fonte` é `fisico` (o padrão) ou `virtual`; dados d4, d6, d8, d10, d12, d20 e d100.
@@ -92,8 +127,9 @@ recusa data sem fuso.
 
 Markdown pode ficar em qualquer pasta. JSON com outro nome ou em outro lugar é erro.
 Os tipos precisam bater (`"10"` não vale como número). Os ids não se repetem em cada
-coleção (itens, armas e armaduras contam como uma só). Os arquivos atuais são
-**exemplos mínimos**, sem conferência com o SRD, para serem substituídos.
+coleção (itens, armas e armaduras contam como uma só; as pistas, somando todas as salas).
+Aventura, imagens, personagens, monstros e NPCs ainda são **exemplos mínimos**, sem
+conferência com o SRD, para serem substituídos.
 
 `app.content.carregar.carregar_conteudo(pasta)` devolve o conteúdo e a lista de
 problemas; o comando `uv run python -m app.content.validate` usa a mesma função.

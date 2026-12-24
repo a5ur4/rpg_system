@@ -87,6 +87,9 @@ class EscolhasPersonagem(Esquema):
     """Id do grupo de escolha -> ids das opções escolhidas."""
     truques: list[IdMagia] = []
     magias: list[IdMagia] = []
+    """Magias preparadas, de 1º círculo ou mais."""
+    grimorio: list[IdMagia] = []
+    """Magias no grimório (só o mago)."""
     maestrias_arma: list[IdArma] = []
     equipamento_classe: Id | None = None
     equipamento_antecedente: Id | None = None

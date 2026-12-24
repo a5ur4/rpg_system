@@ -106,6 +106,48 @@ def test_arquivo_desconhecido(raiz):
     assert any("não reconhecido" in p for p in problemas(raiz))
 
 
+def monstro_do_repositorio() -> dict:
+    caminho = RAIZ / "content" / "monsters" / "esqueleto.json"
+    return json.loads(caminho.read_text(encoding="utf-8"))
+
+
+def test_monstro_do_srd_precisa_da_origem(raiz):
+    monstro = monstro_do_repositorio()
+    del monstro["nomeOriginal"], monstro["mestre"]["paginaSrd"]
+    escrever(raiz, "monsters/esqueleto.json", monstro)
+    mensagem = "obrigatório para monstro do SRD que não é adaptação"
+    for campo in ("nomeOriginal", "mestre.paginaSrd"):
+        assert f"content/monsters/esqueleto.json: {campo}: {mensagem}" in problemas(raiz)
+
+
+def test_adaptacao_dispensa_a_origem(raiz):
+    monstro = monstro_do_repositorio()
+    del monstro["nomeOriginal"], monstro["mestre"]["paginaSrd"]
+    monstro["mestre"]["adaptacao"] = "Versão nossa."
+    escrever(raiz, "monsters/esqueleto.json", monstro)
+    assert problemas(raiz) == []
+
+
+def test_magia_do_grimorio_precisa_existir(raiz):
+    escrever(raiz, "characters/ana.json", {"id": "ana", "escolhas": {"grimorio": ["nada"]}})
+    assert any('escolhas.grimorio[0]: id "nada" não existe em magias' in p for p in problemas(raiz))
+
+
+def test_pista_nao_repete_id_entre_salas(raiz):
+    pista = {"id": "terra", "texto": "Terra.", "comoObter": ["Olhar"]}
+    salas = [
+        {
+            "id": id_,
+            "publico": {"nome": id_, "textoLeitura": "Frio."},
+            "mestre": {"descricao": "Sala.", "tempoMinutos": 5, "pistas": [pista]},
+        }
+        for id_ in ("entrada", "fundo")
+    ]
+    aventura = {"id": "a", "nome": "A", "premissa": "B", "salas": salas}
+    escrever(raiz, "adventure/aventura.json", aventura)
+    assert any('salas[1].mestre.pistas[0].id: id "terra" já usado' in p for p in problemas(raiz))
+
+
 def test_comando_sai_com_erro_e_mostra_o_campo(raiz, capsys):
     escrever(raiz, "rules/pericias.json", [PERICIA | {"atributo": "sorte"}])
     assert main([str(raiz)]) == 1

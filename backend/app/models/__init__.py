@@ -45,9 +45,15 @@ class SessaoDB(Base):
     __tablename__ = "sessoes"
 
     id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    situacao: Mapped[str] = mapped_column(String(20), default="preparacao")
     sala_atual_id: Mapped[str | None] = mapped_column(String(80))
+    modo_telao: Mapped[str] = mapped_column(String(20), default="espera")
     imagem_telao_id: Mapped[str | None] = mapped_column(String(80))
     imagens_reveladas: Mapped[list[str]] = mapped_column(JSON, default=list)
+    pistas_reveladas: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    npcs_revelados: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    # Vazio é o padrão de `DadosVirtuais`: tudo desligado.
+    dados_virtuais: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     iniciativa: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
     rodada: Mapped[int] = mapped_column(default=0)
     turno_combatente_id: Mapped[str | None] = mapped_column(String(80))

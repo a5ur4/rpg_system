@@ -1,6 +1,7 @@
 """Cálculo da ficha. Os valores esperados foram calculados à mão pelo SRD 5.2.1."""
 
 import itertools
+import json
 
 import pytest
 
@@ -373,6 +374,68 @@ def test_soldado_sem_kit_fica_pendente():
     r = calcular_dados(dados)
     assert r.erros == []
     assert [p.campo for p in r.pendencias] == ["opcoes.soldado-kit-de-jogo"]
+
+
+def equipados(resultado) -> set[str]:
+    return {i.item_id for i in resultado.inventario if i.equipado}
+
+
+def test_trespassar_avisa_dos_limites_do_segundo_golpe():
+    machado = limpa("barbaro").derivados.ataques[0]
+    for trecho in (
+        "Uma vez por turno",
+        "até 1,5 m do primeiro",
+        "no seu alcance",
+        "não soma o modificador de atributo (salvo se negativo)",
+    ):
+        assert trecho in machado.observacao
+
+
+@pytest.mark.parametrize(
+    "arquivo", sorted((RAIZ / "content" / "characters").glob("*.json")), ids=lambda a: a.stem
+)
+def test_pronto_comeca_equipado_como_no_arquivo(arquivo):
+    pronto = json.loads(arquivo.read_text(encoding="utf-8"))
+    r = calcular_dados(pronto["escolhas"])
+    esperado = {i["itemId"] for i in pronto["estado"]["inventario"] if i.get("equipado")}
+    assert equipados(r) == esperado
+    assert r.derivados.ca == pronto["derivados"]["ca"]
+
+
+EQUIPADOS_DO_ZERO = {
+    "barbaro": {"machado-grande"},
+    "clerigo": {"camisao-de-malha", "escudo", "maca", "simbolo-sagrado"},
+    "guerreiro": {"cota-de-malha", "espada-grande"},
+    # Ladino (+4) e patrulheiro (+5) empatam: vale a primeira arma de Maestria.
+    "ladino": {"armadura-de-couro", "adaga"},
+    "mago": {"adaga", "grimorio"},
+    "patrulheiro": {"couro-batido", "cimitarra", "ramo-de-visco"},
+}
+
+
+@pytest.mark.parametrize(("nome", "esperado"), EQUIPADOS_DO_ZERO.items(), ids=EQUIPADOS_DO_ZERO)
+def test_ficha_do_zero_empunha_a_arma_de_melhor_ataque(nome, esperado):
+    assert equipados(limpa(nome)) == esperado
+
+
+def test_com_escudo_so_empunha_arma_de_uma_mao():
+    # O arco curto do soldado ataca melhor (Destreza 16), mas pede as duas mãos.
+    r = calcular_dados(
+        ficha(
+            "clerigo",
+            antecedenteId="soldado",
+            atributosBase=dict(FICHAS["clerigo"]["atributosBase"], forca=8, destreza=15),
+            bonusAntecedente={"destreza": 1, "forca": 2},
+        )
+    )
+    assert max(r.derivados.ataques, key=lambda a: a.bonus).nome == "Arco curto"
+    assert {"escudo", "maca"} <= equipados(r)
+    assert "arco-curto" not in equipados(r)
+
+
+def test_lista_de_equipados_de_outro_equipamento_e_ignorada():
+    r = limpa("barbaro", equipados=["bordao", "machadinha"])
+    assert equipados(r) == {"machado-grande"}
 
 
 COMBINACOES = list(

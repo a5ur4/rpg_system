@@ -673,6 +673,7 @@ def calcular(escolhas: EscolhasPersonagem, cat: Catalogo) -> Previa:
             maestrias=set(maestrias),
             concedidas=concedidas,
             iniciadas={m: v.talento for m, v in das_vagas.items() if v.talento},
+            equipados=set(escolhas.equipados),
             cat=cat,
         )
     return Previa(
@@ -699,9 +700,16 @@ def _derivados(
     maestrias: set[str],
     concedidas: list[str],
     iniciadas: dict[str, str],
+    equipados: set[str],
     cat: Catalogo,
 ) -> Derivados:
-    """Também marca em `inventario` o que começa equipado."""
+    """Também marca em `inventario` o que começa equipado.
+
+    Se `equipados` vier preenchido e tudo nele estiver no inventário, vale ele. Senão:
+    a armadura e o escudo que entram na CA, o foco de conjuração e uma só arma, a de
+    melhor ataque (no empate, as de Maestria e depois a ordem do inventário). Com
+    escudo, a arma não pode ser de duas mãos.
+    """
     valores = atributos.model_dump()
     mods = {nome: modificador(valor) for nome, valor in valores.items()}
     caracteristicas = [c for n in classe.niveis if n.nivel <= nivel for c in n.caracteristicas]
@@ -755,12 +763,22 @@ def _derivados(
         ),
         None,
     )
-    # Na mão: uma arma escolhida na Maestria, se houver.
-    armas = [i for i in inventario if i.item_id in cat.armas]
-    arma = next((i for i in armas if i.item_id in maestrias), armas[0] if armas else None)
-    for item in (vestida and vestida[0], escudo and escudo[0], arma, foco):
-        if item:
-            item.equipado = True
+    # Na mão: ver a regra na docstring.
+    ataques = _ataques(inventario, mods, proficiencias.armas, estilos, maestrias, classe, cat)
+    if equipados and equipados <= {i.item_id for i in inventario}:
+        for item in inventario:
+            item.equipado = item.item_id in equipados
+    else:
+        armas = [i for i in inventario if i.item_id in cat.armas]
+        candidatas = [
+            (ataque.bonus, item.item_id in maestrias, item)
+            for item, ataque in zip(armas, ataques, strict=True)
+            if not (escudo and PropriedadeArma.DUAS_MAOS in cat.armas[item.item_id].propriedades)
+        ]
+        arma = max(candidatas, key=lambda c: c[:2])[2] if candidatas else None
+        for item in (vestida and vestida[0], escudo and escudo[0], arma, foco):
+            if item:
+                item.equipado = True
 
     salvaguardas = {
         nome: mod + (BONUS_PROFICIENCIA if nome in classe.salvaguardas else 0)
@@ -837,7 +855,7 @@ def _derivados(
         salvaguardas=ValoresPorAtributo(**salvaguardas),
         pericias=pericias,
         percepcao_passiva=10 + pericias["percepcao"],
-        ataques=_ataques(inventario, mods, proficiencias.armas, estilos, maestrias, classe, cat),
+        ataques=ataques,
         conjuracao=conjuracao(usados[0]) if usados else None,
         outras_conjuracoes=[conjuracao(a) for a in usados[1:]],
         espacos_magia=do_nivel.espacos_magia,

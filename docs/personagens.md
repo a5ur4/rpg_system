@@ -144,9 +144,10 @@ Traços, aparência e as opções de "No seu turno, normalmente você..." estão
 - **Vínculo:** Thalia a guiou quando se perdeu nas colinas. Sem Thalia, o mapa que ela
   rabiscou está no grimório, e Íris quer devolvê-lo com anotações.
 - **No seu turno, normalmente você...**
-  1. usa Raio de Fogo (36 m): d20+5, 1d10, sem gastar nada;
-  2. gasta um espaço em Mísseis Mágicos: três dardos de 1d4+1 que não erram;
-  3. usa Mãos Flamejantes (CD 13, 3d6) sem amigos no cone, e guarda a reação para o Escudo
+  1. antes de entrar na cripta, lança Armadura Arcana sem gastar espaço: CA 12 → 15;
+  2. usa Raio de Fogo (36 m): d20+5, 1d10, sem gastar nada;
+  3. gasta um espaço em Mísseis Mágicos: três dardos de 1d4+1 que não erram;
+  4. usa Mãos Flamejantes (CD 13, 3d6) sem amigos no cone, e guarda a reação para o Escudo
      Arcano.
 - **Aparência:** humana jovem, cabelo preto preso com um lápis de carvão, óculos redondos de
   latão, túnica azul-escura manchada de tinta, bordão de freixo, grimório preso ao peito.
@@ -188,7 +189,8 @@ For, Des, Con, Int, Sab, Car.
   Resistência Implacável 1.
 - **Proficiências:** armas simples e marciais (classe); armaduras leves, médias e escudos
   (classe); kit de jogo: dados (Soldado); perícias como acima, sem Especialização.
-- **Trespassar:** o segundo golpe não soma o mod. de Força (1d12); o +2 da Fúria continua
+- **Trespassar:** uma vez por turno, contra um segundo inimigo a até 1,5 m do primeiro e no
+  seu alcance. O segundo golpe não soma o mod. de Força (1d12); o +2 da Fúria continua
   (1d12+2).
 - **Inventário:** classe A (machado grande, 4 machadinhas, pacote de aventureiro, 15 PO) +
   Soldado A (lança, arco curto, 20 flechas, aljava, kit de dados, kit de curandeiro, roupas,

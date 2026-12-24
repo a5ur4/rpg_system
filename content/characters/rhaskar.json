@@ -28,6 +28,7 @@
     "maestriasArma": ["espada-grande", "mangual", "azagaia"],
     "equipamentoClasse": "a",
     "equipamentoAntecedente": "a",
+    "equipados": ["cota-de-malha", "espada-grande"],
     "detalhes": {
       "conceito": "Draconato dourado, soldado disciplinado que leva a própria palavra a sério.",
       "dificuldade": "facil",

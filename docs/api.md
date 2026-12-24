@@ -83,6 +83,11 @@ Ao finalizar, o `estado` começa com PV cheio, o inventário e o ouro do equipam
 humanos, Inspiração Heroica. Se o mestre reabrir com a sessão fora de `preparacao`, o
 estado de jogo (PV, inventário, gastos) é mantido ao finalizar de novo.
 
+Começa equipado: a armadura e o escudo que entram na CA, o foco de conjuração e uma só arma,
+a de melhor ataque (no empate, as de Maestria; com escudo, nunca de duas mãos). Se
+`escolhas.equipados` trouxer ids de itens (os prontos trazem) e todos estiverem no
+inventário, vale essa lista.
+
 ### Imagens
 
 | Rota | Quem | O que faz |

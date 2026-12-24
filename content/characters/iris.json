@@ -41,6 +41,7 @@
     ],
     "equipamentoClasse": "a",
     "equipamentoAntecedente": "a",
+    "equipados": ["bordao", "grimorio", "tunica"],
     "detalhes": {
       "conceito": "Jovem estudiosa que leu muito sobre aventuras e agora está dentro de uma.",
       "dificuldade": "dificil",
@@ -52,8 +53,9 @@
         "Fica corajosa quando há algo novo para descobrir."
       ],
       "motivacao": "Há anos ela coleciona versões da lenda do Cavaleiro do Vau. A porta da cripta está aberta, e talvez não haja outra chance.",
-      "vinculo": "Thalia guiou você pelas colinas quando você se perdeu, e não riu (muito). Se Thalia não veio, o mapa que ela rabiscou para você está dentro do seu grimório e quer devolvê-lo com anotações.",
+      "vinculo": "Thalia guiou você pelas colinas quando você se perdeu, e não riu (muito). Se Thalia não veio, o mapa que ela rabiscou para você está dentro do seu grimório e você quer devolvê-lo com anotações.",
       "noSeuTurno": [
+        "Antes de entrar na cripta, lança Armadura Arcana sem gastar espaço: sua CA vai de 12 para 15.",
         "Usa o truque Raio de Fogo a até 36 m: d20+5, dano 1d10. Não gasta nada.",
         "Precisa acertar com certeza? Mísseis Mágicos: três dardos de 1d4+1 que não erram (gasta um espaço).",
         "Vários inimigos à frente e nenhum amigo no meio? Mãos Flamejantes: cone de 4,5 m, salvaguarda de Destreza CD 13, 3d6. Guarde a reação para o Escudo Arcano (+5 na CA)."

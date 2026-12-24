@@ -24,6 +24,7 @@
     "maestriasArma": ["machado-grande", "machadinha"],
     "equipamentoClasse": "a",
     "equipamentoAntecedente": "a",
+    "equipados": ["machado-grande"],
     "detalhes": {
       "conceito": "Veterana orc de riso alto que se joga na frente para que ninguém mais precise apanhar.",
       "dificuldade": "facil",

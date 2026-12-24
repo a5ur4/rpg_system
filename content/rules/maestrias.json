@@ -3,7 +3,7 @@
     "id": "trespassar",
     "nome": "Trespassar",
     "nomeOriginal": "Cleave",
-    "resumo": "Acertou um inimigo? Ataque outro que esteja colado nele.",
+    "resumo": "Acertou um inimigo? Uma vez por turno, ataque também um segundo a até 1,5 m do primeiro e no seu alcance. O dano desse golpe não soma o modificador de atributo (salvo se negativo).",
     "descricao": "Ao acertar uma criatura com um ataque corpo a corpo desta arma, você pode fazer outro ataque com ela contra uma segunda criatura a até 1,5 m da primeira e dentro do seu alcance. Se acertar, ela sofre o dano da arma, sem o seu modificador de atributo (a não ser que ele seja negativo). Só uma vez por turno.",
     "paginaSrd": 90
   },

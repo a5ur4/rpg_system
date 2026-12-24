@@ -32,6 +32,7 @@
     "maestriasArma": ["arco-longo", "espada-curta"],
     "equipamentoClasse": "a",
     "equipamentoAntecedente": "a",
+    "equipados": ["couro-batido", "arco-longo", "ramo-de-visco"],
     "detalhes": {
       "conceito": "Elfa caçadora que viveu de caça proibida e conhece cada trilha das colinas.",
       "dificuldade": "media",

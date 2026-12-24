@@ -25,6 +25,7 @@
     "maestriasArma": ["espada-curta", "arco-curto"],
     "equipamentoClasse": "a",
     "equipamentoAntecedente": "a",
+    "equipados": ["armadura-de-couro", "espada-curta", "arco-curto"],
     "detalhes": {
       "conceito": "Halfling ladrão de fala mansa que enxerga a armadilha antes dos outros e jura que mudou de vida.",
       "dificuldade": "media",

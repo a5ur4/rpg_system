@@ -93,6 +93,8 @@ class EscolhasPersonagem(Esquema):
     maestrias_arma: list[IdArma] = []
     equipamento_classe: Id | None = None
     equipamento_antecedente: Id | None = None
+    equipados: list[IdEquipamento] = []
+    """O que começa equipado (personagens prontos). Vazio: o cálculo decide."""
     detalhes: DetalhesPersonagem = DetalhesPersonagem()
 
 

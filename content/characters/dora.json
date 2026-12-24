@@ -28,6 +28,7 @@
     "magias": ["bencao", "palavra-curativa", "raio-guiador", "escudo-da-fe", "comando", "curar-ferimentos"],
     "equipamentoClasse": "a",
     "equipamentoAntecedente": "a",
+    "equipados": ["camisao-de-malha", "escudo", "maca", "simbolo-sagrado"],
     "detalhes": {
       "conceito": "Sacerdotisa anã prática e paciente, que cuida dos vivos e põe os mortos para descansar.",
       "dificuldade": "media",

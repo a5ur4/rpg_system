@@ -1042,6 +1042,7 @@ export interface EscolhasPersonagem {
   bonusAntecedente: ValoresPorAtributo;
   classeId: IdClasse | null;
   detalhes: DetalhesPersonagem;
+  equipados: IdEquipamento[];
   equipamentoAntecedente: Id | null;
   equipamentoClasse: Id | null;
   especializacoes: IdPericia[];

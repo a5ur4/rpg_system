@@ -1,0 +1,149 @@
+{
+  "id": "grusha",
+  "finalizado": true,
+  "escolhas": {
+    "nome": "Grusha Quebra-Pedra",
+    "nivel": 2,
+    "especieId": "orc",
+    "tamanho": "medio",
+    "classeId": "barbaro",
+    "antecedenteId": "soldado",
+    "metodoAtributos": "conjunto-padrao",
+    "atributosBase": {
+      "forca": 14,
+      "destreza": 13,
+      "constituicao": 15,
+      "inteligencia": 8,
+      "sabedoria": 12,
+      "carisma": 10
+    },
+    "bonusAntecedente": { "forca": 2, "constituicao": 1 },
+    "pericias": ["percepcao", "sobrevivencia"],
+    "talentos": ["atacante-selvagem"],
+    "opcoes": { "soldado-kit-de-jogo": ["kit-de-jogo-dados"] },
+    "maestriasArma": ["machado-grande", "machadinha"],
+    "equipamentoClasse": "a",
+    "equipamentoAntecedente": "a",
+    "detalhes": {
+      "conceito": "Veterana orc de riso alto que se joga na frente para que ninguém mais precise apanhar.",
+      "dificuldade": "facil",
+      "papel": "Linha de frente: aguenta pancada e bate forte.",
+      "aparencia": "Mulher orc alta e de ombros largos, pele verde-acinzentada, presas curtas, cabelo negro raspado dos lados e trançado no alto. Cicatriz cortando a sobrancelha esquerda. Sem armadura: faixas de couro cruzadas no peito, saia de viagem remendada e um lenço vermelho desbotado de soldado no braço. Segura um machado grande de duas mãos, com quatro machadinhas no cinto. Sorri como quem está achando graça.",
+      "tracos": [
+        "Fala alto e ri primeiro, inclusive quando não devia.",
+        "Divide a comida antes de perguntar quem está com fome.",
+        "Odeia esperar: se a conversa empaca, ela é quem bate na porta."
+      ],
+      "motivacao": "Passou uma noite em Pedravau ouvindo unhas arranhando a porta e uma criança chorando. Não quer que aquilo dure mais uma noite.",
+      "vinculo": "Dora costurou seu braço depois de uma briga de taverna e não cobrou nada: você jurou que ninguém encosta nela. Se Dora não veio, você ainda usa a atadura que ela deu e quer voltar inteira para agradecer.",
+      "noSeuTurno": [
+        "Entra em Fúria (ação bônus) e ataca com o machado grande: d20+5, dano 1d12+5.",
+        "Precisa acertar? Usa Ataque Imprudente: dois d20 no ataque, fica o maior, mas os inimigos também ganham vantagem contra você.",
+        "O inimigo está longe? Arremessa uma machadinha a até 6 m: d20+5, dano 1d6+3 (1d6+5 em Fúria)."
+      ]
+    }
+  },
+  "derivados": {
+    "atributos": {
+      "forca": 16,
+      "destreza": 13,
+      "constituicao": 16,
+      "inteligencia": 8,
+      "sabedoria": 12,
+      "carisma": 10
+    },
+    "modificadores": {
+      "forca": 3,
+      "destreza": 1,
+      "constituicao": 3,
+      "inteligencia": -1,
+      "sabedoria": 1,
+      "carisma": 0
+    },
+    "bonusProficiencia": 2,
+    "pvMaximo": 25,
+    "ca": 14,
+    "iniciativa": 1,
+    "deslocamentoMetros": 9,
+    "salvaguardas": {
+      "forca": 5,
+      "destreza": 1,
+      "constituicao": 5,
+      "inteligencia": -1,
+      "sabedoria": 1,
+      "carisma": 0
+    },
+    "pericias": {
+      "acrobacia": 1,
+      "lidar-com-animais": 1,
+      "arcanismo": -1,
+      "atletismo": 5,
+      "enganacao": 0,
+      "historia": -1,
+      "intuicao": 1,
+      "intimidacao": 2,
+      "investigacao": -1,
+      "medicina": 1,
+      "natureza": -1,
+      "percepcao": 3,
+      "atuacao": 0,
+      "persuasao": 0,
+      "religiao": -1,
+      "prestidigitacao": 1,
+      "furtividade": 1,
+      "sobrevivencia": 3
+    },
+    "percepcaoPassiva": 13,
+    "ataques": [
+      {
+        "nome": "Machado grande",
+        "bonus": 5,
+        "dano": "1d12+3",
+        "tipoDano": "cortante",
+        "observacao": "Duas mãos. Em Fúria: 1d12+5. Trespassar: acertou, pode atacar outro inimigo colado no primeiro."
+      },
+      {
+        "nome": "Machadinha",
+        "bonus": 5,
+        "dano": "1d6+3",
+        "tipoDano": "cortante",
+        "observacao": "Corpo a corpo ou arremesso 6/18 m. Em Fúria: 1d6+5. Atormentar: acertou, o próximo ataque no mesmo alvo tem vantagem."
+      },
+      {
+        "nome": "Lança",
+        "bonus": 5,
+        "dano": "1d6+3",
+        "tipoDano": "perfurante",
+        "observacao": "Com as duas mãos: 1d8+3. Arremesso 6/18 m. Em Fúria: +2 no dano."
+      },
+      {
+        "nome": "Arco curto",
+        "bonus": 3,
+        "dano": "1d6+1",
+        "tipoDano": "perfurante",
+        "observacao": "Alcance 24/96 m. Usa Destreza: não recebe o dano da Fúria."
+      }
+    ],
+    "usos": [
+      { "id": "barbaro-furia", "nome": "Fúria", "maximo": 2, "recupera": "descanso-longo" },
+      { "id": "orc-surto-de-adrenalina", "nome": "Surto de Adrenalina", "maximo": 2, "recupera": "descanso-curto" },
+      { "id": "orc-resistencia-implacavel", "nome": "Resistência Implacável", "maximo": 1, "recupera": "descanso-longo" }
+    ]
+  },
+  "estado": {
+    "pvAtual": 25,
+    "inventario": [
+      { "itemId": "machado-grande", "nome": "Machado grande", "equipado": true },
+      { "itemId": "machadinha", "nome": "Machadinha", "quantidade": 4 },
+      { "itemId": "lanca", "nome": "Lança" },
+      { "itemId": "arco-curto", "nome": "Arco curto" },
+      { "itemId": "flecha", "nome": "Flecha", "quantidade": 20 },
+      { "itemId": "aljava", "nome": "Aljava" },
+      { "itemId": "pacote-de-aventureiro", "nome": "Pacote de aventureiro" },
+      { "itemId": "kit-de-curandeiro", "nome": "Kit de curandeiro" },
+      { "itemId": "kit-de-jogo", "nome": "Kit de jogo: dados" },
+      { "itemId": "roupas-de-viajante", "nome": "Roupas de viajante" }
+    ],
+    "pecasDeOuro": 29
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "id": "thalia",
+  "finalizado": true,
+  "escolhas": {
+    "nome": "Thalia Folha-Cinzenta",
+    "nivel": 2,
+    "especieId": "elfo",
+    "tamanho": "medio",
+    "classeId": "patrulheiro",
+    "antecedenteId": "criminoso",
+    "metodoAtributos": "conjunto-padrao",
+    "atributosBase": {
+      "forca": 12,
+      "destreza": 15,
+      "constituicao": 13,
+      "inteligencia": 8,
+      "sabedoria": 14,
+      "carisma": 10
+    },
+    "bonusAntecedente": { "destreza": 2, "constituicao": 1 },
+    "pericias": ["sobrevivencia", "natureza", "intuicao"],
+    "especializacoes": ["percepcao"],
+    "talentos": ["alerta", "arqueria"],
+    "opcoes": {
+      "elfo-linhagem": ["elfo-silvestre"],
+      "elfo-atributo": ["sabedoria"],
+      "elfo-sentidos-pericia": ["percepcao"],
+      "patrulheiro-estilo": ["arqueria"],
+      "patrulheiro-especializacao": ["percepcao"]
+    },
+    "magias": ["curar-ferimentos", "bom-fruto", "salto"],
+    "maestriasArma": ["arco-longo", "espada-curta"],
+    "equipamentoClasse": "a",
+    "equipamentoAntecedente": "a",
+    "detalhes": {
+      "conceito": "Elfa caçadora que viveu de caça proibida e conhece cada trilha das colinas.",
+      "dificuldade": "media",
+      "papel": "Atiradora e batedora: a melhor mira do grupo, rastreia e ainda cura um pouco.",
+      "aparencia": "Elfa esguia de pele cor de oliva, orelhas longas, cabelo cinza-esverdeado curto e desigual, olhos verde-claros. Couro batido marrom, capa da cor de folha seca, arco longo de teixo maior que o braço, aljava cheia e uma cimitarra curta no quadril. Um raminho de visco preso na gola. Para quieta como uma estátua.",
+      "tracos": [
+        "Fala pouco e observa muito.",
+        "Confia mais em animais do que em autoridades.",
+        "Deixa sempre um pedaço de comida para quem vier depois."
+      ],
+      "motivacao": "Há quatro noites os bichos fugiram do morro. Enquanto os mortos andarem, não há caça nem sossego, e a paga compra um inverno tranquilo.",
+      "vinculo": "Você e Nico já fizeram juntos um serviço sobre o qual ninguém pergunta, e ele ainda lhe deve a metade. Se Nico não veio, você guarda uma moeda que ele esqueceu e pretende cobrar o resto.",
+      "noSeuTurno": [
+        "Marca do Caçador (ação bônus) no inimigo mais perigoso e atira com o arco longo: d20+7, dano 1d8+3, mais 1d6.",
+        "Já marcou? Só atire de novo, de longe: o arco alcança 45 m sem desvantagem.",
+        "Um amigo caiu? Encosta nele e usa Curar Ferimentos: 2d8+2 PV."
+      ]
+    }
+  },
+  "derivados": {
+    "atributos": {
+      "forca": 12,
+      "destreza": 17,
+      "constituicao": 14,
+      "inteligencia": 8,
+      "sabedoria": 14,
+      "carisma": 10
+    },
+    "modificadores": {
+      "forca": 1,
+      "destreza": 3,
+      "constituicao": 2,
+      "inteligencia": -1,
+      "sabedoria": 2,
+      "carisma": 0
+    },
+    "bonusProficiencia": 2,
+    "pvMaximo": 20,
+    "ca": 15,
+    "iniciativa": 5,
+    "deslocamentoMetros": 10.5,
+    "salvaguardas": {
+      "forca": 3,
+      "destreza": 5,
+      "constituicao": 2,
+      "inteligencia": -1,
+      "sabedoria": 2,
+      "carisma": 0
+    },
+    "pericias": {
+      "acrobacia": 3,
+      "lidar-com-animais": 2,
+      "arcanismo": -1,
+      "atletismo": 1,
+      "enganacao": 0,
+      "historia": -1,
+      "intuicao": 4,
+      "intimidacao": 0,
+      "investigacao": -1,
+      "medicina": 2,
+      "natureza": 1,
+      "percepcao": 6,
+      "atuacao": 0,
+      "persuasao": 0,
+      "religiao": -1,
+      "prestidigitacao": 5,
+      "furtividade": 5,
+      "sobrevivencia": 4
+    },
+    "percepcaoPassiva": 16,
+    "ataques": [
+      {
+        "nome": "Arco longo",
+        "bonus": 7,
+        "dano": "1d8+3",
+        "tipoDano": "perfurante",
+        "observacao": "Alcance 45/180 m. Já inclui +2 de Arqueria. Retardar: o alvo anda 3 m a menos."
+      },
+      {
+        "nome": "Cimitarra",
+        "bonus": 5,
+        "dano": "1d6+3",
+        "tipoDano": "cortante",
+        "observacao": "Leve: com a espada curta na outra mão, um ataque extra como ação bônus (sem somar +3 no dano)."
+      },
+      {
+        "nome": "Espada curta",
+        "bonus": 5,
+        "dano": "1d6+3",
+        "tipoDano": "perfurante",
+        "observacao": "Leve. Atormentar: acertou, o próximo ataque no mesmo alvo tem vantagem."
+      },
+      {
+        "nome": "Adaga",
+        "bonus": 5,
+        "dano": "1d4+3",
+        "tipoDano": "perfurante",
+        "observacao": "Corpo a corpo ou arremesso 6/18 m."
+      }
+    ],
+    "conjuracao": { "atributo": "sabedoria", "cd": 12, "bonusAtaque": 4 },
+    "espacosMagia": [{ "circulo": 1, "total": 2 }],
+    "usos": [
+      { "id": "patrulheiro-inimigo-favorito", "nome": "Marca do Caçador sem gastar espaço", "maximo": 2, "recupera": "descanso-longo" }
+    ]
+  },
+  "estado": {
+    "pvAtual": 20,
+    "inventario": [
+      { "itemId": "couro-batido", "nome": "Couro batido", "equipado": true },
+      { "itemId": "arco-longo", "nome": "Arco longo", "equipado": true },
+      { "itemId": "flecha", "nome": "Flecha", "quantidade": 20 },
+      { "itemId": "aljava", "nome": "Aljava" },
+      { "itemId": "cimitarra", "nome": "Cimitarra" },
+      { "itemId": "espada-curta", "nome": "Espada curta" },
+      { "itemId": "adaga", "nome": "Adaga", "quantidade": 2 },
+      { "itemId": "ramo-de-visco", "nome": "Ramo de visco", "equipado": true },
+      { "itemId": "pacote-de-aventureiro", "nome": "Pacote de aventureiro" },
+      { "itemId": "ferramentas-de-ladrao", "nome": "Ferramentas de ladrão" },
+      { "itemId": "pe-de-cabra", "nome": "Pé de cabra" },
+      { "itemId": "bolsa", "nome": "Bolsa", "quantidade": 2 },
+      { "itemId": "roupas-de-viajante", "nome": "Roupas de viajante" }
+    ],
+    "pecasDeOuro": 23
+  }
+}

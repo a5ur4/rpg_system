@@ -1,0 +1,139 @@
+{
+  "id": "nico",
+  "finalizado": true,
+  "escolhas": {
+    "nome": "Nico Pé-de-Gato",
+    "nivel": 2,
+    "especieId": "halfling",
+    "tamanho": "pequeno",
+    "classeId": "ladino",
+    "antecedenteId": "criminoso",
+    "metodoAtributos": "conjunto-padrao",
+    "atributosBase": {
+      "forca": 8,
+      "destreza": 15,
+      "constituicao": 13,
+      "inteligencia": 12,
+      "sabedoria": 14,
+      "carisma": 10
+    },
+    "bonusAntecedente": { "destreza": 2, "constituicao": 1 },
+    "pericias": ["percepcao", "investigacao", "acrobacia", "intuicao"],
+    "especializacoes": ["furtividade", "percepcao"],
+    "talentos": ["alerta"],
+    "opcoes": { "ladino-especializacao": ["furtividade", "percepcao"] },
+    "maestriasArma": ["espada-curta", "arco-curto"],
+    "equipamentoClasse": "a",
+    "equipamentoAntecedente": "a",
+    "detalhes": {
+      "conceito": "Halfling ladrão de fala mansa que enxerga a armadilha antes dos outros e jura que mudou de vida.",
+      "dificuldade": "media",
+      "papel": "Explorador: acha armadilhas, abre fechaduras e ataca pontos fracos.",
+      "aparencia": "Halfling franzino, de uns 90 cm, cabelo castanho encaracolado caindo nos olhos, sardas e um meio sorriso. Armadura de couro escuro, capa curta verde-musgo com capuz, arco curto a tiracolo, adagas em várias bainhas e um estojo de gazuas pendurado no cinto. Pés descalços e peludos, sempre na ponta dos dedos.",
+      "tracos": [
+        "Conta mentiras pequenas por esporte e verdades importantes a contragosto.",
+        "Mexe em tudo o que não está pregado.",
+        "Finge não se importar e é o primeiro a voltar para buscar alguém."
+      ],
+      "motivacao": "Cinquenta peças de ouro são um bom motivo. E ele quer saber quem foi amador a ponto de roubar um morto.",
+      "vinculo": "Rhaskar impediu que você levasse uma surra por um furto que, por acaso, você não cometeu. Desde então você é os olhos dele. Se Rhaskar não veio, você quer fazer uma coisa honesta que possa contar a ele depois.",
+      "noSeuTurno": [
+        "Atira com o arco curto num inimigo que tem um aliado seu ao lado: d20+5, dano 1d6+3, mais 1d6 de Ataque Furtivo.",
+        "Depois de atacar, usa a ação bônus para Esconder-se (d20+7) atrás de uma coluna ou de um aliado maior.",
+        "Cercado? Desengaja com a ação bônus, sai sem levar golpe e ainda usa sua ação normalmente."
+      ]
+    }
+  },
+  "derivados": {
+    "atributos": {
+      "forca": 8,
+      "destreza": 17,
+      "constituicao": 14,
+      "inteligencia": 12,
+      "sabedoria": 14,
+      "carisma": 10
+    },
+    "modificadores": {
+      "forca": -1,
+      "destreza": 3,
+      "constituicao": 2,
+      "inteligencia": 1,
+      "sabedoria": 2,
+      "carisma": 0
+    },
+    "bonusProficiencia": 2,
+    "pvMaximo": 17,
+    "ca": 14,
+    "iniciativa": 5,
+    "deslocamentoMetros": 9,
+    "salvaguardas": {
+      "forca": -1,
+      "destreza": 5,
+      "constituicao": 2,
+      "inteligencia": 3,
+      "sabedoria": 2,
+      "carisma": 0
+    },
+    "pericias": {
+      "acrobacia": 5,
+      "lidar-com-animais": 2,
+      "arcanismo": 1,
+      "atletismo": -1,
+      "enganacao": 0,
+      "historia": 1,
+      "intuicao": 4,
+      "intimidacao": 0,
+      "investigacao": 3,
+      "medicina": 2,
+      "natureza": 1,
+      "percepcao": 6,
+      "atuacao": 0,
+      "persuasao": 0,
+      "religiao": 1,
+      "prestidigitacao": 5,
+      "furtividade": 7,
+      "sobrevivencia": 2
+    },
+    "percepcaoPassiva": 16,
+    "ataques": [
+      {
+        "nome": "Espada curta",
+        "bonus": 5,
+        "dano": "1d6+3",
+        "tipoDano": "perfurante",
+        "observacao": "Ataque Furtivo: +1d6, uma vez por turno. Atormentar: acertou, o próximo ataque no mesmo alvo tem vantagem."
+      },
+      {
+        "nome": "Arco curto",
+        "bonus": 5,
+        "dano": "1d6+3",
+        "tipoDano": "perfurante",
+        "observacao": "Alcance 24/96 m. Ataque Furtivo: +1d6, uma vez por turno. Atormentar."
+      },
+      {
+        "nome": "Adaga",
+        "bonus": 5,
+        "dano": "1d4+3",
+        "tipoDano": "perfurante",
+        "observacao": "Corpo a corpo ou arremesso 6/18 m. Ataque Furtivo: +1d6, uma vez por turno."
+      }
+    ]
+  },
+  "estado": {
+    "pvAtual": 17,
+    "inventario": [
+      { "itemId": "armadura-de-couro", "nome": "Armadura de couro", "equipado": true },
+      { "itemId": "espada-curta", "nome": "Espada curta", "equipado": true },
+      { "itemId": "arco-curto", "nome": "Arco curto", "equipado": true },
+      { "itemId": "adaga", "nome": "Adaga", "quantidade": 4 },
+      { "itemId": "flecha", "nome": "Flecha", "quantidade": 20 },
+      { "itemId": "aljava", "nome": "Aljava" },
+      { "itemId": "ferramentas-de-ladrao", "nome": "Ferramentas de ladrão", "quantidade": 2 },
+      { "itemId": "pacote-de-assaltante", "nome": "Pacote de assaltante" },
+      { "itemId": "pe-de-cabra", "nome": "Pé de cabra" },
+      { "itemId": "bolsa", "nome": "Bolsa", "quantidade": 2 },
+      { "itemId": "roupas-de-viajante", "nome": "Roupas de viajante" }
+    ],
+    "pecasDeOuro": 24
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "id": "dora",
+  "finalizado": true,
+  "escolhas": {
+    "nome": "Dora Lumeferro",
+    "nivel": 2,
+    "especieId": "anao",
+    "tamanho": "medio",
+    "classeId": "clerigo",
+    "antecedenteId": "acolito",
+    "metodoAtributos": "conjunto-padrao",
+    "atributosBase": {
+      "forca": 13,
+      "destreza": 12,
+      "constituicao": 14,
+      "inteligencia": 8,
+      "sabedoria": 15,
+      "carisma": 10
+    },
+    "bonusAntecedente": { "sabedoria": 2, "carisma": 1 },
+    "pericias": ["medicina", "persuasao"],
+    "talentos": ["iniciado-em-magia-clerigo"],
+    "opcoes": {
+      "clerigo-ordem": ["taumaturgo"],
+      "iniciado-em-magia-clerigo-atributo": ["sabedoria"]
+    },
+    "truques": ["chama-sagrada", "orientacao", "poupar-os-moribundos", "taumaturgia", "luz", "remendar"],
+    "magias": ["bencao", "palavra-curativa", "raio-guiador", "escudo-da-fe", "comando", "curar-ferimentos"],
+    "equipamentoClasse": "a",
+    "equipamentoAntecedente": "a",
+    "detalhes": {
+      "conceito": "Sacerdotisa anã prática e paciente, que cuida dos vivos e põe os mortos para descansar.",
+      "dificuldade": "media",
+      "papel": "Cura e proteção; também segura a linha com o escudo.",
+      "aparencia": "Mulher anã robusta de meia-idade, pele morena, cabelo cor de cobre com fios brancos em duas tranças grossas presas com anéis de ferro. Camisão de malha sob um tabardo cinza, escudo redondo com o desenho de uma balança, maça no cinto e um amuleto de prata no peito. Mangas arregaçadas, olhar firme e gentil.",
+      "tracos": [
+        "Pergunta o nome de todo mundo e não esquece nenhum.",
+        "Resmunga enquanto cura, mas nunca deixa de curar.",
+        "Fala dos mortos com respeito, como se ainda pudessem ouvir."
+      ],
+      "motivacao": "Sua fé ensina que quem foi sepultado merece descanso. Mortos andando pela noite são uma ofensa que ela não consegue ignorar.",
+      "vinculo": "Você e Íris discutem sobre tudo: você confia na fé, ela nos livros, e nenhuma admite que gosta da conversa. Se Íris não veio, ela lhe deu um caderno em branco e pediu que anotasse tudo o que houver na cripta.",
+      "noSeuTurno": [
+        "Usa o truque Chama Sagrada num inimigo a até 18 m: ele faz salvaguarda de Destreza CD 13 ou sofre 1d8. Não gasta nada.",
+        "Um amigo caiu ou está muito ferido? Palavra Curativa (ação bônus, 18 m): 2d4+3 PV, gasta um espaço. No mesmo turno, sua ação pode ser um truque, mas não outra magia que gaste espaço.",
+        "Muitos mortos-vivos por perto? Canalizar Divindade: Expulsar Mortos-Vivos a até 9 m, salvaguarda de Sabedoria CD 13."
+      ]
+    }
+  },
+  "derivados": {
+    "atributos": {
+      "forca": 13,
+      "destreza": 12,
+      "constituicao": 14,
+      "inteligencia": 8,
+      "sabedoria": 17,
+      "carisma": 11
+    },
+    "modificadores": {
+      "forca": 1,
+      "destreza": 1,
+      "constituicao": 2,
+      "inteligencia": -1,
+      "sabedoria": 3,
+      "carisma": 0
+    },
+    "bonusProficiencia": 2,
+    "pvMaximo": 19,
+    "ca": 16,
+    "iniciativa": 1,
+    "deslocamentoMetros": 9,
+    "salvaguardas": {
+      "forca": 1,
+      "destreza": 1,
+      "constituicao": 2,
+      "inteligencia": -1,
+      "sabedoria": 5,
+      "carisma": 2
+    },
+    "pericias": {
+      "acrobacia": 1,
+      "lidar-com-animais": 3,
+      "arcanismo": 2,
+      "atletismo": 1,
+      "enganacao": 0,
+      "historia": -1,
+      "intuicao": 5,
+      "intimidacao": 0,
+      "investigacao": -1,
+      "medicina": 5,
+      "natureza": -1,
+      "percepcao": 3,
+      "atuacao": 0,
+      "persuasao": 2,
+      "religiao": 4,
+      "prestidigitacao": 1,
+      "furtividade": 1,
+      "sobrevivencia": 3
+    },
+    "percepcaoPassiva": 13,
+    "ataques": [
+      {
+        "nome": "Maça",
+        "bonus": 3,
+        "dano": "1d6+1",
+        "tipoDano": "contundente"
+      }
+    ],
+    "conjuracao": { "atributo": "sabedoria", "cd": 13, "bonusAtaque": 5 },
+    "espacosMagia": [{ "circulo": 1, "total": 3 }],
+    "usos": [
+      { "id": "clerigo-canalizar-divindade", "nome": "Canalizar Divindade", "maximo": 2, "recupera": "descanso-longo" },
+      { "id": "anao-ligacao-com-pedra", "nome": "Ligação com Pedra", "maximo": 2, "recupera": "descanso-longo" },
+      { "id": "iniciado-em-magia-clerigo", "nome": "Curar Ferimentos sem gastar espaço", "maximo": 1, "recupera": "descanso-longo" }
+    ]
+  },
+  "estado": {
+    "pvAtual": 19,
+    "inventario": [
+      { "itemId": "camisao-de-malha", "nome": "Camisão de malha", "equipado": true },
+      { "itemId": "escudo", "nome": "Escudo", "equipado": true },
+      { "itemId": "maca", "nome": "Maça", "equipado": true },
+      { "itemId": "simbolo-sagrado", "nome": "Símbolo sagrado", "quantidade": 2, "equipado": true },
+      { "itemId": "pacote-de-sacerdote", "nome": "Pacote de sacerdote (inclui 1 água benta)" },
+      { "itemId": "suprimentos-de-caligrafo", "nome": "Suprimentos de calígrafo" },
+      { "itemId": "livro", "nome": "Livro" },
+      { "itemId": "pergaminho", "nome": "Folha de pergaminho", "quantidade": 10 },
+      { "itemId": "tunica", "nome": "Túnica" }
+    ],
+    "pecasDeOuro": 15
+  }
+}

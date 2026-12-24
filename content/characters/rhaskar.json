@@ -1,0 +1,162 @@
+{
+  "id": "rhaskar",
+  "finalizado": true,
+  "escolhas": {
+    "nome": "Rhaskar",
+    "nivel": 2,
+    "especieId": "draconato",
+    "tamanho": "medio",
+    "classeId": "guerreiro",
+    "antecedenteId": "soldado",
+    "metodoAtributos": "conjunto-padrao",
+    "atributosBase": {
+      "forca": 15,
+      "destreza": 14,
+      "constituicao": 13,
+      "inteligencia": 8,
+      "sabedoria": 10,
+      "carisma": 12
+    },
+    "bonusAntecedente": { "forca": 2, "constituicao": 1 },
+    "pericias": ["percepcao", "historia"],
+    "talentos": ["atacante-selvagem", "defesa"],
+    "opcoes": {
+      "draconato-ancestral": ["dragao-ouro"],
+      "guerreiro-estilo": ["defesa"],
+      "soldado-kit-de-jogo": ["kit-de-jogo-baralho"]
+    },
+    "maestriasArma": ["espada-grande", "mangual", "azagaia"],
+    "equipamentoClasse": "a",
+    "equipamentoAntecedente": "a",
+    "detalhes": {
+      "conceito": "Draconato dourado, soldado disciplinado que leva a própria palavra a sério.",
+      "dificuldade": "facil",
+      "papel": "Linha de frente: a maior CA do grupo e golpes fortes.",
+      "aparencia": "Draconato alto de escamas douradas e foscas, focinho largo, chifres curtos voltados para trás e olhos âmbar. Cota de malha bem cuidada com uma faixa azul desbotada no peito, espada grande nas costas, mangual no cinto e um feixe de azagaias. Postura reta, um fio de fumaça saindo das narinas quando se irrita.",
+      "tracos": [
+        "Cumpre o que promete, mesmo quando é inconveniente.",
+        "Pensa em formação: sempre sabe quem está protegendo quem.",
+        "Adora histórias de batalhas antigas e as conta com os detalhes todos."
+      ],
+      "motivacao": "Um cavaleiro que morreu em serviço teve o túmulo violado. Para um soldado, isso precisa ser consertado.",
+      "vinculo": "Você e Grusha dividiram a mesma fogueira no exército e apostam quem derruba mais inimigos. Se Grusha não veio, você guarda uma velha aposta que perdeu para ela e quer uma boa história para pagar.",
+      "noSeuTurno": [
+        "Anda até o inimigo e ataca com a espada grande: d20+5, dano 2d6+3. Errou? Ainda causa 3 de dano.",
+        "Vários inimigos juntos? Troca o ataque pelo Sopro de fogo: cone de 4,5 m ou linha de 9 m, salvaguarda de Destreza CD 12, 1d10.",
+        "Ferido? Retomar o Fôlego (ação bônus): 1d10+2 PV. Momento decisivo? Surto de Ação dá uma segunda ação."
+      ]
+    }
+  },
+  "derivados": {
+    "atributos": {
+      "forca": 17,
+      "destreza": 14,
+      "constituicao": 14,
+      "inteligencia": 8,
+      "sabedoria": 10,
+      "carisma": 12
+    },
+    "modificadores": {
+      "forca": 3,
+      "destreza": 2,
+      "constituicao": 2,
+      "inteligencia": -1,
+      "sabedoria": 0,
+      "carisma": 1
+    },
+    "bonusProficiencia": 2,
+    "pvMaximo": 20,
+    "ca": 17,
+    "iniciativa": 2,
+    "deslocamentoMetros": 9,
+    "salvaguardas": {
+      "forca": 5,
+      "destreza": 2,
+      "constituicao": 4,
+      "inteligencia": -1,
+      "sabedoria": 0,
+      "carisma": 1
+    },
+    "pericias": {
+      "acrobacia": 2,
+      "lidar-com-animais": 0,
+      "arcanismo": -1,
+      "atletismo": 5,
+      "enganacao": 1,
+      "historia": 1,
+      "intuicao": 0,
+      "intimidacao": 3,
+      "investigacao": -1,
+      "medicina": 0,
+      "natureza": -1,
+      "percepcao": 2,
+      "atuacao": 1,
+      "persuasao": 1,
+      "religiao": -1,
+      "prestidigitacao": 2,
+      "furtividade": 2,
+      "sobrevivencia": 0
+    },
+    "percepcaoPassiva": 12,
+    "ataques": [
+      {
+        "nome": "Espada grande",
+        "bonus": 5,
+        "dano": "2d6+3",
+        "tipoDano": "cortante",
+        "observacao": "Duas mãos. De Raspão: se errar, causa 3 de dano."
+      },
+      {
+        "nome": "Mangual",
+        "bonus": 5,
+        "dano": "1d8+3",
+        "tipoDano": "contundente",
+        "observacao": "Drenar: o alvo tem desvantagem no próximo ataque."
+      },
+      {
+        "nome": "Azagaia",
+        "bonus": 5,
+        "dano": "1d6+3",
+        "tipoDano": "perfurante",
+        "observacao": "Arremesso 9/36 m. Retardar: o alvo anda 3 m a menos."
+      },
+      {
+        "nome": "Lança",
+        "bonus": 5,
+        "dano": "1d6+3",
+        "tipoDano": "perfurante",
+        "observacao": "Com as duas mãos: 1d8+3. Arremesso 6/18 m."
+      },
+      {
+        "nome": "Arco curto",
+        "bonus": 4,
+        "dano": "1d6+2",
+        "tipoDano": "perfurante",
+        "observacao": "Alcance 24/96 m."
+      }
+    ],
+    "usos": [
+      { "id": "guerreiro-retomar-o-folego", "nome": "Retomar o Fôlego", "maximo": 2, "recupera": "descanso-longo" },
+      { "id": "guerreiro-surto-de-acao", "nome": "Surto de Ação", "maximo": 1, "recupera": "descanso-curto" },
+      { "id": "draconato-sopro", "nome": "Ataque de Sopro", "maximo": 2, "recupera": "descanso-longo" }
+    ]
+  },
+  "estado": {
+    "pvAtual": 20,
+    "inventario": [
+      { "itemId": "cota-de-malha", "nome": "Cota de malha", "equipado": true },
+      { "itemId": "espada-grande", "nome": "Espada grande", "equipado": true },
+      { "itemId": "mangual", "nome": "Mangual" },
+      { "itemId": "azagaia", "nome": "Azagaia", "quantidade": 8 },
+      { "itemId": "lanca", "nome": "Lança" },
+      { "itemId": "arco-curto", "nome": "Arco curto" },
+      { "itemId": "flecha", "nome": "Flecha", "quantidade": 20 },
+      { "itemId": "aljava", "nome": "Aljava" },
+      { "itemId": "pacote-de-masmorra", "nome": "Pacote de masmorra" },
+      { "itemId": "kit-de-curandeiro", "nome": "Kit de curandeiro" },
+      { "itemId": "kit-de-jogo", "nome": "Kit de jogo: baralho" },
+      { "itemId": "roupas-de-viajante", "nome": "Roupas de viajante" }
+    ],
+    "pecasDeOuro": 18
+  }
+}

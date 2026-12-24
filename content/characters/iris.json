@@ -1,0 +1,152 @@
+{
+  "id": "iris",
+  "finalizado": true,
+  "escolhas": {
+    "nome": "Íris Valdarena",
+    "nivel": 2,
+    "especieId": "humano",
+    "tamanho": "medio",
+    "classeId": "mago",
+    "antecedenteId": "sabio",
+    "metodoAtributos": "conjunto-padrao",
+    "atributosBase": {
+      "forca": 8,
+      "destreza": 14,
+      "constituicao": 13,
+      "inteligencia": 15,
+      "sabedoria": 12,
+      "carisma": 10
+    },
+    "bonusAntecedente": { "inteligencia": 2, "constituicao": 1 },
+    "pericias": ["investigacao", "religiao"],
+    "especializacoes": ["religiao"],
+    "talentos": ["iniciado-em-magia-mago", "alerta"],
+    "opcoes": {
+      "humano-pericia": ["percepcao"],
+      "humano-talento": ["alerta"],
+      "iniciado-em-magia-mago-atributo": ["inteligencia"],
+      "mago-especializacao": ["religiao"]
+    },
+    "truques": ["raio-de-fogo", "luz", "maos-magicas", "raio-de-gelo", "ilusao-menor"],
+    "magias": ["misseis-magicos", "escudo-arcano", "maos-flamejantes", "queda-suave", "onda-trovejante", "armadura-arcana"],
+    "grimorio": [
+      "misseis-magicos",
+      "escudo-arcano",
+      "maos-flamejantes",
+      "queda-suave",
+      "onda-trovejante",
+      "detectar-magia",
+      "compreender-idiomas",
+      "graxa"
+    ],
+    "equipamentoClasse": "a",
+    "equipamentoAntecedente": "a",
+    "detalhes": {
+      "conceito": "Jovem estudiosa que leu muito sobre aventuras e agora está dentro de uma.",
+      "dificuldade": "dificil",
+      "papel": "Magia: ataca de longe, controla vários inimigos e sabe das coisas antigas.",
+      "aparencia": "Mulher humana jovem, pele clara queimada de sol no nariz, cabelo preto preso com um lápis de carvão, óculos redondos de aro de latão. Túnica azul-escura com manchas de tinta nas mangas, bordão de freixo, um grimório de capa de couro preso ao peito por uma correia. Expressão curiosa, sobrancelhas erguidas.",
+      "tracos": [
+        "Corrige datas e nomes, mesmo em hora ruim.",
+        "Anota tudo, inclusive o que ataca.",
+        "Fica corajosa quando há algo novo para descobrir."
+      ],
+      "motivacao": "Há anos ela coleciona versões da lenda do Cavaleiro do Vau. A porta da cripta está aberta, e talvez não haja outra chance.",
+      "vinculo": "Thalia guiou você pelas colinas quando você se perdeu, e não riu (muito). Se Thalia não veio, o mapa que ela rabiscou para você está dentro do seu grimório e quer devolvê-lo com anotações.",
+      "noSeuTurno": [
+        "Usa o truque Raio de Fogo a até 36 m: d20+5, dano 1d10. Não gasta nada.",
+        "Precisa acertar com certeza? Mísseis Mágicos: três dardos de 1d4+1 que não erram (gasta um espaço).",
+        "Vários inimigos à frente e nenhum amigo no meio? Mãos Flamejantes: cone de 4,5 m, salvaguarda de Destreza CD 13, 3d6. Guarde a reação para o Escudo Arcano (+5 na CA)."
+      ]
+    }
+  },
+  "derivados": {
+    "atributos": {
+      "forca": 8,
+      "destreza": 14,
+      "constituicao": 14,
+      "inteligencia": 17,
+      "sabedoria": 12,
+      "carisma": 10
+    },
+    "modificadores": {
+      "forca": -1,
+      "destreza": 2,
+      "constituicao": 2,
+      "inteligencia": 3,
+      "sabedoria": 1,
+      "carisma": 0
+    },
+    "bonusProficiencia": 2,
+    "pvMaximo": 14,
+    "ca": 12,
+    "iniciativa": 4,
+    "deslocamentoMetros": 9,
+    "salvaguardas": {
+      "forca": -1,
+      "destreza": 2,
+      "constituicao": 2,
+      "inteligencia": 5,
+      "sabedoria": 3,
+      "carisma": 0
+    },
+    "pericias": {
+      "acrobacia": 2,
+      "lidar-com-animais": 1,
+      "arcanismo": 5,
+      "atletismo": -1,
+      "enganacao": 0,
+      "historia": 5,
+      "intuicao": 1,
+      "intimidacao": 0,
+      "investigacao": 5,
+      "medicina": 1,
+      "natureza": 3,
+      "percepcao": 3,
+      "atuacao": 0,
+      "persuasao": 0,
+      "religiao": 7,
+      "prestidigitacao": 2,
+      "furtividade": 2,
+      "sobrevivencia": 1
+    },
+    "percepcaoPassiva": 13,
+    "ataques": [
+      {
+        "nome": "Bordão",
+        "bonus": 1,
+        "dano": "1d6-1",
+        "tipoDano": "contundente",
+        "observacao": "Com as duas mãos: 1d8-1. Também é o seu foco arcano."
+      },
+      {
+        "nome": "Adaga",
+        "bonus": 4,
+        "dano": "1d4+2",
+        "tipoDano": "perfurante",
+        "observacao": "Corpo a corpo ou arremesso 6/18 m."
+      }
+    ],
+    "conjuracao": { "atributo": "inteligencia", "cd": 13, "bonusAtaque": 5 },
+    "espacosMagia": [{ "circulo": 1, "total": 3 }],
+    "usos": [
+      { "id": "mago-recuperacao-arcana", "nome": "Recuperação Arcana", "maximo": 1, "recupera": "descanso-longo" },
+      { "id": "iniciado-em-magia-mago", "nome": "Armadura Arcana sem gastar espaço", "maximo": 1, "recupera": "descanso-longo" }
+    ]
+  },
+  "estado": {
+    "pvAtual": 14,
+    "inventario": [
+      { "itemId": "bordao", "nome": "Bordão", "quantidade": 2, "equipado": true },
+      { "itemId": "adaga", "nome": "Adaga", "quantidade": 2 },
+      { "itemId": "grimorio", "nome": "Grimório", "equipado": true },
+      { "itemId": "tunica", "nome": "Túnica", "quantidade": 2, "equipado": true },
+      { "itemId": "pacote-de-estudioso", "nome": "Pacote de estudioso" },
+      { "itemId": "suprimentos-de-caligrafo", "nome": "Suprimentos de calígrafo" },
+      { "itemId": "livro", "nome": "Livro" },
+      { "itemId": "pergaminho", "nome": "Folha de pergaminho", "quantidade": 8 }
+    ],
+    "pecasDeOuro": 13,
+    "inspiracao": true
+  }
+}

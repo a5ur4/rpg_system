@@ -3,7 +3,7 @@
     "id": "alerta",
     "nome": "Alerta",
     "nomeOriginal": "Alert",
-    "resumo": "Some seu bônus de proficiência na iniciativa e troque de lugar com um aliado.",
+    "resumo": "Some seu bônus de proficiência na iniciativa; se quiser, troque sua iniciativa com a de um aliado voluntário.",
     "descricao": "Ao rolar iniciativa, some o seu bônus de proficiência. Logo depois de rolar, você pode trocar sua iniciativa com a de um aliado voluntário no mesmo combate, se nenhum dos dois estiver Incapacitado.",
     "paginaSrd": 87,
     "categoria": "origem"

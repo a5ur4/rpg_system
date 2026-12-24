@@ -88,7 +88,7 @@
                 "id": "dragao-azul",
                 "nome": "Dragão Azul",
                 "nomeOriginal": "Blue",
-                "resumo": "Sopro e resistência de elétrico.",
+                "resumo": "Sopro e resistência a dano elétrico.",
                 "descricao": "Seu Ataque de Sopro causa dano elétrico e você tem resistência a dano elétrico.",
                 "paginaSrd": 84
               },
@@ -97,14 +97,14 @@
                 "nome": "Dragão de Latão",
                 "nomeOriginal": "Brass",
                 "resumo": "Sopro e resistência de fogo.",
-                "descricao": "Seu Ataque de Sopro causa dano fogo e você tem resistência a dano fogo.",
+                "descricao": "Seu Ataque de Sopro causa dano de fogo e você tem resistência a dano de fogo.",
                 "paginaSrd": 84
               },
               {
                 "id": "dragao-bronze",
                 "nome": "Dragão de Bronze",
                 "nomeOriginal": "Bronze",
-                "resumo": "Sopro e resistência de elétrico.",
+                "resumo": "Sopro e resistência a dano elétrico.",
                 "descricao": "Seu Ataque de Sopro causa dano elétrico e você tem resistência a dano elétrico.",
                 "paginaSrd": 84
               },
@@ -121,7 +121,7 @@
                 "nome": "Dragão de Ouro",
                 "nomeOriginal": "Gold",
                 "resumo": "Sopro e resistência de fogo.",
-                "descricao": "Seu Ataque de Sopro causa dano fogo e você tem resistência a dano fogo.",
+                "descricao": "Seu Ataque de Sopro causa dano de fogo e você tem resistência a dano de fogo.",
                 "paginaSrd": 84
               },
               {
@@ -129,7 +129,7 @@
                 "nome": "Dragão Verde",
                 "nomeOriginal": "Green",
                 "resumo": "Sopro e resistência de veneno.",
-                "descricao": "Seu Ataque de Sopro causa dano veneno e você tem resistência a dano veneno.",
+                "descricao": "Seu Ataque de Sopro causa dano de veneno e você tem resistência a dano de veneno.",
                 "paginaSrd": 84
               },
               {
@@ -137,7 +137,7 @@
                 "nome": "Dragão Vermelho",
                 "nomeOriginal": "Red",
                 "resumo": "Sopro e resistência de fogo.",
-                "descricao": "Seu Ataque de Sopro causa dano fogo e você tem resistência a dano fogo.",
+                "descricao": "Seu Ataque de Sopro causa dano de fogo e você tem resistência a dano de fogo.",
                 "paginaSrd": 84
               },
               {
@@ -145,7 +145,7 @@
                 "nome": "Dragão de Prata",
                 "nomeOriginal": "Silver",
                 "resumo": "Sopro e resistência de frio.",
-                "descricao": "Seu Ataque de Sopro causa dano frio e você tem resistência a dano frio.",
+                "descricao": "Seu Ataque de Sopro causa dano de frio e você tem resistência a dano de frio.",
                 "paginaSrd": 84
               },
               {
@@ -153,7 +153,7 @@
                 "nome": "Dragão Branco",
                 "nomeOriginal": "White",
                 "resumo": "Sopro e resistência de frio.",
-                "descricao": "Seu Ataque de Sopro causa dano frio e você tem resistência a dano frio.",
+                "descricao": "Seu Ataque de Sopro causa dano de frio e você tem resistência a dano de frio.",
                 "paginaSrd": 84
               }
             ]
@@ -809,7 +809,7 @@
                 "id": "alerta",
                 "nome": "Alerta",
                 "nomeOriginal": "Alert",
-                "resumo": "Some seu bônus de proficiência na iniciativa e troque de lugar com um aliado.",
+                "resumo": "Some seu bônus de proficiência na iniciativa; se quiser, troque sua iniciativa com a de um aliado voluntário.",
                 "descricao": "Ao rolar iniciativa, some o seu bônus de proficiência. Logo depois de rolar, você pode trocar sua iniciativa com a de um aliado voluntário no mesmo combate, se nenhum dos dois estiver Incapacitado.",
                 "paginaSrd": 87
               },

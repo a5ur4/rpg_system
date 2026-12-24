@@ -1377,7 +1377,7 @@
     "id": "protecao-contra-o-bem-e-o-mal",
     "nome": "Proteção contra o Bem e o Mal",
     "nomeOriginal": "Protection from Evil and Good",
-    "resumo": "Protege um aliado de mortos-vivos, demônios e afins.",
+    "resumo": "Protege um aliado de mortos-vivos, ínferos e afins.",
     "descricao": "A criatura tocada fica protegida contra aberrações, celestiais, elementais, fadas, ínferos e mortos-vivos: eles atacam-na com desvantagem, e ela não pode ser possuída, enfeitiçada nem amedrontada por eles. Se já estiver sob um desses efeitos, tem vantagem na nova salvaguarda.",
     "paginaSrd": 157,
     "escola": "Abjuração",

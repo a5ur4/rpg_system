@@ -58,6 +58,8 @@ export type EventoCliente =
   | CuraPersonagem
   | PvTemporarioPersonagem
   | DefinirPv
+  | DefinirReducaoMaximo
+  | AjusteCAPersonagem
   | EspacoMagiaPersonagem
   | UsoPersonagem
   | ItemPersonagem
@@ -78,19 +80,24 @@ export type EventoCliente =
   | PvTemporarioCombatente
   | CondicaoCombatente
   | EditarCombatente
+  | TrocarBloco
   | RemoverCombatente
   | EncerrarCombate
   | Rolar;
 export type ModoTelao = "espera" | "cenario" | "imagem" | "mapa" | "combate";
 export type IdPista = string;
 export type App_Schemas_Acoes__Valor = number;
+/**
+ * O que muda a CA durante a sessão. Os três primeiros são os ids das magias.
+ */
+export type EfeitoCA = "armadura-arcana" | "escudo-da-fe" | "escudo-arcano" | "livre";
+export type Nome = string;
 export type Delta = number;
 export type NomeDeItem = string;
 export type IdCondicao = string;
 export type TipoDescanso = "curto" | "longo";
 export type Copias = number;
 export type Iniciativa = number;
-export type Nome = string;
 export type FonteRolagem = "fisico" | "virtual";
 export type ModoRolagem = "normal" | "vantagem" | "desvantagem";
 export type Quantidade = number;
@@ -574,6 +581,7 @@ export interface DanoPersonagem {
 export interface DadosDanoPersonagem {
   critico: boolean;
   personagemId: Id;
+  reduzMaximo: boolean;
   valor: App_Schemas_Acoes__Valor;
 }
 export interface CuraPersonagem {
@@ -600,6 +608,28 @@ export interface DefinirPv {
   dados: DadosValorPersonagem;
   ref: string | null;
   tipo: "personagem.pv";
+}
+/**
+ * Correção do mestre: quanto o máximo de PV está reduzido. 0 restaura.
+ */
+export interface DefinirReducaoMaximo {
+  dados: DadosValorPersonagem;
+  ref: string | null;
+  tipo: "personagem.reducao-maximo";
+}
+export interface AjusteCAPersonagem {
+  dados: DadosAjusteCA;
+  ref: string | null;
+  tipo: "personagem.ajuste-ca";
+}
+export interface DadosAjusteCA {
+  ativo: boolean;
+  conjuradorId: Id | null;
+  efeito: EfeitoCA;
+  nome: Nome | null;
+  origem: Nome | null;
+  personagemId: Id;
+  valor: number | null;
 }
 export interface EspacoMagiaPersonagem {
   dados: DadosEspacoMagia;
@@ -775,6 +805,7 @@ export interface DadosDanoCombatente {
    * @maxItems 10
    */
   danos: ItemDeDano[];
+  reduzMaximo: boolean;
 }
 export interface ItemDeDano {
   tipoDano: TipoDano | null;
@@ -813,6 +844,17 @@ export interface DadosEditarCombatente {
   combatenteId: Id;
   nome: Nome | null;
   oculto: boolean | null;
+}
+export interface TrocarBloco {
+  dados: DadosTrocarBloco;
+  ref: string | null;
+  tipo: "combate.trocar-bloco";
+}
+export interface DadosTrocarBloco {
+  combatenteId: Id;
+  monstroId: IdMonstro;
+  mudarImagem: boolean;
+  mudarNome: boolean;
 }
 export interface RemoverCombatente {
   dados: AlvoCombatente;
@@ -954,12 +996,14 @@ export interface NpcPublico {
   nome: Texto;
 }
 export interface Personagem {
+  caEmVigor: number | null;
   derivados: Derivados | null;
   escolhas: EscolhasPersonagem;
   estado: EstadoSessao | null;
   finalizado: boolean;
   id: Id;
   jogador: NomeJogador | null;
+  pvMaximoEmVigor: NaoNegativo | null;
   retratoImagemId: IdImagem | null;
 }
 /**
@@ -1084,6 +1128,7 @@ export interface DetalhesPersonagem {
   vinculo: string;
 }
 export interface EstadoSessao {
+  ajustesCa: AjusteCA[];
   concentracaoMagiaId: IdMagia | null;
   condicoes: IdCondicao[];
   dadosVidaGastos: NaoNegativo;
@@ -1093,10 +1138,19 @@ export interface EstadoSessao {
   pecasDeOuro: NaoNegativo;
   pvAtual: NaoNegativo;
   pvTemporario: NaoNegativo;
+  reducaoPvMaximo: NaoNegativo;
   testesContraMorte: TestesContraMorte;
   usosGastos: {
     [k: string]: NaoNegativo;
   };
+}
+export interface AjusteCA {
+  base: number | null;
+  bonus: number;
+  conjuradorId: Id | null;
+  efeito: EfeitoCA;
+  nome: Texto;
+  origem: Texto;
 }
 export interface EspacoGasto {
   circulo: number;
@@ -1239,6 +1293,7 @@ export interface CombatenteMestre {
   id: Id;
   imagemId: IdImagem | null;
   iniciativa: number;
+  melhorEstadoPublico: EstadoCriatura | null;
   nome: Texto;
   oculto: boolean;
   pvAtual: number;

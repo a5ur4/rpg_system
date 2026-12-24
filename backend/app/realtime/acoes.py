@@ -21,14 +21,18 @@ from app.realtime.acoes_combate import (
     proximo_turno,
     pv_temporario_combatente,
     remover_combatente,
+    trocar_bloco,
 )
 from app.realtime.acoes_personagem import (
+    ajuste_de_ca,
     concentracao,
     condicao_personagem,
     cura_personagem,
     dano_personagem,
     definir_pv,
+    definir_reducao_maximo,
     descanso,
+    encerrar_efeitos,
     espaco_de_magia,
     estabilizar,
     inspiracao,
@@ -120,6 +124,8 @@ ACOES = {
     a.CuraPersonagem: (MESTRE_E_JOGADOR, cura_personagem),
     a.PvTemporarioPersonagem: (MESTRE_E_JOGADOR, pv_temporario_personagem),
     a.DefinirPv: (SO_MESTRE, definir_pv),
+    a.DefinirReducaoMaximo: (SO_MESTRE, definir_reducao_maximo),
+    a.AjusteCAPersonagem: (MESTRE_E_JOGADOR, ajuste_de_ca),
     a.EspacoMagiaPersonagem: (MESTRE_E_JOGADOR, espaco_de_magia),
     a.UsoPersonagem: (MESTRE_E_JOGADOR, uso_de_habilidade),
     a.ItemPersonagem: (MESTRE_E_JOGADOR, item_do_inventario),
@@ -140,6 +146,7 @@ ACOES = {
     a.PvTemporarioCombatente: (SO_MESTRE, pv_temporario_combatente),
     a.CondicaoCombatente: (SO_MESTRE, condicao_combatente),
     a.EditarCombatente: (SO_MESTRE, editar_combatente),
+    a.TrocarBloco: (SO_MESTRE, trocar_bloco),
     a.RemoverCombatente: (SO_MESTRE, remover_combatente),
     a.EncerrarCombate: (SO_MESTRE, encerrar_combate),
     a.Rolar: (MESTRE_E_JOGADOR, rolar),
@@ -174,6 +181,7 @@ async def executar(sessoes, acervo: Acervo, token_hash: str, acao) -> None:
                 recusa = erro
             else:
                 if descricao:
+                    encerrar_efeitos(mesa)
                     empilhar(mesa, descricao, antes)
             await db.commit()
     if recusa:

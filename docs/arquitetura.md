@@ -111,7 +111,7 @@ três papéis. O que muda de um papel para outro:
 
 - **Estado aproximado**: `ileso`, `ferido`, `muito-ferido` ou `derrotado`. É obrigatório
   para monstro e NPC em `CombatentePublico`. Os limites de PV de cada um são regra do
-  servidor, não do contrato.
+  servidor, não do contrato. Depois de uma troca de bloco, ele não fica melhor que antes.
 - **Dados virtuais**: vêm desligados. Vale `porJogador[id do personagem]`, se houver;
   senão, `todos`. O servidor resolve isso e manda a cada jogador só o booleano dele.
 - **Revelados**: o `id` público é o que o mestre gravou em `pistasReveladas` e

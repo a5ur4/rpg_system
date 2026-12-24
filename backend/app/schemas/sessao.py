@@ -170,11 +170,15 @@ class CombatenteMestre(_Combatente):
     referencia_id: Id
     """Id do personagem, monstro ou NPC."""
     pv_atual: Annotated[int, Field(ge=0)]
-    pv_maximo: Annotated[int, Field(ge=1)]
+    pv_maximo: Annotated[int, Field(ge=0)]
+    """O máximo em vigor. Só chega a 0 num personagem morto por redução do máximo."""
     ca: int
     oculto: bool = False
     pv_temporario: Annotated[int, Field(ge=0)] = 0
     """Só o mestre vê. Não entra no estado aproximado."""
+    melhor_estado_publico: EstadoCriatura | None = None
+    """Depois de uma troca de bloco: jogador e telão não veem estado melhor que este, até
+    a criatura recuperar PV."""
 
 
 class Visibilidade(StrEnum):

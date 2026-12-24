@@ -4,13 +4,24 @@ from app.models import PersonagemDB
 from app.realtime.mesa import SEM_PERMISSAO, Mesa, sortear
 from app.schemas import acoes as a
 from app.schemas.base import Dado
-from app.schemas.personagem import Derivados, EspacoGasto, EstadoSessao, ItemInventario
+from app.schemas.personagem import (
+    AjusteCA,
+    Derivados,
+    EfeitoCA,
+    EspacoGasto,
+    EstadoSessao,
+    ItemInventario,
+)
+from app.schemas.regras import CategoriaArmadura
 from app.schemas.sessao import (
     FonteRolagem,
 )
 from app.servicos import regras_mesa as regras
 from app.servicos.regras_mesa import Recusa
 from app.servicos.visao import ler, ler_personagem, nome_visivel
+
+ARMADURA_ARCANA_BASE = 13
+BONUS_DE_CA = {EfeitoCA.ESCUDO_DA_FE: 2, EfeitoCA.ESCUDO_ARCANO: 5}
 
 
 def ficha_em_jogo(mesa: Mesa, personagem_id: str) -> tuple[PersonagemDB, EstadoSessao, Derivados]:
@@ -45,18 +56,30 @@ def _anunciar_queda(mesa: Mesa, linha: PersonagemDB, antes: EstadoSessao, depois
         mesa.registrar(f"{nome} caiu com 0 PV.")
 
 
-def ferir(mesa: Mesa, personagem_id: str, valor: int, critico: bool) -> str:
+def ferir(
+    mesa: Mesa, personagem_id: str, valor: int, critico: bool, reduz_maximo: bool = False
+) -> str:
+    if reduz_maximo and not mesa.mestre:
+        raise Recusa(SEM_PERMISSAO)
     linha, antes, derivados = ficha_em_jogo(mesa, personagem_id)
-    depois = regras.sofrer_dano(antes, derivados.pv_maximo, valor, critico)
+    depois = regras.sofrer_dano(antes, antes.pv_maximo(derivados), valor, critico)
+    nome = nome_de(linha)
+    mesa.registrar(f"{nome} sofreu {valor} de dano.")
+    if reduz_maximo:
+        # "Dano sofrido" inclui o que os PV temporários absorveram (ver docs/api.md).
+        depois = regras.definir_reducao(
+            depois, derivados.pv_maximo, depois.reducao_pv_maximo + valor
+        )
+        if perdeu := depois.reducao_pv_maximo - antes.reducao_pv_maximo:
+            mesa.registrar(f"O máximo de PV de {nome} diminuiu em {perdeu}.")
     _guardar(linha, depois)
-    mesa.registrar(f"{nome_de(linha)} sofreu {valor} de dano.")
     _anunciar_queda(mesa, linha, antes, depois)
-    return f"{valor} de dano em {nome_de(linha)}"
+    return f"{valor} de dano em {nome}"
 
 
 def curar_ficha(mesa: Mesa, personagem_id: str, valor: int) -> str:
     linha, antes, derivados = ficha_em_jogo(mesa, personagem_id)
-    depois = regras.curar(antes, derivados.pv_maximo, valor)
+    depois = regras.curar(antes, antes.pv_maximo(derivados), valor)
     _guardar(linha, depois)
     if recuperou := depois.pv_atual - antes.pv_atual:
         mesa.registrar(f"{nome_de(linha)} recuperou {recuperou} PV.")
@@ -88,7 +111,7 @@ def condicionar(mesa: Mesa, personagem_id: str, condicao_id: str, ativa: bool) -
 
 
 async def dano_personagem(mesa: Mesa, d: a.DadosDanoPersonagem) -> str:
-    return ferir(mesa, d.personagem_id, d.valor, d.critico)
+    return ferir(mesa, d.personagem_id, d.valor, d.critico, d.reduz_maximo)
 
 
 async def cura_personagem(mesa: Mesa, d: a.DadosValorPersonagem) -> str:
@@ -101,10 +124,189 @@ async def pv_temporario_personagem(mesa: Mesa, d: a.DadosValorPersonagem) -> str
 
 async def definir_pv(mesa: Mesa, d: a.DadosValorPersonagem) -> str:
     linha, antes, derivados = ficha_em_jogo(mesa, d.personagem_id)
-    depois = regras.definir_pv(antes, derivados.pv_maximo, d.valor)
+    maximo = antes.pv_maximo(derivados)
+    if d.valor and not maximo:
+        raise Recusa("O máximo de PV está em 0: restaure-o antes.")
+    depois = regras.definir_pv(antes, maximo, d.valor)
     _guardar(linha, depois)
     mesa.registrar(f"PV de {nome_de(linha)} acertados para {depois.pv_atual}.", publico=False)
     return f"Acertar os PV de {nome_de(linha)}"
+
+
+async def definir_reducao_maximo(mesa: Mesa, d: a.DadosValorPersonagem) -> str:
+    linha, antes, derivados = ficha_em_jogo(mesa, d.personagem_id)
+    depois = regras.definir_reducao(antes, derivados.pv_maximo, d.valor)
+    nome = nome_de(linha)
+    if depois != antes:
+        _guardar(linha, depois)
+        mesa.registrar(f"Máximo de PV de {nome}: {depois.pv_maximo(derivados)}.", publico=False)
+        _anunciar_queda(mesa, linha, antes, depois)
+    return f"Máximo de PV de {nome}"
+
+
+def _escudo_de(mesa: Mesa, estado: EstadoSessao, derivados: Derivados) -> int:
+    """O que o escudo equipado soma na CA (só com treino)."""
+    if "Escudos" not in derivados.proficiencias.armaduras:
+        return 0
+    armaduras = mesa.acervo.catalogo.armaduras
+    return max(
+        (
+            armaduras[i.item_id].ca
+            for i in estado.inventario
+            if i.equipado
+            and i.item_id in armaduras
+            and armaduras[i.item_id].categoria == CategoriaArmadura.ESCUDO
+        ),
+        default=0,
+    )
+
+
+def _veste_armadura(mesa: Mesa, estado: EstadoSessao) -> bool:
+    armaduras = mesa.acervo.catalogo.armaduras
+    return any(
+        i.equipado
+        and i.item_id in armaduras
+        and armaduras[i.item_id].categoria != CategoriaArmadura.ESCUDO
+        for i in estado.inventario
+    )
+
+
+def _concentrar(mesa: Mesa, personagem_id: str, magia_id: str | None) -> None:
+    linha = mesa.fichas[personagem_id]
+    estado = ler(EstadoSessao, linha.estado)
+    _guardar(linha, estado.model_copy(update={"concentracao_magia_id": magia_id}))
+
+
+def _outros_com_escudo_da_fe(
+    mesa: Mesa, conjurador_id: str, alvo_id: str
+) -> list[tuple[PersonagemDB, EstadoSessao]]:
+    """Quem, além do alvo, está com o Escudo da Fé desse conjurador."""
+    achados = []
+    for id_, linha in mesa.fichas.items():
+        estado = ler(EstadoSessao, linha.estado) if id_ != alvo_id and linha.estado else None
+        if estado and any(_escudo_da_fe_de(x, conjurador_id) for x in estado.ajustes_ca):
+            achados.append((linha, estado))
+    return achados
+
+
+def _escudo_da_fe_de(ajuste: AjusteCA, conjurador_id: str) -> bool:
+    return (ajuste.efeito, ajuste.conjurador_id) == (EfeitoCA.ESCUDO_DA_FE, conjurador_id)
+
+
+def _novo_ajuste(
+    mesa: Mesa, d: a.DadosAjusteCA, estado: EstadoSessao, derivados: Derivados
+) -> AjusteCA:
+    """Confere quem conjurou e monta o ajuste a ligar."""
+    if d.efeito == EfeitoCA.LIVRE:
+        return AjusteCA(efeito=d.efeito, nome=d.nome, origem=d.origem or "Mestre", bonus=d.valor)
+    conjurador_id = d.conjurador_id or d.personagem_id
+    conjurador = mesa.fichas.get(conjurador_id)
+    situacao = ler(EstadoSessao, conjurador.estado) if conjurador and conjurador.estado else None
+    if situacao is None:
+        raise Recusa("Não achei quem conjurou a magia.")
+    ajuste = AjusteCA(
+        efeito=d.efeito,
+        nome=mesa.acervo.catalogo.magias[d.efeito.value].nome,
+        origem=nome_de(conjurador),
+        conjurador_id=conjurador_id,
+        bonus=BONUS_DE_CA.get(d.efeito, 0),
+    )
+    if d.efeito == EfeitoCA.ESCUDO_ARCANO and conjurador_id != d.personagem_id:
+        raise Recusa("Escudo Arcano só protege quem conjura.")
+    if d.efeito == EfeitoCA.ARMADURA_ARCANA:
+        if _veste_armadura(mesa, estado):
+            raise Recusa("Armadura Arcana não vale em quem veste armadura.")
+        ajuste.base = ARMADURA_ARCANA_BASE + _escudo_de(mesa, estado, derivados)
+    if d.efeito == EfeitoCA.ESCUDO_DA_FE:
+        if regras.morto(situacao) or situacao.pv_atual == 0:
+            raise Recusa(f"{ajuste.origem} não pode se concentrar agora.")
+        outros = _outros_com_escudo_da_fe(mesa, conjurador_id, d.personagem_id)
+        if mesa.mestre or conjurador.jogador_id == mesa.quem.jogador_id:
+            # A concentração é uma só: conjurar de novo tira do alvo anterior.
+            for linha, antes in outros:
+                ficam = [x for x in antes.ajustes_ca if not _escudo_da_fe_de(x, conjurador_id)]
+                _guardar(linha, antes.model_copy(update={"ajustes_ca": ficam}))
+            _concentrar(mesa, conjurador_id, d.efeito.value)
+        elif situacao.concentracao_magia_id != d.efeito.value:
+            raise Recusa(f"{ajuste.origem} precisa marcar a concentração em {ajuste.nome}.")
+        elif outros:
+            raise Recusa(f"{ajuste.nome} de {ajuste.origem} já está em outro personagem.")
+    return ajuste
+
+
+async def ajuste_de_ca(mesa: Mesa, d: a.DadosAjusteCA) -> str:
+    linha, estado, derivados = ficha_em_jogo(mesa, d.personagem_id)
+    if d.efeito == EfeitoCA.LIVRE and not mesa.mestre:
+        raise Recusa(SEM_PERMISSAO)
+
+    def e_o_mesmo(x: AjusteCA) -> bool:
+        return x.efeito == d.efeito and (d.efeito != EfeitoCA.LIVRE or x.nome == d.nome)
+
+    atual = next((x for x in estado.ajustes_ca if e_o_mesmo(x)), None)
+    ficam = [x for x in estado.ajustes_ca if not e_o_mesmo(x)]
+    if d.ativo:
+        novo = _novo_ajuste(mesa, d, estado, derivados)
+        ficam.append(novo)
+        nome = novo.nome
+    elif atual is None:
+        return "Ajuste de CA"
+    else:
+        nome = atual.nome
+    # Relido: conjurar em si mesmo acabou de mudar a concentração desta ficha.
+    estado = ler(EstadoSessao, linha.estado)
+    _guardar(linha, estado.model_copy(update={"ajustes_ca": ficam}))
+    conjurador = mesa.fichas.get(atual.conjurador_id) if atual and not d.ativo else None
+    if (
+        d.efeito == EfeitoCA.ESCUDO_DA_FE
+        and conjurador
+        and (mesa.mestre or conjurador.jogador_id == mesa.quem.jogador_id)
+    ):
+        situacao = ler(EstadoSessao, conjurador.estado)
+        if situacao and situacao.concentracao_magia_id == d.efeito.value:
+            _concentrar(mesa, conjurador.id, None)
+    quem = nome_de(linha)
+    mesa.registrar(f"{quem}: {nome}{'' if d.ativo else ' acabou'}.")
+    return f"{nome} em {quem}"
+
+
+def encerrar_efeitos(mesa: Mesa) -> None:
+    """Depois de cada ação: tira o que ela fez acabar.
+
+    Escudo da Fé sem a concentração de quem conjurou, e Armadura Arcana em quem vestiu
+    armadura. No mesmo passo do desfazer.
+    """
+    for linha in mesa.fichas.values():
+        estado = ler(EstadoSessao, linha.estado) if linha.estado else None
+        if estado is None or not estado.ajustes_ca:
+            continue
+        ficam = []
+        for x in estado.ajustes_ca:
+            acabou = x.efeito == EfeitoCA.ARMADURA_ARCANA and _veste_armadura(mesa, estado)
+            if x.efeito == EfeitoCA.ESCUDO_DA_FE:
+                conjurador = mesa.fichas.get(x.conjurador_id)
+                situacao = ler(EstadoSessao, conjurador.estado) if conjurador else None
+                # Ficha ilegível não encerra nada: o mestre é avisado e decide.
+                acabou = conjurador is None or (
+                    situacao is not None and situacao.concentracao_magia_id != x.efeito.value
+                )
+            if acabou:
+                mesa.registrar(f"{nome_de(linha)}: {x.nome} acabou.")
+            else:
+                ficam.append(x)
+        if len(ficam) != len(estado.ajustes_ca):
+            _guardar(linha, estado.model_copy(update={"ajustes_ca": ficam}))
+
+
+def encerrar_escudo_arcano(mesa: Mesa, personagem_id: str) -> None:
+    """Começou o turno de quem o conjurou (ou não haverá mais turno)."""
+    linha = mesa.fichas.get(personagem_id)
+    estado = ler(EstadoSessao, linha.estado) if linha and linha.estado else None
+    if estado is None:
+        return
+    ficam = regras.sem_efeitos(estado, EfeitoCA.ESCUDO_ARCANO)
+    if len(ficam) != len(estado.ajustes_ca):
+        _guardar(linha, estado.model_copy(update={"ajustes_ca": ficam}))
+        mesa.registrar(f"{nome_de(linha)}: Escudo Arcano acabou.")
 
 
 async def espaco_de_magia(mesa: Mesa, d: a.DadosEspacoMagia) -> str:

@@ -1,9 +1,9 @@
 """Personagem: escolhas do jogador, valores derivados e estado durante a sessão."""
 
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Self
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from app.schemas.base import (
     Atributo,
@@ -174,6 +174,29 @@ class EspacoGasto(Esquema):
     gastos: NaoNegativo
 
 
+class EfeitoCA(StrEnum):
+    """O que muda a CA durante a sessão. Os três primeiros são os ids das magias."""
+
+    ARMADURA_ARCANA = "armadura-arcana"
+    ESCUDO_DA_FE = "escudo-da-fe"
+    ESCUDO_ARCANO = "escudo-arcano"
+    LIVRE = "livre"
+    """Ajuste do mestre para o que não está na lista (ex.: cobertura)."""
+
+
+class AjusteCA(Esquema):
+    efeito: EfeitoCA
+    nome: Texto
+    origem: Texto
+    """Quem conjurou, ou de onde vem o ajuste livre."""
+    conjurador_id: Id | None = None
+    """Personagem que conjurou a magia."""
+    bonus: int = 0
+    """Soma na CA."""
+    base: int | None = None
+    """Outra CA base, antes da Destreza (Armadura Arcana: 13, mais o escudo, se houver)."""
+
+
 class EstadoSessao(Esquema):
     pv_atual: NaoNegativo
     pv_temporario: NaoNegativo = 0
@@ -187,6 +210,19 @@ class EstadoSessao(Esquema):
     testes_contra_morte: TestesContraMorte = TestesContraMorte()
     inspiracao: bool = False
     concentracao_magia_id: IdMagia | None = None
+    reducao_pv_maximo: NaoNegativo = 0
+    """Quanto o máximo de PV diminuiu (ex.: Dreno de Vida). O descanso longo zera."""
+    ajustes_ca: list[AjusteCA] = []
+
+    def pv_maximo(self, derivados: Derivados) -> int:
+        """O máximo em vigor. `derivados.pvMaximo` é o da ficha e não muda."""
+        return max(0, derivados.pv_maximo - self.reducao_pv_maximo)
+
+    def ca(self, derivados: Derivados) -> int:
+        """A CA em vigor: só uma base vale (a maior), e os bônus somam sobre ela."""
+        destreza = derivados.modificadores.destreza
+        outras = [a.base + destreza for a in self.ajustes_ca if a.base is not None]
+        return max([derivados.ca, *outras]) + sum(a.bonus for a in self.ajustes_ca)
 
 
 class Personagem(Esquema):
@@ -198,6 +234,17 @@ class Personagem(Esquema):
     derivados: Derivados | None = None
     """Nulo enquanto o rascunho não permite o cálculo."""
     estado: EstadoSessao | None = None
+    pv_maximo_em_vigor: NaoNegativo | None = None
+    """Calculado pelo servidor: o de `derivados` menos `estado.reducaoPvMaximo`."""
+    ca_em_vigor: int | None = None
+    """Calculada pelo servidor: a de `derivados` com os `estado.ajustesCa`."""
+
+    @model_validator(mode="after")
+    def _em_vigor(self) -> Self:
+        if d := self.derivados:
+            self.pv_maximo_em_vigor = self.estado.pv_maximo(d) if self.estado else d.pv_maximo
+            self.ca_em_vigor = self.estado.ca(d) if self.estado else d.ca
+        return self
 
 
 class PersonagemResumo(Esquema):

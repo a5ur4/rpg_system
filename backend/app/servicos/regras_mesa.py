@@ -4,7 +4,13 @@ Testes contra a morte: `sucessos == 3` é estável e `falhas == 3` é morto.
 """
 
 from app.schemas.base import TipoDano
-from app.schemas.personagem import Derivados, EstadoSessao, TestesContraMorte
+from app.schemas.personagem import (
+    AjusteCA,
+    Derivados,
+    EfeitoCA,
+    EstadoSessao,
+    TestesContraMorte,
+)
 
 INCONSCIENTE = "inconsciente"
 CAIDO = "caido"
@@ -39,6 +45,11 @@ def mudar_condicao(condicoes: list[str], condicao: str, ativa: bool) -> list[str
     if ativa:
         return condicoes if condicao in condicoes else [*condicoes, condicao]
     return [c for c in condicoes if c != condicao]
+
+
+def sem_efeitos(estado: EstadoSessao, *efeitos: EfeitoCA) -> list[AjusteCA]:
+    """Os ajustes de CA que sobram sem esses efeitos."""
+    return [a for a in estado.ajustes_ca if a.efeito not in efeitos]
 
 
 def _com_testes(estado: EstadoSessao, sucessos: int, falhas: int) -> EstadoSessao:
@@ -100,6 +111,24 @@ def curar(estado: EstadoSessao, pv_maximo: int, valor: int) -> EstadoSessao:
     if estado.pv_atual == 0:
         return _levantar(estado, pv)
     return estado.model_copy(update={"pv_atual": pv})
+
+
+def definir_reducao(estado: EstadoSessao, pv_maximo: int, reducao: int) -> EstadoSessao:
+    """Quanto o máximo de PV fica reduzido; `pv_maximo` é o da ficha.
+
+    Os PV atuais não passam do novo máximo, e quem chega a máximo 0 morre (SRD 5.2.1,
+    "Hit Point Maximum of 0").
+    """
+    reducao = min(pv_maximo, max(0, reducao))
+    novo = estado.model_copy(
+        update={
+            "reducao_pv_maximo": reducao,
+            "pv_atual": min(estado.pv_atual, pv_maximo - reducao),
+        }
+    )
+    if reducao < pv_maximo:
+        return novo
+    return _com_testes(_derrubar(novo), 0, 3)
 
 
 def definir_pv(estado: EstadoSessao, pv_maximo: int, valor: int) -> EstadoSessao:
@@ -165,9 +194,11 @@ def descanso_curto(
                 del gastos[uso.id]
     return estado.model_copy(
         update={
-            "pv_atual": min(derivados.pv_maximo, estado.pv_atual + cura),
+            "pv_atual": min(estado.pv_maximo(derivados), estado.pv_atual + cura),
             "dados_vida_gastos": estado.dados_vida_gastos + len(resultados),
             "usos_gastos": gastos,
+            # Em uma hora, essas magias já acabaram (10 minutos e 1 rodada).
+            "ajustes_ca": sem_efeitos(estado, EfeitoCA.ESCUDO_DA_FE, EfeitoCA.ESCUDO_ARCANO),
         }
     )
 
@@ -177,6 +208,9 @@ def descanso_longo(estado: EstadoSessao, derivados: Derivados, humano: bool) -> 
     estado = estado.model_copy(
         update={
             "pv_atual": derivados.pv_maximo,
+            "reducao_pv_maximo": 0,
+            # Só o ajuste livre é o mestre que tira.
+            "ajustes_ca": [a for a in estado.ajustes_ca if a.efeito == EfeitoCA.LIVRE],
             "pv_temporario": 0,
             "dados_vida_gastos": 0,
             "usos_gastos": {},

@@ -31,6 +31,7 @@ from app.schemas.personagem import (
 )
 from app.schemas.sessao import SituacaoSessao
 from app.servicos import imagens as arquivos
+from app.servicos.regras_mesa import definir_reducao
 from app.servicos.remocao import remover_ficha, remover_retrato_enviado
 from app.servicos.visao import (
     ids_publicos,
@@ -176,9 +177,10 @@ def _estado_inicial(
 def _manter_estado(antigo: EstadoSessao, derivados: Derivados) -> EstadoSessao:
     """Ficha reaberta durante o jogo: o que aconteceu na mesa continua valendo."""
     maximos = {u.id: u.maximo for u in derivados.usos}
+    # A redução do máximo continua, e os PV não passam do que sobrou.
+    antigo = definir_reducao(antigo, derivados.pv_maximo, antigo.reducao_pv_maximo)
     return antigo.model_copy(
         update={
-            "pv_atual": min(antigo.pv_atual, derivados.pv_maximo),
             "usos_gastos": {
                 k: min(v, maximos[k]) for k, v in antigo.usos_gastos.items() if k in maximos
             },

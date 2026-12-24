@@ -237,9 +237,11 @@ M = mestre, J = jogador (só o próprio personagem). O telão não age.
 | `sessao.dados-virtuais` | M | `{liberado, personagemId?}`; sem personagem vale para todos e apaga as exceções; `liberado: null` tira a exceção |
 | `sessao.desfazer` | M | `{acaoId}`: o primeiro de `desfazer` |
 | `revelar.pista` · `revelar.npc` · `revelar.imagem` | M | `{pistaId, revelada}`, `{npcId, revelado}`, `{imagemId, revelada}` |
-| `personagem.dano` | M J | `{personagemId, valor, critico?}`, já com resistências |
+| `personagem.dano` | M J | `{personagemId, valor, critico?, reduzMaximo?}`, já com resistências; `reduzMaximo` só M |
 | `personagem.cura` · `personagem.pv-temporario` | M J | `{personagemId, valor}` |
 | `personagem.pv` | M | `{personagemId, valor}`: acerta os PV (correção) |
+| `personagem.reducao-maximo` | M | `{personagemId, valor}`: quanto o máximo de PV fica reduzido (0 restaura) |
+| `personagem.ajuste-ca` | M J | `{personagemId, efeito, ativo, conjuradorId?, nome?, valor?, origem?}` (ver [CA](#ca-durante-a-sessão)) |
 | `personagem.espaco-magia` | M J | `{personagemId, circulo, quantidade}` (+ gasta, − devolve) |
 | `personagem.uso` | M J | `{personagemId, usoId, quantidade}` (+ gasta, − devolve) |
 | `personagem.item` | M J | `{personagemId, nome, itemId?, quantidade, equipado?}`; `quantidade` soma ou tira |
@@ -254,10 +256,11 @@ M = mestre, J = jogador (só o próprio personagem). O telão não age.
 | `combate.iniciativa` | M J | `{combatenteId, valor}` (total do dado; `null` rola). J só uma vez |
 | `combate.desempate` | M | `{ids}`: todos, na ordem; só empatados mudam de lugar |
 | `combate.proximo-turno` · `combate.encerrar` | M | `{}` |
-| `combate.dano` | M | `{combatenteId, danos: [{valor, tipoDano?}], critico?}` |
+| `combate.dano` | M | `{combatenteId, danos: [{valor, tipoDano?}], critico?, reduzMaximo?}` (só em personagem) |
 | `combate.cura` · `combate.pv-temporario` | M | `{combatenteId, valor}` |
 | `combate.condicao` | M | `{combatenteId, condicaoId, ativa}` |
 | `combate.editar` | M | `{combatenteId, nome?, oculto?}` |
+| `combate.trocar-bloco` | M | `{combatenteId, monstroId, mudarNome?, mudarImagem?}` (ver [Troca de bloco](#troca-de-bloco)) |
 | `combate.remover` | M | `{combatenteId}` |
 | `dados.rolar` | M J | `NovaRolagem`: `{dado, quantidade, modificador, modo, fonte, resultados, motivo, secreta}` |
 
@@ -288,6 +291,62 @@ Os tipos TypeScript pedem todos os campos; mande `null`, `0`, `[]` ou `false` no
 - **Textos**: nomes de combatente e de item perdem os espaços das pontas e precisam de ao
   menos um caractere visível (só espaços ou invisíveis: `sistema.erro`). Ficha com nome em
   branco, no combate, mantém o nome anterior.
+
+### Redução do máximo de PV
+
+O Dreno de Vida do wight diz: "o máximo de PV do alvo diminui no mesmo valor do dano
+sofrido" (SRD 5.2.1, p. 341). O mestre marca `reduzMaximo` no dano a um personagem.
+
+- **PV temporários não diminuem a redução.** O dano que eles absorvem também é dano sofrido
+  (no SRD eles só são perdidos primeiro): com 5 temporários e 8 de dano, os PV caem 3 e o
+  máximo cai 8. Para aplicar outra coisa, acerte com `personagem.reducao-maximo`.
+- Os PV atuais nunca passam do máximo em vigor. Cura, acerto de PV e descanso curto param
+  nele; o **descanso longo** o devolve e enche os PV.
+- **Máximo 0: o personagem morre** (SRD 5.2.1). Para trazê-lo de volta, restaure o máximo
+  (`personagem.reducao-maximo`) e depois acerte os PV (`personagem.pv`).
+- A ficha não muda: `derivados.pvMaximo` continua o original, a redução fica em
+  `estado.reducaoPvMaximo`, e o máximo em vigor vai em `Personagem.pvMaximoEmVigor`,
+  `PersonagemResumo.pvMaximo` e `CombatenteMestre.pvMaximo`.
+- A morte instantânea por dano que sobra usa o máximo de antes daquele golpe.
+
+### CA durante a sessão
+
+`estado.ajustesCa` guarda o que está ligado, com `nome` e `origem`. A CA em vigor vai em
+`Personagem.caEmVigor`, `PersonagemResumo.ca` e `CombatenteMestre.ca`; `derivados.ca` não
+muda. Só uma CA base vale (a maior), e os bônus somam. O jogador liga e desliga no próprio
+personagem; o mestre, em qualquer um. O app não gasta o espaço de magia: use
+`personagem.espaco-magia`.
+
+| `efeito` | Muda a CA | Acaba sozinho |
+|---|---|---|
+| `armadura-arcana` | base 13 + Destreza (+ escudo) | descanso longo (dura 8 h) ou ao equipar armadura; com armadura, é recusada |
+| `escudo-da-fe` | +2 | com a concentração de quem conjurou; nos descansos |
+| `escudo-arcano` | +5 (só quem conjura) | no começo do próximo turno dele, ao sair do combate, no fim do combate ou num descanso |
+| `livre` | `valor`, de −10 a 10 (só M; ex.: cobertura +2) | nunca: o mestre desliga, pelo `nome` |
+
+- `conjuradorId` é o personagem que conjurou (nulo: o próprio). Ligar o `escudo-da-fe`
+  marca a concentração dele e tira o efeito do alvo anterior. O jogador que recebe a magia de
+  outro só consegue ligá-la depois que o conjurador (ou o mestre) marcar a concentração em
+  `escudo-da-fe`.
+- Uma condição (ex.: inconsciente por outro motivo que não 0 PV) não encerra a concentração
+  sozinha: use `personagem.concentracao` com `magiaId: null`.
+- Magia de NPC ou item: use o ajuste `livre`.
+
+### Troca de bloco
+
+`combate.trocar-bloco` troca o monstro de um combatente (ex.: `wight` →
+`wight-enfraquecido`), com qualquer par de monstros, inclusive os do mestre.
+
+- Ficam: id, posição e valor na iniciativa, turno, condições, PV temporários e `oculto`.
+- PV atuais: o menor entre os atuais e o máximo do novo bloco. CA, ações, resistências e
+  imunidades passam a ser as dele.
+- **O estado nas telas nunca melhora com a troca** (60 de 82, "ferido", vira 45 de 45 e
+  continua "ferido"). O mestre vê isso em `melhorEstadoPublico`; a marca some quando a
+  criatura recupera PV.
+- Jogador e telão não recebem o id nem o nome original do bloco. O nome e a imagem só mudam
+  com `mudarNome` e `mudarImagem`; a imagem nova só aparece nas telas se já for pública
+  (revele-a antes).
+- `sessao.desfazer` volta ao bloco anterior.
 
 ### Nada inválido é gravado
 

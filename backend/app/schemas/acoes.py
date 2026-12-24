@@ -23,6 +23,7 @@ from app.schemas.base import (
     TipoDano,
     tem_texto,
 )
+from app.schemas.personagem import EfeitoCA
 from app.schemas.sessao import ModoTelao, NovaRolagem
 
 type Valor = Annotated[int, Field(ge=0, le=9999)]
@@ -163,6 +164,8 @@ class DadosDanoPersonagem(AlvoPersonagem):
     valor: Valor
     """Já com resistências aplicadas."""
     critico: bool = False
+    reduz_maximo: bool = False
+    """Só o mestre: o máximo de PV diminui no mesmo valor (Dreno de Vida)."""
 
 
 class DanoPersonagem(_Acao):
@@ -191,6 +194,38 @@ class DefinirPv(_Acao):
 
     tipo: Literal["personagem.pv"] = "personagem.pv"
     dados: DadosValorPersonagem
+
+
+class DefinirReducaoMaximo(_Acao):
+    """Correção do mestre: quanto o máximo de PV está reduzido. 0 restaura."""
+
+    tipo: Literal["personagem.reducao-maximo"] = "personagem.reducao-maximo"
+    dados: DadosValorPersonagem
+
+
+class DadosAjusteCA(AlvoPersonagem):
+    efeito: EfeitoCA
+    ativo: bool
+    conjurador_id: Id | None = None
+    """Quem conjurou a magia. Nulo: o próprio personagem."""
+    nome: Nome | None = None
+    """Obrigatório no ajuste livre; é por ele que se desliga."""
+    valor: Annotated[int, Field(ge=-10, le=10)] | None = None
+    """Obrigatório para ligar o ajuste livre."""
+    origem: Nome | None = None
+    """Ajuste livre: de onde vem. O padrão é "Mestre"."""
+
+    @model_validator(mode="after")
+    def _livre(self) -> DadosAjusteCA:
+        if self.efeito == EfeitoCA.LIVRE:
+            if self.nome is None or (self.ativo and self.valor is None):
+                raise ValueError("o ajuste livre precisa de nome e, para ligar, de valor")
+        return self
+
+
+class AjusteCAPersonagem(_Acao):
+    tipo: Literal["personagem.ajuste-ca"] = "personagem.ajuste-ca"
+    dados: DadosAjusteCA
 
 
 class DadosEspacoMagia(AlvoPersonagem):
@@ -382,6 +417,8 @@ class DadosDanoCombatente(AlvoCombatente):
     danos: list[ItemDeDano] = Field(min_length=1, max_length=10)
     """Um item por tipo do mesmo acerto."""
     critico: bool = False
+    reduz_maximo: bool = False
+    """Só em personagem: o máximo de PV diminui no mesmo valor (Dreno de Vida)."""
 
 
 class DanoCombatente(_Acao):
@@ -423,6 +460,20 @@ class EditarCombatente(_Acao):
     dados: DadosEditarCombatente
 
 
+class DadosTrocarBloco(AlvoCombatente):
+    monstro_id: IdMonstro
+    """O bloco que passa a valer."""
+    mudar_nome: bool = False
+    """Jogadores e telão passam a ver o nome público do novo bloco."""
+    mudar_imagem: bool = False
+    """O combatente passa a usar a imagem do novo bloco."""
+
+
+class TrocarBloco(_Acao):
+    tipo: Literal["combate.trocar-bloco"] = "combate.trocar-bloco"
+    dados: DadosTrocarBloco
+
+
 class RemoverCombatente(_Acao):
     tipo: Literal["combate.remover"] = "combate.remover"
     dados: AlvoCombatente
@@ -456,6 +507,8 @@ type EventoCliente = Annotated[
     | CuraPersonagem
     | PvTemporarioPersonagem
     | DefinirPv
+    | DefinirReducaoMaximo
+    | AjusteCAPersonagem
     | EspacoMagiaPersonagem
     | UsoPersonagem
     | ItemPersonagem
@@ -476,6 +529,7 @@ type EventoCliente = Annotated[
     | PvTemporarioCombatente
     | CondicaoCombatente
     | EditarCombatente
+    | TrocarBloco
     | RemoverCombatente
     | EncerrarCombate
     | Rolar,

@@ -6,6 +6,7 @@ from app.realtime.acoes_personagem import (
     condicionar,
     curar_ficha,
     dar_pv_temporario,
+    encerrar_escudo_arcano,
     ferir,
     ficha_em_jogo,
     nome_da_condicao,
@@ -26,10 +27,12 @@ from app.servicos.acervo import criaturas
 from app.servicos.regras_mesa import Recusa
 from app.servicos.visao import (
     combatentes,
+    estado_publico,
     ilegiveis,
     ler,
     ler_personagem,
     personagens,
+    pior_estado,
 )
 
 
@@ -161,9 +164,9 @@ def _criar_personagem(
             aguardando_iniciativa=iniciativa is None,
             imagem_id=linha.retrato_imagem_id,
             pv_atual=estado.pv_atual,
-            pv_maximo=derivados.pv_maximo,
+            pv_maximo=estado.pv_maximo(derivados),
             pv_temporario=estado.pv_temporario,
-            ca=derivados.ca,
+            ca=estado.ca(derivados),
             condicoes=estado.condicoes,
             oculto=oculto,
         )
@@ -313,6 +316,8 @@ def _avancar(mesa: Mesa, lista: list[CombatenteMestre], fora: str | None = None)
             mesa.sala.rodada += 1
             mesa.registrar(f"Rodada {mesa.sala.rodada}.")
         mesa.sala.turno_combatente_id = c.id
+        if c.tipo == TipoCombatente.PERSONAGEM:
+            encerrar_escudo_arcano(mesa, c.referencia_id)
         return
     raise Recusa("Ninguém no combate pode agir.")
 
@@ -328,7 +333,10 @@ async def dano_combatente(mesa: Mesa, d: a.DadosDanoCombatente) -> str:
     lista = await _lista(mesa)
     c = _achar(lista, d.combatente_id)
     if c.tipo == TipoCombatente.PERSONAGEM:
-        return ferir(mesa, c.referencia_id, sum(x.valor for x in d.danos), d.critico)
+        valor = sum(x.valor for x in d.danos)
+        return ferir(mesa, c.referencia_id, valor, d.critico, d.reduz_maximo)
+    if d.reduz_maximo:
+        raise Recusa("Só o máximo de PV de um personagem pode ser reduzido.")
     estatisticas = await _estatisticas(mesa, c)
     total = regras.dano_em_criatura(
         [(x.valor, x.tipo_dano) for x in d.danos],
@@ -356,7 +364,11 @@ async def cura_combatente(mesa: Mesa, d: a.DadosValorCombatente) -> str:
     if c.tipo == TipoCombatente.PERSONAGEM:
         return curar_ficha(mesa, c.referencia_id, d.valor)
     pv = min(c.pv_maximo, c.pv_atual + d.valor)
-    _trocar(mesa, lista, c.model_copy(update={"pv_atual": pv}))
+    mudancas = {"pv_atual": pv}
+    if pv > c.pv_atual:
+        # Recuperou PV de verdade: o estado nas telas pode voltar a melhorar.
+        mudancas["melhor_estado_publico"] = None
+    _trocar(mesa, lista, c.model_copy(update=mudancas))
     mesa.registrar(f"{c.nome} recuperou PV ({pv}/{c.pv_maximo}).", publico=False)
     return f"Cura de {d.valor} em {c.nome}"
 
@@ -400,6 +412,44 @@ async def editar_combatente(mesa: Mesa, d: a.DadosEditarCombatente) -> str:
     return f"Editar {c.nome}"
 
 
+async def trocar_bloco(mesa: Mesa, d: a.DadosTrocarBloco) -> str:
+    """O monstro passa a usar outro bloco, sem sair do lugar na luta."""
+    _em_combate(mesa)
+    lista = await _lista(mesa)
+    c = _achar(lista, d.combatente_id)
+    if c.tipo != TipoCombatente.MONSTRO:
+        raise Recusa("Só o bloco de um monstro pode ser trocado.")
+    monstro = (await criaturas(mesa.db, mesa.acervo, TipoAlvo.MONSTRO)).get(d.monstro_id)
+    if monstro is None:
+        raise Recusa("Criatura não encontrada.")
+    bloco = monstro.mestre.estatisticas
+    visto = estado_publico(c)
+    mudancas = {
+        "referencia_id": monstro.id,
+        "pv_atual": min(c.pv_atual, bloco.pv),
+        "pv_maximo": bloco.pv,
+        "ca": bloco.ca,
+        "melhor_estado_publico": None,
+    }
+    novo = c.model_copy(update=mudancas)
+    # Jogador e telão nunca veem o estado melhorar só porque o bloco mudou.
+    if pior_estado(visto, estado_publico(novo)) != estado_publico(novo):
+        novo = novo.model_copy(update={"melhor_estado_publico": visto})
+    if d.mudar_nome:
+        outros = [x for x in lista if x.id != c.id]
+        [nome] = _nomes_das_copias(outros, monstro.publico.nome, 1)
+        novo = novo.model_copy(update={"nome": nome})
+    if d.mudar_imagem:
+        novo = novo.model_copy(update={"imagem_id": monstro.publico.imagem_id})
+    _trocar(mesa, lista, novo)
+    mesa.registrar(
+        f"{c.nome} trocou de bloco: {c.referencia_id} → {monstro.id} "
+        f"({novo.pv_atual}/{novo.pv_maximo} PV).",
+        publico=False,
+    )
+    return f"Trocar o bloco de {c.nome}"
+
+
 async def remover_combatente(mesa: Mesa, d: a.AlvoCombatente) -> str:
     _em_combate(mesa)
     lista = await _lista(mesa)
@@ -412,6 +462,8 @@ async def remover_combatente(mesa: Mesa, d: a.AlvoCombatente) -> str:
         else:
             mesa.sala.turno_combatente_id = None
     _gravar_combate(mesa, restantes)
+    if c.tipo == TipoCombatente.PERSONAGEM:
+        encerrar_escudo_arcano(mesa, c.referencia_id)
     mesa.registrar(f"{c.nome} saiu do combate.", publico=not c.oculto)
     return f"Remover {c.nome}"
 
@@ -420,6 +472,8 @@ async def encerrar_combate(mesa: Mesa, _: a.Vazio) -> str:
     # É a saída de um combate estragado: vale também com sobras e sem rodada.
     if not mesa.sala.iniciativa:
         _em_combate(mesa)
+    for personagem_id in mesa.fichas:
+        encerrar_escudo_arcano(mesa, personagem_id)
     mesa.sala.iniciativa = []
     mesa.sala.rodada = 0
     mesa.sala.turno_combatente_id = None

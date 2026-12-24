@@ -213,8 +213,8 @@ def resumir(p: Personagem, publicos: dict[str, str]) -> PersonagemResumo:
         classe_id=p.escolhas.classe_id,
         retrato_imagem_id=publicos.get(p.retrato_imagem_id, p.retrato_imagem_id),
         pv_atual=p.estado.pv_atual if p.estado else None,
-        pv_maximo=p.derivados.pv_maximo if p.derivados else None,
-        ca=p.derivados.ca if p.derivados else None,
+        pv_maximo=p.pv_maximo_em_vigor,
+        ca=p.ca_em_vigor,
         condicoes=p.estado.condicoes if p.estado else [],
         inspiracao=p.estado.inspiracao if p.estado else False,
     )
@@ -315,9 +315,9 @@ def combatentes(
                     "imagem_id": ficha.retrato_imagem_id,
                     "condicoes": ficha.estado.condicoes,
                     "pv_atual": ficha.estado.pv_atual,
-                    "pv_maximo": ficha.derivados.pv_maximo,
+                    "pv_maximo": ficha.pv_maximo_em_vigor,
                     "pv_temporario": ficha.estado.pv_temporario,
-                    "ca": ficha.derivados.ca,
+                    "ca": ficha.ca_em_vigor,
                 }
             )
         lista.append(c)
@@ -428,6 +428,17 @@ def estado_aproximado(pv_atual: int, pv_maximo: int) -> EstadoCriatura:
     return EstadoCriatura.FERIDO if pv_atual < pv_maximo else EstadoCriatura.ILESO
 
 
+def pior_estado(*estados: EstadoCriatura) -> EstadoCriatura:
+    """O mais machucado deles (o enum vai do melhor para o pior)."""
+    return max(estados, key=list(EstadoCriatura).index)
+
+
+def estado_publico(c: CombatenteMestre) -> EstadoCriatura:
+    """O que jogador e telão veem de um monstro ou NPC."""
+    atual = estado_aproximado(c.pv_atual, c.pv_maximo)
+    return pior_estado(atual, c.melhor_estado_publico or atual)
+
+
 async def _comum_publico(db: AsyncSession, acervo: Acervo) -> dict:
     """O que jogadores e telão veem igual."""
     sala = await sala_de_jogo(db)
@@ -463,7 +474,7 @@ async def _comum_publico(db: AsyncSession, acervo: Acervo) -> dict:
                 condicoes=c.condicoes,
                 aguardando_iniciativa=c.aguardando_iniciativa,
                 personagem_id=c.referencia_id if personagem else None,
-                estado=None if personagem else estado_aproximado(c.pv_atual, c.pv_maximo),
+                estado=None if personagem else estado_publico(c),
             )
         )
 

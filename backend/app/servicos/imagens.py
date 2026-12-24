@@ -10,7 +10,7 @@ import uuid
 from enum import StrEnum
 from pathlib import Path
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageMath, ImageOps
 
 MAXIMO_BYTES = 15 * 1024 * 1024
 MAXIMO_PIXELS = 50_000_000
@@ -37,6 +37,29 @@ def nome_da_versao(arquivo: str, versao: Versao) -> str:
     return f"{Path(arquivo).stem}-{versao.value}.webp"
 
 
+def _em_8_bits(imagem: Image.Image) -> Image.Image:
+    """Cinza de 16 bits para 8: sem isto o `convert` corta em 255 e a imagem fica branca."""
+    if not imagem.mode.startswith("I"):
+        return imagem
+    inteiros = imagem.convert("I")
+    cinza = inteiros.point(lambda v: v * (1 / 256)).convert("L")
+    transparente = cinza.info.pop("transparency", None)
+    if transparente is not None:
+        alfa = ImageMath.lambda_eval(
+            lambda m: m["convert"](m["notequal"](m["v"], transparente) * 255, "L"), v=inteiros
+        )
+        cinza.putalpha(alfa)
+    return cinza
+
+
+def _em_pe(imagem: Image.Image) -> Image.Image:
+    """Aplica a orientação do EXIF; se ele estiver ilegível, a imagem entra sem girar."""
+    try:
+        return ImageOps.exif_transpose(imagem)
+    except Exception:  # o Pillow levanta struct.error, TypeError e outros
+        return imagem
+
+
 def gravar(pasta: Path, dados: bytes) -> str:
     """Valida pelo conteúdo (não pela extensão), grava as três versões e devolve o nome."""
     try:
@@ -45,12 +68,12 @@ def gravar(pasta: Path, dados: bytes) -> str:
             if imagem.width * imagem.height > MAXIMO_PIXELS:
                 raise ImagemInvalida("Imagem grande demais: o limite é de 50 megapixels.")
             imagem.load()
-            direita = ImageOps.exif_transpose(imagem)
+            direita = _em_8_bits(_em_pe(imagem))
             transparente = direita.has_transparency_data
             direita = direita.convert("RGBA" if transparente else "RGB")
     except ImagemInvalida:
         raise
-    except (OSError, SyntaxError, ValueError, KeyError, Image.DecompressionBombError) as erro:
+    except Exception as erro:  # arquivo de fora: qualquer falha ao decodificar é dele
         raise ImagemInvalida(
             "Envie uma imagem PNG, JPG ou WebP que não esteja estragada."
         ) from erro

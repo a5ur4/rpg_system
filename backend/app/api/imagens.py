@@ -6,7 +6,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse
-from sqlalchemy import delete, select, update
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,6 +18,7 @@ from app.api.deps import (
     Qualquer,
     quem_abre_arquivo,
 )
+from app.db.escrita import escrita
 from app.models import AssociacaoDB, CriaturaDB, ImagemDB, PersonagemDB
 from app.schemas.api import (
     Associacao,
@@ -33,6 +34,7 @@ from app.schemas.base import Id
 from app.schemas.imagem import ImagemPublica, TipoImagem, TituloImagem
 from app.servicos import imagens as arquivos
 from app.servicos.acervo import Acervo
+from app.servicos.remocao import remover_imagem
 from app.servicos.visao import endereco_da_imagem, ids_visiveis, imagens_publicas, sala_de_jogo
 
 router = APIRouter(prefix="/api/imagens", tags=["imagens"])
@@ -131,9 +133,10 @@ async def enviar(
             raise HTTPException(409, "Essa imagem já foi enviada: troque o arquivo dela.")
     nome = await receber_arquivo(request, arquivo)
     linha = ImagemDB(id=id or f"img-{secrets.token_hex(8)}", tipo=tipo, arquivo=nome, titulo=titulo)
-    db.add(linha)
     try:
-        await db.commit()
+        async with escrita(db):
+            db.add(linha)
+            await db.commit()
     except IntegrityError as erro:
         arquivos.apagar(request.app.state.config.data_dir / "uploads", nome)
         raise HTTPException(409, "Essa imagem já foi enviada.") from erro
@@ -174,53 +177,53 @@ async def trocar(
     config: Configuracao,
     arquivo: Annotated[UploadFile, File()],
 ) -> ImagemMestre:
-    linha = await _buscar(db, imagem_id)
-    antigo = linha.arquivo
-    linha.arquivo = await receber_arquivo(request, arquivo)
-    linha.enviado_por = None
-    await db.commit()
+    await _buscar(db, imagem_id)
+    novo = await receber_arquivo(request, arquivo)
+    try:
+        async with escrita(db):
+            linha = await _buscar(db, imagem_id)
+            antigo = linha.arquivo
+            linha.arquivo = novo
+            linha.enviado_por = None
+            await db.commit()
+    except BaseException:
+        arquivos.apagar(config.data_dir / "uploads", novo)
+        raise
     arquivos.apagar(config.data_dir / "uploads", antigo)
     return await _visao(db, linha)
 
 
 @router.patch("/{imagem_id}")
 async def mudar(imagem_id: str, corpo: MudancaImagem, quem: Mestre, db: Banco) -> ImagemMestre:
-    linha = await _buscar(db, imagem_id)
-    if corpo.tipo and corpo.tipo != TipoImagem.PERSONAGEM:
-        usada = select(PersonagemDB.id).where(PersonagemDB.retrato_imagem_id == imagem_id)
-        if await db.scalar(usada):
-            raise HTTPException(409, "A imagem é retrato de um personagem.")
-    linha.titulo = corpo.titulo or linha.titulo
-    linha.tipo = corpo.tipo or linha.tipo
-    await db.commit()
+    async with escrita(db):
+        linha = await _buscar(db, imagem_id)
+        if corpo.tipo and corpo.tipo != TipoImagem.PERSONAGEM:
+            usada = select(PersonagemDB.id).where(PersonagemDB.retrato_imagem_id == imagem_id)
+            if await db.scalar(usada):
+                raise HTTPException(409, "A imagem é retrato de um personagem.")
+        linha.titulo = corpo.titulo or linha.titulo
+        linha.tipo = corpo.tipo or linha.tipo
+        await db.commit()
     return await _visao(db, linha)
 
 
 @router.delete("/{imagem_id}", status_code=204)
 async def apagar(imagem_id: str, quem: Mestre, db: Banco, config: Configuracao) -> None:
-    linha = await _buscar(db, imagem_id)
-    sala = await sala_de_jogo(db)
-    sala.imagens_reveladas = [i for i in sala.imagens_reveladas if i != imagem_id]
-    if sala.imagem_telao_id == imagem_id:
-        sala.imagem_telao_id = None
-    await db.execute(
-        update(PersonagemDB)
-        .where(PersonagemDB.retrato_imagem_id == imagem_id)
-        .values(retrato_imagem_id=None)
-    )
-    await db.execute(delete(AssociacaoDB).where(AssociacaoDB.imagem_id == imagem_id))
-    await db.delete(linha)
-    await db.commit()
+    async with escrita(db):
+        linha = await _buscar(db, imagem_id)
+        await remover_imagem(db, linha)
+        await db.commit()
     arquivos.apagar(config.data_dir / "uploads", linha.arquivo)
 
 
 @router.put("/{imagem_id}/revelada")
 async def revelar(imagem_id: str, corpo: Revelacao, quem: Mestre, db: Banco) -> ImagemMestre:
-    linha = await _buscar(db, imagem_id)
-    sala = await sala_de_jogo(db)
-    outras = [i for i in sala.imagens_reveladas if i != imagem_id]
-    sala.imagens_reveladas = [*outras, imagem_id] if corpo.revelada else outras
-    await db.commit()
+    async with escrita(db):
+        linha = await _buscar(db, imagem_id)
+        sala = await sala_de_jogo(db)
+        outras = [i for i in sala.imagens_reveladas if i != imagem_id]
+        sala.imagens_reveladas = [*outras, imagem_id] if corpo.revelada else outras
+        await db.commit()
     return await _visao(db, linha)
 
 
@@ -235,25 +238,25 @@ async def associar(
     imagem_id: str, alvo: Associacao, quem: Mestre, db: Banco, acervo: AcervoDoJogo
 ) -> ImagemMestre:
     """Liga a imagem a uma sala, monstro, NPC ou personagem (um alvo tem uma imagem só)."""
-    linha = await _buscar(db, imagem_id)
-    nao_achou = HTTPException(404, "Não há esse alvo para associar.")
-    if alvo.alvo_tipo == TipoAlvo.PERSONAGEM:
-        personagem = await db.get(PersonagemDB, alvo.alvo_id)
-        if personagem is None:
-            raise nao_achou
-        if linha.tipo != TipoImagem.PERSONAGEM:
-            raise HTTPException(422, "O retrato precisa ser uma imagem do tipo personagem.")
-        personagem.retrato_imagem_id = imagem_id
-    else:
-        criados = set(
-            await db.scalars(select(CriaturaDB.id).where(CriaturaDB.tipo == alvo.alvo_tipo.value))
-        )
-        if not _alvo_existe(acervo, alvo, criados):
-            raise nao_achou
-        await db.merge(
-            AssociacaoDB(alvo_tipo=alvo.alvo_tipo, alvo_id=alvo.alvo_id, imagem_id=imagem_id)
-        )
-    await db.commit()
+    async with escrita(db):
+        linha = await _buscar(db, imagem_id)
+        nao_achou = HTTPException(404, "Não há esse alvo para associar.")
+        if alvo.alvo_tipo == TipoAlvo.PERSONAGEM:
+            personagem = await db.get(PersonagemDB, alvo.alvo_id)
+            if personagem is None:
+                raise nao_achou
+            if linha.tipo != TipoImagem.PERSONAGEM:
+                raise HTTPException(422, "O retrato precisa ser uma imagem do tipo personagem.")
+            personagem.retrato_imagem_id = imagem_id
+        else:
+            tipo = alvo.alvo_tipo.value
+            criados = set(await db.scalars(select(CriaturaDB.id).where(CriaturaDB.tipo == tipo)))
+            if not _alvo_existe(acervo, alvo, criados):
+                raise nao_achou
+            await db.merge(
+                AssociacaoDB(alvo_tipo=alvo.alvo_tipo, alvo_id=alvo.alvo_id, imagem_id=imagem_id)
+            )
+        await db.commit()
     return await _visao(db, linha)
 
 
@@ -265,14 +268,15 @@ async def desassociar(
     alvo_tipo: Annotated[TipoAlvo, Query(alias="alvoTipo")],
     alvo_id: Annotated[str, Query(alias="alvoId")],
 ) -> ImagemMestre:
-    linha = await _buscar(db, imagem_id)
-    if alvo_tipo == TipoAlvo.PERSONAGEM:
-        personagem = await db.get(PersonagemDB, alvo_id)
-        if personagem and personagem.retrato_imagem_id == imagem_id:
-            personagem.retrato_imagem_id = None
-    else:
-        ligacao = await db.get(AssociacaoDB, (alvo_tipo.value, alvo_id))
-        if ligacao and ligacao.imagem_id == imagem_id:
-            await db.delete(ligacao)
-    await db.commit()
+    async with escrita(db):
+        linha = await _buscar(db, imagem_id)
+        if alvo_tipo == TipoAlvo.PERSONAGEM:
+            personagem = await db.get(PersonagemDB, alvo_id)
+            if personagem and personagem.retrato_imagem_id == imagem_id:
+                personagem.retrato_imagem_id = None
+        else:
+            ligacao = await db.get(AssociacaoDB, (alvo_tipo.value, alvo_id))
+            if ligacao and ligacao.imagem_id == imagem_id:
+                await db.delete(ligacao)
+        await db.commit()
     return await _visao(db, linha)

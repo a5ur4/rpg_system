@@ -13,6 +13,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import COOKIE, Banco, Qualquer, portador
+from app.db.escrita import escrita
 from app.models import AcessoDB, JogadorDB
 from app.schemas.api import (
     Acesso,
@@ -69,7 +70,8 @@ async def entrar_mestre(
     if not hmac.compare_digest(corpo.senha.encode(), request.app.state.senha_mestre.encode()):
         raise HTTPException(401, "Senha errada.")
     request.app.state.limitador.acertou(chave)
-    return await _abrir(db, resposta, Identidade(papel=Papel.MESTRE))
+    async with escrita(db):
+        return await _abrir(db, resposta, Identidade(papel=Papel.MESTRE))
 
 
 @router.post("/jogador")
@@ -89,27 +91,30 @@ async def entrar_jogador(
     chave_nome = nome.casefold()
     chave_pin = f"pin:{chave_nome}"
     _limitar(request, chave_pin)
-    jogador = await db.scalar(select(JogadorDB).where(JogadorDB.nome_chave == chave_nome))
-    if jogador:
-        if not await asyncio.to_thread(conferir_segredo, corpo.pin, jogador.pin_hash):
-            raise HTTPException(401, "Já há um jogador com esse nome e o PIN não confere.")
-    else:
-        if await db.scalar(select(func.count()).select_from(JogadorDB)) >= MAXIMO_DE_JOGADORES:
-            raise HTTPException(409, "A mesa está cheia.")
-        jogador = JogadorDB(
-            id=f"jog-{secrets.token_hex(6)}",
-            nome=nome,
-            nome_chave=chave_nome,
-            pin_hash=await asyncio.to_thread(hash_segredo, corpo.pin),
-        )
-        db.add(jogador)
-        try:
-            await db.commit()
-        except IntegrityError as erro:
-            raise HTTPException(409, "Esse nome acabou de entrar. Tente de novo.") from erro
-    limitador.acertou(chave_pin)
-    quem = Identidade(papel=Papel.JOGADOR, jogador_id=jogador.id, nome=jogador.nome)
-    return await _abrir(db, resposta, quem)
+    # Do nome até o token sem interrupção: a mesa não passa do limite, e um jogador
+    # removido (ou com PIN trocado) no meio do caminho não fica conectado.
+    async with escrita(db):
+        jogador = await db.scalar(select(JogadorDB).where(JogadorDB.nome_chave == chave_nome))
+        if jogador:
+            if not await asyncio.to_thread(conferir_segredo, corpo.pin, jogador.pin_hash):
+                raise HTTPException(401, "Já há um jogador com esse nome e o PIN não confere.")
+        else:
+            if await db.scalar(select(func.count()).select_from(JogadorDB)) >= MAXIMO_DE_JOGADORES:
+                raise HTTPException(409, "A mesa está cheia.")
+            jogador = JogadorDB(
+                id=f"jog-{secrets.token_hex(6)}",
+                nome=nome,
+                nome_chave=chave_nome,
+                pin_hash=await asyncio.to_thread(hash_segredo, corpo.pin),
+            )
+            db.add(jogador)
+            try:
+                await db.commit()
+            except IntegrityError as erro:
+                raise HTTPException(409, "Esse nome acabou de entrar. Tente de novo.") from erro
+        limitador.acertou(chave_pin)
+        quem = Identidade(papel=Papel.JOGADOR, jogador_id=jogador.id, nome=jogador.nome)
+        return await _abrir(db, resposta, quem)
 
 
 @router.post("/telao")
@@ -118,11 +123,12 @@ async def entrar_telao(
 ) -> Acesso:
     chave = f"telao:{_ip(request)}"
     _limitar(request, chave)
-    sala = await sala_de_jogo(db)
-    if not hmac.compare_digest(hash_token(corpo.chave), sala.chave_telao_hash or ""):
-        raise HTTPException(401, "Este link do telão não vale mais. Peça um novo ao mestre.")
-    request.app.state.limitador.acertou(chave)
-    return await _abrir(db, resposta, Identidade(papel=Papel.TELAO))
+    async with escrita(db):
+        sala = await sala_de_jogo(db)
+        if not hmac.compare_digest(hash_token(corpo.chave), sala.chave_telao_hash or ""):
+            raise HTTPException(401, "Este link do telão não vale mais. Peça um novo ao mestre.")
+        request.app.state.limitador.acertou(chave)
+        return await _abrir(db, resposta, Identidade(papel=Papel.TELAO))
 
 
 @router.get("")
@@ -137,8 +143,9 @@ async def sair(
     resposta: Response,
     credenciais: Annotated[HTTPAuthorizationCredentials, Depends(portador)],
 ) -> None:
-    acesso = await db.get(AcessoDB, hash_token(credenciais.credentials))
-    if acesso:
-        await db.delete(acesso)
-        await db.commit()
+    async with escrita(db):
+        acesso = await db.get(AcessoDB, hash_token(credenciais.credentials))
+        if acesso:
+            await db.delete(acesso)
+            await db.commit()
     resposta.delete_cookie(COOKIE.format(papel=quem.papel.value), path=ARQUIVOS)

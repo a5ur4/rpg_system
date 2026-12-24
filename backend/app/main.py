@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 from app.api import acesso, criaturas, imagens, jogo, mestre, personagens, saude
 from app.api.limites import LimiteDeCorpo, erro_de_validacao
 from app.config import Config, obter_config
+from app.db.escrita import info_das_sessoes
 from app.db.session import criar_engine
 from app.realtime import websocket
 from app.servicos.acervo import carregar_acervo
@@ -42,7 +43,9 @@ def criar_app(config: Config | None = None) -> FastAPI:
     app = FastAPI(title="A Cripta do Último Juramento", version=saude.VERSAO, lifespan=_ciclo)
     app.state.config = config
     app.state.engine = criar_engine(config.database_url)
-    app.state.sessoes = async_sessionmaker(app.state.engine, expire_on_commit=False)
+    app.state.sessoes = async_sessionmaker(
+        app.state.engine, expire_on_commit=False, info=info_das_sessoes()
+    )
     app.state.acervo = None
     app.state.senha_mestre = config.senha_mestre
     app.state.limitador = Limitador()

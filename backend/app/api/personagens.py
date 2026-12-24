@@ -5,11 +5,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import AcervoDoJogo, Banco, Configuracao, Mestre, MestreOuJogador, Qualquer
 from app.api.imagens import receber_arquivo
+from app.db.escrita import escrita
 from app.ficha.calculo import calcular
 from app.models import ImagemDB, JogadorDB, PersonagemDB
 from app.schemas.api import (
@@ -31,6 +31,7 @@ from app.schemas.personagem import (
 )
 from app.schemas.sessao import SituacaoSessao
 from app.servicos import imagens as arquivos
+from app.servicos.remocao import remover_ficha, remover_retrato_enviado
 from app.servicos.visao import montar_personagem, personagens, resumir, sala_de_jogo
 
 router = APIRouter(prefix="/api/personagens", tags=["personagens"])
@@ -102,9 +103,6 @@ async def criar(
         dono = quem.jogador_id
     else:
         dono = corpo.jogador_id
-    jogador = await db.get(JogadorDB, dono) if dono else None
-    if dono and jogador is None:
-        raise HTTPException(404, "Jogador não encontrado.")
     if corpo.pronto_id and corpo.escolhas:
         raise HTTPException(422, "Envie `prontoId` ou `escolhas`, não os dois.")
     escolhas = corpo.escolhas or EscolhasPersonagem()
@@ -112,23 +110,24 @@ async def criar(
         if corpo.pronto_id not in acervo.prontos:
             raise HTTPException(404, "Personagem pronto não encontrado.")
         escolhas = acervo.prontos[corpo.pronto_id].escolhas
-    ja_tem = "Você já tem um personagem: edite-o ou apague o rascunho."
-    if dono and await db.scalar(select(PersonagemDB.id).where(PersonagemDB.jogador_id == dono)):
-        raise HTTPException(409, ja_tem)
-
     resultado = calcular(escolhas, acervo.catalogo)
-    linha = PersonagemDB(
-        id=f"per-{secrets.token_hex(6)}",
-        jogador=jogador.nome if jogador else None,
-        jogador_id=dono,
-        finalizado=False,
-    )
-    _guardar(linha, escolhas, resultado)
-    db.add(linha)
-    try:
+
+    async with escrita(db):
+        jogador = await db.get(JogadorDB, dono) if dono else None
+        if dono and jogador is None:
+            raise HTTPException(404, "Jogador não encontrado.")
+        meu = select(PersonagemDB.id).where(PersonagemDB.jogador_id == dono)
+        if dono and await db.scalar(meu):
+            raise HTTPException(409, "Você já tem um personagem: edite-o ou apague o rascunho.")
+        linha = PersonagemDB(
+            id=f"per-{secrets.token_hex(6)}",
+            jogador=jogador.nome if jogador else None,
+            jogador_id=dono,
+            finalizado=False,
+        )
+        _guardar(linha, escolhas, resultado)
+        db.add(linha)
         await db.commit()
-    except IntegrityError as erro:
-        raise HTTPException(409, ja_tem) from erro
     return _salva(linha, resultado)
 
 
@@ -146,11 +145,12 @@ async def salvar(
     acervo: AcervoDoJogo,
 ) -> FichaSalva:
     """Guarda o rascunho, mesmo incompleto, e diz o que falta ou está errado."""
-    linha = await _ficha(db, personagem_id, quem)
-    _so_rascunho(linha)
     resultado = calcular(corpo.escolhas, acervo.catalogo)
-    _guardar(linha, corpo.escolhas, resultado)
-    await db.commit()
+    async with escrita(db):
+        linha = await _ficha(db, personagem_id, quem)
+        _so_rascunho(linha)
+        _guardar(linha, corpo.escolhas, resultado)
+        await db.commit()
     return _salva(linha, resultado)
 
 
@@ -183,56 +183,49 @@ def _manter_estado(antigo: EstadoSessao, derivados: Derivados) -> EstadoSessao:
 async def finalizar(
     personagem_id: str, quem: MestreOuJogador, db: Banco, acervo: AcervoDoJogo
 ) -> Personagem:
-    linha = await _ficha(db, personagem_id, quem)
-    _so_rascunho(linha)
-    escolhas = EscolhasPersonagem.model_validate(linha.escolhas)
-    resultado = calcular(escolhas, acervo.catalogo)
-    if resultado.erros or resultado.pendencias or resultado.derivados is None:
-        recusa = FichaRecusada(
-            mensagem="A ficha ainda não pode ser finalizada.",
-            erros=resultado.erros,
-            pendencias=resultado.pendencias,
-        )
-        raise HTTPException(422, recusa.model_dump(mode="json"))
-    sala = await sala_de_jogo(db)
-    if linha.estado and sala.situacao != SituacaoSessao.PREPARACAO:
-        estado = _manter_estado(EstadoSessao.model_validate(linha.estado), resultado.derivados)
-    else:
-        estado = _estado_inicial(escolhas, resultado.derivados, resultado)
-    _guardar(linha, escolhas, resultado)
-    linha.estado = estado.model_dump(mode="json")
-    linha.finalizado = True
-    await db.commit()
+    async with escrita(db):
+        linha = await _ficha(db, personagem_id, quem)
+        _so_rascunho(linha)
+        escolhas = EscolhasPersonagem.model_validate(linha.escolhas)
+        resultado = calcular(escolhas, acervo.catalogo)
+        if resultado.erros or resultado.pendencias or resultado.derivados is None:
+            recusa = FichaRecusada(
+                mensagem="A ficha ainda não pode ser finalizada.",
+                erros=resultado.erros,
+                pendencias=resultado.pendencias,
+            )
+            raise HTTPException(422, recusa.model_dump(mode="json"))
+        sala = await sala_de_jogo(db)
+        if linha.estado and sala.situacao != SituacaoSessao.PREPARACAO:
+            estado = _manter_estado(EstadoSessao.model_validate(linha.estado), resultado.derivados)
+        else:
+            estado = _estado_inicial(escolhas, resultado.derivados, resultado)
+        _guardar(linha, escolhas, resultado)
+        linha.estado = estado.model_dump(mode="json")
+        linha.finalizado = True
+        await db.commit()
     return montar_personagem(linha)
 
 
 @router.post("/{personagem_id}/reabrir")
 async def reabrir(personagem_id: str, quem: Mestre, db: Banco) -> Personagem:
-    linha = await _ficha(db, personagem_id, quem)
-    linha.finalizado = False
-    await db.commit()
+    async with escrita(db):
+        linha = await _ficha(db, personagem_id, quem)
+        linha.finalizado = False
+        await db.commit()
     return montar_personagem(linha)
-
-
-async def _retrato_do_jogador(db: AsyncSession, imagem_id: str | None) -> str | None:
-    """Apaga o registro de um retrato enviado por jogador; devolve o arquivo a remover."""
-    antigo = await db.get(ImagemDB, imagem_id) if imagem_id else None
-    if antigo is None or antigo.enviado_por is None:
-        return None
-    await db.delete(antigo)
-    return antigo.arquivo
 
 
 @router.delete("/{personagem_id}", status_code=204)
 async def apagar(
     personagem_id: str, quem: MestreOuJogador, db: Banco, config: Configuracao
 ) -> None:
-    linha = await _ficha(db, personagem_id, quem)
-    if quem.papel != Papel.MESTRE:
-        _so_rascunho(linha)
-    arquivo = await _retrato_do_jogador(db, linha.retrato_imagem_id)
-    await db.delete(linha)
-    await db.commit()
+    async with escrita(db):
+        linha = await _ficha(db, personagem_id, quem)
+        if quem.papel != Papel.MESTRE:
+            _so_rascunho(linha)
+        arquivo = await remover_ficha(db, linha)
+        await db.commit()
     if arquivo:
         arquivos.apagar(config.data_dir / "uploads", arquivo)
 
@@ -246,20 +239,27 @@ async def enviar_retrato(
     config: Configuracao,
     arquivo: Annotated[UploadFile, File()],
 ) -> Personagem:
-    linha = await _ficha(db, personagem_id, quem)
+    # A permissão vem antes de gastar tempo com a imagem, processada fora da trava.
+    await _ficha(db, personagem_id, quem)
     novo = await receber_arquivo(request, arquivo)
-    nome = linha.escolhas.get("nome", "").strip() or "personagem"
-    imagem = ImagemDB(
-        id=f"img-{secrets.token_hex(8)}",
-        tipo=TipoImagem.PERSONAGEM,
-        arquivo=novo,
-        titulo=f"Retrato de {nome}"[:200],
-        enviado_por=quem.jogador_id,
-    )
-    db.add(imagem)
-    antigo = await _retrato_do_jogador(db, linha.retrato_imagem_id)
-    linha.retrato_imagem_id = imagem.id
-    await db.commit()
+    try:
+        async with escrita(db):
+            linha = await _ficha(db, personagem_id, quem)
+            nome = linha.escolhas.get("nome", "").strip() or "personagem"
+            imagem = ImagemDB(
+                id=f"img-{secrets.token_hex(8)}",
+                tipo=TipoImagem.PERSONAGEM,
+                arquivo=novo,
+                titulo=f"Retrato de {nome}"[:200],
+                enviado_por=quem.jogador_id,
+            )
+            db.add(imagem)
+            antigo = await remover_retrato_enviado(db, linha.retrato_imagem_id)
+            linha.retrato_imagem_id = imagem.id
+            await db.commit()
+    except BaseException:
+        arquivos.apagar(config.data_dir / "uploads", novo)
+        raise
     if antigo:
         arquivos.apagar(config.data_dir / "uploads", antigo)
     return montar_personagem(linha)
@@ -269,10 +269,11 @@ async def enviar_retrato(
 async def remover_retrato(
     personagem_id: str, quem: MestreOuJogador, db: Banco, config: Configuracao
 ) -> Personagem:
-    linha = await _ficha(db, personagem_id, quem)
-    antigo = await _retrato_do_jogador(db, linha.retrato_imagem_id)
-    linha.retrato_imagem_id = None
-    await db.commit()
+    async with escrita(db):
+        linha = await _ficha(db, personagem_id, quem)
+        antigo = await remover_retrato_enviado(db, linha.retrato_imagem_id)
+        linha.retrato_imagem_id = None
+        await db.commit()
     if antigo:
         arquivos.apagar(config.data_dir / "uploads", antigo)
     return montar_personagem(linha)

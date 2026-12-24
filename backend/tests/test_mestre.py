@@ -4,6 +4,8 @@ import io
 import json
 import zipfile
 
+import pytest
+
 from fichas import FICHAS
 from mesa import MONSTRO, NPC, imagem
 
@@ -125,3 +127,64 @@ def test_backup_invalido_nao_muda_nada(mesa):
         assert mesa.ok("GET", f"/api/personagens/{ficha['id']}", mestre) == ficha
         assert mesa.pedir("GET", enviada["url"], mestre).status_code == 200
     assert not (mesa.config.data_dir.parent / "fora.png").exists()
+
+
+def zip_simples(dados_json: bytes, comprimir: int = zipfile.ZIP_DEFLATED) -> bytearray:
+    saida = io.BytesIO()
+    with zipfile.ZipFile(saida, "w", comprimir) as zip_:
+        zip_.writestr("manifest.json", '{"formato": 1}')
+        zip_.writestr("dados.json", dados_json)
+    return bytearray(saida.getvalue())
+
+
+def deflate_estragado() -> bytes:
+    dados = zip_simples(b'{"a": "' + b"abcdefgh" * 200 + b'"}')
+    inicio = dados.index(b"dados.json") + len(b"dados.json")
+    dados[inicio : inicio + 8] = b"\xff" * 8
+    return bytes(dados)
+
+
+def cabecalhos(dados: bytearray, deslocamento: int, valor: int) -> bytes:
+    """Muda um campo de 2 bytes nos cabeçalhos local e central de todas as entradas."""
+    for assinatura, extra in ((b"PK\x03\x04", 0), (b"PK\x01\x02", 2)):
+        inicio = 0
+        while (inicio := dados.find(assinatura, inicio)) >= 0:
+            campo = inicio + deslocamento + extra
+            dados[campo : campo + 2] = valor.to_bytes(2, "little")
+            inicio += 4
+    return bytes(dados)
+
+
+@pytest.mark.parametrize(
+    "ruim",
+    [
+        deflate_estragado(),
+        cabecalhos(zip_simples(b"{}"), 8, 99),  # método de compressão desconhecido
+        cabecalhos(zip_simples(b"{}"), 6, 1),  # entrada cifrada
+        bytes(zip_simples(b"[" * 200_000 + b"]" * 200_000)),  # JSON aninhado demais
+    ],
+    ids=["deflate", "compressao", "cifrado", "aninhado"],
+)
+def test_backup_corrompido_explica_o_erro(mesa, ruim):
+    mestre, _, ficha, enviada = montar(mesa)
+    resposta = restaurar(mesa, mestre, ruim)
+    assert resposta.status_code == 422, resposta.text
+    assert "backup" in resposta.json()["detail"].lower()
+    assert mesa.ok("GET", f"/api/personagens/{ficha['id']}", mestre) == ficha
+    assert mesa.pedir("GET", enviada["url"], mestre).status_code == 200
+
+
+def test_backup_com_numero_grande_demais_e_recusado(mesa):
+    mestre, _, ficha, _ = montar(mesa)
+    copia = mesa.pedir("GET", "/api/mestre/backup", mestre).content
+    with zipfile.ZipFile(io.BytesIO(copia)) as antigo:
+        itens = {n: antigo.read(n) for n in antigo.namelist()}
+    dados = json.loads(itens["dados.json"])
+    dados["sessoes"][0]["rodada"] = 10**30
+    itens["dados.json"] = json.dumps(dados).encode()
+    saida = io.BytesIO()
+    with zipfile.ZipFile(saida, "w") as novo:
+        for nome, conteudo in itens.items():
+            novo.writestr(nome, conteudo)
+    assert restaurar(mesa, mestre, saida.getvalue()).status_code == 422
+    assert mesa.ok("GET", f"/api/personagens/{ficha['id']}", mestre) == ficha

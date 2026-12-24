@@ -3,6 +3,7 @@
 from fastapi import APIRouter, HTTPException
 
 from app.api.deps import AcervoDoJogo, Banco, Mestre
+from app.db.escrita import escrita
 from app.models import AssociacaoDB, CriaturaDB
 from app.schemas.api import TipoAlvo
 from app.schemas.criaturas import Monstro, Npc
@@ -45,10 +46,11 @@ def _registrar(colecao: str, tipo: TipoAlvo, modelo: type[Monstro] | type[Npc]) 
 
     @router.post(f"/{colecao}", status_code=201, name=f"criar_{colecao}")
     async def criar(corpo: modelo, quem: Mestre, db: Banco, acervo: AcervoDoJogo) -> modelo:
-        if corpo.id in await criaturas(db, acervo, tipo):
-            raise HTTPException(409, "Já existe um com esse id.")
-        _conferir_referencias(corpo, acervo)
-        await gravar(db, corpo)
+        async with escrita(db):
+            if corpo.id in await criaturas(db, acervo, tipo):
+                raise HTTPException(409, "Já existe um com esse id.")
+            _conferir_referencias(corpo, acervo)
+            await gravar(db, corpo)
         return corpo
 
     @router.get(f"/{colecao}/{{criatura_id}}", name=f"ler_{colecao}")
@@ -59,28 +61,30 @@ def _registrar(colecao: str, tipo: TipoAlvo, modelo: type[Monstro] | type[Npc]) 
     async def editar(
         criatura_id: str, corpo: modelo, quem: Mestre, db: Banco, acervo: AcervoDoJogo
     ) -> modelo:
-        await uma(db, acervo, criatura_id)
-        if corpo.id != criatura_id:
-            raise HTTPException(422, "O id do corpo precisa ser o do endereço.")
-        _conferir_referencias(corpo, acervo)
-        await gravar(db, corpo)
+        async with escrita(db):
+            await uma(db, acervo, criatura_id)
+            if corpo.id != criatura_id:
+                raise HTTPException(422, "O id do corpo precisa ser o do endereço.")
+            _conferir_referencias(corpo, acervo)
+            await gravar(db, corpo)
         return corpo
 
     @router.delete(f"/{colecao}/{{criatura_id}}", status_code=204, name=f"apagar_{colecao}")
     async def apagar(criatura_id: str, quem: Mestre, db: Banco, acervo: AcervoDoJogo) -> None:
         """Apaga o que o mestre criou; num original editado, volta ao arquivo."""
-        linha = await db.get(CriaturaDB, (tipo.value, criatura_id))
-        original = criatura_id in acervo.originais(tipo)
-        if linha is None:
-            if original:
-                raise HTTPException(409, "É do conteúdo original e não foi alterado.")
-            raise HTTPException(404, "Não encontrado.")
-        await db.delete(linha)
-        if not original:
-            ligacao = await db.get(AssociacaoDB, (tipo.value, criatura_id))
-            if ligacao:
-                await db.delete(ligacao)
-        await db.commit()
+        async with escrita(db):
+            linha = await db.get(CriaturaDB, (tipo.value, criatura_id))
+            original = criatura_id in acervo.originais(tipo)
+            if linha is None:
+                if original:
+                    raise HTTPException(409, "É do conteúdo original e não foi alterado.")
+                raise HTTPException(404, "Não encontrado.")
+            await db.delete(linha)
+            if not original:
+                ligacao = await db.get(AssociacaoDB, (tipo.value, criatura_id))
+                if ligacao:
+                    await db.delete(ligacao)
+            await db.commit()
 
 
 _registrar("monstros", TipoAlvo.MONSTRO, Monstro)

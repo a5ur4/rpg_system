@@ -1,9 +1,14 @@
 """Envio, versões, troca, exclusão, associação e quem pode abrir cada imagem."""
 
+import contextlib
 import io
+import random
+import struct
 
-from PIL import Image
+import pytest
+from PIL import Image, ImageOps
 
+from app.servicos import imagens as arquivos_de_imagem
 from app.servicos.imagens import MAXIMO_BYTES
 from fichas import FICHAS
 from mesa import imagem
@@ -46,6 +51,48 @@ def test_aceita_png_jpg_e_webp_e_confere_o_tipo_real(mesa):
         assert resposta.status_code == 422, resposta.text
         assert "PNG, JPG ou WebP" in resposta.json()["detail"]
     assert arquivos(mesa) == antes
+
+
+@pytest.mark.parametrize("erro", [struct.error, TypeError, ValueError, ZeroDivisionError])
+def test_exif_estragado_nao_impede_o_envio(mesa, monkeypatch, erro):
+    def falhar(imagem):
+        raise erro("EXIF ilegível")
+
+    monkeypatch.setattr(ImageOps, "exif_transpose", falhar)
+    mestre = mesa.mestre()
+    enviada = mesa.enviar_imagem(mestre, imagem("WEBP", (40, 30)))
+    otimizada = mesa.pedir("GET", enviada["url"], mestre)
+    assert Image.open(io.BytesIO(otimizada.content)).size == (40, 30)
+
+
+def test_arquivos_com_bytes_trocados_sao_aceitos_ou_recusados(tmp_path):
+    """Nada além de `ImagemInvalida` pode escapar (viraria erro 500)."""
+    exif = Image.Exif()
+    exif[0x0112] = 6
+    exif[0x010F] = "Fabricante"
+    exif.get_ifd(0x8769)[0x9286] = "comentario"
+    sorteio = random.Random(1)
+    for formato in ("WEBP", "JPEG", "PNG"):
+        saida = io.BytesIO()
+        Image.new("RGB", (40, 30), "red").save(saida, formato, exif=exif)
+        for _ in range(1500):
+            ruim = bytearray(saida.getvalue())
+            for _ in range(sorteio.randint(1, 6)):
+                ruim[sorteio.randrange(len(ruim))] = sorteio.randrange(256)
+            with contextlib.suppress(arquivos_de_imagem.ImagemInvalida):
+                arquivos_de_imagem.gravar(tmp_path, bytes(ruim))
+
+
+@pytest.mark.parametrize("transparente", [False, True])
+def test_cinza_de_16_bits_continua_cinza(mesa, transparente):
+    saida = io.BytesIO()
+    opcoes = {"transparency": 0} if transparente else {}
+    Image.new("I;16", (30, 30), 30000).save(saida, "PNG", **opcoes)
+    mestre = mesa.mestre()
+    enviada = mesa.enviar_imagem(mestre, saida.getvalue())
+    for url in (enviada["url"], enviada["urlMiniatura"]):
+        pixel = Image.open(io.BytesIO(mesa.pedir("GET", url, mestre).content)).getpixel((15, 15))
+        assert all(115 <= canal <= 119 for canal in pixel[:3]), pixel
 
 
 def test_limite_de_15_mb(mesa):

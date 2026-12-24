@@ -59,6 +59,7 @@ PERMISSOES = {
     ("POST", "/api/mestre/telao-link"): {M},
     ("GET", "/api/mestre/jogadores"): {M},
     ("PUT", "/api/mestre/jogadores/{jogador_id}/pin"): {M},
+    ("DELETE", "/api/mestre/jogadores/{jogador_id}"): {M},
     ("GET", "/api/mestre/backup"): {M},
     ("POST", "/api/mestre/backup"): {M},
 }

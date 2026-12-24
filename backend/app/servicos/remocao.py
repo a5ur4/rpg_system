@@ -1,0 +1,59 @@
+"""Apagar imagem ou ficha sem deixar referência para trás.
+
+Nada aqui faz `commit`, e os arquivos ficam com quem chama, para apagar depois dele.
+Chame dentro de `escrita(db)`.
+"""
+
+from sqlalchemy import delete, update
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models import AssociacaoDB, ImagemDB, PersonagemDB
+from app.schemas.sessao import TipoCombatente
+from app.servicos.visao import sala_de_jogo
+
+
+async def remover_imagem(db: AsyncSession, linha: ImagemDB) -> None:
+    sala = await sala_de_jogo(db)
+    sala.imagens_reveladas = [i for i in sala.imagens_reveladas if i != linha.id]
+    if sala.imagem_telao_id == linha.id:
+        sala.imagem_telao_id = None
+    await db.execute(
+        update(PersonagemDB)
+        .where(PersonagemDB.retrato_imagem_id == linha.id)
+        .values(retrato_imagem_id=None)
+    )
+    await db.execute(delete(AssociacaoDB).where(AssociacaoDB.imagem_id == linha.id))
+    await db.delete(linha)
+
+
+async def remover_retrato_enviado(db: AsyncSession, imagem_id: str | None) -> str | None:
+    """Apaga um retrato enviado por jogador e devolve o arquivo dele.
+
+    Imagem do mestre fica na biblioteca: aí não faz nada.
+    """
+    imagem = await db.get(ImagemDB, imagem_id) if imagem_id else None
+    if imagem is None or imagem.enviado_por is None:
+        return None
+    await remover_imagem(db, imagem)
+    return imagem.arquivo
+
+
+async def remover_ficha(db: AsyncSession, linha: PersonagemDB) -> str | None:
+    """Apaga a ficha, o retrato enviado por jogador e o lugar dela na sessão."""
+    arquivo = await remover_retrato_enviado(db, linha.retrato_imagem_id)
+    sala = await sala_de_jogo(db)
+    fora = {
+        c["id"]
+        for c in sala.iniciativa
+        if c["tipo"] == TipoCombatente.PERSONAGEM and c.get("referenciaId") == linha.id
+    }
+    if fora:
+        sala.iniciativa = [c for c in sala.iniciativa if c["id"] not in fora]
+        if sala.turno_combatente_id in fora:
+            sala.turno_combatente_id = None
+    virtuais = sala.dados_virtuais or {}
+    if linha.id in virtuais.get("porJogador", {}):
+        resto = {k: v for k, v in virtuais["porJogador"].items() if k != linha.id}
+        sala.dados_virtuais = virtuais | {"porJogador": resto}
+    await db.delete(linha)
+    return arquivo

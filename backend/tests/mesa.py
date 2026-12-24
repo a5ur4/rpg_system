@@ -1,5 +1,6 @@
 """Servidor de teste com banco, `data/` e conteúdo próprios (só as regras são as reais)."""
 
+import asyncio
 import io
 import json
 import os
@@ -8,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -128,6 +130,26 @@ class Mesa:
         # Só o token do pedido vale: os cookies de logins anteriores não entram.
         self.cliente.cookies.clear()
         return self.cliente.request(metodo, caminho, headers=cabecalhos, **resto)
+
+    def juntos(self, *pedidos: tuple) -> list:
+        """Manda `(método, caminho, token, resto?)` ao mesmo tempo, no laço do servidor."""
+
+        async def mandar():
+            transporte = httpx2.ASGITransport(app=self.app)
+            async with httpx2.AsyncClient(transport=transporte, base_url="http://teste") as c:
+                return await asyncio.gather(
+                    *(
+                        c.request(
+                            metodo,
+                            caminho,
+                            headers={"authorization": f"Bearer {token}"} if token else {},
+                            **(resto[0] if resto else {}),
+                        )
+                        for metodo, caminho, token, *resto in pedidos
+                    )
+                )
+
+        return self.cliente.portal.call(mandar)
 
     def ok(self, metodo: str, caminho: str, token: str | None = None, **resto):
         resposta = self.pedir(metodo, caminho, token, **resto)

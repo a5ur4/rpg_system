@@ -87,8 +87,12 @@ def abrir_zip(caminho: Path) -> tuple[dict, dict, list[str]]:
                 raise BackupInvalido("Backup grande demais ou corrompido.")
             manifesto = json.loads(zip_.read("manifest.json"))
             dados = json.loads(zip_.read("dados.json"))
-    except (zipfile.BadZipFile, KeyError, UnicodeDecodeError, json.JSONDecodeError) as erro:
-        raise BackupInvalido("O arquivo não é um backup deste app.") from erro
+    except BackupInvalido:
+        raise
+    except Exception as erro:
+        # Arquivo de fora: além de BadZipFile, escapam zlib.error, compressão desconhecida,
+        # entrada cifrada e JSON fundo demais.
+        raise BackupInvalido("O arquivo está corrompido ou não é um backup deste app.") from erro
     return manifesto, dados, arquivos
 
 

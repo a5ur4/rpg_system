@@ -293,6 +293,7 @@ def _conferir_magias(
     sempre: list[str],
     cat: Catalogo,
     p: _Problemas,
+    sem_classe: bool,
 ) -> dict[str, _Vaga]:
     tipo = "truque" if circulo == 0 else "magia"
 
@@ -315,7 +316,8 @@ def _conferir_magias(
         else:
             validas.append(id_)
     destino, sobraram = _distribuir(validas, vagas, cabe)
-    for id_ in sobraram:
+    # Sem classe escolhida, o que sobra ainda pode caber nas vagas dela.
+    for id_ in [] if sem_classe else sobraram:
         nome = cat.magias[id_].nome
         possiveis = [v for v in vagas if nas_listas(id_, v)]
         if vagas and not possiveis:
@@ -497,11 +499,17 @@ def calcular(escolhas: EscolhasPersonagem, cat: Catalogo) -> Previa:
     grupos_de_talento = [g for t in talentos for g in cat.talentos[t].escolhas]
     escolhidas |= _escolhas_dos_grupos(grupos_de_talento, escolhas, p)
     ids_de_grupos = {g.id for g in [*grupos, *grupos_de_talento]}
+    # Antes das três escolhas, um grupo ou talento pode vir da que ainda falta.
+    origem_completa = None not in (
+        escolhas.especie_id,
+        escolhas.classe_id,
+        escolhas.antecedente_id,
+    )
     for id_grupo, ids in escolhas.opcoes.items():
-        if ids and id_grupo not in ids_de_grupos:
+        if ids and id_grupo not in ids_de_grupos and origem_completa:
             p.erro(f"opcoes.{id_grupo}", "Essa escolha não se aplica a esta ficha.")
     for id_ in escolhas.talentos:
-        if id_ not in talentos:
+        if id_ not in talentos and origem_completa:
             p.erro("talentos", f"Nenhuma escolha sua concede o talento {cat.nome(id_)}.")
     opcoes = [o for lista in escolhidas.values() for o in lista]
     ids_opcoes = {o.id for o in opcoes}
@@ -550,16 +558,18 @@ def calcular(escolhas: EscolhasPersonagem, cat: Catalogo) -> Previa:
             continue
         for opcao in lista:
             if opcao.id not in pericias:
-                p.erro(
-                    f"opcoes.{id_grupo}",
-                    f"Especialização em {opcao.nome} exige proficiência nessa perícia.",
-                )
+                # A proficiência ainda pode vir de uma escolha que falta.
+                if origem_completa:
+                    p.erro(
+                        f"opcoes.{id_grupo}",
+                        f"Especialização em {opcao.nome} exige proficiência nessa perícia.",
+                    )
             elif opcao.id in especializacoes:
                 p.erro(f"opcoes.{id_grupo}", f"Você já tem Especialização em {opcao.nome}.")
             else:
                 especializacoes.append(opcao.id)
     for id_ in escolhas.especializacoes:
-        if id_ not in especializacoes:
+        if id_ not in especializacoes and origem_completa:
             p.erro("especializacoes", f"Nenhuma escolha sua dá Especialização em {cat.nome(id_)}.")
 
     # Armas e armaduras
@@ -575,6 +585,8 @@ def calcular(escolhas: EscolhasPersonagem, cat: Catalogo) -> Previa:
         arma = cat.armas.get(id_)
         if arma is None:
             p.erro("maestriasArma", f'A arma "{id_}" não existe.')
+        elif escolhas.classe_id is None:
+            continue
         elif not classe or not quantidade:
             p.erro("maestriasArma", "Sua classe não usa Maestria em Arma.")
         elif classe.id == "barbaro" and arma.a_distancia:
@@ -618,7 +630,7 @@ def calcular(escolhas: EscolhasPersonagem, cat: Catalogo) -> Previa:
 
     grimorio = _sem_repetir(escolhas.grimorio, "grimorio", cat, p)
     no_grimorio = do_nivel.magias_grimorio if do_nivel else 0
-    if grimorio and not no_grimorio:
+    if grimorio and not no_grimorio and escolhas.classe_id is not None:
         p.erro("grimorio", "Só o mago tem grimório.")
     elif no_grimorio:
         for id_ in grimorio:
@@ -631,9 +643,12 @@ def calcular(escolhas: EscolhasPersonagem, cat: Catalogo) -> Previa:
         elif len(grimorio) < no_grimorio:
             p.falta("grimorio", f"Escolha mais {no_grimorio - len(grimorio)} magia(s).")
 
-    _conferir_magias("truques", escolhas.truques, truques, 0, grimorio, concedidas, cat, p)
+    sem_classe = escolhas.classe_id is None
+    _conferir_magias(
+        "truques", escolhas.truques, truques, 0, grimorio, concedidas, cat, p, sem_classe
+    )
     das_vagas = _conferir_magias(
-        "magias", escolhas.magias, preparadas, 1, grimorio, concedidas, cat, p
+        "magias", escolhas.magias, preparadas, 1, grimorio, concedidas, cat, p, sem_classe
     )
 
     derivados = None

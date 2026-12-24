@@ -83,6 +83,8 @@ def test_duplica_um_personagem_pronto(mesa):
     ana = mesa.jogador("Ana")
     prontos = mesa.ok("GET", "/api/personagens/prontos", ana)
     assert [p["id"] for p in prontos] == ["pronto-teste"]
+    # Os valores são calculados pelo app, mesmo que o arquivo não os traga (ou esteja velho).
+    assert prontos[0]["derivados"]["usos"][0]["recuperaNoDescansoCurto"] == 1
     copia = mesa.ok("POST", "/api/personagens", ana, json={"prontoId": "pronto-teste"})
     ficha = copia["personagem"]
     assert ficha["id"] != "pronto-teste" and ficha["finalizado"] is False

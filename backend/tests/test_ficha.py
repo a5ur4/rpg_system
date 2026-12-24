@@ -226,6 +226,11 @@ def test_rascunho_vazio_so_tem_pendencias():
     assert {"nome", "especieId", "classeId", "antecedenteId", "metodoAtributos"} <= campos
 
 
+def test_rascunho_sem_classe_nao_acusa_o_que_depende_dela():
+    r = calcular_dados({"truques": ["luz"], "maestriasArma": ["adaga"], "magias": ["sono"]})
+    assert r.erros == []
+
+
 ILEGAIS = {
     "compra-acima-de-27": (
         "barbaro",

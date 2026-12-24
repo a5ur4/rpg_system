@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.content.carregar import carregar_conteudo
-from app.ficha.calculo import Catalogo
+from app.ficha.calculo import Catalogo, calcular
 from app.models import AssociacaoDB, CriaturaDB
 from app.schemas.api import Regras, TipoAlvo
 from app.schemas.aventura import Aventura, Pista
@@ -62,7 +62,12 @@ def carregar_acervo(pasta: Path) -> Acervo:
         aventura=next(iter(conteudo.objetos("aventura")), None),
         monstros=indice("monstros"),
         npcs=indice("npcs"),
-        prontos={k: p for k, p in indice("personagens").items() if p.finalizado},
+        # O app calcula os derivados: os do arquivo podem faltar ou estar velhos.
+        prontos={
+            k: p.model_copy(update={"derivados": calcular(p.escolhas, catalogo).derivados})
+            for k, p in indice("personagens").items()
+            if p.finalizado
+        },
         imagens_esperadas=indice("imagens"),
     )
 

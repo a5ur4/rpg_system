@@ -139,7 +139,7 @@ primeiro turno ele só grita e encosta numa coluna, ainda à vista: assim um jog
 | 4º turno de jogador | Habilidades de classe e ação bônus própria | “Olhe sua ficha: há algo de ‘ação bônus’?” |
 | Rodada 2, quando couber | Cobertura, vantagem e desvantagem | “Meio atrás da coluna: +2 de CA. Inteiro atrás: não dá para mirar, dê a volta. Atirar com inimigo colado em você: dois d20, o menor.” |
 | Rodada 2, se alguém se afastar | Ataque de oportunidade (reação) e Desengajar | “Ele saiu do seu alcance: quer usar a reação?” |
-| Rodada 2 ou 3 | Ajudar | “Você pode gastar sua ação para dar vantagem a um amigo.” |
+| Rodada 2 ou 3 | Ajudar | “Tem um inimigo a 1,5 m de você? Gaste sua ação, e o próximo ataque de um amigo contra ele tem vantagem.” |
 | Primeiro personagem a 0 PV | Salvaguardas contra a morte e cura | “No seu turno role um d20: 10 ou mais é sucesso. Três sucessos ou três falhas.” |
 | Dois goblins caídos | Rendição | Os que sobraram largam as armas e pedem comida. |
 

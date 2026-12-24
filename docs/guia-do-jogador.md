@@ -62,7 +62,9 @@ A CD é escolhida pelo mestre ou pelo efeito: 10 é fácil, 15 é média, 20 é 
 - **Desvantagem:** role **dois d20 e use o menor**. A situação atrapalha.
 - Várias vantagens não se acumulam. Se você tiver vantagem **e** desvantagem ao mesmo
   tempo, uma anula a outra: role só um d20.
-- **Ajudar:** um colega pode gastar a ação dele para ajudar, e você ganha vantagem.
+- **Ajudar:** um colega gasta a ação e dá vantagem. Num **teste**, ele precisa estar perto e
+  ter proficiência na perícia ou ferramenta. Num **ataque**, vale para o próximo ataque de
+  um aliado contra um inimigo a 1,5 m dele.
 - **Inspiração Heroica:** prêmio do mestre por jogar bem (humanos ganham uma a cada
   descanso longo). Gaste para rolar de novo um dado qualquer e fique com o novo número.
   Você só guarda uma por vez.
@@ -89,8 +91,8 @@ graça.
 | **Disparada** | Andar mais uma vez o seu deslocamento |
 | **Desengajar** | Sair de perto dos inimigos sem levar ataque de oportunidade |
 | **Esquivar** | Ataques contra você (de quem você vê) têm desvantagem; vantagem em salvaguardas de Destreza |
-| **Ajudar** | Dar vantagem a um aliado, num teste ou num ataque |
-| **Esconder-se** | Teste de Furtividade (CD 15) estando fora da vista dos inimigos |
+| **Ajudar** | Vantagem num teste (perto, proficiente na perícia/ferramenta) ou no próximo ataque de um aliado contra inimigo a 1,5 m de você |
+| **Esconder-se** | Furtividade (CD 15), fora da vista e no breu ou atrás de cobertura ¾ ou total |
 | **Procurar** ou **Estudar** | Notar algo (Sabedoria) ou lembrar algo (Inteligência) |
 | **Influenciar** | Convencer, enganar ou intimidar |
 | **Preparar** | "Quando ele abrir a porta, eu atiro": você age depois, usando a reação |

@@ -1,1 +1,68 @@
 @import "tailwindcss";
+
+/* Tokens do tema: fantasia medieval, escuro e com contraste alto para mesa à meia-luz. */
+@theme {
+  --color-fundo: #14100d;
+  --color-superficie: #221b15;
+  --color-realce: #30261d;
+  --color-borda: #6b5842;
+  --color-texto: #f5ecda;
+  --color-suave: #cdbf9f;
+  --color-ouro: #e8bd5c;
+  --color-ouro-fundo: #4a3816;
+  --color-perigo: #ff9d8a;
+  --color-perigo-fundo: #55201a;
+  --color-cura: #9fe0a4;
+  --color-cura-fundo: #1d3f27;
+  --color-arcano: #b4caff;
+  --color-arcano-fundo: #222f55;
+
+  --font-titulo: "Cinzel", "Times New Roman", serif;
+  --font-texto: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    background: var(--color-fundo);
+    color: var(--color-texto);
+    font-family: var(--font-texto);
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-titulo);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  h1 {
+    font-size: 1.5rem;
+    color: var(--color-ouro);
+  }
+  h2 {
+    font-size: 1.2rem;
+    color: var(--color-ouro);
+  }
+  h3 {
+    font-size: 1rem;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ouro);
+    outline-offset: 2px;
+  }
+}
+
+/* Campos de texto: 16px evita o zoom automático do iPhone. */
+@utility campo {
+  min-height: 2.75rem;
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-borda);
+  background: var(--color-fundo);
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+}

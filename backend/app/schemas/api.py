@@ -74,6 +74,8 @@ class Problema(Esquema):
     campo: str
     """Campo de `escolhas` (ex.: "pericias" ou "opcoes.<idDoGrupo>")."""
     mensagem: Texto
+    quantidade: int | None = None
+    """Nas pendências de uma lista: quantas escolhas faltam."""
 
 
 class Previa(Esquema):

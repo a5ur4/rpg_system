@@ -1405,6 +1405,7 @@ export interface FichaRecusada {
 export interface Problema {
   campo: string;
   mensagem: Texto;
+  quantidade: number | null;
 }
 export interface FichaSalva {
   erros: Problema[];

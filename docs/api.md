@@ -203,7 +203,14 @@ servidor → {"tipo": "acao.confirmada", "seq": 1798000000002, "dados": {"ref": 
 - `seq` cresce a cada mensagem (inclusive depois de reiniciar o servidor); há saltos.
 - Ao reconectar, autentique de novo e **troque** o estado pelo `sessao.estado` recebido.
 - Fechamento `4401`: o token não vale (PIN redefinido, jogador removido, link novo do
-  telão, saída): entre de novo. `1013` ou `1011`: reconecte.
+  telão, saída): pare de tentar e entre de novo.
+- **Qualquer outro fechamento: reconecte**, com espera crescente e um aviso na tela. Inclui
+  `1012` (o servidor reiniciou), `1013`, `1011` e `1006` (a rede caiu ou mudou). O site
+  espera 0,5, 1, 2, 4 e depois 8 segundos entre as tentativas, sem desistir.
+- Celular que dormiu ou trocou de rede pode ter um WebSocket que parece aberto e está
+  morto. Ao voltar (`visibilitychange`, `online`), mande `sistema.ping` e reconecte se nada
+  chegar em poucos segundos. Sem resposta, uma ação enviada pode ou não ter sido gravada:
+  confira o `sessao.estado` antes de repetir.
 - Nada é enviado antes de estar gravado, e a ordem é a das gravações, venham elas do
   WebSocket ou da API REST. Um aparelho lento não atrasa os outros: é desconectado.
 

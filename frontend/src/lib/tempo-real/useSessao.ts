@@ -1,0 +1,65 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { EventoCliente, EventoJogador, SessaoJogador } from "@/lib/api/tipos";
+import { urlWebSocket } from "@/lib/enderecos";
+import { Conexao, SEM_CONEXAO, type Situacao } from "./conexao";
+import { aplicar } from "./estado";
+
+export type Enviar = <T extends EventoCliente["tipo"]>(
+  tipo: T,
+  dados: Extract<EventoCliente, { tipo: T }>["dados"],
+) => Promise<void>;
+
+export function useSessao(token: string | null, aoPerderAcesso: () => void) {
+  const [sessao, setSessao] = useState<SessaoJogador | null>(null);
+  const [situacao, setSituacao] = useState<Situacao>("conectando");
+  // A mesma visão, à mão de quem precisa dela logo depois de uma ação.
+  const atual = useRef<SessaoJogador | null>(null);
+  const conexao = useRef<Conexao | null>(null);
+  const perdeu = useRef(aoPerderAcesso);
+  useEffect(() => {
+    perdeu.current = aoPerderAcesso;
+  }, [aoPerderAcesso]);
+
+  useEffect(() => {
+    if (!token) return;
+    const nova = new Conexao({
+      url: urlWebSocket(window.location, "/ws"),
+      token,
+      aoReceber: (mensagem) => {
+        atual.current = aplicar(atual.current, mensagem as unknown as EventoJogador);
+        setSessao(atual.current);
+      },
+      aoMudarSituacao: setSituacao,
+      aoPerderAcesso: () => perdeu.current(),
+    });
+    conexao.current = nova;
+    const conferir = () => {
+      if (document.visibilityState === "visible") nova.conferir();
+    };
+    const semRede = () => nova.semRede();
+    document.addEventListener("visibilitychange", conferir);
+    window.addEventListener("online", conferir);
+    window.addEventListener("pageshow", conferir);
+    window.addEventListener("offline", semRede);
+    nova.iniciar();
+    return () => {
+      document.removeEventListener("visibilitychange", conferir);
+      window.removeEventListener("online", conferir);
+      window.removeEventListener("pageshow", conferir);
+      window.removeEventListener("offline", semRede);
+      nova.encerrar();
+      conexao.current = null;
+    };
+  }, [token]);
+
+  const enviar = useCallback<Enviar>(
+    (tipo, dados) =>
+      conexao.current?.enviar(tipo, dados) ?? Promise.reject(new Error(SEM_CONEXAO)),
+    [],
+  );
+  const obter = useCallback(() => atual.current, []);
+
+  return { sessao, situacao, enviar, obter };
+}

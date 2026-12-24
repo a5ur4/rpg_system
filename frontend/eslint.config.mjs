@@ -6,5 +6,11 @@ export default defineConfig([
   ...nextVitals,
   ...nextTypescript,
   // Gerado por `pnpm gen:types`.
-  globalIgnores([".next/**", "next-env.d.ts", "src/lib/api/tipos.ts"]),
+  globalIgnores([
+    ".next/**",
+    "next-env.d.ts",
+    "src/lib/api/tipos.ts",
+    "test-results/**",
+    "playwright-report/**",
+  ]),
 ]);

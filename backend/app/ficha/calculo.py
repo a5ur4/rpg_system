@@ -133,8 +133,8 @@ class _Problemas:
     def erro(self, campo: str, mensagem: str) -> None:
         self.erros.append(Problema(campo=campo, mensagem=mensagem))
 
-    def falta(self, campo: str, mensagem: str) -> None:
-        self.pendencias.append(Problema(campo=campo, mensagem=mensagem))
+    def falta(self, campo: str, mensagem: str, quantidade: int | None = None) -> None:
+        self.pendencias.append(Problema(campo=campo, mensagem=mensagem, quantidade=quantidade))
 
 
 def modificador(valor: int) -> int:
@@ -246,7 +246,8 @@ def _escolhas_dos_grupos(
         if len(validas) > grupo.quantidade:
             p.erro(campo, f"{grupo.nome}: escolha só {grupo.quantidade}.")
         elif len(validas) < grupo.quantidade:
-            p.falta(campo, f"{grupo.nome}: escolha {grupo.quantidade - len(validas)}.")
+            faltam = grupo.quantidade - len(validas)
+            p.falta(campo, f"{grupo.nome}: escolha {faltam}.", faltam)
         resultado[grupo.id] = validas[: grupo.quantidade]
     return resultado
 
@@ -329,7 +330,7 @@ def _conferir_magias(
             p.erro(campo, f"{nome} não cabe: você já escolheu o máximo que a ficha permite.")
     faltam = sum(v.quantidade for v in vagas) - len(destino)
     if faltam > 0:
-        p.falta(campo, f"Escolha mais {faltam} {tipo}(s).")
+        p.falta(campo, f"Escolha mais {faltam} {tipo}(s).", faltam)
     return {magia: vagas[indice] for magia, indice in destino.items()}
 
 
@@ -540,7 +541,7 @@ def calcular(escolhas: EscolhasPersonagem, cat: Catalogo) -> Previa:
         if len(da_classe) > classe.pericias.quantidade:
             p.erro("pericias", f"{classe.nome} escolhe {classe.pericias.quantidade} perícias.")
         elif faltam > 0:
-            p.falta("pericias", f"Escolha mais {faltam} perícia(s) de {classe.nome}.")
+            p.falta("pericias", f"Escolha mais {faltam} perícia(s) de {classe.nome}.", faltam)
     for id_grupo, lista in escolhidas.items():
         if not id_grupo.endswith(("-pericia", "-proficiencia")):
             continue
@@ -598,7 +599,8 @@ def calcular(escolhas: EscolhasPersonagem, cat: Catalogo) -> Previa:
     if len(maestrias) > quantidade:
         p.erro("maestriasArma", f"Escolha só {quantidade} armas para a Maestria.")
     elif len(maestrias) < quantidade:
-        p.falta("maestriasArma", f"Escolha mais {quantidade - len(maestrias)} arma(s).")
+        faltam = quantidade - len(maestrias)
+        p.falta("maestriasArma", f"Escolha mais {faltam} arma(s).", faltam)
 
     inventario, ouro = _inventario(escolhas, classe, antecedente, kit, cat, p)
 
@@ -641,7 +643,8 @@ def calcular(escolhas: EscolhasPersonagem, cat: Catalogo) -> Previa:
         if len(grimorio) > no_grimorio:
             p.erro("grimorio", f"O grimório tem {no_grimorio} magias neste nível.")
         elif len(grimorio) < no_grimorio:
-            p.falta("grimorio", f"Escolha mais {no_grimorio - len(grimorio)} magia(s).")
+            faltam = no_grimorio - len(grimorio)
+            p.falta("grimorio", f"Escolha mais {faltam} magia(s).", faltam)
 
     sem_classe = escolhas.classe_id is None
     _conferir_magias(
@@ -744,7 +747,11 @@ def _derivados(
         valor += 1 if "defesa" in estilos else 0
         if valor > ca:
             ca, vestida = valor, (item, armadura)
+    # `equipados` vale só se tudo nele estiver no inventário; aí o escudo guardado não conta.
+    escolhidos = equipados if equipados <= {i.item_id for i in inventario} else set()
     escudo = next((par for par in pecas if par[1].categoria == CategoriaArmadura.ESCUDO), None)
+    if escudo and escolhidos and escudo[0].item_id not in escolhidos:
+        escudo = None
     if escudo:
         ca += escudo[1].ca
 
@@ -765,9 +772,9 @@ def _derivados(
     )
     # Na mão: ver a regra na docstring.
     ataques = _ataques(inventario, mods, proficiencias.armas, estilos, maestrias, classe, cat)
-    if equipados and equipados <= {i.item_id for i in inventario}:
+    if escolhidos:
         for item in inventario:
-            item.equipado = item.item_id in equipados
+            item.equipado = item.item_id in escolhidos
     else:
         armas = [i for i in inventario if i.item_id in cat.armas]
         candidatas = [

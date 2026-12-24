@@ -942,6 +942,12 @@
     "paginaSrd": 89
   },
   {
+    "id": "light-spell",
+    "nome": "Luz",
+    "nomeOriginal": "Light",
+    "paginaSrd": 144
+  },
+  {
     "id": "lightly-obscured",
     "nome": "levemente obscurecido",
     "nomeOriginal": "Lightly Obscured",
@@ -1402,6 +1408,12 @@
     "nome": "escudo",
     "nomeOriginal": "Shield",
     "paginaSrd": 92
+  },
+  {
+    "id": "shield-spell",
+    "nome": "Escudo Arcano",
+    "nomeOriginal": "Shield",
+    "paginaSrd": 161
   },
   {
     "id": "short-rest",

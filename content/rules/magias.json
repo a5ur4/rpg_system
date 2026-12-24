@@ -641,7 +641,7 @@
     "nome": "Comando",
     "nomeOriginal": "Command",
     "resumo": "Uma ordem de uma palavra que o alvo pode ter de obedecer.",
-    "descricao": "Uma criatura que você vê faz uma salvaguarda de Sabedoria; se falhar, obedece no próximo turno dela. Ordens: Aproxime-se (vem até você e para a 1,5 m); Solte (larga o que segura e encerra o turno); Fuja (afasta-se de você); Ajoelhe-se (fica Caído e encerra o turno); Pare (não se move nem usa ação ou ação bônus). Com um espaço de magia de círculo maior, uma criatura a mais por círculo acima do 1º.",
+    "descricao": "Uma criatura que você vê faz uma salvaguarda de Sabedoria; se falhar, obedece no próximo turno dela. Ordens: Aproxime-se (vem até você e encerra o turno ao chegar a 1,5 m); Solte (larga o que segura e encerra o turno); Fuja (afasta-se de você); Ajoelhe-se (fica Caído e encerra o turno); Pare (não se move nem usa ação ou ação bônus). Com um espaço de magia de círculo maior, uma criatura a mais por círculo acima do 1º.",
     "paginaSrd": 116,
     "escola": "Encantamento",
     "tempoConjuracao": "Ação",

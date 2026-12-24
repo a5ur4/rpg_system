@@ -58,8 +58,8 @@ Traços, aparência e as opções de "No seu turno, normalmente você..." estão
   usa a atadura que ganhou e quer voltar inteira para agradecer.
 - **No seu turno, normalmente você...**
   1. entra em Fúria (ação bônus) e ataca com o machado: d20+5, dano 1d12+5;
-  2. precisa acertar e usa Ataque Imprudente: dois d20, fica o maior (os inimigos também
-     ganham vantagem contra você);
+  2. precisa acertar e usa Ataque Imprudente: dois d20, fica o maior (até o começo do seu
+     próximo turno, os inimigos também ganham vantagem contra você);
   3. arremessa uma machadinha a até 6 m: d20+5, dano 1d6+3 (1d6+5 em Fúria).
 - **Aparência:** orc alta, ombros largos, pele verde-acinzentada, presas curtas, cabelo
   negro raspado dos lados e trançado no alto, cicatriz na sobrancelha esquerda, faixas de
@@ -95,7 +95,8 @@ Traços, aparência e as opções de "No seu turno, normalmente você..." estão
   1. usa Chama Sagrada (18 m): salvaguarda de Destreza CD 13 ou 1d8, sem gastar nada;
   2. cura de longe com Palavra Curativa (ação bônus): 2d4+3 PV, gasta um espaço; a ação
      ainda pode ser um truque, mas não outra magia com espaço;
-  3. expulsa mortos-vivos próximos com Canalizar Divindade: salvaguarda de Sabedoria CD 13.
+  3. expulsa mortos-vivos próximos com Canalizar Divindade (gasta a ação e 1 uso): salvaguarda
+     de Sabedoria CD 13.
 - **Aparência:** anã robusta de meia-idade, pele morena, tranças cor de cobre com fios
   brancos, camisão de malha, tabardo cinza, escudo com uma balança, maça e amuleto de prata.
 
@@ -110,7 +111,7 @@ Traços, aparência e as opções de "No seu turno, normalmente você..." estão
   Sem Rhaskar, Nico quer fazer algo honesto para contar a ele depois.
 - **No seu turno, normalmente você...**
   1. atira num inimigo que tem um aliado ao lado: d20+5, 1d6+3 mais 1d6 de Ataque Furtivo;
-  2. depois de atacar, esconde-se com a ação bônus (d20+7);
+  2. depois de atacar, esconde-se com a ação bônus (d20+7, precisa de 15 ou mais);
   3. cercado, desengaja com a ação bônus e ainda usa sua ação.
 - **Aparência:** halfling franzino de uns 90 cm, cachos castanhos, sardas, meio sorriso,
   couro escuro, capa verde-musgo com capuz, arco curto, adagas, estojo de gazuas, descalço.
@@ -129,7 +130,7 @@ Traços, aparência e as opções de "No seu turno, normalmente você..." estão
 - **No seu turno, normalmente você...**
   1. marca o inimigo mais perigoso (ação bônus) e atira: d20+7, 1d8+3 mais 1d6;
   2. com a marca feita, continua atirando de longe (45 m sem desvantagem);
-  3. toca um amigo caído e usa Curar Ferimentos: 2d8+2 PV.
+  3. toca um amigo caído e usa Curar Ferimentos: 2d8+2 PV, gasta um espaço de magia.
 - **Aparência:** elfa esguia de pele oliva, cabelo cinza-esverdeado curto, olhos
   verde-claros, couro batido marrom, capa cor de folha seca, arco longo de teixo, cimitarra,
   raminho de visco na gola.

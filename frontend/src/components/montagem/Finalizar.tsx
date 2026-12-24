@@ -1,0 +1,91 @@
+"use client";
+
+import { useState } from "react";
+import { Aviso, Botao, Confirmacao } from "@/components/ui";
+import { ErroApi, pedir } from "@/lib/api/cliente";
+import type { Personagem, Problema } from "@/lib/api/tipos";
+import { esquecerRascunho, type Gravacao, type Rascunho } from "@/lib/montagem/useRascunho";
+
+export function EstadoDaGravacao({ gravacao, motivo }: { gravacao: Gravacao; motivo: string }) {
+  if (gravacao === "erro") return <Aviso tom="perigo">Não salvou: {motivo}</Aviso>;
+  return (
+    <p role="status" data-testid="gravacao" className="text-sm text-suave">
+      {gravacao === "salvo" && "✓ Salvo"}
+      {gravacao === "salvando" && "Salvando…"}
+      {gravacao === "sem-conexao" && "⚠ Sem conexão: guardado neste aparelho"}
+    </p>
+  );
+}
+
+/** Grava o que falta e finaliza. A ficha pronta chega pelo tempo real. */
+export function BotaoFinalizar({
+  personagem,
+  token,
+  rascunho,
+  rotulo,
+}: {
+  personagem: Personagem;
+  token: string;
+  rascunho: Rascunho;
+  rotulo: string;
+}) {
+  const [confirmando, setConfirmando] = useState(false);
+  const [problemas, setProblemas] = useState<string[]>([]);
+  const [enviando, setEnviando] = useState(false);
+
+  async function finalizar() {
+    setProblemas([]);
+    setEnviando(true);
+    try {
+      if (!(await rascunho.gravarAgora())) {
+        setProblemas(["Ainda não deu para salvar. Confira a conexão e tente de novo."]);
+        setEnviando(false);
+        return;
+      }
+      await pedir(`/api/personagens/${personagem.id}/finalizar`, { metodo: "POST", token });
+      esquecerRascunho(personagem.id);
+    } catch (e) {
+      const detalhe =
+        e instanceof ErroApi
+          ? (e.detalhe as { erros?: Problema[]; pendencias?: Problema[] } | undefined)
+          : undefined;
+      const lista = [...(detalhe?.erros ?? []), ...(detalhe?.pendencias ?? [])];
+      setProblemas(lista.length ? lista.map((p) => p.mensagem) : [(e as Error).message]);
+      setEnviando(false);
+    }
+  }
+
+  const completa =
+    rascunho.emDia && !rascunho.previa?.erros.length && !rascunho.previa?.pendencias.length;
+
+  return (
+    <>
+      {problemas.length > 0 && (
+        <Aviso tom="perigo">
+          <ul>
+            {problemas.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </Aviso>
+      )}
+      <Botao
+        variante="primario"
+        disabled={!completa || enviando}
+        onClick={() => setConfirmando(true)}
+      >
+        {enviando ? "Criando a ficha…" : rotulo}
+      </Botao>
+      {confirmando && (
+        <Confirmacao
+          titulo="Terminar a ficha?"
+          confirmar="Terminar"
+          aoFechar={() => setConfirmando(false)}
+          aoConfirmar={() => void finalizar()}
+        >
+          <p>Depois disso, só o mestre consegue reabrir a ficha para mudar.</p>
+        </Confirmacao>
+      )}
+    </>
+  );
+}

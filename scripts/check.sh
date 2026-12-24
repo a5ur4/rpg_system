@@ -13,6 +13,7 @@ uv run python -m app.content.validate
 cd ../frontend
 pnpm install --frozen-lockfile
 pnpm gen:types --check
+pnpm gen:guia --check
 pnpm lint
 pnpm typecheck
 pnpm test

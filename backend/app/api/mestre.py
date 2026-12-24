@@ -24,6 +24,7 @@ from app.schemas.aventura import Aventura
 from app.servicos import backup
 from app.servicos import imagens as arquivos
 from app.servicos.acervo import aventura_em_vigor
+from app.servicos.recalculo import recalcular_fichas
 from app.servicos.rede import endereco_do_site
 from app.servicos.remocao import remover_ficha, remover_imagem
 from app.servicos.seguranca import hash_segredo, hash_token, novo_token
@@ -185,7 +186,7 @@ async def _receber(request: Request, destino: Path) -> None:
     },
 )
 async def restaurar(
-    quem: Mestre, request: Request, db: Banco, config: Configuracao
+    quem: Mestre, request: Request, db: Banco, config: Configuracao, acervo: AcervoDoJogo
 ) -> ResumoBackup:
     """O corpo do pedido é o próprio arquivo ZIP. Substitui tudo o que há no servidor."""
     uploads = config.data_dir / "uploads"
@@ -227,4 +228,6 @@ async def restaurar(
         raise HTTPException(422, "Os dados do backup estão inconsistentes.") from erro
     finally:
         recebido.unlink(missing_ok=True)
+    # O backup pode trazer textos calculados com regras antigas.
+    await recalcular_fichas(db, acervo)
     return backup.resumo(registros, nomes, faltam)

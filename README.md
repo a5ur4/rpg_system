@@ -91,6 +91,26 @@ scripts/check.sh
 
 Não precisa de Docker.
 
+Os testes de navegador (Playwright) ficam à parte, porque precisam baixar um navegador:
+
+```sh
+cd frontend
+pnpm exec playwright install chromium   # uma vez, com internet
+pnpm e2e
+```
+
+Sobem uma API e um site próprios (portas 8717, 8718 e 3717), com um banco temporário: não
+tocam em `data/`. Rode sem outro `next dev` aberto nesta pasta. As capturas das telas ficam em
+`frontend/test-results/capturas/`.
+
+## Telas do jogador
+
+| Endereço | O que é |
+|---|---|
+| `/entrar` | código da sala, nome e PIN. O link do QR code é `/entrar?codigo=…` |
+| `/jogador` | montar a ficha e, depois de terminada, jogar com ela |
+| `/ajuda` | o guia do jogador |
+
 ## Comandos úteis
 
 | O quê | Comando |
@@ -100,6 +120,7 @@ Não precisa de Docker.
 | Nova migração | `cd backend && uv run alembic revision --autogenerate -m "descrição"` |
 | Validar o conteúdo do jogo | `cd backend && uv run python -m app.content.validate` |
 | Gerar os tipos TypeScript | `cd frontend && pnpm gen:types` |
+| Copiar o guia do jogador para o app | `cd frontend && pnpm gen:guia` |
 | Testes do backend | `cd backend && uv run pytest && uv run ruff check .` |
 | Testes do frontend | `cd frontend && pnpm lint && pnpm typecheck && pnpm test` |
 

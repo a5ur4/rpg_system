@@ -39,7 +39,7 @@
       "vinculo": "Dora costurou seu braço depois de uma briga de taverna e não cobrou nada: você jurou que ninguém encosta nela. Se Dora não veio, você ainda usa a atadura que ela deu e quer voltar inteira para agradecer.",
       "noSeuTurno": [
         "Entra em Fúria (ação bônus) e ataca com o machado grande: d20+5, dano 1d12+5.",
-        "Precisa acertar? Usa Ataque Imprudente: dois d20 no ataque, fica o maior, mas os inimigos também ganham vantagem contra você.",
+        "Precisa acertar? Usa Ataque Imprudente: dois d20 no ataque, fica o maior, mas até o começo do seu próximo turno os inimigos também ganham vantagem contra você.",
         "O inimigo está longe? Arremessa uma machadinha a até 6 m: d20+5, dano 1d6+3 (1d6+5 em Fúria)."
       ]
     }

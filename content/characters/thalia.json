@@ -48,7 +48,7 @@
       "noSeuTurno": [
         "Marca do Caçador (ação bônus) no inimigo mais perigoso e atira com o arco longo: d20+7, dano 1d8+3, mais 1d6.",
         "Já marcou? Só atire de novo, de longe: o arco alcança 45 m sem desvantagem.",
-        "Um amigo caiu? Encosta nele e usa Curar Ferimentos: 2d8+2 PV."
+        "Um amigo caiu? Encosta nele e usa Curar Ferimentos: 2d8+2 PV, gasta um espaço de magia."
       ]
     }
   },

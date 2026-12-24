@@ -80,7 +80,7 @@
                 "id": "dragao-negro",
                 "nome": "Dragão Negro",
                 "nomeOriginal": "Black",
-                "resumo": "Sopro e resistência de ácido.",
+                "resumo": "Sopro e resistência a dano ácido.",
                 "descricao": "Seu Ataque de Sopro causa dano ácido e você tem resistência a dano ácido.",
                 "paginaSrd": 84
               },
@@ -96,7 +96,7 @@
                 "id": "dragao-latao",
                 "nome": "Dragão de Latão",
                 "nomeOriginal": "Brass",
-                "resumo": "Sopro e resistência de fogo.",
+                "resumo": "Sopro e resistência a dano de fogo.",
                 "descricao": "Seu Ataque de Sopro causa dano de fogo e você tem resistência a dano de fogo.",
                 "paginaSrd": 84
               },
@@ -112,7 +112,7 @@
                 "id": "dragao-cobre",
                 "nome": "Dragão de Cobre",
                 "nomeOriginal": "Copper",
-                "resumo": "Sopro e resistência de ácido.",
+                "resumo": "Sopro e resistência a dano ácido.",
                 "descricao": "Seu Ataque de Sopro causa dano ácido e você tem resistência a dano ácido.",
                 "paginaSrd": 84
               },
@@ -120,7 +120,7 @@
                 "id": "dragao-ouro",
                 "nome": "Dragão de Ouro",
                 "nomeOriginal": "Gold",
-                "resumo": "Sopro e resistência de fogo.",
+                "resumo": "Sopro e resistência a dano de fogo.",
                 "descricao": "Seu Ataque de Sopro causa dano de fogo e você tem resistência a dano de fogo.",
                 "paginaSrd": 84
               },
@@ -128,7 +128,7 @@
                 "id": "dragao-verde",
                 "nome": "Dragão Verde",
                 "nomeOriginal": "Green",
-                "resumo": "Sopro e resistência de veneno.",
+                "resumo": "Sopro e resistência a dano de veneno.",
                 "descricao": "Seu Ataque de Sopro causa dano de veneno e você tem resistência a dano de veneno.",
                 "paginaSrd": 84
               },
@@ -136,7 +136,7 @@
                 "id": "dragao-vermelho",
                 "nome": "Dragão Vermelho",
                 "nomeOriginal": "Red",
-                "resumo": "Sopro e resistência de fogo.",
+                "resumo": "Sopro e resistência a dano de fogo.",
                 "descricao": "Seu Ataque de Sopro causa dano de fogo e você tem resistência a dano de fogo.",
                 "paginaSrd": 84
               },
@@ -144,7 +144,7 @@
                 "id": "dragao-prata",
                 "nome": "Dragão de Prata",
                 "nomeOriginal": "Silver",
-                "resumo": "Sopro e resistência de frio.",
+                "resumo": "Sopro e resistência a dano de frio.",
                 "descricao": "Seu Ataque de Sopro causa dano de frio e você tem resistência a dano de frio.",
                 "paginaSrd": 84
               },
@@ -152,7 +152,7 @@
                 "id": "dragao-branco",
                 "nome": "Dragão Branco",
                 "nomeOriginal": "White",
-                "resumo": "Sopro e resistência de frio.",
+                "resumo": "Sopro e resistência a dano de frio.",
                 "descricao": "Seu Ataque de Sopro causa dano de frio e você tem resistência a dano de frio.",
                 "paginaSrd": 84
               }

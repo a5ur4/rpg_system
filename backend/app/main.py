@@ -20,6 +20,7 @@ from app.realtime.transmissao import Transmissor
 from app.servicos.acervo import acervo_do_app, carregar_acervo
 from app.servicos.conferencia import EstadoInvalido, conferir
 from app.servicos.imagens import MAXIMO_BYTES
+from app.servicos.recalculo import recalcular_fichas
 from app.servicos.rede import endereco_do_site
 from app.servicos.seguranca import Limitador, preparar_senha
 from app.servicos.visao import sala_de_jogo
@@ -38,6 +39,8 @@ async def _ciclo(app: FastAPI):
     try:
         async with app.state.sessoes() as db:
             codigo = (await sala_de_jogo(db)).codigo
+            # Regras atualizadas entre uma execução e outra chegam às fichas já salvas.
+            await recalcular_fichas(db, app.state.acervo)
         print(f"Sala {codigo}: {endereco_do_site(config)}/entrar", flush=True)
     except SQLAlchemyError:
         print("Banco sem tabelas: rode `uv run alembic upgrade head`.", flush=True)

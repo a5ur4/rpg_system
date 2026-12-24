@@ -62,6 +62,12 @@ async with escrita(db):
   real"): grave sempre por aqui, ou as telas não ficam sabendo.
 - Só leitura não precisa da trava.
 - Apagar imagem ou ficha passa por `app.servicos.remocao`, que limpa as referências.
+- Cada `commit` dentro do bloco passa antes por `app.servicos.conferencia`: se o estado novo
+  deixar alguma visão ilegível, levanta `EstadoInvalido` e nada é gravado. Custa cerca de
+  20 ms por gravação com a mesa cheia.
+- A leitura das visões é tolerante, item a item (`app.servicos.visao.ler`): o que já está
+  gravado e não passa mais no contrato fica de fora e vira aviso para o mestre. Campo novo
+  que leia JSON do banco segue a mesma regra.
 
 ## Contratos
 
@@ -111,7 +117,7 @@ três papéis. O que muda de um papel para outro:
   mapa ainda não têm contrato.
 
 Esses campos chegam em `sessao.estado`; não há evento próprio para cada um. O mestre ainda
-tem `cronometro` e `desfazer`.
+tem `cronometro`, `desfazer` e `avisos` (o que está gravado e não pôde ser lido).
 
 ### Personagens, monstros e NPCs
 

@@ -265,6 +265,20 @@ Os tipos TypeScript pedem todos os campos; mande `null`, `0`, `[]` ou `false` no
   REST, ela sai da lista sem desfazer.
 - **Cronômetro** (`SessaoMestre.cronometro`): pausar ou encerrar para a contagem; com
   `contandoDesde`, some `agora − contandoDesde` ao total e à sala atual.
+- **Textos**: nomes de combatente e de item perdem os espaços das pontas e precisam de ao
+  menos um caractere visível (só espaços ou invisíveis: `sistema.erro`). Ficha com nome em
+  branco, no combate, mantém o nome anterior.
+
+### Nada inválido é gravado
+
+Antes de cada `commit`, o servidor monta a visão dos três papéis com o estado novo. Se a
+mudança deixaria alguma ilegível, nada é gravado: a ação responde `sistema.erro`, a rota
+HTTP responde `422` (`detail`: "Nada foi gravado: …"), e ninguém é desconectado.
+
+Se ainda assim houver algo ilegível no banco (versão antiga do app, arquivo mexido à mão),
+o item fica fora das telas, o resto continua, e `SessaoMestre.avisos` diz o que é: **a tela
+do mestre precisa mostrar esses avisos**. Para sair: `sessao.desfazer` ou `combate.encerrar`
+(combate), ou apagar a ficha ilegível.
 
 `scripts/simular_mesa.py` liga os 6 aparelhos num servidor temporário e mede a latência:
 `cd backend && uv run python ../scripts/simular_mesa.py`.

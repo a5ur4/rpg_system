@@ -85,6 +85,7 @@ export type ModoTelao = "espera" | "cenario" | "imagem" | "mapa" | "combate";
 export type IdPista = string;
 export type App_Schemas_Acoes__Valor = number;
 export type Delta = number;
+export type NomeDeItem = string;
 export type IdCondicao = string;
 export type TipoDescanso = "curto" | "longo";
 export type Copias = number;
@@ -628,7 +629,7 @@ export interface ItemPersonagem {
 export interface DadosItem {
   equipado: boolean | null;
   itemId: IdEquipamento | null;
-  nome: string;
+  nome: NomeDeItem;
   personagemId: Id;
   quantidade: Delta;
 }
@@ -1181,6 +1182,7 @@ export interface EstadoMestre {
   tipo: "sessao.estado";
 }
 export interface SessaoMestre {
+  avisos: Texto[];
   cronometro: Cronometro;
   dadosVirtuais: DadosVirtuais;
   desfazer: AcaoDesfazivel[];

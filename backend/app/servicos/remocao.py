@@ -42,14 +42,17 @@ async def remover_ficha(db: AsyncSession, linha: PersonagemDB) -> str | None:
     """Apaga a ficha, o retrato enviado por jogador e o lugar dela na sessão."""
     arquivo = await remover_retrato_enviado(db, linha.retrato_imagem_id)
     sala = await sala_de_jogo(db)
-    fora = {
-        c["id"]
+    # O combate pode ter um item ilegível: não o deixe impedir a remoção.
+    saem = [
+        c
         for c in sala.iniciativa
-        if c["tipo"] == TipoCombatente.PERSONAGEM and c.get("referenciaId") == linha.id
-    }
-    if fora:
-        sala.iniciativa = [c for c in sala.iniciativa if c["id"] not in fora]
-        if sala.turno_combatente_id in fora:
+        if isinstance(c, dict)
+        and c.get("tipo") == TipoCombatente.PERSONAGEM
+        and c.get("referenciaId") == linha.id
+    ]
+    if saem:
+        sala.iniciativa = [c for c in sala.iniciativa if c not in saem]
+        if sala.turno_combatente_id in [c.get("id") for c in saem]:
             sala.turno_combatente_id = None
     virtuais = sala.dados_virtuais or {}
     if linha.id in virtuais.get("porJogador", {}):

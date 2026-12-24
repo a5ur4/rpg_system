@@ -7,7 +7,7 @@ O papel vem do token de `sistema.autenticar`, nunca da mensagem.
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import Field, model_validator
+from pydantic import AfterValidator, Field, StringConstraints, model_validator
 
 from app.schemas.base import (
     Esquema,
@@ -21,6 +21,7 @@ from app.schemas.base import (
     IdPista,
     IdSala,
     TipoDano,
+    tem_texto,
 )
 from app.schemas.sessao import ModoTelao, NovaRolagem
 
@@ -28,7 +29,17 @@ type Valor = Annotated[int, Field(ge=0, le=9999)]
 type Delta = Annotated[int, Field(ge=-9999, le=9999)]
 type Copias = Annotated[int, Field(ge=1, le=20)]
 type Iniciativa = Annotated[int, Field(ge=-20, le=99)]
-type Nome = Annotated[str, Field(min_length=1, max_length=80)]
+
+
+def _visivel(texto: str) -> str:
+    if not tem_texto(texto):
+        raise ValueError("precisa de ao menos um caractere visível")
+    return texto
+
+
+_SEM_SOBRAS = StringConstraints(strip_whitespace=True, min_length=1)
+type Nome = Annotated[str, _SEM_SOBRAS, Field(max_length=80), AfterValidator(_visivel)]
+type NomeDeItem = Annotated[str, _SEM_SOBRAS, Field(max_length=120), AfterValidator(_visivel)]
 
 
 class Vazio(Esquema):
@@ -205,7 +216,7 @@ class UsoPersonagem(_Acao):
 
 
 class DadosItem(AlvoPersonagem):
-    nome: Annotated[str, Field(min_length=1, max_length=120)]
+    nome: NomeDeItem
     item_id: IdEquipamento | None = None
     quantidade: Delta = 0
     """Quanto somar (ou tirar, se negativo). O item some ao chegar a 0."""

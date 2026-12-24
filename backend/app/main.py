@@ -3,9 +3,10 @@
 import asyncio
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
@@ -16,11 +17,16 @@ from app.db.escrita import info_das_sessoes
 from app.db.session import criar_engine
 from app.realtime import websocket
 from app.realtime.transmissao import Transmissor
-from app.servicos.acervo import carregar_acervo
+from app.servicos.acervo import acervo_do_app, carregar_acervo
+from app.servicos.conferencia import EstadoInvalido, conferir
 from app.servicos.imagens import MAXIMO_BYTES
 from app.servicos.rede import endereco_do_site
 from app.servicos.seguranca import Limitador, preparar_senha
 from app.servicos.visao import sala_de_jogo
+
+
+async def _gravacao_recusada(request: Request, erro: EstadoInvalido) -> JSONResponse:
+    return JSONResponse({"detail": str(erro)}, status_code=422)
 
 
 @asynccontextmanager
@@ -48,7 +54,10 @@ def criar_app(config: Config | None = None) -> FastAPI:
     app.state.sessoes = async_sessionmaker(
         app.state.engine,
         expire_on_commit=False,
-        info=info_das_sessoes(avisar=app.state.transmissor.sincronizar),
+        info=info_das_sessoes(
+            avisar=app.state.transmissor.sincronizar,
+            conferir=lambda db: conferir(db, acervo_do_app(app)),
+        ),
     )
     app.state.acervo = None
     app.state.senha_mestre = config.senha_mestre
@@ -56,6 +65,7 @@ def criar_app(config: Config | None = None) -> FastAPI:
     app.state.processando = asyncio.Semaphore(2)
 
     app.add_exception_handler(RequestValidationError, erro_de_validacao)
+    app.add_exception_handler(EstadoInvalido, _gravacao_recusada)
     # O último a entrar fica por fora: o 413 também precisa dos cabeçalhos de CORS.
     app.add_middleware(
         LimiteDeCorpo, limite=MAXIMO_BYTES + 1024 * 1024, livres=("/api/mestre/backup",)

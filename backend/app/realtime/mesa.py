@@ -12,6 +12,7 @@ from app.models import EventoDB, PersonagemDB, SessaoDB
 from app.schemas import acoes as a
 from app.schemas.api import Identidade, Papel
 from app.schemas.base import Dado
+from app.schemas.personagem import EstadoSessao
 from app.schemas.sessao import (
     FonteRolagem,
     ModoRolagem,
@@ -24,6 +25,9 @@ from app.servicos.regras_mesa import Recusa
 from app.servicos.visao import (
     ID_SESSAO,
     dados_virtuais_liberados,
+    ilegiveis,
+    ler,
+    ler_acao,
 )
 
 LIMITE_DESFAZER = 20
@@ -178,17 +182,37 @@ def empilhar(mesa: Mesa, descricao: str, antes: dict) -> None:
     mesa.sala.historico = [*mesa.sala.historico, item][-LIMITE_DESFAZER:]
 
 
+def _volta_ilegivel(chave: str, antes, atual) -> bool:
+    """Restaurar `antes` traria de volta algo que não dá para ler."""
+    if chave == "iniciativa":
+        # O que já está ilegível agora não conta: não é o desfazer que o traz.
+        return any(b not in ilegiveis(atual) for b in ilegiveis(antes))
+    if chave.startswith("ficha:") and antes is not None:
+        return ler(EstadoSessao, antes) is None
+    return False
+
+
 async def desfazer(mesa: Mesa, dados: a.DadosDesfazer) -> None:
-    if not mesa.sala.historico:
-        raise Recusa("Não há o que desfazer.")
-    ultima = mesa.sala.historico[-1]
+    pilha = mesa.sala.historico if isinstance(mesa.sala.historico, list) else []
+    legiveis = [item for item in pilha if ler_acao(item)]
+    if not legiveis:
+        if not pilha:
+            raise Recusa("Não há o que desfazer.")
+        mesa.sala.historico = []
+        raise RecusaGravando("A lista do desfazer estava ilegível e foi limpa.")
+    ultima = legiveis[-1]
     if dados.acao_id != ultima["id"]:
         raise Recusa(
             f"Depois disso houve outra ação: {ultima['descricao']} ({ultima['autor']}). "
             "Confira antes de desfazer."
         )
-    mesa.sala.historico = mesa.sala.historico[:-1]
+    mesa.sala.historico = legiveis[:-1]
     atual = foto_da_mesa(mesa)
+    if any(_volta_ilegivel(k, antes, atual.get(k)) for k, (antes, _) in ultima["mudancas"].items()):
+        raise RecusaGravando(
+            f"Não dá para desfazer “{ultima['descricao']}”: o que havia antes está ilegível. "
+            "Ela saiu da lista."
+        )
     if any(atual.get(k) != depois for k, (_, depois) in ultima["mudancas"].items()):
         # Mudou por fora (ex.: imagem revelada ou ficha refeita pela API): voltar apagaria isso.
         raise RecusaGravando(
@@ -206,6 +230,6 @@ async def desfazer(mesa: Mesa, dados: a.DadosDesfazer) -> None:
     if apagar:
         consulta = select(EventoDB).where(EventoDB.tipo == "registro")
         for linha in await mesa.db.scalars(consulta):
-            if linha.dados["id"] in apagar:
+            if isinstance(linha.dados, dict) and linha.dados.get("id") in apagar:
                 await mesa.db.delete(linha)
     mesa.registrar(f"Desfeito: {ultima['descricao']} ({ultima['autor']}).", publico=False)

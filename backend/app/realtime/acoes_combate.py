@@ -26,6 +26,9 @@ from app.servicos.acervo import criaturas
 from app.servicos.regras_mesa import Recusa
 from app.servicos.visao import (
     combatentes,
+    ilegiveis,
+    ler,
+    ler_personagem,
     personagens,
 )
 
@@ -42,7 +45,12 @@ def _em_combate(mesa: Mesa) -> None:
 def _gravar_combate(mesa: Mesa, lista: list[CombatenteMestre]) -> None:
     """Quem tira mais age primeiro; no empate, fica a ordem em que já estavam."""
     lista = sorted(lista, key=lambda c: (c.aguardando_iniciativa, -c.iniciativa))
-    mesa.sala.iniciativa = [c.model_dump(mode="json") for c in lista]
+    # `model_copy` não valida: um valor inválido vira rollback aqui, e não fica no banco.
+    validos = [CombatenteMestre.model_validate(c.model_dump()) for c in lista]
+    # O que já estava ilegível continua gravado, para o desfazer e o aviso ao mestre.
+    mesa.sala.iniciativa = [c.model_dump(mode="json") for c in validos] + ilegiveis(
+        mesa.sala.iniciativa
+    )
 
 
 def _achar(lista: list[CombatenteMestre], combatente_id: str) -> CombatenteMestre:
@@ -183,8 +191,10 @@ async def iniciar_combate(mesa: Mesa, d: a.DadosIniciarCombate) -> str:
         ids = [
             linha.id
             for linha in sorted(mesa.fichas.values(), key=nome_de)
-            if linha.finalizado and linha.estado and linha.derivados
+            if linha.finalizado and linha.estado and linha.derivados and ler_personagem(linha)
         ]
+    # Sobras ilegíveis de um combate anterior não entram no novo.
+    mesa.sala.iniciativa = []
     lista: list[CombatenteMestre] = []
     for personagem_id in ids:
         _criar_personagem(mesa, lista, personagem_id)
@@ -285,9 +295,8 @@ def _age(mesa: Mesa, c: CombatenteMestre) -> bool:
     if c.tipo != TipoCombatente.PERSONAGEM:
         return c.pv_atual > 0
     linha = mesa.fichas.get(c.referencia_id)
-    if linha is None or linha.estado is None:
-        return True
-    return not regras.morto(EstadoSessao.model_validate(linha.estado))
+    estado = ler(EstadoSessao, linha.estado) if linha else None
+    return estado is None or not regras.morto(estado)
 
 
 def _avancar(mesa: Mesa, lista: list[CombatenteMestre], fora: str | None = None) -> None:
@@ -408,7 +417,9 @@ async def remover_combatente(mesa: Mesa, d: a.AlvoCombatente) -> str:
 
 
 async def encerrar_combate(mesa: Mesa, _: a.Vazio) -> str:
-    _em_combate(mesa)
+    # É a saída de um combate estragado: vale também com sobras e sem rodada.
+    if not mesa.sala.iniciativa:
+        _em_combate(mesa)
     mesa.sala.iniciativa = []
     mesa.sala.rodada = 0
     mesa.sala.turno_combatente_id = None

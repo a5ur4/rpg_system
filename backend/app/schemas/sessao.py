@@ -303,6 +303,8 @@ class SessaoMestre(CombateMestre):
     cronometro: Cronometro = Cronometro()
     desfazer: list[AcaoDesfazivel] = []
     """As últimas ações de sessão, da mais nova para a mais antiga (até 20)."""
+    avisos: list[Texto] = []
+    """O que está gravado mas não pôde ser lido, e ficou fora das telas."""
 
 
 class _SessaoPublica(CombatePublico):

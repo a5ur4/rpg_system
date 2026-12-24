@@ -10,6 +10,7 @@ from app.schemas.sessao import (
 )
 from app.servicos import regras_mesa as regras
 from app.servicos.regras_mesa import Recusa
+from app.servicos.visao import ler, ler_personagem, nome_visivel
 
 
 def ficha_em_jogo(mesa: Mesa, personagem_id: str) -> tuple[PersonagemDB, EstadoSessao, Derivados]:
@@ -21,15 +22,15 @@ def ficha_em_jogo(mesa: Mesa, personagem_id: str) -> tuple[PersonagemDB, EstadoS
         raise Recusa("Personagem não encontrado.")
     if linha.estado is None or linha.derivados is None:
         raise Recusa("A ficha ainda não foi finalizada.")
-    return (
-        linha,
-        EstadoSessao.model_validate(linha.estado),
-        Derivados.model_validate(linha.derivados),
-    )
+    estado, derivados = ler(EstadoSessao, linha.estado), ler(Derivados, linha.derivados)
+    if estado is None or derivados is None or ler_personagem(linha) is None:
+        raise Recusa("Essa ficha está ilegível. Fale com o mestre.")
+    return linha, estado, derivados
 
 
 def nome_de(linha: PersonagemDB) -> str:
-    return linha.escolhas.get("nome") or "Personagem"
+    escolhas = linha.escolhas if isinstance(linha.escolhas, dict) else {}
+    return nome_visivel(escolhas.get("nome"), "Personagem")
 
 
 def _guardar(linha: PersonagemDB, estado: EstadoSessao) -> None:

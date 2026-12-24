@@ -1,11 +1,17 @@
 """Tipos comuns a todos os contratos."""
 
+import unicodedata
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from pydantic.alias_generators import to_camel
+
+
+def tem_texto(texto: str) -> bool:
+    """Há algo que apareça na tela? Espaços e invisíveis (ex.: U+200B) não contam."""
+    return any(unicodedata.category(c)[0] in "LNPS" for c in texto)
 
 
 class Esquema(BaseModel):

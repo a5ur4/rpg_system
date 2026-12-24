@@ -1,8 +1,10 @@
 """O conteúdo de `content/` em memória, somado ao que o mestre mudou pelo app."""
 
+import logging
 from dataclasses import dataclass
 from pathlib import Path
 
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -16,6 +18,8 @@ from app.schemas.imagem import Imagem
 from app.schemas.personagem import Personagem
 
 MODELOS = {TipoAlvo.MONSTRO: Monstro, TipoAlvo.NPC: Npc}
+
+log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -90,7 +94,11 @@ async def criaturas(db: AsyncSession, acervo: Acervo, tipo: TipoAlvo) -> dict:
     todas = dict(acervo.originais(tipo))
     linhas = await db.scalars(select(CriaturaDB).where(CriaturaDB.tipo == tipo.value))
     for linha in linhas:
-        todas[linha.id] = MODELOS[tipo].model_validate(linha.dados)
+        try:
+            todas[linha.id] = MODELOS[tipo].model_validate(linha.dados)
+        except ValidationError:
+            # Fica o original, se houver; o resto da mesa não depende dessa linha.
+            log.warning("%s %s gravado está ilegível", tipo.value, linha.id)
     for id_, imagem_id in (await associacoes(db, tipo)).items():
         if id_ in todas:
             criatura = todas[id_]

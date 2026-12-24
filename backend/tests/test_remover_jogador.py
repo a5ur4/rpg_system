@@ -52,6 +52,9 @@ def test_jogador_com_ficha_so_sai_com_confirmacao(mesa):
         "referenciaId": ficha["id"],
         "nome": "Grum",
         "iniciativa": 12,
+        "pvAtual": 20,
+        "pvMaximo": 25,
+        "ca": 14,
     }
 
     async def em_combate():

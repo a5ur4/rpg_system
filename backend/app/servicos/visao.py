@@ -4,18 +4,24 @@ Jogador e telão recebem objetos montados campo a campo; nada do mestre é repas
 Uma imagem é pública quando está em `imagensReveladas`, é a que o telão mostra, é o
 retrato de um personagem ou é a de um NPC revelado.
 
+A leitura é item a item: o que estiver gravado e não passar mais no contrato fica de fora
+(o mestre recebe um aviso em `avisos`), em vez de derrubar a tela de alguém.
+
 As visões não usam a hora atual: a mesma sessão dá sempre o mesmo resultado, e o tempo
 real só transmite o que mudou.
 """
 
+import json
 from pathlib import Path
 
+from pydantic import BaseModel, ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import EventoDB, ImagemDB, PersonagemDB, SessaoDB
 from app.schemas.api import Identidade, Papel, TipoAlvo
 from app.schemas.aventura import Aventura, SalaPublico
+from app.schemas.base import tem_texto
 from app.schemas.imagem import ImagemPublica
 from app.schemas.personagem import Personagem, PersonagemResumo
 from app.schemas.sessao import (
@@ -23,10 +29,13 @@ from app.schemas.sessao import (
     CombatenteMestre,
     CombatentePublico,
     Cronometro,
+    DadosVirtuais,
     EstadoCriatura,
     ModoTelao,
     NpcPublico,
+    NpcRevelado,
     PistaPublica,
+    PistaRevelada,
     RegistroEvento,
     RegistroPublico,
     Rolagem,
@@ -45,6 +54,57 @@ ID_SESSAO = "mesa"
 MODOS_COM_IMAGEM = {ModoTelao.CENARIO, ModoTelao.IMAGEM, ModoTelao.MAPA}
 # Últimos itens do registro e das rolagens mandados junto com o estado.
 HISTORICO = 100
+
+type Avisos = dict[str, str]
+"""Chave do que não deu para ler -> aviso ao mestre. A chave muda se o dado mudar."""
+
+
+def _avisar(avisos: Avisos | None, onde: str, bruto, aviso: str) -> None:
+    if avisos is not None:
+        avisos[f"{onde}:{json.dumps(bruto, sort_keys=True, default=str)}"] = aviso
+
+
+def ler[M: BaseModel](modelo: type[M], bruto) -> M | None:
+    """O objeto gravado, ou None se ele não serve mais para ir a uma tela."""
+    try:
+        objeto = modelo.model_validate(bruto)
+        # Há texto que passa na validação e não vira JSON (surrogate solto).
+        objeto.model_dump_json()
+    except ValueError:
+        return None
+    return objeto
+
+
+def _lista(valor) -> list:
+    return valor if isinstance(valor, list) else []
+
+
+def _ler_itens[M: BaseModel](
+    modelo: type[M], brutos, avisos: Avisos | None, onde: str, aviso: str
+) -> list[M]:
+    lidos = []
+    for bruto in _lista(brutos):
+        if item := ler(modelo, bruto):
+            lidos.append(item)
+        else:
+            _avisar(avisos, onde, bruto, aviso)
+    return lidos
+
+
+def _montar[M: BaseModel](modelo: type[M], campos: dict, avisos: Avisos | None) -> M:
+    """Um campo solto ilegível (ex.: a situação) volta ao padrão, em vez de derrubar a tela."""
+    while True:
+        try:
+            return modelo(**campos)
+        except ValidationError as erro:
+            ruins = {e["loc"][0] for e in erro.errors() if e["loc"]}
+            nomes = [n for n, c in modelo.model_fields.items() if {n, c.alias} & ruins]
+            if not set(nomes) & campos.keys():
+                raise
+            for nome in nomes:
+                if nome in campos:
+                    aviso = f"O campo {nome} da sessão está ilegível; vale o padrão."
+                    _avisar(avisos, f"campo-{nome}", campos.pop(nome), aviso)
 
 
 async def sala_de_jogo(db: AsyncSession) -> SessaoDB:
@@ -75,18 +135,40 @@ def montar_personagem(linha: PersonagemDB) -> Personagem:
     )
 
 
-async def personagens(db: AsyncSession) -> list[Personagem]:
-    linhas = await db.scalars(select(PersonagemDB))
-    return sorted(
-        (montar_personagem(linha) for linha in linhas),
-        key=lambda p: (p.escolhas.nome.casefold(), p.id),
-    )
+def ler_personagem(linha: PersonagemDB) -> Personagem | None:
+    """Como `montar_personagem`, mas None para a ficha que não dá para mostrar."""
+    try:
+        ficha = montar_personagem(linha)
+        ficha.model_dump_json()
+    except ValueError:
+        return None
+    return ficha
+
+
+async def personagens(db: AsyncSession, avisos: Avisos | None = None) -> list[Personagem]:
+    lidas = []
+    for linha in await db.scalars(select(PersonagemDB)):
+        if ficha := ler_personagem(linha):
+            lidas.append(ficha)
+        else:
+            _avisar(
+                avisos,
+                f"ficha-{linha.id}",
+                [linha.escolhas, linha.derivados, linha.estado],
+                f"A ficha {linha.id} está ilegível e ficou fora das telas.",
+            )
+    return sorted(lidas, key=lambda p: (p.escolhas.nome.casefold(), p.id))
 
 
 async def ids_publicos(db: AsyncSession) -> dict[str, str]:
     """Id da imagem -> id que jogador e telão veem, para as que têm um diferente."""
     consulta = select(ImagemDB.id, ImagemDB.id_publico).where(ImagemDB.id_publico.is_not(None))
     return dict((await db.execute(consulta)).all())
+
+
+def nome_visivel(nome, padrao: str) -> str:
+    """O nome sem sobras, ou `padrao` se não houver nada para mostrar."""
+    return nome.strip() if isinstance(nome, str) and tem_texto(nome) else padrao
 
 
 def resumir(p: Personagem, publicos: dict[str, str]) -> PersonagemResumo:
@@ -121,14 +203,15 @@ def imagem_publica(linha: ImagemDB) -> ImagemPublica:
 async def ids_visiveis(db: AsyncSession, acervo: Acervo) -> set[str]:
     """Imagens que jogador e telão podem abrir."""
     sala = await sala_de_jogo(db)
-    ids = set(sala.imagens_reveladas)
+    ids = {i for i in _lista(sala.imagens_reveladas) if isinstance(i, str)}
     if sala.modo_telao in MODOS_COM_IMAGEM and sala.imagem_telao_id:
         ids.add(sala.imagem_telao_id)
     retratos = await db.scalars(select(PersonagemDB.retrato_imagem_id))
     ids |= {r for r in retratos if r}
     npcs = await criaturas(db, acervo, TipoAlvo.NPC)
-    for revelado in sala.npcs_revelados:
-        npc = npcs.get(revelado["npcId"])
+    for bruto in _lista(sala.npcs_revelados):
+        revelado = ler(NpcRevelado, bruto)
+        npc = npcs.get(revelado.npc_id) if revelado else None
         if npc and npc.publico.imagem_id:
             ids.add(npc.publico.imagem_id)
     return ids
@@ -137,29 +220,65 @@ async def ids_visiveis(db: AsyncSession, acervo: Acervo) -> set[str]:
 async def imagens_publicas(db: AsyncSession, acervo: Acervo) -> dict[str, ImagemPublica]:
     """Id interno -> a imagem como jogador e telão a veem (com o id público)."""
     ids = await ids_visiveis(db, acervo)
-    linhas = await db.scalars(select(ImagemDB).where(ImagemDB.id.in_(ids)))
-    return {linha.id: imagem_publica(linha) for linha in linhas}
+    publicas = {}
+    for linha in await db.scalars(select(ImagemDB).where(ImagemDB.id.in_(ids))):
+        try:
+            publicas[linha.id] = imagem_publica(linha)
+        except ValueError:
+            continue
+    return publicas
 
 
-async def _eventos(db: AsyncSession, tipo: str, publicos: bool) -> list[dict]:
+async def _eventos[M: BaseModel](
+    db: AsyncSession,
+    tipo: str,
+    modelo: type[M],
+    publicos: bool,
+    avisos: Avisos | None = None,
+) -> list[M]:
     consulta = select(EventoDB).where(EventoDB.sessao_id == ID_SESSAO, EventoDB.tipo == tipo)
     if publicos:
         consulta = consulta.where(EventoDB.visibilidade == Visibilidade.PUBLICO.value)
     linhas = await db.scalars(consulta.order_by(EventoDB.id.desc()).limit(HISTORICO))
-    return [linha.dados for linha in reversed(linhas.all())]
+    lidos = []
+    for linha in reversed(linhas.all()):
+        if item := ler(modelo, linha.dados):
+            lidos.append(item)
+        else:
+            aviso = f"Há um item ilegível no histórico ({tipo}); ele não aparece."
+            _avisar(avisos, f"{tipo}-{linha.id}", linha.dados, aviso)
+    return lidos
 
 
-def combatentes(sala: SessaoDB, fichas: list[Personagem]) -> list[CombatenteMestre]:
+def ilegiveis(iniciativa) -> list:
+    """Os itens do combate gravado que não dá mais para ler."""
+    return [b for b in _lista(iniciativa) if ler(CombatenteMestre, b) is None]
+
+
+def combatentes(
+    sala: SessaoDB, fichas: list[Personagem], avisos: Avisos | None = None
+) -> list[CombatenteMestre]:
     """O combate guardado, com PV, CA e condições dos personagens lidos das fichas."""
     por_id = {p.id: p for p in fichas}
     lista = []
-    for bruto in sala.iniciativa:
-        c = CombatenteMestre.model_validate(bruto)
+    for bruto in _lista(sala.iniciativa):
+        c = ler(CombatenteMestre, bruto)
+        if c is None:
+            nome = bruto.get("nome") if isinstance(bruto, dict) else None
+            nome = "".join(x for x in str(nome or "") if x.isprintable()).strip()[:40]
+            _avisar(
+                avisos,
+                "combatente",
+                bruto,
+                f"Há um combatente ilegível no combate{f' ({nome})' if nome else ''}, fora das "
+                "telas. Desfaça a última ação ou encerre o combate.",
+            )
+            continue
         ficha = por_id.get(c.referencia_id) if c.tipo == TipoCombatente.PERSONAGEM else None
         if ficha and ficha.estado and ficha.derivados:
             c = c.model_copy(
                 update={
-                    "nome": ficha.escolhas.nome or c.nome,
+                    "nome": nome_visivel(ficha.escolhas.nome, c.nome),
                     "imagem_id": ficha.retrato_imagem_id,
                     "condicoes": ficha.estado.condicoes,
                     "pv_atual": ficha.estado.pv_atual,
@@ -172,56 +291,99 @@ def combatentes(sala: SessaoDB, fichas: list[Personagem]) -> list[CombatenteMest
     return lista
 
 
+def ler_acao(bruto) -> AcaoDesfazivel | None:
+    """Uma entrada da pilha do desfazer, se ainda dá para mostrar e aplicar."""
+    try:
+        pares = bruto["mudancas"].values()
+        if not isinstance(bruto["registro"], list) or any(len(par) != 2 for par in pares):
+            return None
+        return ler(
+            AcaoDesfazivel,
+            {
+                "id": bruto["id"],
+                "descricao": bruto["descricao"],
+                "autor": bruto["autor"],
+                "criadoEm": bruto["criadoEm"],
+            },
+        )
+    except KeyError, TypeError, AttributeError:
+        return None
+
+
+def _desfaziveis(sala: SessaoDB, avisos: Avisos) -> list[AcaoDesfazivel]:
+    acoes = []
+    for bruto in reversed(_lista(sala.historico)):
+        if acao := ler_acao(bruto):
+            acoes.append(acao)
+        else:
+            aviso = "Há uma ação ilegível na lista do desfazer; ela será descartada."
+            _avisar(avisos, "desfazer", bruto, aviso)
+    return acoes
+
+
 def _sala_atual(aventura: Aventura | None, sala: SessaoDB):
     salas = aventura.salas if aventura else []
     return next((s for s in salas if s.id == sala.sala_atual_id), None)
 
 
-def _cronometro(aventura: Aventura | None, sala: SessaoDB) -> Cronometro:
-    return Cronometro(
-        segundos=round(sala.segundos, 1),
-        contando_desde=sala.contando_desde,
-        salas=[
-            TempoSala(
-                sala_id=s.id,
-                nome=s.publico.nome,
-                segundos=round(sala.tempo_salas.get(s.id, 0), 1),
-                previsto_minutos=s.mestre.tempo_minutos,
-            )
-            for s in (aventura.salas if aventura else [])
-        ],
-    )
+def _cronometro(aventura: Aventura | None, sala: SessaoDB, avisos: Avisos) -> Cronometro:
+    try:
+        return Cronometro(
+            segundos=round(sala.segundos, 1),
+            contando_desde=sala.contando_desde,
+            salas=[
+                TempoSala(
+                    sala_id=s.id,
+                    nome=s.publico.nome,
+                    segundos=round(sala.tempo_salas.get(s.id, 0), 1),
+                    previsto_minutos=s.mestre.tempo_minutos,
+                )
+                for s in (aventura.salas if aventura else [])
+            ],
+        )
+    except TypeError, ValueError, AttributeError:
+        bruto = [sala.segundos, sala.tempo_salas]
+        _avisar(avisos, "cronometro", bruto, "O cronômetro está ilegível.")
+        return Cronometro()
 
 
-async def sessao_mestre(db: AsyncSession, acervo: Acervo) -> SessaoMestre:
+async def sessao_mestre(
+    db: AsyncSession, acervo: Acervo, avisos: Avisos | None = None
+) -> SessaoMestre:
+    avisos = {} if avisos is None else avisos
     sala = await sala_de_jogo(db)
     aventura = await aventura_em_vigor(db, acervo)
-    grupo = await personagens(db)
-    return SessaoMestre(
-        id=sala.id,
-        situacao=sala.situacao,
-        sala_atual_id=sala.sala_atual_id,
-        sala_atual=_sala_atual(aventura, sala),
-        modo_telao=sala.modo_telao,
-        imagem_telao_id=sala.imagem_telao_id,
-        imagens_reveladas=sala.imagens_reveladas,
-        pistas_reveladas=sala.pistas_reveladas,
-        npcs_revelados=sala.npcs_revelados,
-        dados_virtuais=sala.dados_virtuais,
-        rodada=sala.rodada,
-        turno_combatente_id=sala.turno_combatente_id,
-        iniciativa=combatentes(sala, grupo),
-        grupo=grupo,
-        rolagens=[Rolagem.model_validate(d) for d in await _eventos(db, "rolagem", False)],
-        registro=[RegistroEvento.model_validate(d) for d in await _eventos(db, "registro", False)],
-        cronometro=_cronometro(aventura, sala),
-        desfazer=[
-            AcaoDesfazivel(
-                id=a["id"], descricao=a["descricao"], autor=a["autor"], criado_em=a["criadoEm"]
-            )
-            for a in reversed(sala.historico)
-        ],
-    )
+    grupo = await personagens(db, avisos)
+    campos = {
+        "id": sala.id,
+        "situacao": sala.situacao,
+        "sala_atual_id": sala.sala_atual_id,
+        "sala_atual": _sala_atual(aventura, sala),
+        "modo_telao": sala.modo_telao,
+        "imagem_telao_id": sala.imagem_telao_id,
+        "imagens_reveladas": sala.imagens_reveladas,
+        "pistas_reveladas": _ler_itens(
+            PistaRevelada,
+            sala.pistas_reveladas,
+            avisos,
+            "pista",
+            "Há uma pista revelada ilegível.",
+        ),
+        "npcs_revelados": _ler_itens(
+            NpcRevelado, sala.npcs_revelados, avisos, "npc", "Há um NPC revelado ilegível."
+        ),
+        "dados_virtuais": sala.dados_virtuais,
+        "rodada": sala.rodada,
+        "turno_combatente_id": sala.turno_combatente_id,
+        "iniciativa": combatentes(sala, grupo, avisos),
+        "grupo": grupo,
+        "rolagens": await _eventos(db, "rolagem", Rolagem, False, avisos),
+        "registro": await _eventos(db, "registro", RegistroEvento, False, avisos),
+        "cronometro": _cronometro(aventura, sala, avisos),
+        "desfazer": _desfaziveis(sala, avisos),
+    }
+    visao = _montar(SessaoMestre, campos, avisos)
+    return visao.model_copy(update={"avisos": list(dict.fromkeys(avisos.values()))})
 
 
 def estado_aproximado(pv_atual: int, pv_maximo: int) -> EstadoCriatura:
@@ -253,10 +415,8 @@ async def _comum_publico(db: AsyncSession, acervo: Acervo) -> dict:
         )
 
     iniciativa = []
-    ocultos = set()
     for c in combatentes(sala, grupo):
         if c.oculto:
-            ocultos.add(c.id)
             continue
         personagem = c.tipo == TipoCombatente.PERSONAGEM
         iniciativa.append(
@@ -274,32 +434,33 @@ async def _comum_publico(db: AsyncSession, acervo: Acervo) -> dict:
         )
 
     pistas = [
-        PistaPublica(id=r["id"], texto=acervo.pistas[r["pistaId"]].texto)
-        for r in sala.pistas_reveladas
-        if r["pistaId"] in acervo.pistas
+        PistaPublica(id=r.id, texto=acervo.pistas[r.pista_id].texto)
+        for r in _ler_itens(PistaRevelada, sala.pistas_reveladas, None, "", "")
+        if r.pista_id in acervo.pistas
     ]
     todos_npcs = await criaturas(db, acervo, TipoAlvo.NPC)
     npcs = [
         NpcPublico(
-            id=r["id"],
+            id=r.id,
             nome=npc.publico.nome,
             aparencia=npc.publico.aparencia,
             imagem=imagens.get(npc.publico.imagem_id),
         )
-        for r in sala.npcs_revelados
-        if (npc := todos_npcs.get(r["npcId"]))
+        for r in _ler_itens(NpcRevelado, sala.npcs_revelados, None, "", "")
+        if (npc := todos_npcs.get(r.npc_id))
     ]
     rolagens = [
-        RolagemPublica.model_validate({k: v for k, v in d.items() if k != "secreta"})
-        for d in await _eventos(db, "rolagem", True)
-        if not d.get("secreta")
+        RolagemPublica.model_validate(r.model_dump(exclude={"secreta"}))
+        for r in await _eventos(db, "rolagem", Rolagem, True)
+        if not r.secreta
     ]
     registro = [
         RegistroPublico(id=e.id, texto=e.texto, criado_em=e.criado_em)
-        for d in await _eventos(db, "registro", True)
-        if (e := RegistroEvento.model_validate(d)).visibilidade == Visibilidade.PUBLICO
+        for e in await _eventos(db, "registro", RegistroEvento, True)
+        if e.visibilidade == Visibilidade.PUBLICO
     ]
     na_tela = sala.imagem_telao_id if sala.modo_telao in MODOS_COM_IMAGEM else None
+    # A vez de quem não aparece (oculto ou ilegível) não é dita.
     turno = sala.turno_combatente_id
 
     return {
@@ -307,14 +468,14 @@ async def _comum_publico(db: AsyncSession, acervo: Acervo) -> dict:
         "situacao": sala.situacao,
         "sala_atual": sala_publica,
         "imagem_telao": imagens.get(na_tela),
-        "imagens_reveladas": [imagens[i] for i in sala.imagens_reveladas if i in imagens],
+        "imagens_reveladas": [imagens[i] for i in _lista(sala.imagens_reveladas) if i in imagens],
         "pistas": pistas,
         "npcs": npcs,
         "grupo": [resumir(p, publicos) for p in grupo],
         "rolagens": rolagens,
         "registro": registro,
         "rodada": sala.rodada,
-        "turno_combatente_id": None if turno in ocultos else turno,
+        "turno_combatente_id": turno if any(c.id == turno for c in iniciativa) else None,
         "iniciativa": iniciativa,
     }
 
@@ -322,32 +483,35 @@ async def _comum_publico(db: AsyncSession, acervo: Acervo) -> dict:
 async def _para(db: AsyncSession, comum: dict, quem: Identidade) -> SessaoJogador | SessaoTelao:
     sala = await sala_de_jogo(db)
     if quem.papel == Papel.TELAO:
-        return SessaoTelao(**comum, modo=sala.modo_telao)
+        return _montar(SessaoTelao, {**comum, "modo": sala.modo_telao}, None)
     linha = await db.scalar(select(PersonagemDB).where(PersonagemDB.jogador_id == quem.jogador_id))
-    meu = montar_personagem(linha) if linha else None
+    meu = ler_personagem(linha) if linha else None
     if meu and meu.retrato_imagem_id:
         publicos = await ids_publicos(db)
         retrato = publicos.get(meu.retrato_imagem_id, meu.retrato_imagem_id)
         meu = meu.model_copy(update={"retrato_imagem_id": retrato})
     liberado = dados_virtuais_liberados(sala, meu.id if meu else None)
-    return SessaoJogador(**comum, personagem=meu, dados_virtuais=liberado)
+    return _montar(SessaoJogador, {**comum, "personagem": meu, "dados_virtuais": liberado}, None)
 
 
 def dados_virtuais_liberados(sala: SessaoDB, personagem_id: str | None) -> bool:
     """Vale `porJogador[id]`, se houver; senão, `todos`."""
-    virtuais = sala.dados_virtuais or {}
-    return bool(virtuais.get("porJogador", {}).get(personagem_id or "", virtuais.get("todos")))
+    virtuais = ler(DadosVirtuais, sala.dados_virtuais or {}) or DadosVirtuais()
+    return virtuais.por_jogador.get(personagem_id or "", virtuais.todos)
 
 
 async def visoes(
-    db: AsyncSession, acervo: Acervo, quens: list[Identidade]
+    db: AsyncSession, acervo: Acervo, quens: list[Identidade], avisos: Avisos | None = None
 ) -> list[SessaoMestre | SessaoJogador | SessaoTelao]:
-    """Uma visão para cada identidade, montando uma vez só o que é comum."""
+    """Uma visão para cada identidade, montando uma vez só o que é comum.
+
+    `avisos` junta o que não deu para ler (só quando há um mestre entre as identidades).
+    """
     mestre = comum = None
     resultado = []
     for quem in quens:
         if quem.papel == Papel.MESTRE:
-            mestre = mestre or await sessao_mestre(db, acervo)
+            mestre = mestre or await sessao_mestre(db, acervo, avisos)
             resultado.append(mestre)
         else:
             comum = comum or await _comum_publico(db, acervo)

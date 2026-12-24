@@ -12,6 +12,8 @@ real só transmite o que mudou.
 """
 
 import json
+import re
+from math import inf
 from pathlib import Path
 
 from pydantic import BaseModel, ValidationError
@@ -51,6 +53,7 @@ from app.servicos.acervo import Acervo, aventura_em_vigor, criaturas
 from app.servicos.seguranca import novo_codigo
 
 ID_SESSAO = "mesa"
+_ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 MODOS_COM_IMAGEM = {ModoTelao.CENARIO, ModoTelao.IMAGEM, ModoTelao.MAPA}
 # Últimos itens do registro e das rolagens mandados junto com o estado.
 HISTORICO = 100
@@ -105,6 +108,36 @@ def _montar[M: BaseModel](modelo: type[M], campos: dict, avisos: Avisos | None) 
                 if nome in campos:
                     aviso = f"O campo {nome} da sessão está ilegível; vale o padrão."
                     _avisar(avisos, f"campo-{nome}", campos.pop(nome), aviso)
+
+
+def imagens_reveladas(sala: SessaoDB, avisos: Avisos | None = None) -> list[str]:
+    """Os ids gravados. O que não for lista, ou não for um id, fica de fora."""
+    bruto = sala.imagens_reveladas
+    bons = [i for i in _lista(bruto) if isinstance(i, str) and _ID.fullmatch(i)]
+    if bons != bruto:
+        aviso = "A lista de imagens reveladas tem dados ilegíveis, que foram ignorados."
+        _avisar(avisos, "imagens-reveladas", bruto, aviso)
+    return bons
+
+
+def tempo_das_salas(sala: SessaoDB, avisos: Avisos | None = None) -> dict[str, float]:
+    """Segundos por sala. O que não for um número (ou um objeto) fica de fora."""
+    bruto = sala.tempo_salas
+    bons = {}
+    if isinstance(bruto, dict):
+        bons = {k: v for k, v in bruto.items() if type(v) in (int, float) and 0 <= v < inf}
+    if bons != bruto:
+        aviso = "O tempo por sala tem dados ilegíveis, que foram ignorados."
+        _avisar(avisos, "tempo-salas", bruto, aviso)
+    return bons
+
+
+def pilha_do_desfazer(sala: SessaoDB, avisos: Avisos | None = None) -> list:
+    """A pilha gravada, ou uma vazia se ela nem for uma lista."""
+    bruto = sala.historico
+    if not isinstance(bruto, list):
+        _avisar(avisos, "desfazer", bruto, "A lista do desfazer está ilegível e foi ignorada.")
+    return _lista(bruto)
 
 
 async def sala_de_jogo(db: AsyncSession) -> SessaoDB:
@@ -203,7 +236,7 @@ def imagem_publica(linha: ImagemDB) -> ImagemPublica:
 async def ids_visiveis(db: AsyncSession, acervo: Acervo) -> set[str]:
     """Imagens que jogador e telão podem abrir."""
     sala = await sala_de_jogo(db)
-    ids = {i for i in _lista(sala.imagens_reveladas) if isinstance(i, str)}
+    ids = set(imagens_reveladas(sala))
     if sala.modo_telao in MODOS_COM_IMAGEM and sala.imagem_telao_id:
         ids.add(sala.imagem_telao_id)
     retratos = await db.scalars(select(PersonagemDB.retrato_imagem_id))
@@ -312,7 +345,7 @@ def ler_acao(bruto) -> AcaoDesfazivel | None:
 
 def _desfaziveis(sala: SessaoDB, avisos: Avisos) -> list[AcaoDesfazivel]:
     acoes = []
-    for bruto in reversed(_lista(sala.historico)):
+    for bruto in reversed(pilha_do_desfazer(sala, avisos)):
         if acao := ler_acao(bruto):
             acoes.append(acao)
         else:
@@ -327,6 +360,7 @@ def _sala_atual(aventura: Aventura | None, sala: SessaoDB):
 
 
 def _cronometro(aventura: Aventura | None, sala: SessaoDB, avisos: Avisos) -> Cronometro:
+    tempos = tempo_das_salas(sala, avisos)
     try:
         return Cronometro(
             segundos=round(sala.segundos, 1),
@@ -335,14 +369,14 @@ def _cronometro(aventura: Aventura | None, sala: SessaoDB, avisos: Avisos) -> Cr
                 TempoSala(
                     sala_id=s.id,
                     nome=s.publico.nome,
-                    segundos=round(sala.tempo_salas.get(s.id, 0), 1),
+                    segundos=round(tempos.get(s.id, 0), 1),
                     previsto_minutos=s.mestre.tempo_minutos,
                 )
                 for s in (aventura.salas if aventura else [])
             ],
         )
-    except TypeError, ValueError, AttributeError:
-        bruto = [sala.segundos, sala.tempo_salas]
+    except TypeError, ValueError:
+        bruto = [sala.segundos, sala.contando_desde]
         _avisar(avisos, "cronometro", bruto, "O cronômetro está ilegível.")
         return Cronometro()
 
@@ -361,7 +395,7 @@ async def sessao_mestre(
         "sala_atual": _sala_atual(aventura, sala),
         "modo_telao": sala.modo_telao,
         "imagem_telao_id": sala.imagem_telao_id,
-        "imagens_reveladas": sala.imagens_reveladas,
+        "imagens_reveladas": imagens_reveladas(sala, avisos),
         "pistas_reveladas": _ler_itens(
             PistaRevelada,
             sala.pistas_reveladas,
@@ -468,7 +502,7 @@ async def _comum_publico(db: AsyncSession, acervo: Acervo) -> dict:
         "situacao": sala.situacao,
         "sala_atual": sala_publica,
         "imagem_telao": imagens.get(na_tela),
-        "imagens_reveladas": [imagens[i] for i in _lista(sala.imagens_reveladas) if i in imagens],
+        "imagens_reveladas": [imagens[i] for i in imagens_reveladas(sala) if i in imagens],
         "pistas": pistas,
         "npcs": npcs,
         "grupo": [resumir(p, publicos) for p in grupo],

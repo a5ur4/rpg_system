@@ -37,10 +37,11 @@ async def escrita(db: AsyncSession) -> AsyncIterator[None]:
 
     Não é reentrante: um bloco dentro de outro trava o pedido para sempre.
     """
+    # O que foi lido antes pode estar velho. E quem espera a vez não pode ficar segurando
+    # uma conexão: quem está com a trava precisa de outras (conferência e tempo real).
+    db.expunge_all()
+    await db.rollback()
     async with db.info[_TRAVA]:
-        # O que foi lido antes de esperar a vez pode estar velho.
-        db.expunge_all()
-        await db.rollback()
         gravar = db.commit
         if conferir := db.info.get(_CONFERIR):
 

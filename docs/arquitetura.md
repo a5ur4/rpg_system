@@ -53,8 +53,10 @@ async with escrita(db):
 
 - É uma trava só por app, em memória: vale porque o servidor é um processo único.
   `SELECT ... FOR UPDATE` não serve, o SQLite o ignora.
-- Ao entrar, a sessão esquece o que já tinha lido. Releia dentro do bloco o que for usar;
-  um objeto carregado antes não é gravado.
+- Ao entrar, a sessão esquece o que já tinha lido e devolve a conexão **antes** de esperar a
+  vez: quem está com a trava precisa de outras (conferência e tempo real), e uma fila de
+  pedidos segurando conexões esgotaria o pool. Releia dentro do bloco o que for usar; um
+  objeto carregado antes não é gravado.
 - Não é reentrante: funções chamadas de dentro do bloco não abrem outro.
 - Deixe fora o que demora e não depende do banco (processar imagem, receber arquivo) e
   apague arquivos só depois do `commit`.

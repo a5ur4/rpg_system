@@ -298,7 +298,9 @@ HTTP responde `422` (`detail`: "Nada foi gravado: …"), e ninguém é desconect
 Se ainda assim houver algo ilegível no banco (versão antiga do app, arquivo mexido à mão),
 o item fica fora das telas, o resto continua, e `SessaoMestre.avisos` diz o que é: **a tela
 do mestre precisa mostrar esses avisos**. Para sair: `sessao.desfazer` ou `combate.encerrar`
-(combate), ou apagar a ficha ilegível.
+(combate), ou apagar a ficha ilegível. Se `imagensReveladas`, o tempo por sala ou a pilha do
+desfazer estiverem gravados com o tipo errado, só o que for válido é usado, e a próxima
+gravação da coluna a conserta.
 
 `scripts/simular_mesa.py` liga os 6 aparelhos num servidor temporário e mede a latência:
 `cd backend && uv run python ../scripts/simular_mesa.py`.

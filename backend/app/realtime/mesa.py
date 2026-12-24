@@ -26,8 +26,11 @@ from app.servicos.visao import (
     ID_SESSAO,
     dados_virtuais_liberados,
     ilegiveis,
+    imagens_reveladas,
     ler,
     ler_acao,
+    pilha_do_desfazer,
+    tempo_das_salas,
 )
 
 LIMITE_DESFAZER = 20
@@ -156,8 +159,13 @@ def sortear(dado: Dado, vezes: int = 1) -> list[int]:
 
 def foto_da_mesa(mesa: Mesa) -> dict:
     foto = {}
+    # Sem o que estiver ilegível: o desfazer não guarda (nem devolve) lixo.
+    limpos = {
+        "imagens_reveladas": imagens_reveladas(mesa.sala),
+        "tempo_salas": tempo_das_salas(mesa.sala),
+    }
     for campo in CAMPOS_DA_SESSAO:
-        valor = getattr(mesa.sala, campo)
+        valor = limpos[campo] if campo in limpos else getattr(mesa.sala, campo)
         if isinstance(valor, datetime):
             valor = valor.astimezone(UTC).isoformat()
         foto[campo] = copy.deepcopy(valor)
@@ -179,7 +187,7 @@ def empilhar(mesa: Mesa, descricao: str, antes: dict) -> None:
         "mudancas": mudancas,
         "registro": mesa.registro,
     }
-    mesa.sala.historico = [*mesa.sala.historico, item][-LIMITE_DESFAZER:]
+    mesa.sala.historico = [*pilha_do_desfazer(mesa.sala), item][-LIMITE_DESFAZER:]
 
 
 def _volta_ilegivel(chave: str, antes, atual) -> bool:
@@ -193,10 +201,10 @@ def _volta_ilegivel(chave: str, antes, atual) -> bool:
 
 
 async def desfazer(mesa: Mesa, dados: a.DadosDesfazer) -> None:
-    pilha = mesa.sala.historico if isinstance(mesa.sala.historico, list) else []
+    pilha = pilha_do_desfazer(mesa.sala)
     legiveis = [item for item in pilha if ler_acao(item)]
     if not legiveis:
-        if not pilha:
+        if mesa.sala.historico == []:
             raise Recusa("Não há o que desfazer.")
         mesa.sala.historico = []
         raise RecusaGravando("A lista do desfazer estava ilegível e foi limpa.")

@@ -35,7 +35,13 @@ from app.schemas.imagem import ImagemPublica, TipoImagem, TituloImagem
 from app.servicos import imagens as arquivos
 from app.servicos.acervo import Acervo
 from app.servicos.remocao import remover_imagem
-from app.servicos.visao import endereco_da_imagem, ids_visiveis, imagens_publicas, sala_de_jogo
+from app.servicos.visao import (
+    endereco_da_imagem,
+    ids_visiveis,
+    imagens_publicas,
+    imagens_reveladas,
+    sala_de_jogo,
+)
 
 router = APIRouter(prefix="/api/imagens", tags=["imagens"])
 
@@ -62,7 +68,7 @@ async def _buscar(db: AsyncSession, id_: str) -> ImagemDB:
 
 
 async def _visoes_do_mestre(db: AsyncSession, linhas: list[ImagemDB]) -> list[ImagemMestre]:
-    reveladas = set((await sala_de_jogo(db)).imagens_reveladas)
+    reveladas = set(imagens_reveladas(await sala_de_jogo(db)))
     ligacoes: dict[str, list[Associacao]] = {}
     for a in await db.scalars(select(AssociacaoDB)):
         ligacoes.setdefault(a.imagem_id, []).append(
@@ -229,7 +235,7 @@ async def revelar(imagem_id: str, corpo: Revelacao, quem: Mestre, db: Banco) -> 
     async with escrita(db):
         linha = await _buscar(db, imagem_id)
         sala = await sala_de_jogo(db)
-        outras = [i for i in sala.imagens_reveladas if i != imagem_id]
+        outras = [i for i in imagens_reveladas(sala) if i != imagem_id]
         sala.imagens_reveladas = [*outras, imagem_id] if corpo.revelada else outras
         await db.commit()
     return await _visao(db, linha)

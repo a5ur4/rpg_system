@@ -9,12 +9,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import AssociacaoDB, ImagemDB, PersonagemDB
 from app.schemas.sessao import TipoCombatente
-from app.servicos.visao import sala_de_jogo
+from app.servicos.visao import imagens_reveladas, sala_de_jogo
 
 
 async def remover_imagem(db: AsyncSession, linha: ImagemDB) -> None:
     sala = await sala_de_jogo(db)
-    sala.imagens_reveladas = [i for i in sala.imagens_reveladas if i != linha.id]
+    sala.imagens_reveladas = [i for i in imagens_reveladas(sala) if i != linha.id]
     if sala.imagem_telao_id == linha.id:
         sala.imagem_telao_id = None
     await db.execute(

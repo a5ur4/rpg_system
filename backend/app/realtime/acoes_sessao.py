@@ -12,6 +12,7 @@ from app.schemas.sessao import (
 )
 from app.servicos.acervo import aventura_em_vigor, criaturas
 from app.servicos.regras_mesa import Recusa
+from app.servicos.visao import imagens_reveladas, tempo_das_salas
 
 
 def _acumular(sala: SessaoDB) -> None:
@@ -22,7 +23,8 @@ def _acumular(sala: SessaoDB) -> None:
     passou = max(0.0, (agora - sala.contando_desde).total_seconds())
     sala.segundos += passou
     if atual := sala.sala_atual_id:
-        sala.tempo_salas = {**sala.tempo_salas, atual: sala.tempo_salas.get(atual, 0) + passou}
+        tempos = tempo_das_salas(sala)
+        sala.tempo_salas = {**tempos, atual: tempos.get(atual, 0) + passou}
     sala.contando_desde = agora
 
 
@@ -140,9 +142,10 @@ async def revelar_imagem(mesa: Mesa, dados: a.DadosRevelarImagem) -> str:
     imagem = await mesa.db.get(ImagemDB, dados.imagem_id)
     if imagem is None:
         raise Recusa("Imagem não encontrada.")
-    outras = [i for i in mesa.sala.imagens_reveladas if i != dados.imagem_id]
+    atuais = imagens_reveladas(mesa.sala)
+    outras = [i for i in atuais if i != dados.imagem_id]
     if dados.revelada:
-        if dados.imagem_id not in mesa.sala.imagens_reveladas:
+        if dados.imagem_id not in atuais:
             mesa.sala.imagens_reveladas = [*outras, dados.imagem_id]
     else:
         mesa.sala.imagens_reveladas = outras

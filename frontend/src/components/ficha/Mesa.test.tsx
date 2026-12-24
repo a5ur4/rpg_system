@@ -272,6 +272,17 @@ test("o aviso do escudo continua na tela depois de pegá-lo", async () => {
   expect(screen.getByText(/Não conta na CA da ficha/)).toBeTruthy();
 });
 
+test("ouro demais de uma vez: o app explica, sem mandar ao servidor", async () => {
+  const enviar = vi.fn(async () => {});
+  const usuario = userEvent.setup();
+  render(arvore(iris, {}, enviar as Enviar));
+  await usuario.click(screen.getByRole("button", { name: "Mochila" }));
+  await usuario.type(screen.getByLabelText("Quantas peças de ouro"), "50000");
+  await usuario.click(screen.getByRole("button", { name: "Ganhei" }));
+  expect(screen.getByRole("alert").textContent).toContain("no máximo 9999");
+  expect(enviar).not.toHaveBeenCalled();
+});
+
 test("perder PV concentrado pede a salvaguarda, com a CD", async () => {
   const concentrada = com({ concentracaoMagiaId: "bencao", pvAtual: 16 });
   const tela = render(arvore(concentrada));

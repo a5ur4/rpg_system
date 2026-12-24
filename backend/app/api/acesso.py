@@ -3,7 +3,6 @@
 import asyncio
 import hmac
 import secrets
-import unicodedata
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -87,7 +86,7 @@ async def entrar_jogador(
         raise HTTPException(401, "Código da sala errado.")
     limitador.acertou(chave_sala)
 
-    nome = " ".join(unicodedata.normalize("NFC", corpo.nome).split())
+    nome = corpo.nome
     chave_nome = nome.casefold()
     chave_pin = f"pin:{chave_nome}"
     _limitar(request, chave_pin)

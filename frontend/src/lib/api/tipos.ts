@@ -1618,7 +1618,15 @@ export interface Talento {
  */
 export interface ResumoBackup {
   arquivos: number;
+  imagensSemArquivo: ImagemSemArquivo[];
   registros: number;
+}
+/**
+ * Imagem registrada cujo arquivo não está no disco: envie o arquivo de novo.
+ */
+export interface ImagemSemArquivo {
+  id: string;
+  titulo: string;
 }
 export interface Revelacao {
   revelada: boolean;

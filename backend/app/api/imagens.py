@@ -140,9 +140,11 @@ async def enviar(
         async with escrita(db):
             db.add(linha)
             await db.commit()
-    except IntegrityError as erro:
+    except BaseException as erro:
         arquivos.apagar(request.app.state.config.data_dir / "uploads", nome)
-        raise HTTPException(409, "Essa imagem já foi enviada.") from erro
+        if isinstance(erro, IntegrityError):
+            raise HTTPException(409, "Essa imagem já foi enviada.") from erro
+        raise
     return await _visao(db, linha)
 
 

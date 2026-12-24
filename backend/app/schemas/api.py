@@ -1,9 +1,11 @@
 """Corpos de pedido e de resposta da API REST (ver `docs/api.md`)."""
 
+import unicodedata
 from enum import StrEnum
 from typing import Annotated
 
-from pydantic import AwareDatetime, Field, StringConstraints
+from pydantic import AwareDatetime, BeforeValidator, Field, StringConstraints, field_validator
+from pydantic_core import PydanticCustomError
 
 from app.schemas.base import Esquema, Id, Texto
 from app.schemas.imagem import Imagem, TipoImagem, TituloImagem
@@ -25,9 +27,47 @@ from app.schemas.regras import (
 )
 
 type Pin = Annotated[str, StringConstraints(pattern=r"^[0-9]{4}$")]
+
+
+def _arrumar_nome(nome):
+    """Em NFC e sem espaços repetidos, ANTES do limite: a normalização pode alongar."""
+    return " ".join(unicodedata.normalize("NFC", nome).split()) if isinstance(nome, str) else nome
+
+
 type NomeDeEntrada = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)
+    str, StringConstraints(min_length=1, max_length=80), BeforeValidator(_arrumar_nome)
 ]
+
+# Limites do que se aceita numa ficha, com folga para qualquer uma legal.
+MAXIMO_DO_NOME = 80
+MAXIMO_DE_TEXTO = 10_000
+MAXIMO_DE_ITENS = 100
+
+
+def _dentro_dos_limites(bruto, onde: str = "", nivel: int = 0):
+    """Recusa textos e listas enormes antes de validar item a item e de calcular.
+
+    Vale só para o que chega: o que já está gravado continua sendo lido.
+    """
+    if isinstance(bruto, str):
+        maximo = MAXIMO_DO_NOME if onde == "nome" else MAXIMO_DE_TEXTO
+        if len(bruto) > maximo:
+            raise PydanticCustomError(
+                "texto_longo", "texto longo demais", {"onde": onde, "maximo": maximo}
+            )
+    elif isinstance(bruto, list | dict):
+        if len(bruto) > MAXIMO_DE_ITENS:
+            raise PydanticCustomError(
+                "lista_longa", "lista longa demais", {"onde": onde, "maximo": MAXIMO_DE_ITENS}
+            )
+        # Mais fundo que isso não há ficha válida: a validação de tipos recusa.
+        if nivel < 3:
+            itens = bruto.items() if isinstance(bruto, dict) else enumerate(bruto)
+            for chave, valor in itens:
+                # A chave volta na mensagem de erro: também é um texto a limitar.
+                _dentro_dos_limites(str(chave), onde or "nome de campo", nivel + 1)
+                _dentro_dos_limites(valor, f"{onde}.{chave}" if onde else str(chave), nivel + 1)
+    return bruto
 
 
 class Problema(Esquema):
@@ -49,6 +89,8 @@ class Previa(Esquema):
 class PedidoPrevia(Esquema):
     escolhas: EscolhasPersonagem
 
+    _limites = field_validator("escolhas", mode="before")(_dentro_dos_limites)
+
 
 class NovoPersonagem(Esquema):
     """Vazio, com `escolhas`, ou cópia de um pronto (`prontoId`)."""
@@ -57,6 +99,8 @@ class NovoPersonagem(Esquema):
     pronto_id: Id | None = None
     jogador_id: Id | None = None
     """Só o mestre: dono da ficha."""
+
+    _limites = field_validator("escolhas", mode="before")(_dentro_dos_limites)
 
 
 class FichaSalva(Esquema):
@@ -181,8 +225,16 @@ class Regras(Esquema):
     atributos: MetodosAtributos
 
 
+class ImagemSemArquivo(Esquema):
+    """Imagem registrada cujo arquivo não está no disco: envie o arquivo de novo."""
+
+    id: str
+    titulo: str
+
+
 class ResumoBackup(Esquema):
     """O que foi restaurado."""
 
     registros: int
     arquivos: int
+    imagens_sem_arquivo: list[ImagemSemArquivo] = []

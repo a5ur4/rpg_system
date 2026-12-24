@@ -1,0 +1,248 @@
+"""Backup com envios no meio do caminho e com arquivos que sumiram do disco."""
+
+import io
+import json
+import zipfile
+
+import httpx2
+import pytest
+
+from app.api import imagens as rotas_de_imagens
+from app.api import personagens as rotas_de_personagens
+from app.servicos import backup
+from fichas import FICHAS
+from mesa import imagem
+
+ZIP = {"content-type": "application/zip"}
+
+
+def em_disco(mesa) -> list[str]:
+    return sorted(p.name for p in (mesa.config.data_dir / "uploads").glob("*"))
+
+
+def exportar(mesa, mestre):
+    resposta = mesa.pedir("GET", "/api/mestre/backup", mestre)
+    assert resposta.status_code == 200, resposta.text
+    return resposta
+
+
+def restaurar(mesa, mestre, dados: bytes):
+    return mesa.pedir("POST", "/api/mestre/backup", mestre, content=dados, headers=dict(ZIP))
+
+
+def refazer(copia: bytes, mudar) -> bytes:
+    with zipfile.ZipFile(io.BytesIO(copia)) as antigo:
+        itens = {n: antigo.read(n) for n in antigo.namelist()}
+    mudar(itens)
+    saida = io.BytesIO()
+    with zipfile.ZipFile(saida, "w") as novo:
+        for nome, dados in itens.items():
+            novo.writestr(nome, dados)
+    return saida.getvalue()
+
+
+def foto():
+    return {"arquivo": ("f.png", imagem(cor="blue"), "image/png")}
+
+
+def restaurar_no_meio_do_envio(mesa, monkeypatch, mestre: str, copia: bytes) -> list[int]:
+    """O próximo envio grava o arquivo e, antes do commit, o backup `copia` é restaurado."""
+    original = rotas_de_imagens.receber_arquivo
+    restauracoes = []
+
+    async def receber_e_restaurar(request, envio):
+        nome = await original(request, envio)
+        transporte = httpx2.ASGITransport(app=mesa.app)
+        async with httpx2.AsyncClient(transport=transporte, base_url="http://teste") as cliente:
+            resposta = await cliente.post(
+                "/api/mestre/backup",
+                content=copia,
+                headers=ZIP | {"authorization": f"Bearer {mestre}"},
+            )
+        restauracoes.append(resposta.status_code)
+        return nome
+
+    for modulo in (rotas_de_imagens, rotas_de_personagens):
+        monkeypatch.setattr(modulo, "receber_arquivo", receber_e_restaurar)
+    return restauracoes
+
+
+def ficha_de(mesa, token: str) -> dict:
+    corpo = {"escolhas": FICHAS["barbaro"]}
+    return mesa.ok("POST", "/api/personagens", token, json=corpo)["personagem"]
+
+
+def conferir_que_tudo_tem_arquivo_e_o_backup_volta(mesa, mestre, registros: int):
+    lista = mesa.ok("GET", "/api/imagens", mestre)
+    assert len(lista) == registros
+    for enviada in lista:
+        for versao in ("otimizada", "miniatura", "original"):
+            url = f"/api/imagens/{enviada['id']}/arquivo?versao={versao}"
+            assert mesa.pedir("GET", url, mestre).status_code == 200, url
+    # Nem sobra arquivo sem dono.
+    assert len(em_disco(mesa)) == 3 * registros
+    copia = exportar(mesa, mestre)
+    assert "x-imagens-sem-arquivo" not in copia.headers
+    resposta = restaurar(mesa, mestre, copia.content)
+    assert resposta.status_code == 200, resposta.text
+    assert resposta.json()["imagensSemArquivo"] == []
+
+
+@pytest.mark.parametrize("rota", ["envio", "troca", "retrato-do-mestre", "retrato-do-jogador"])
+def test_envio_no_meio_de_uma_restauracao_fica_com_arquivo(mesa, monkeypatch, rota):
+    mestre, ana = mesa.mestre(), mesa.jogador("Ana")
+    ficha = ficha_de(mesa, ana)
+    antiga = mesa.enviar_imagem(mestre)
+    copia = exportar(mesa, mestre).content
+    restauracoes = restaurar_no_meio_do_envio(mesa, monkeypatch, mestre, copia)
+
+    retrato = f"/api/personagens/{ficha['id']}/retrato"
+    if rota == "envio":
+        mesa.enviar_imagem(mestre)
+        registros = 2
+    elif rota == "troca":
+        mesa.ok("PUT", f"/api/imagens/{antiga['id']}/arquivo", mestre, files=foto())
+        registros = 1
+    else:
+        token = mestre if rota == "retrato-do-mestre" else ana
+        mesa.ok("POST", retrato, token, files=foto())
+        registros = 2
+
+    assert restauracoes == [200]
+    monkeypatch.undo()
+    conferir_que_tudo_tem_arquivo_e_o_backup_volta(mesa, mestre, registros)
+
+
+@pytest.mark.parametrize(("rota", "status"), [("envio", 409), ("troca", 404), ("retrato", 404)])
+def test_envio_que_a_restauracao_invalida_nao_deixa_nada(mesa, monkeypatch, rota, status):
+    mestre, ana = mesa.mestre(), mesa.jogador("Ana")
+    if rota == "envio":
+        # O backup já tem a imagem esperada que o envio queria ocupar.
+        mesa.enviar_imagem(mestre, id="cenario-teste")
+        copia = exportar(mesa, mestre).content
+        mesa.ok("DELETE", "/api/imagens/cenario-teste", mestre)
+        pedido = ("POST", "/api/imagens")
+        campos = {"data": {"tipo": "cenario", "titulo": "x", "id": "cenario-teste"}}
+    else:
+        # O que o envio ia mudar não existe no backup.
+        copia = exportar(mesa, mestre).content
+        campos = {}
+        if rota == "troca":
+            pedido = ("PUT", f"/api/imagens/{mesa.enviar_imagem(mestre)['id']}/arquivo")
+        else:
+            pedido = ("POST", f"/api/personagens/{ficha_de(mesa, ana)['id']}/retrato")
+    restaurar_no_meio_do_envio(mesa, monkeypatch, mestre, copia)
+
+    resposta = mesa.pedir(*pedido, mestre, files=foto(), **campos)
+    assert resposta.status_code == status, resposta.text
+    assert resposta.json()["detail"]
+    monkeypatch.undo()
+    conferir_que_tudo_tem_arquivo_e_o_backup_volta(mesa, mestre, 1 if rota == "envio" else 0)
+
+
+def test_restaurar_apaga_so_as_imagens_que_deixaram_de_existir(mesa):
+    mestre = mesa.mestre()
+    mesa.enviar_imagem(mestre)
+    antes = em_disco(mesa)
+    copia = exportar(mesa, mestre).content
+    mesa.enviar_imagem(mestre)
+    assert restaurar(mesa, mestre, copia).status_code == 200
+    assert em_disco(mesa) == antes
+
+
+@pytest.mark.parametrize("sumiu", ["original", "miniatura"])
+def test_arquivo_sumido_nao_impede_o_backup_e_e_informado(mesa, sumiu):
+    mestre, ana = mesa.mestre(), mesa.jogador("Ana")
+    ficha = ficha_de(mesa, ana)
+    boa = mesa.enviar_imagem(mestre, titulo="Boa")
+    ruim = mesa.enviar_imagem(mestre, titulo="Ponte caída")
+    nome = ruim["arquivo"]
+    if sumiu == "miniatura":
+        nome = nome.split(".")[0] + "-miniatura.webp"
+    (mesa.config.data_dir / "uploads" / nome).unlink()
+
+    copia = exportar(mesa, mestre)
+    assert copia.headers["x-imagens-sem-arquivo"] == ruim["id"]
+    # Num servidor que perdeu tudo.
+    mesa.ok("DELETE", f"/api/imagens/{boa['id']}", mestre)
+    mesa.ok("DELETE", f"/api/imagens/{ruim['id']}", mestre)
+    mesa.ok("DELETE", f"/api/personagens/{ficha['id']}", mestre)
+
+    resposta = restaurar(mesa, mestre, copia.content)
+    assert resposta.status_code == 200, resposta.text
+    assert resposta.json()["imagensSemArquivo"] == [{"id": ruim["id"], "titulo": "Ponte caída"}]
+    assert resposta.json()["arquivos"] == 5
+    assert mesa.ok("GET", f"/api/personagens/{ficha['id']}", mestre) == ficha
+    assert mesa.pedir("GET", boa["url"], mestre).status_code == 200
+    versao = "miniatura" if sumiu == "miniatura" else "original"
+    falta = f"/api/imagens/{ruim['id']}/arquivo?versao={versao}"
+    assert mesa.pedir("GET", falta, mestre).status_code == 404
+
+    # Enviar o arquivo de novo conserta, sem perder o registro.
+    mesa.ok("PUT", f"/api/imagens/{ruim['id']}/arquivo", mestre, files=foto())
+    conferir_que_tudo_tem_arquivo_e_o_backup_volta(mesa, mestre, 2)
+
+
+def test_zip_sem_as_imagens_restaura_os_dados_e_poupa_o_que_esta_no_disco(mesa):
+    """Como os ZIPs exportados antes, que pulavam o arquivo sumido sem avisar."""
+    mestre = mesa.mestre()
+    enviada = mesa.enviar_imagem(mestre)
+    antes = em_disco(mesa)
+
+    def tirar_imagens(itens):
+        for nome in [n for n in itens if n.startswith("uploads/")]:
+            del itens[nome]
+
+    copia = refazer(exportar(mesa, mestre).content, tirar_imagens)
+    resposta = restaurar(mesa, mestre, copia)
+    assert resposta.status_code == 200, resposta.text
+    # Os arquivos continuavam no servidor: nada se perde e nada falta.
+    assert resposta.json()["imagensSemArquivo"] == []
+    assert em_disco(mesa) == antes
+
+    mesa.ok("DELETE", f"/api/imagens/{enviada['id']}", mestre)
+    resposta = restaurar(mesa, mestre, copia)
+    assert [i["id"] for i in resposta.json()["imagensSemArquivo"]] == [enviada["id"]]
+
+
+@pytest.mark.parametrize("arquivo", ["../fora.png", "a.png", "0" * 32 + "-miniatura.webp"])
+def test_backup_com_nome_de_arquivo_que_o_app_nao_gera_e_recusado(mesa, arquivo):
+    mestre = mesa.mestre()
+    mesa.enviar_imagem(mestre)
+    antes = em_disco(mesa)
+
+    def trocar_nome(itens):
+        dados = json.loads(itens["dados.json"])
+        dados["imagens"][0]["arquivo"] = arquivo
+        itens["dados.json"] = json.dumps(dados).encode()
+
+    resposta = restaurar(mesa, mestre, refazer(exportar(mesa, mestre).content, trocar_nome))
+    assert resposta.status_code == 422, resposta.text
+    assert "nome de arquivo" in resposta.json()["detail"]
+    assert em_disco(mesa) == antes
+
+
+def test_restauracao_recusada_ao_gravar_nao_deixa_arquivos(mesa):
+    mestre = mesa.mestre()
+    mesa.telao(mestre)
+    enviada = mesa.enviar_imagem(mestre)
+
+    def estragar_o_combate(itens):
+        dados = json.loads(itens["dados.json"])
+        dados["sessoes"][0]["iniciativa"] = [{"id": "c-1", "nome": "   "}]
+        itens["dados.json"] = json.dumps(dados).encode()
+
+    copia = refazer(exportar(mesa, mestre).content, estragar_o_combate)
+    mesa.ok("DELETE", f"/api/imagens/{enviada['id']}", mestre)
+    assert restaurar(mesa, mestre, copia).status_code == 422
+    assert em_disco(mesa) == []
+
+
+@pytest.mark.parametrize("limite", ["MAXIMO_DADOS", "MAXIMO_TOTAL"])
+def test_nao_exporta_o_que_nao_poderia_ser_restaurado(mesa, monkeypatch, limite):
+    mestre = mesa.mestre()
+    mesa.enviar_imagem(mestre)
+    monkeypatch.setattr(backup, limite, 100)
+    resposta = mesa.pedir("GET", "/api/mestre/backup", mestre)
+    assert resposta.status_code == 413, resposta.text
+    assert "restaurado" in resposta.json()["detail"]

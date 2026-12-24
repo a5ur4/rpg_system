@@ -1,5 +1,6 @@
 """Criar, rascunho, finalizar, reabrir, listar e permissões das fichas."""
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import criar_app
@@ -104,6 +105,41 @@ def test_previa_calcula_sem_salvar(mesa):
     resposta = mesa.pedir("POST", "/api/personagens/previa", ana, json=fora)
     assert resposta.status_code == 422
     assert "atributosBase.forca: deve ser no máximo 18" in resposta.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    ("escolhas", "mensagem"),
+    [
+        ({"nome": "a" * 5_000_000}, "nome passa de 80 caracteres"),
+        ({"pericias": ["nao-existe"] * 600_000}, "pericias passa de 100 itens"),
+        ({"detalhes": {"aparencia": "a" * 10_001}}, "detalhes.aparencia passa de 10000"),
+        ({"detalhes": {"tracos": ["a"] * 101}}, "detalhes.tracos passa de 100 itens"),
+        ({"opcoes": {f"g-{i}": [] for i in range(101)}}, "opcoes passa de 100 itens"),
+        ({"opcoes": {"g": ["a"] * 101}}, "opcoes.g passa de 100 itens"),
+        ({"opcoes": {"g" * 1_000_000: []}}, "opcoes passa de 10000 caracteres"),
+    ],
+    ids=["nome", "pericias", "historia", "tracos", "grupos", "opcoes", "chave"],
+)
+def test_textos_e_listas_enormes_sao_recusados(mesa, escolhas, mensagem):
+    ana = mesa.jogador("Ana")
+    ficha = mesa.ok("POST", "/api/personagens", ana, json={})["personagem"]
+    for metodo, caminho in [
+        ("POST", "/api/personagens/previa"),
+        ("PUT", f"/api/personagens/{ficha['id']}"),
+        ("POST", "/api/personagens"),
+    ]:
+        resposta = mesa.pedir(metodo, caminho, ana, json={"escolhas": escolhas})
+        assert resposta.status_code == 422, resposta.text[:300]
+        assert mensagem in resposta.json()["detail"]
+    assert mesa.ok("GET", f"/api/personagens/{ficha['id']}", ana) == ficha
+
+
+def test_ficha_no_limite_de_tamanho_e_aceita(mesa):
+    ana = mesa.jogador("Ana")
+    detalhes = {"aparencia": "a" * 10_000, "tracos": ["b" * 500] * 100}
+    escolhas = {"nome": "N" * 80, "detalhes": detalhes}
+    salva = mesa.ok("POST", "/api/personagens", ana, json={"escolhas": escolhas})
+    assert salva["personagem"]["escolhas"]["nome"] == "N" * 80
 
 
 def test_regras_para_o_montador(mesa):

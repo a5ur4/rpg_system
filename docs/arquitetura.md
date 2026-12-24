@@ -58,6 +58,8 @@ async with escrita(db):
 - Não é reentrante: funções chamadas de dentro do bloco não abrem outro.
 - Deixe fora o que demora e não depende do banco (processar imagem, receber arquivo) e
   apague arquivos só depois do `commit`.
+- Por isso há arquivos em `data/uploads` ainda sem registro (um envio no meio do caminho).
+  Apague só o que era de um registro removido, nunca "o que o banco não conhece".
 - Ao sair do bloco sem erro, o tempo real transmite o que mudou (ver "Eventos em tempo
   real"): grave sempre por aqui, ou as telas não ficam sabendo.
 - Só leitura não precisa da trava.

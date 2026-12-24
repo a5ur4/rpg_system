@@ -1,12 +1,13 @@
 """Ferramentas do mestre: sala, telão, jogadores, aventura e backup."""
 
 import asyncio
+import logging
 import os
 import tempfile
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse
@@ -29,6 +30,11 @@ from app.servicos.seguranca import hash_segredo, hash_token, novo_token
 from app.servicos.visao import sala_de_jogo
 
 router = APIRouter(prefix="/api/mestre", tags=["mestre"])
+
+SEM_ARQUIVO = "X-Imagens-Sem-Arquivo"
+"""Cabeçalho do backup: ids das imagens que foram sem arquivo, separados por vírgula."""
+
+log = logging.getLogger(__name__)
 
 
 @router.get("/aventura")
@@ -134,16 +140,27 @@ def _temporario() -> Path:
 @router.get("/backup", response_class=FileResponse)
 async def exportar(quem: Mestre, db: Banco, config: Configuracao) -> FileResponse:
     destino = _temporario()
-    # Sob a trava, as tabelas e as imagens saem do mesmo instante.
-    async with escrita(db):
-        manifesto, dados = await backup.ler_banco(db)
-        await asyncio.to_thread(
-            backup.escrever_zip, destino, manifesto, dados, config.data_dir / "uploads"
-        )
+    try:
+        # Sob a trava, as tabelas e as imagens saem do mesmo instante.
+        async with escrita(db):
+            manifesto, dados = await backup.ler_banco(db)
+            faltam = await asyncio.to_thread(
+                backup.escrever_zip, destino, manifesto, dados, config.data_dir / "uploads"
+            )
+    except BaseException as erro:
+        destino.unlink(missing_ok=True)
+        if isinstance(erro, backup.BackupInvalido):
+            raise HTTPException(413, str(erro)) from erro
+        raise
+    cabecalhos = {}
+    if faltam:
+        cabecalhos[SEM_ARQUIVO] = ",".join(quote(i.id) for i in faltam)
+        log.warning("Backup sem o arquivo de: %s", cabecalhos[SEM_ARQUIVO])
     return FileResponse(
         destino,
         media_type="application/zip",
         filename=f"cripta-backup-{datetime.now():%Y%m%d-%H%M}.zip",
+        headers=cabecalhos,
         background=BackgroundTask(destino.unlink, missing_ok=True),
     )
 
@@ -177,14 +194,25 @@ async def restaurar(
         await _receber(request, recebido)
         manifesto, dados, nomes = await asyncio.to_thread(backup.abrir_zip, recebido)
         async with escrita(db):
+            antigos = set(await db.scalars(select(ImagemDB.arquivo)))
             registros = await backup.restaurar_banco(db, manifesto, dados)
-            # Só nomes gerados pelo app, e presentes no ZIP, podem ir para o banco.
-            imagens = list(await db.scalars(select(ImagemDB.arquivo)))
-            if any(nome not in nomes for nome in imagens):
-                raise backup.BackupInvalido("Faltam arquivos de imagem no backup.")
-            await asyncio.to_thread(backup.extrair, recebido, nomes, uploads)
-            await db.commit()
-            await asyncio.to_thread(backup.limpar_uploads, uploads, nomes)
+            imagens = (await db.execute(select(ImagemDB.__table__))).mappings().all()
+            # O nome vira caminho em disco: só os que o app gera podem ir para o banco.
+            if not all(backup.NOME_DE_ARQUIVO.fullmatch(i["arquivo"]) for i in imagens):
+                raise backup.BackupInvalido("Há um nome de arquivo de imagem inválido no backup.")
+            novos = [nome for nome in nomes if not (uploads / nome).exists()]
+            try:
+                await asyncio.to_thread(backup.extrair, recebido, nomes, uploads)
+                await db.commit()
+            except BaseException:
+                for nome in novos:
+                    (uploads / nome).unlink(missing_ok=True)
+                raise
+            # Sai só o que era de imagem que deixou de existir. Um envio em andamento grava
+            # os arquivos antes do registro: apagar "o que não está no ZIP" os levaria junto.
+            for arquivo in antigos - {i["arquivo"] for i in imagens}:
+                arquivos.apagar(uploads, arquivo)
+            faltam = await asyncio.to_thread(backup.sem_arquivo, uploads, imagens)
     except backup.BackupInvalido as erro:
         raise HTTPException(422, str(erro)) from erro
     except (
@@ -199,4 +227,4 @@ async def restaurar(
         raise HTTPException(422, "Os dados do backup estão inconsistentes.") from erro
     finally:
         recebido.unlink(missing_ok=True)
-    return backup.resumo(registros, nomes)
+    return backup.resumo(registros, nomes, faltam)

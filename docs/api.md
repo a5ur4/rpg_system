@@ -33,7 +33,7 @@ telão. A sala aceita até 12 jogadores.
 | 401, 403, 429 | acesso (acima) |
 | 404 | não existe, ou imagem não revelada |
 | 409 | conflito (já tem personagem, ficha finalizada, id repetido, mesa cheia, jogador com ficha) |
-| 413 | imagem acima de 15 MB ou pedido grande demais |
+| 413 | imagem acima de 15 MB, pedido grande demais ou backup grande demais para restaurar |
 | 422 | dados inválidos, imagem que não é PNG/JPG/WebP ou backup inválido |
 
 ## Rotas
@@ -50,6 +50,9 @@ M = mestre, J = jogador, T = telão. "J (própria)" = só a ficha do próprio jo
 | `POST /api/acesso/telao` | sem token | `{"chave"}` → `{"token", "papel"}` |
 | `GET /api/acesso` | M J T | quem sou |
 | `DELETE /api/acesso` | M J T | sair |
+
+O `nome` do jogador é guardado em NFC e sem espaços repetidos; o limite de 80 caracteres
+vale depois disso.
 
 ### Jogo
 
@@ -78,6 +81,9 @@ M = mestre, J = jogador, T = telão. "J (própria)" = só a ficha do próprio jo
 `PUT` e `POST` devolvem `{"personagem", "erros", "pendencias"}`. `erros` são escolhas
 ilegais; `pendencias`, o que falta. Só `/finalizar` exige as duas listas vazias. Enquanto
 faltam espécie, classe ou antecedente, o que pode vir deles não é acusado como erro.
+
+Limites do que se manda em `escolhas` (`422` acima deles): `nome` com até 80 caracteres,
+os outros textos com até 10.000, listas e `opcoes` com até 100 itens.
 
 Ao finalizar, o `estado` começa com PV cheio, o inventário e o ouro do equipamento e, para
 humanos, Inspiração Heroica. Se o mestre reabrir com a sessão fora de `preparacao`, o
@@ -150,6 +156,20 @@ apontam para as telas `/entrar?codigo=` e `/telao?chave=` do site.
 O backup não leva tokens nem a senha do mestre. Depois de restaurar, o mestre segue
 conectado; jogadores entram de novo com o mesmo PIN e o telão abre o link outra vez. Só
 entra backup da mesma versão do banco.
+
+Um arquivo de imagem que sumiu de `data/uploads` não impede o backup:
+
+- a exportação traz, no cabeçalho `X-Imagens-Sem-Arquivo`, os ids (separados por vírgula)
+  das imagens com alguma versão faltando. Sem o cabeçalho, está tudo lá;
+- a restauração traz o resto e responde `{"registros", "arquivos", "imagensSemArquivo"}`,
+  com `id` e `titulo` de cada imagem que ficou sem arquivo. O registro e as associações
+  ficam: envie o arquivo de novo com `PUT /api/imagens/{id}/arquivo`.
+
+A restauração apaga de `data/uploads` só os arquivos das imagens que deixaram de existir.
+Um envio feito durante a restauração vale sobre o que foi restaurado; se o que ele ia mudar
+não existe mais (ou a imagem esperada já está ocupada), responde `404`, `403` ou `409` e não
+grava nada. A exportação responde `413` se o ZIP passar do que a restauração aceita (2 GB,
+com até 50 MB de dados).
 
 As escritas são atendidas uma de cada vez: se `salvar` e `finalizar` chegam juntos, o
 segundo já encontra o resultado do primeiro (e pode receber `409` ou `422`).

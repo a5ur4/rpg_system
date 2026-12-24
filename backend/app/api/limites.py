@@ -12,6 +12,8 @@ MENSAGENS = {
     "less_than_equal": "deve ser no máximo {le}",
     "string_too_short": "está vazio ou curto demais",
     "string_too_long": "é longo demais",
+    "texto_longo": "{onde} passa de {maximo} caracteres",
+    "lista_longa": "{onde} passa de {maximo} itens",
     "string_pattern_mismatch": "está num formato inválido",
     "enum": "deve ser um destes: {expected}",
     "json_invalid": "não é um JSON válido",

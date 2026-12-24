@@ -2,11 +2,15 @@
 
 O JSON não depende do banco, então um backup do SQLite entra num PostgreSQL. Os tokens de
 acesso ficam de fora. A senha do mestre não está no banco.
+
+Um arquivo de imagem que sumiu do disco não impede o backup: a imagem continua registrada,
+e quem exporta e quem restaura ficam sabendo qual foi.
 """
 
 import json
 import re
 import zipfile
+from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -16,13 +20,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.base import Base
 from app.db.tipos import DataHoraUTC
 from app.models import AcessoDB, ImagemDB
-from app.schemas.api import Papel, ResumoBackup
+from app.schemas.api import ImagemSemArquivo, Papel, ResumoBackup
 from app.servicos.imagens import MAXIMO_BYTES, Versao, nome_da_versao
 
 FORMATO = 1
 MAXIMO_DADOS = 50 * 1024 * 1024
 MAXIMO_TOTAL = 2 * 1024 * 1024 * 1024
 NOME_DE_UPLOAD = re.compile(r"uploads/([0-9a-f]{32}(-miniatura|-otimizada)?\.(webp|png|jpg))")
+# O que pode estar em `imagens.arquivo`.
+NOME_DE_ARQUIVO = re.compile(r"[0-9a-f]{32}\.(webp|png|jpg)")
 
 
 class BackupInvalido(ValueError):
@@ -55,7 +61,19 @@ async def ler_banco(db: AsyncSession) -> tuple[dict, dict[str, list[dict]]]:
     return manifesto, dados
 
 
-def escrever_zip(destino: Path, manifesto: dict, dados: dict, uploads: Path) -> None:
+def sem_arquivo(uploads: Path, imagens: Iterable[Mapping]) -> list[ImagemSemArquivo]:
+    """As imagens com alguma das versões fora do disco."""
+    return [
+        ImagemSemArquivo(id=i["id"], titulo=i["titulo"])
+        for i in imagens
+        if not all((uploads / nome_da_versao(i["arquivo"], v)).is_file() for v in Versao)
+    ]
+
+
+def escrever_zip(
+    destino: Path, manifesto: dict, dados: dict, uploads: Path
+) -> list[ImagemSemArquivo]:
+    """Devolve as imagens que foram sem arquivo. Recusa o que não poderia ser restaurado."""
     with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as zip_:
         zip_.writestr("manifest.json", json.dumps(manifesto))
         zip_.writestr("dados.json", json.dumps(dados, ensure_ascii=False))
@@ -65,6 +83,15 @@ def escrever_zip(destino: Path, manifesto: dict, dados: dict, uploads: Path) -> 
                 if (uploads / nome).is_file():
                     # Imagens já são comprimidas.
                     zip_.write(uploads / nome, f"uploads/{nome}", zipfile.ZIP_STORED)
+        tamanho_dos_dados = zip_.getinfo("dados.json").file_size
+        total = sum(info.file_size for info in zip_.infolist())
+    # Os mesmos limites de `abrir_zip` e do envio: melhor falhar agora do que na restauração.
+    if tamanho_dos_dados > MAXIMO_DADOS or max(total, destino.stat().st_size) > MAXIMO_TOTAL:
+        raise BackupInvalido(
+            "O backup passaria do tamanho que pode ser restaurado (2 GB, com até 50 MB de "
+            "dados). Apague imagens que não usa."
+        )
+    return sem_arquivo(uploads, dados[ImagemDB.__tablename__])
 
 
 def abrir_zip(caminho: Path) -> tuple[dict, dict, list[str]]:
@@ -101,12 +128,6 @@ def extrair(caminho: Path, arquivos: list[str], uploads: Path) -> None:
     with zipfile.ZipFile(caminho) as zip_:
         for nome in arquivos:
             (uploads / nome).write_bytes(zip_.read(f"uploads/{nome}"))
-
-
-def limpar_uploads(uploads: Path, manter: list[str]) -> None:
-    for arquivo in uploads.glob("*"):
-        if arquivo.is_file() and arquivo.name not in manter:
-            arquivo.unlink(missing_ok=True)
 
 
 async def restaurar_banco(db: AsyncSession, manifesto: dict, dados: dict) -> int:
@@ -146,5 +167,5 @@ async def restaurar_banco(db: AsyncSession, manifesto: dict, dados: dict) -> int
     return registros
 
 
-def resumo(registros: int, arquivos: list[str]) -> ResumoBackup:
-    return ResumoBackup(registros=registros, arquivos=len(arquivos))
+def resumo(registros: int, arquivos: list[str], faltam: list[ImagemSemArquivo]) -> ResumoBackup:
+    return ResumoBackup(registros=registros, arquivos=len(arquivos), imagens_sem_arquivo=faltam)

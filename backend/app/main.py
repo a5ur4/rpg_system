@@ -76,7 +76,7 @@ def criar_app(config: Config | None = None) -> FastAPI:
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
-        expose_headers=["Content-Disposition", "Retry-After"],
+        expose_headers=["Content-Disposition", "Retry-After", mestre.SEM_ARQUIVO],
     )
     for modulo in (saude, acesso, personagens, imagens, criaturas, jogo, mestre):
         app.include_router(modulo.router)

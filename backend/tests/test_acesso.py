@@ -123,6 +123,23 @@ def test_jogador_entra_e_volta_de_outro_aparelho(mesa):
     assert mesa.ok("GET", "/api/acesso", primeiro["token"])["nome"] == "Ana Clara"
 
 
+def test_limite_do_nome_vale_depois_de_normalizar(mesa):
+    mestre = mesa.mestre()
+    base = {"codigo": mesa.codigo(mestre), "pin": "1234"}
+    # U+0958 vira duas letras em NFC: 80 delas passariam de 80 depois de arrumadas.
+    for nome in ("\u0958" * 80, "\u0958" * 41, "a" * 81, "   "):
+        resposta = mesa.pedir("POST", "/api/acesso/jogador", json=base | {"nome": nome})
+        assert resposta.status_code == 422, resposta.text
+        assert "nome" in resposta.json()["detail"]
+    assert mesa.ok("GET", "/api/mestre/jogadores", mestre) == []
+    # No limite (também quem só fica curto depois de juntar os acentos) entra e cria ficha.
+    for nome in ("\u0958" * 40, "e\u0301" * 80):
+        entrou = mesa.ok("POST", "/api/acesso/jogador", json=base | {"nome": nome})
+        assert len(entrou["nome"]) == 80
+        mesa.ok("POST", "/api/personagens", entrou["token"], json={})
+    assert len(mesa.ok("GET", "/api/personagens/grupo", mestre)) == 2
+
+
 def test_codigo_pin_errado_e_bloqueio_por_nome(mesa):
     mestre = mesa.mestre()
     codigo = mesa.codigo(mestre)

@@ -159,6 +159,47 @@
       "intimidacao"
     ],
     "ferramenta": "Um tipo de kit de jogo",
+    "escolhas": [
+      {
+        "id": "soldado-kit-de-jogo",
+        "nome": "Kit de jogo",
+        "quantidade": 1,
+        "opcoes": [
+          {
+            "id": "kit-de-jogo-dados",
+            "nome": "Kit de jogo: dados",
+            "nomeOriginal": "Dice",
+            "resumo": "Perceber se alguém trapaceia (CD 10) ou vencer a partida (CD 20).",
+            "descricao": "Você ganha proficiência nesta ferramenta: kit de jogo: dados. Atributo: Sabedoria. Perceber se alguém trapaceia (CD 10) ou vencer a partida (CD 20). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "kit-de-jogo-xadrez-dragao",
+            "nome": "Kit de jogo: xadrez-dragão",
+            "nomeOriginal": "Dragonchess",
+            "resumo": "Perceber se alguém trapaceia (CD 10) ou vencer a partida (CD 20).",
+            "descricao": "Você ganha proficiência nesta ferramenta: kit de jogo: xadrez-dragão. Atributo: Sabedoria. Perceber se alguém trapaceia (CD 10) ou vencer a partida (CD 20). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "kit-de-jogo-baralho",
+            "nome": "Kit de jogo: baralho",
+            "nomeOriginal": "Playing Cards",
+            "resumo": "Perceber se alguém trapaceia (CD 10) ou vencer a partida (CD 20).",
+            "descricao": "Você ganha proficiência nesta ferramenta: kit de jogo: baralho. Atributo: Sabedoria. Perceber se alguém trapaceia (CD 10) ou vencer a partida (CD 20). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          },
+          {
+            "id": "kit-de-jogo-aposta-dos-tres-dragoes",
+            "nome": "Kit de jogo: aposta dos três dragões",
+            "nomeOriginal": "Three-Dragon Ante",
+            "resumo": "Perceber se alguém trapaceia (CD 10) ou vencer a partida (CD 20).",
+            "descricao": "Você ganha proficiência nesta ferramenta: kit de jogo: aposta dos três dragões. Atributo: Sabedoria. Perceber se alguém trapaceia (CD 10) ou vencer a partida (CD 20). Some o bônus de proficiência nos testes com ela.",
+            "paginaSrd": 94
+          }
+        ]
+      }
+    ],
     "equipamento": [
       {
         "id": "a",

@@ -69,7 +69,8 @@
             "paginaSrd": 28,
             "usos": {
               "maximo": 2,
-              "recupera": "descanso-longo"
+              "recupera": "descanso-longo",
+              "recuperaNoDescansoCurto": 1
             }
           },
           {
@@ -243,7 +244,8 @@
             "paginaSrd": 37,
             "usos": {
               "maximo": 2,
-              "recupera": "descanso-longo"
+              "recupera": "descanso-longo",
+              "recuperaNoDescansoCurto": 1
             }
           }
         ],
@@ -416,7 +418,8 @@
             "paginaSrd": 48,
             "usos": {
               "maximo": 2,
-              "recupera": "descanso-longo"
+              "recupera": "descanso-longo",
+              "recuperaNoDescansoCurto": 1
             }
           },
           {

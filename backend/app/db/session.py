@@ -3,16 +3,10 @@
 from collections.abc import AsyncIterator
 from pathlib import Path
 
+from fastapi import Request
 from sqlalchemy import event
 from sqlalchemy.engine import make_url
-from sqlalchemy.ext.asyncio import (
-    AsyncEngine,
-    AsyncSession,
-    async_sessionmaker,
-    create_async_engine,
-)
-
-from app.config import obter_config
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
 
 def criar_engine(url: str) -> AsyncEngine:
@@ -32,10 +26,6 @@ def criar_engine(url: str) -> AsyncEngine:
     return engine
 
 
-engine = criar_engine(obter_config().database_url)
-Sessao = async_sessionmaker(engine, expire_on_commit=False)
-
-
-async def obter_sessao() -> AsyncIterator[AsyncSession]:
-    async with Sessao() as sessao:
+async def obter_sessao(request: Request) -> AsyncIterator[AsyncSession]:
+    async with request.app.state.sessoes() as sessao:
         yield sessao

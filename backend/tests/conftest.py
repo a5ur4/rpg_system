@@ -9,12 +9,18 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
+# O servidor de teste (`mesa`) e o conteúdo próprio dos testes de API.
+pytest_plugins = ["mesa"]
+
 # Vazio: SQLite temporário. Com um servidor PostgreSQL, os testes criam (e apagam) bancos
 # próprios nele, sem mexer no banco da URL.
 SERVIDOR = os.environ.get("TEST_DATABASE_URL")
 
 # Antes de qualquer import de `app`: os testes não tocam no banco de `data/`.
 os.environ["DATABASE_URL"] = SERVIDOR or f"sqlite+aiosqlite:///{Path(tempfile.mkdtemp())}/teste.db"
+# Nem nas imagens, nem no `.env` (senão o app de `app.main` geraria uma senha nele).
+os.environ["DATA_DIR"] = tempfile.mkdtemp()
+os.environ["SENHA_MESTRE"] = "senha-de-teste"
 
 
 async def _no_servidor(comando: str) -> None:

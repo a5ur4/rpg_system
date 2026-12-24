@@ -8,8 +8,10 @@ dependencies = [
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
     "fastapi>=0.168.4",
+    "pillow>=13.0.0",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "python-multipart>=0.0.37",
     "sqlalchemy[asyncio]>=2.1.10",
     "uvicorn[standard]>=0.58.0",
 ]
@@ -38,3 +40,5 @@ select = ["E", "F", "I", "B", "UP", "ASYNC"]
 [tool.ruff.lint.isort]
 # A pasta `alembic/` (migrações) tem o mesmo nome do pacote.
 known-third-party = ["alembic"]
+# Ajudantes dos testes (`backend/tests`).
+known-first-party = ["app", "fichas", "mesa", "test_acesso"]

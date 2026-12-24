@@ -1,0 +1,146 @@
+"""Backup em um arquivo ZIP: as tabelas em JSON e as imagens.
+
+O JSON não depende do banco, então um backup do SQLite entra num PostgreSQL. Os tokens de
+acesso ficam de fora. A senha do mestre não está no banco.
+"""
+
+import json
+import re
+import zipfile
+from datetime import UTC, datetime
+from pathlib import Path
+
+from sqlalchemy import column, delete, insert, or_, select, table
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.base import Base
+from app.db.tipos import DataHoraUTC
+from app.models import AcessoDB, ImagemDB
+from app.schemas.api import Papel, ResumoBackup
+from app.servicos.imagens import MAXIMO_BYTES, Versao, nome_da_versao
+
+FORMATO = 1
+MAXIMO_DADOS = 50 * 1024 * 1024
+MAXIMO_TOTAL = 2 * 1024 * 1024 * 1024
+NOME_DE_UPLOAD = re.compile(r"uploads/([0-9a-f]{32}(-miniatura|-otimizada)?\.(webp|png|jpg))")
+
+
+class BackupInvalido(ValueError):
+    pass
+
+
+def _tabelas() -> list:
+    """Na ordem em que as chaves estrangeiras permitem inserir."""
+    return [t for t in Base.metadata.sorted_tables if t.name != AcessoDB.__tablename__]
+
+
+async def _revisao(db: AsyncSession) -> str:
+    return await db.scalar(select(table("alembic_version", column("version_num"))))
+
+
+async def ler_banco(db: AsyncSession) -> tuple[dict, dict[str, list[dict]]]:
+    manifesto = {
+        "formato": FORMATO,
+        "revisao": await _revisao(db),
+        "criadoEm": datetime.now(UTC).isoformat(),
+    }
+    dados = {}
+    for tabela in _tabelas():
+        ordem = list(tabela.primary_key.columns)
+        linhas = (await db.execute(select(tabela).order_by(*ordem))).mappings()
+        dados[tabela.name] = [
+            {k: v.isoformat() if isinstance(v, datetime) else v for k, v in linha.items()}
+            for linha in linhas
+        ]
+    return manifesto, dados
+
+
+def escrever_zip(destino: Path, manifesto: dict, dados: dict, uploads: Path) -> None:
+    with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as zip_:
+        zip_.writestr("manifest.json", json.dumps(manifesto))
+        zip_.writestr("dados.json", json.dumps(dados, ensure_ascii=False))
+        for imagem in dados[ImagemDB.__tablename__]:
+            for versao in Versao:
+                nome = nome_da_versao(imagem["arquivo"], versao)
+                if (uploads / nome).is_file():
+                    # Imagens já são comprimidas.
+                    zip_.write(uploads / nome, f"uploads/{nome}", zipfile.ZIP_STORED)
+
+
+def abrir_zip(caminho: Path) -> tuple[dict, dict, list[str]]:
+    """Confere o arquivo inteiro antes de mexer em qualquer coisa."""
+    try:
+        with zipfile.ZipFile(caminho) as zip_:
+            total = 0
+            arquivos = []
+            for info in zip_.infolist():
+                total += info.file_size
+                if casou := NOME_DE_UPLOAD.fullmatch(info.filename):
+                    if info.file_size > MAXIMO_BYTES:
+                        raise BackupInvalido("Há uma imagem grande demais no backup.")
+                    arquivos.append(casou.group(1))
+                elif info.filename not in ("manifest.json", "dados.json"):
+                    raise BackupInvalido(f"Arquivo inesperado no backup: {info.filename}")
+                elif info.file_size > MAXIMO_DADOS:
+                    raise BackupInvalido("Os dados do backup são grandes demais.")
+            if total > MAXIMO_TOTAL or zip_.testzip() is not None:
+                raise BackupInvalido("Backup grande demais ou corrompido.")
+            manifesto = json.loads(zip_.read("manifest.json"))
+            dados = json.loads(zip_.read("dados.json"))
+    except (zipfile.BadZipFile, KeyError, UnicodeDecodeError, json.JSONDecodeError) as erro:
+        raise BackupInvalido("O arquivo não é um backup deste app.") from erro
+    return manifesto, dados, arquivos
+
+
+def extrair(caminho: Path, arquivos: list[str], uploads: Path) -> None:
+    uploads.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(caminho) as zip_:
+        for nome in arquivos:
+            (uploads / nome).write_bytes(zip_.read(f"uploads/{nome}"))
+
+
+def limpar_uploads(uploads: Path, manter: list[str]) -> None:
+    for arquivo in uploads.glob("*"):
+        if arquivo.is_file() and arquivo.name not in manter:
+            arquivo.unlink(missing_ok=True)
+
+
+async def restaurar_banco(db: AsyncSession, manifesto: dict, dados: dict) -> int:
+    """Troca o conteúdo de todas as tabelas, sem `commit` (quem chama decide)."""
+    if not isinstance(manifesto, dict) or manifesto.get("formato") != FORMATO:
+        raise BackupInvalido("Formato de backup desconhecido.")
+    if manifesto.get("revisao") != await _revisao(db):
+        raise BackupInvalido(
+            f"Backup de outra versão do banco ({manifesto.get('revisao')}); atualize o app."
+        )
+    tabelas = _tabelas()
+    if not isinstance(dados, dict) or set(dados) != {t.name for t in tabelas}:
+        raise BackupInvalido("O backup não traz as tabelas esperadas.")
+    # O mestre que está restaurando continua conectado; os outros entram de novo.
+    await db.execute(
+        delete(AcessoDB).where(
+            or_(AcessoDB.jogador_id.is_not(None), AcessoDB.papel != Papel.MESTRE.value)
+        )
+    )
+    for tabela in reversed(tabelas):
+        await db.execute(delete(tabela))
+    registros = 0
+    for tabela in tabelas:
+        datas = [c.name for c in tabela.columns if isinstance(c.type, DataHoraUTC)]
+        linhas = []
+        for linha in dados[tabela.name]:
+            if set(linha) != set(tabela.columns.keys()):
+                raise BackupInvalido(f"Colunas inesperadas em {tabela.name}.")
+            linha = linha | {c: datetime.fromisoformat(linha[c]) for c in datas if linha[c]}
+            if tabela.name == "eventos":
+                # O banco numera de novo (no PostgreSQL a sequência precisa avançar).
+                del linha["id"]
+            linhas.append(linha)
+        if linhas:
+            await db.execute(insert(tabela), linhas)
+        registros += len(linhas)
+    return registros
+
+
+def resumo(registros: int, arquivos: list[str]) -> ResumoBackup:
+    return ResumoBackup(registros=registros, arquivos=len(arquivos))

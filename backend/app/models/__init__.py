@@ -24,6 +24,32 @@ class ImagemDB(Base):
     tipo: Mapped[str] = mapped_column(String(20))
     arquivo: Mapped[str] = mapped_column(String(200))
     titulo: Mapped[str] = mapped_column(String(200))
+    enviado_por: Mapped[str | None] = mapped_column(String(80))
+    """Id do jogador que enviou; nulo quando foi o mestre."""
+    criado_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=agora)
+
+
+class JogadorDB(Base):
+    __tablename__ = "jogadores"
+
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    nome: Mapped[str] = mapped_column(String(80))
+    nome_chave: Mapped[str] = mapped_column(String(240), unique=True)
+    """Nome sem diferença de maiúsculas (`casefold` pode alongar)."""
+    pin_hash: Mapped[str] = mapped_column(String(200))
+    criado_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=agora)
+
+
+class AcessoDB(Base):
+    """Uma sessão aberta. Só o hash do token fica no banco."""
+
+    __tablename__ = "acessos"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    papel: Mapped[str] = mapped_column(String(10))
+    jogador_id: Mapped[str | None] = mapped_column(
+        ForeignKey("jogadores.id", ondelete="CASCADE"), index=True
+    )
     criado_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=agora)
 
 
@@ -32,6 +58,9 @@ class PersonagemDB(Base):
 
     id: Mapped[str] = mapped_column(String(80), primary_key=True)
     jogador: Mapped[str | None] = mapped_column(String(80))
+    jogador_id: Mapped[str | None] = mapped_column(
+        ForeignKey("jogadores.id", ondelete="SET NULL"), unique=True
+    )
     # Sem chave estrangeira (vale para todo id de imagem): ela pode vir de `content/`.
     retrato_imagem_id: Mapped[str | None] = mapped_column(String(80))
     finalizado: Mapped[bool] = mapped_column(default=False)
@@ -45,6 +74,9 @@ class SessaoDB(Base):
     __tablename__ = "sessoes"
 
     id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    codigo: Mapped[str | None] = mapped_column(String(12))
+    """Código que os jogadores digitam para entrar."""
+    chave_telao_hash: Mapped[str | None] = mapped_column(String(64))
     situacao: Mapped[str] = mapped_column(String(20), default="preparacao")
     sala_atual_id: Mapped[str | None] = mapped_column(String(80))
     modo_telao: Mapped[str] = mapped_column(String(20), default="espera")
@@ -70,3 +102,24 @@ class EventoDB(Base):
     visibilidade: Mapped[str] = mapped_column(String(10))
     dados: Mapped[dict[str, Any]] = mapped_column(JSON)
     criado_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=agora)
+
+
+class CriaturaDB(Base):
+    """Monstro ou NPC criado ou editado pelo mestre; vale sobre o de `content/`."""
+
+    __tablename__ = "criaturas"
+
+    tipo: Mapped[str] = mapped_column(String(10), primary_key=True)
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    dados: Mapped[dict[str, Any]] = mapped_column(JSON)
+    atualizado_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=agora, onupdate=agora)
+
+
+class AssociacaoDB(Base):
+    """Imagem ligada a uma sala, monstro ou NPC. O retrato fica no personagem."""
+
+    __tablename__ = "associacoes_imagem"
+
+    alvo_tipo: Mapped[str] = mapped_column(String(10), primary_key=True)
+    alvo_id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    imagem_id: Mapped[str] = mapped_column(ForeignKey("imagens.id", ondelete="CASCADE"), index=True)

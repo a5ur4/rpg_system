@@ -15,6 +15,10 @@ services:
     environment:
       ENDERECO_LAN: ${ENDERECO_LAN:-}
       CORS_ORIGIN_REGEX: ${CORS_ORIGIN_REGEX:-}
+      # Vazia: o servidor gera uma e a guarda em data/senha-mestre.txt.
+      SENHA_MESTRE: ${SENHA_MESTRE:-}
+      # Porta do site, para os links e o QR code.
+      PORTA_WEB: ${PORTA_WEB:-3000}
     ports:
       - "${PORTA_API:-8000}:8000"
     volumes:

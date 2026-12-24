@@ -1,9 +1,11 @@
 /* Gerado dos schemas Pydantic (backend/app/schemas). Não edite: rode `pnpm gen:types`. */
 
-export type Atributo = "forca" | "destreza" | "constituicao" | "inteligencia" | "sabedoria" | "carisma";
-export type Texto = string;
 export type Id = string;
+export type Papel = "mestre" | "jogador" | "telao";
+export type Texto = string;
+export type Atributo = "forca" | "destreza" | "constituicao" | "inteligencia" | "sabedoria" | "carisma";
 export type IdEquipamento = string;
+export type IdMagia = string;
 export type PaginaSrd = number;
 export type IdPericia = string;
 export type IdTalento = string;
@@ -27,15 +29,17 @@ export type TipoDano =
   | "trovejante"
   | "veneno";
 export type CategoriaArmadura = "leve" | "media" | "pesada" | "escudo";
+export type TipoAlvo = "sala" | "monstro" | "npc" | "personagem";
 export type DificuldadeEncontro = "baixa" | "moderada" | "alta";
 export type IdMonstro = string;
 export type IdNpc = string;
 export type IdSala = string;
 export type IdImagem = string;
 export type Dado = "d4" | "d6" | "d8" | "d10" | "d12" | "d20" | "d100";
-export type IdMagia = string;
 export type Recarga = "descanso-curto" | "descanso-longo";
 export type Nivel = number;
+export type NomeDeEntrada = string;
+export type Pin = string;
 export type Tamanho = "miudo" | "pequeno" | "medio" | "grande" | "enorme" | "imenso";
 export type EventoJogador =
   | Conectado
@@ -111,30 +115,58 @@ export type CategoriaTalento = "origem" | "geral" | "estilo-de-luta" | "dadiva-e
  * Raiz que referencia tudo o que o frontend precisa conhecer.
  */
 export interface Contratos {
+  acesso: Acesso;
   antecedente: Antecedente;
   arma: Arma;
   armadura: Armadura;
+  associacao: Associacao;
   aventura: Aventura;
   classe: Classe;
   condicao: Condicao;
+  entradaJogador: EntradaJogador;
+  entradaMestre: EntradaMestre;
+  entradaTelao: EntradaTelao;
   especie: Especie;
   eventoCliente: EventoCliente;
   eventoJogador: EventoJogador;
   eventoMestre: EventoMestre;
   eventoTelao: EventoTelao;
+  fichaRecusada: FichaRecusada;
+  fichaSalva: FichaSalva;
+  identidade: Identidade;
   imagem: Imagem;
+  imagemEsperada: ImagemEsperada;
+  imagemMestre: ImagemMestre;
   item: Item;
+  jogador: Jogador;
+  linkTelao: LinkTelao;
   maestria: Maestria;
   magia: Magia;
   metodosAtributos: MetodosAtributos;
   monstro: Monstro;
+  mudancaImagem: MudancaImagem;
   novaRolagem: NovaRolagem;
+  novoPersonagem: NovoPersonagem;
+  novoPin: NovoPin;
   npc: Npc;
+  pedidoPrevia: PedidoPrevia;
   pericia: Pericia;
   personagem: Personagem;
+  personagemResumo: PersonagemResumo;
+  previa: Previa;
+  regras: Regras;
+  resumoBackup: ResumoBackup;
+  revelacao: Revelacao;
+  salaDeJogo: SalaDeJogo;
   saude: Saude;
   talento: Talento;
   termoGlossario: TermoGlossario;
+}
+export interface Acesso {
+  jogadorId: Id | null;
+  nome: string | null;
+  papel: Papel;
+  token: Texto;
 }
 export interface Antecedente {
   /**
@@ -144,6 +176,7 @@ export interface Antecedente {
   atributos: Atributo[];
   descricao: Texto;
   equipamento: OpcaoEquipamento[];
+  escolhas: GrupoEscolha[];
   ferramenta: Texto;
   id: Id;
   nome: Texto;
@@ -165,6 +198,27 @@ export interface OpcaoEquipamento {
 export interface ItemQuantidade {
   itemId: IdEquipamento;
   quantidade: number;
+}
+/**
+ * Escolha dentro de uma característica, traço ou talento (ex.: linhagem élfica).
+ */
+export interface GrupoEscolha {
+  id: Id;
+  nome: Texto;
+  /**
+   * @minItems 1
+   */
+  opcoes: Opcao[];
+  quantidade: number;
+}
+export interface Opcao {
+  descricao: Texto;
+  id: Id;
+  magias: IdMagia[];
+  nome: Texto;
+  nomeOriginal: Texto;
+  paginaSrd: PaginaSrd;
+  resumo: Texto;
 }
 export interface Arma {
   aDistancia: boolean;
@@ -203,6 +257,10 @@ export interface Armadura {
   pesoKg: number;
   resumo: Texto;
   somaDestreza: boolean;
+}
+export interface Associacao {
+  alvoId: Id;
+  alvoTipo: TipoAlvo;
 }
 export interface Aventura {
   id: Id;
@@ -317,30 +375,10 @@ export interface Caracteristica {
   resumo: Texto;
   usos: Usos | null;
 }
-/**
- * Escolha dentro de uma característica, traço ou talento (ex.: linhagem élfica).
- */
-export interface GrupoEscolha {
-  id: Id;
-  nome: Texto;
-  /**
-   * @minItems 1
-   */
-  opcoes: Opcao[];
-  quantidade: number;
-}
-export interface Opcao {
-  descricao: Texto;
-  id: Id;
-  magias: IdMagia[];
-  nome: Texto;
-  nomeOriginal: Texto;
-  paginaSrd: PaginaSrd;
-  resumo: Texto;
-}
 export interface Usos {
   maximo: number;
   recupera: Recarga;
+  recuperaNoDescansoCurto: number | null;
 }
 export interface EspacoMagia {
   circulo: number;
@@ -360,6 +398,17 @@ export interface Condicao {
   nomeOriginal: Texto;
   paginaSrd: PaginaSrd;
   resumo: Texto;
+}
+export interface EntradaJogador {
+  codigo: string;
+  nome: NomeDeEntrada;
+  pin: Pin;
+}
+export interface EntradaMestre {
+  senha: string;
+}
+export interface EntradaTelao {
+  chave: string;
 }
 export interface Especie {
   descricao: Texto;
@@ -490,11 +539,14 @@ export interface Derivados {
   deslocamentoMetros: number;
   espacosMagia: EspacoMagia[];
   iniciativa: number;
+  magiasConcedidas: IdMagia[];
   modificadores: ValoresPorAtributo;
+  outrasConjuracoes: ConjuracaoDerivada[];
   percepcaoPassiva: number;
   pericias: {
     [k: string]: number;
   };
+  proficiencias: Proficiencias;
   pvMaximo: number;
   salvaguardas: ValoresPorAtributo;
   usos: UsoHabilidade[];
@@ -533,11 +585,19 @@ export interface ValoresPorAtributo {
   inteligencia: number;
   sabedoria: number;
 }
+export interface Proficiencias {
+  armaduras: Texto[];
+  armas: Texto[];
+  especializacoes: IdPericia[];
+  ferramentas: Texto[];
+  pericias: IdPericia[];
+}
 export interface UsoHabilidade {
   id: Id;
   maximo: number;
   nome: Texto;
   recupera: Recarga;
+  recuperaNoDescansoCurto: number | null;
 }
 /**
  * O que o jogador escolhe. Tudo opcional para permitir rascunho.
@@ -793,11 +853,52 @@ export interface SessaoTelao {
   situacao: SituacaoSessao;
   turnoCombatenteId: Id | null;
 }
+/**
+ * `detail` do 422 de `/finalizar`.
+ */
+export interface FichaRecusada {
+  erros: Problema[];
+  mensagem: Texto;
+  pendencias: Problema[];
+}
+export interface Problema {
+  campo: string;
+  mensagem: Texto;
+}
+export interface FichaSalva {
+  erros: Problema[];
+  pendencias: Problema[];
+  personagem: Personagem;
+}
+export interface Identidade {
+  jogadorId: Id | null;
+  nome: string | null;
+  papel: Papel;
+}
 export interface Imagem {
   arquivo: NomeArquivo;
   id: Id;
   tipo: TipoImagem;
   titulo: TituloImagem;
+}
+/**
+ * Imagem que a aventura espera. Envie com este `id` para ocupar o lugar dela.
+ */
+export interface ImagemEsperada {
+  enviada: boolean;
+  id: Id;
+  tipo: TipoImagem;
+  titulo: TituloImagem;
+}
+export interface ImagemMestre {
+  arquivo: NomeArquivo;
+  associacoes: Associacao[];
+  id: Id;
+  revelada: boolean;
+  tipo: TipoImagem;
+  titulo: TituloImagem;
+  url: Texto;
+  urlMiniatura: Texto;
 }
 export interface Item {
   categoria: CategoriaItem;
@@ -810,6 +911,16 @@ export interface Item {
   paginaSrd: PaginaSrd;
   pesoKg: number;
   resumo: Texto;
+}
+export interface Jogador {
+  criadoEm: string;
+  id: Id;
+  nome: Texto;
+  personagemId: Id | null;
+}
+export interface LinkTelao {
+  chave: Texto;
+  url: Texto;
 }
 export interface Maestria {
   descricao: Texto;
@@ -927,6 +1038,10 @@ export interface CriaturaPublico {
   imagemId: IdImagem | null;
   nome: Texto;
 }
+export interface MudancaImagem {
+  tipo: TipoImagem | null;
+  titulo: TituloImagem | null;
+}
 /**
  * Enviada pelo cliente. Dado físico informa os resultados; no virtual o servidor sorteia.
  *
@@ -942,6 +1057,17 @@ export interface NovaRolagem {
   resultados: number[] | null;
   secreta: boolean;
 }
+/**
+ * Vazio, com `escolhas`, ou cópia de um pronto (`prontoId`).
+ */
+export interface NovoPersonagem {
+  escolhas: EscolhasPersonagem | null;
+  jogadorId: Id | null;
+  prontoId: Id | null;
+}
+export interface NovoPin {
+  pin: Pin;
+}
 export interface Npc {
   id: Id;
   mestre: NpcMestre;
@@ -955,6 +1081,9 @@ export interface NpcMestre {
   segredo: Texto;
   voz: Texto;
 }
+export interface PedidoPrevia {
+  escolhas: EscolhasPersonagem;
+}
 export interface Pericia {
   atributo: Atributo;
   descricao: Texto;
@@ -964,10 +1093,42 @@ export interface Pericia {
   paginaSrd: PaginaSrd;
   resumo: Texto;
 }
-export interface Saude {
-  banco: boolean;
-  status: "ok" | "erro";
-  versao: string;
+/**
+ * Resultado do cálculo. `erros` são escolhas ilegais; `pendencias`, o que falta.
+ */
+export interface Previa {
+  derivados: Derivados | null;
+  erros: Problema[];
+  inventario: ItemInventario[];
+  pecasDeOuro: number;
+  pendencias: Problema[];
+}
+/**
+ * Tudo o que o montador de fichas precisa.
+ */
+export interface Regras {
+  antecedentes: Antecedente[];
+  armaduras: Armadura[];
+  armas: Arma[];
+  atributos: MetodosAtributos;
+  classes: Classe[];
+  condicoes: Condicao[];
+  especies: Especie[];
+  glossario: TermoGlossario[];
+  itens: Item[];
+  maestrias: Maestria[];
+  magias: Magia[];
+  pericias: Pericia[];
+  talentos: Talento[];
+}
+/**
+ * `nome` é a tradução adotada e `nomeOriginal` o termo em inglês.
+ */
+export interface TermoGlossario {
+  id: Id;
+  nome: Texto;
+  nomeOriginal: Texto;
+  paginaSrd: PaginaSrd | null;
 }
 export interface Talento {
   categoria: CategoriaTalento;
@@ -982,11 +1143,21 @@ export interface Talento {
   resumo: Texto;
 }
 /**
- * `nome` é a tradução adotada e `nomeOriginal` o termo em inglês.
+ * O que foi restaurado.
  */
-export interface TermoGlossario {
-  id: Id;
-  nome: Texto;
-  nomeOriginal: Texto;
-  paginaSrd: PaginaSrd | null;
+export interface ResumoBackup {
+  arquivos: number;
+  registros: number;
+}
+export interface Revelacao {
+  revelada: boolean;
+}
+export interface SalaDeJogo {
+  codigo: Texto;
+  urlJogadores: Texto;
+}
+export interface Saude {
+  banco: boolean;
+  status: "ok" | "erro";
+  versao: string;
 }

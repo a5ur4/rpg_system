@@ -5,12 +5,35 @@ uv run python -m app.schemas.exportar
 
 import json
 
+from app.schemas.api import (
+    Acesso,
+    Associacao,
+    EntradaJogador,
+    EntradaMestre,
+    EntradaTelao,
+    FichaRecusada,
+    FichaSalva,
+    Identidade,
+    ImagemEsperada,
+    ImagemMestre,
+    Jogador,
+    LinkTelao,
+    MudancaImagem,
+    NovoPersonagem,
+    NovoPin,
+    PedidoPrevia,
+    Previa,
+    Regras,
+    ResumoBackup,
+    Revelacao,
+    SalaDeJogo,
+)
 from app.schemas.aventura import Aventura
 from app.schemas.base import Esquema
 from app.schemas.criaturas import Monstro, Npc
 from app.schemas.eventos import EventoCliente, EventoJogador, EventoMestre, EventoTelao
 from app.schemas.imagem import Imagem
-from app.schemas.personagem import Personagem
+from app.schemas.personagem import Personagem, PersonagemResumo
 from app.schemas.regras import (
     Antecedente,
     Arma,
@@ -57,6 +80,29 @@ class Contratos(Esquema):
     evento_jogador: EventoJogador
     evento_telao: EventoTelao
     evento_cliente: EventoCliente
+    personagem_resumo: PersonagemResumo
+    # API REST
+    acesso: Acesso
+    associacao: Associacao
+    entrada_jogador: EntradaJogador
+    entrada_mestre: EntradaMestre
+    entrada_telao: EntradaTelao
+    ficha_recusada: FichaRecusada
+    ficha_salva: FichaSalva
+    identidade: Identidade
+    imagem_esperada: ImagemEsperada
+    imagem_mestre: ImagemMestre
+    jogador: Jogador
+    link_telao: LinkTelao
+    mudanca_imagem: MudancaImagem
+    novo_personagem: NovoPersonagem
+    novo_pin: NovoPin
+    pedido_previa: PedidoPrevia
+    previa: Previa
+    regras: Regras
+    resumo_backup: ResumoBackup
+    revelacao: Revelacao
+    sala_de_jogo: SalaDeJogo
 
 
 def esquema_json() -> dict:

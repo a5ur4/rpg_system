@@ -30,6 +30,12 @@ class Config(BaseSettings):
     # IP ou nome deste computador na rede, para CORS, QR code e links. Um contêiner não
     # o descobre sozinho: quem preenche é `scripts/endereco-lan.sh`.
     endereco_lan: str = ""
+    # Banco padrão, imagens enviadas e senha gerada ficam aqui.
+    data_dir: Path = RAIZ / "data"
+    # Vazia: o servidor gera uma, mostra no terminal e a grava (ver `preparar_senha`).
+    senha_mestre: str = ""
+    arquivo_env: Path = RAIZ / ".env"
+    porta_web: int = 3000
 
     @model_validator(mode="after")
     def _aceitar_endereco_lan(self) -> Config:

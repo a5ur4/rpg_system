@@ -60,6 +60,9 @@ class GrupoEscolha(Esquema):
 class Usos(Esquema):
     maximo: Annotated[int, Field(ge=1)]
     recupera: Recarga
+    """Descanso que devolve todos os usos."""
+    recupera_no_descanso_curto: Annotated[int, Field(ge=1)] | None = None
+    """Usos devolvidos num descanso curto quando `recupera` é o longo. Nulo: nenhum."""
 
 
 class Caracteristica(EntidadeRegra):
@@ -127,6 +130,8 @@ class Antecedente(EntidadeRegra):
     talento_id: IdTalento
     pericias: Annotated[list[IdPericia], Field(min_length=2, max_length=2)]
     ferramenta: Texto
+    escolhas: list[GrupoEscolha] = []
+    """Escolhas do antecedente (ex.: o kit de jogo do soldado)."""
     equipamento: list[OpcaoEquipamento] = []
 
 

@@ -115,6 +115,17 @@ class UsoHabilidade(Esquema):
     nome: Texto
     maximo: Annotated[int, Field(ge=1)]
     recupera: Recarga
+    """Descanso que devolve todos os usos."""
+    recupera_no_descanso_curto: Annotated[int, Field(ge=1)] | None = None
+    """Usos devolvidos num descanso curto quando `recupera` é o longo. Nulo: nenhum."""
+
+
+class Proficiencias(Esquema):
+    pericias: list[IdPericia] = []
+    especializacoes: list[IdPericia] = []
+    armas: list[Texto] = []
+    armaduras: list[Texto] = []
+    ferramentas: list[Texto] = []
 
 
 class Derivados(Esquema):
@@ -134,6 +145,11 @@ class Derivados(Esquema):
     conjuracao: ConjuracaoDerivada | None = None
     espacos_magia: list[EspacoMagia] = []
     usos: list[UsoHabilidade] = []
+    proficiencias: Proficiencias = Proficiencias()
+    outras_conjuracoes: list[ConjuracaoDerivada] = []
+    """Magias de espécie ou talento que usam outro atributo que não o de `conjuracao`."""
+    magias_concedidas: list[IdMagia] = []
+    """Truques e magias sempre preparadas que a ficha ganha sem escolher."""
 
 
 class ItemInventario(Esquema):

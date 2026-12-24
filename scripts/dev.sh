@@ -8,7 +8,7 @@ PORTA_API=${PORTA_API:-8000}
 PORTA_WEB=${PORTA_WEB:-3000}
 export NEXT_PUBLIC_API_PORT="$PORTA_API"
 ENDERECO_LAN=$(scripts/endereco-lan.sh)
-export ENDERECO_LAN
+export ENDERECO_LAN PORTA_WEB
 
 (cd backend && uv sync --frozen && uv run alembic upgrade head)
 (cd frontend && pnpm install --frozen-lockfile)

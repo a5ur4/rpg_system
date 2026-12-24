@@ -1,9 +1,14 @@
 """Acesso, limite de tentativas e permissão de cada rota."""
 
+import re
+from datetime import datetime
+
 from fastapi.routing import APIRoute
+from sqlalchemy import select
 
 from app.config import Config
-from app.servicos.seguranca import preparar_senha
+from app.db.base import Base
+from app.servicos.seguranca import conferir_segredo, hash_token, preparar_senha
 from mesa import SENHA
 
 M, J, T = "mestre", "jogador", "telao"
@@ -164,13 +169,50 @@ def test_link_dos_jogadores_usa_o_endereco_da_rede(mesa):
 
 
 def test_tokens_e_pins_nao_ficam_em_texto_no_banco(mesa):
+    mestre = mesa.mestre()
+    chave = mesa.ok("POST", "/api/mestre/telao-link", mestre)["chave"]
+    telao = mesa.ok("POST", "/api/acesso/telao", json={"chave": chave})["token"]
     token = mesa.jogador("Ana", "4821")
-    banco = mesa.config.database_url.removeprefix("sqlite+aiosqlite:///")
-    if "://" in banco:
-        return
-    with open(banco, "rb") as arquivo:
-        conteudo = arquivo.read()
-    assert token.encode() not in conteudo and b"4821" not in conteudo
+
+    async def ler() -> dict[str, list[dict]]:
+        async with mesa.app.state.sessoes() as db:
+            return {
+                t.name: [dict(linha) for linha in (await db.execute(select(t))).mappings()]
+                for t in Base.metadata.sorted_tables
+            }
+
+    banco = mesa.cliente.portal.call(ler)
+    valores = [
+        (tabela, coluna, valor)
+        for tabela, linhas in banco.items()
+        for linha in linhas
+        for coluna, valor in linha.items()
+    ]
+
+    # Token e chave são longos e sorteados: não aparecem em nenhum valor, nem por acaso.
+    for segredo in (mestre, telao, chave, token):
+        assert not [v for v in valores if segredo in str(v[2])]
+    # O que fica no lugar deles é o hash.
+    hashes = {a["token_hash"] for a in banco["acessos"]}
+    assert {hash_token(mestre), hash_token(telao), hash_token(token)} <= hashes
+    assert banco["sessoes"][0]["chave_telao_hash"] == hash_token(chave)
+    [ana] = banco["jogadores"]
+    assert conferir_segredo("4821", ana["pin_hash"])
+
+    # Quatro dígitos aparecem por acaso em hashes, ids sorteados e microssegundos. Procure o
+    # PIN em todo o resto, e confira o formato do que fica de fora.
+    aleatorios = {
+        ("acessos", "token_hash"): r"[0-9a-f]{64}",
+        ("sessoes", "chave_telao_hash"): r"[0-9a-f]{64}",
+        ("jogadores", "pin_hash"): r"[A-Za-z0-9+/]{22}==\$[A-Za-z0-9+/]{86}==",
+        ("jogadores", "id"): r"jog-[0-9a-f]{12}",
+        ("acessos", "jogador_id"): r"jog-[0-9a-f]{12}|None",
+    }
+    for tabela, coluna, valor in valores:
+        if formato := aleatorios.get((tabela, coluna)):
+            assert re.fullmatch(formato, str(valor)), (tabela, coluna, valor)
+        elif not isinstance(valor, datetime):
+            assert "4821" not in str(valor), (tabela, coluna, valor)
 
 
 def test_senha_gerada_vai_para_o_env_e_e_reaproveitada(tmp_path, monkeypatch):

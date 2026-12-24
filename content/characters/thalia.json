@@ -136,7 +136,15 @@
     "espacosMagia": [{ "circulo": 1, "total": 2 }],
     "usos": [
       { "id": "patrulheiro-inimigo-favorito", "nome": "Marca do Caçador sem gastar espaço", "maximo": 2, "recupera": "descanso-longo" }
-    ]
+    ],
+    "proficiencias": {
+      "pericias": ["prestidigitacao", "furtividade", "sobrevivencia", "natureza", "intuicao", "percepcao"],
+      "especializacoes": ["percepcao"],
+      "armas": ["Armas simples", "Armas marciais"],
+      "armaduras": ["Armaduras leves", "Armaduras médias", "Escudos"],
+      "ferramentas": ["Ferramentas de ladrão"]
+    },
+    "magiasConcedidas": ["artificio-druidico", "marca-do-cacador"]
   },
   "estado": {
     "pvAtual": 20,

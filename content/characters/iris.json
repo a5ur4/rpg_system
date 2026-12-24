@@ -132,7 +132,14 @@
     "usos": [
       { "id": "mago-recuperacao-arcana", "nome": "Recuperação Arcana", "maximo": 1, "recupera": "descanso-longo" },
       { "id": "iniciado-em-magia-mago", "nome": "Armadura Arcana sem gastar espaço", "maximo": 1, "recupera": "descanso-longo" }
-    ]
+    ],
+    "proficiencias": {
+      "pericias": ["arcanismo", "historia", "investigacao", "religiao", "percepcao"],
+      "especializacoes": ["religiao"],
+      "armas": ["Armas simples"],
+      "armaduras": [],
+      "ferramentas": ["Suprimentos de calígrafo"]
+    }
   },
   "estado": {
     "pvAtual": 14,

@@ -184,7 +184,12 @@ For, Des, Con, Int, Sab, Car.
 - **Passiva:** 10+3 = **13**.
 - **Ataques:** machado grande, machadinha e lança 3+2=+5, dano +3 (1d12, 1d6, 1d6); arco
   curto 1+2=+3, 1d6+1. Fúria soma +2 ao dano com Força, fora da ficha base.
-- **Usos:** Fúria 2; Surto de Adrenalina 2 (= proficiência); Resistência Implacável 1.
+- **Usos:** Fúria 2 (recupera 1 no descanso curto); Surto de Adrenalina 2 (= proficiência);
+  Resistência Implacável 1.
+- **Proficiências:** armas simples e marciais (classe); armaduras leves, médias e escudos
+  (classe); kit de jogo: dados (Soldado); perícias como acima, sem Especialização.
+- **Trespassar:** o segundo golpe não soma o mod. de Força (1d12); o +2 da Fúria continua
+  (1d12+2).
 - **Inventário:** classe A (machado grande, 4 machadinhas, pacote de aventureiro, 15 PO) +
   Soldado A (lança, arco curto, 20 flechas, aljava, kit de dados, kit de curandeiro, roupas,
   14 PO) = **29 PO**.
@@ -206,7 +211,9 @@ For, Des, Con, Int, Sab, Car.
 - **Ataques:** armas de Força +5, dano +3 (espada grande 2d6, mangual 1d8, azagaia e lança
   1d6); arco curto 2+2=+4, 1d6+2.
 - **Sopro:** CD 8+2 (Con)+2 = **12**, 1d10 de fogo (dragão de ouro).
-- **Usos:** Retomar o Fôlego 2; Surto de Ação 1; Sopro 2.
+- **Usos:** Retomar o Fôlego 2 (recupera 1 no descanso curto); Surto de Ação 1; Sopro 2.
+- **Proficiências:** armas simples e marciais; armaduras leves, médias, pesadas e escudos
+  (classe); kit de jogo: baralho (Soldado); perícias como acima, sem Especialização.
 - **Inventário:** classe A (cota de malha, espada grande, mangual, 8 azagaias, pacote de
   masmorra, 4 PO) + Soldado A (com baralho, 14 PO) = **18 PO**.
 
@@ -230,8 +237,10 @@ For, Des, Con, Int, Sab, Car.
   Taumaturgo (Taumaturgia) e 2 de Iniciado em Magia (Luz, Remendar).
 - **Preparadas:** 5 da classe (Bênção, Palavra Curativa, Raio Guiador, Escudo da Fé,
   Comando) + Curar Ferimentos (Iniciado em Magia, sempre preparada). Cura: 2d8+3 e 2d4+3.
-- **Usos:** Canalizar Divindade 2; Ligação com Pedra 2; Curar Ferimentos grátis 1.
-  Centelha Divina: 1d8+3.
+- **Usos:** Canalizar Divindade 2 (recupera 1 no descanso curto); Ligação com Pedra 2;
+  Curar Ferimentos grátis 1. Centelha Divina: 1d8+3.
+- **Proficiências:** armas simples; armaduras leves, médias e escudos (classe; Taumaturgo
+  não acrescenta nenhuma); suprimentos de calígrafo (Acólito); perícias como acima.
 - **Inventário:** classe A (camisão, escudo, maça, símbolo, pacote de sacerdote, 7 PO) +
   Acólito A (suprimentos de calígrafo, livro, símbolo, 10 pergaminhos, túnica, 8 PO) =
   **15 PO**.
@@ -252,6 +261,9 @@ For, Des, Con, Int, Sab, Car.
 - **Ataques:** Destreza 3+2=+5; espada curta e arco curto 1d6+3, adaga 1d4+3; Ataque
   Furtivo 1d6. Ferramentas de ladrão: +5.
 - **Usos:** nenhum.
+- **Proficiências:** armas simples e marciais com Acuidade ou Leve; armaduras leves
+  (classe); ferramentas de ladrão (classe e Criminoso, contam uma vez); Especialização em
+  Furtividade e Percepção.
 - **Inventário:** classe A (couro, 2 adagas, espada curta, arco curto, 20 flechas, aljava,
   ferramentas, pacote de assaltante, 8 PO) + Criminoso A (2 adagas, ferramentas, pé de
   cabra, 2 bolsas, roupas, 16 PO) = **24 PO**.
@@ -276,6 +288,10 @@ For, Des, Con, Int, Sab, Car.
 - **Preparadas (3):** Curar Ferimentos (2d8+2), Bom Fruto, Salto. Marca do Caçador está
   sempre preparada e não conta. Truque do elfo: Artifício Druídico.
 - **Usos:** Marca do Caçador grátis 2.
+- **Proficiências:** armas simples e marciais; armaduras leves, médias e escudos (classe);
+  ferramentas de ladrão (Criminoso); Especialização em Percepção.
+- **Magias concedidas:** Artifício Druídico (elfo silvestre) e Marca do Caçador (Inimigo
+  Favorito).
 - **Inventário:** classe A (couro batido, cimitarra, espada curta, arco longo, 20 flechas,
   aljava, visco, pacote de aventureiro, 7 PO) + Criminoso A (16 PO) = **23 PO**.
 
@@ -301,6 +317,8 @@ For, Des, Con, Int, Sab, Car.
 - **Preparadas:** 5 do grimório (as cinco primeiras) + Armadura Arcana (Iniciado em Magia,
   fora do grimório). Detectar Magia e Compreender Idiomas podem ser ritual sem preparar.
 - **Usos:** Recuperação Arcana 1; Armadura Arcana grátis 1.
+- **Proficiências:** armas simples (classe); nenhuma armadura; suprimentos de calígrafo
+  (Sábio); Especialização em Religião.
 - **Inventário:** classe A (2 adagas, bordão, túnica, grimório, pacote de estudioso, 5 PO) +
   Sábio A (bordão, suprimentos de calígrafo, livro, 8 pergaminhos, túnica, 8 PO) =
   **13 PO**.
@@ -321,5 +339,11 @@ Para comparar com a calculadora do app:
 - `derivados.usos` inclui a conjuração grátis de Iniciado em Magia, com o id do talento,
   embora o talento não tenha campo `usos` nas regras. A da Marca do Caçador usa o id da
   característica Inimigo Favorito.
-- Fúria e Canalizar Divindade recuperam 1 uso no descanso curto e todos no longo; o campo
-  `recupera` só guarda o longo.
+- Fúria, Canalizar Divindade e Retomar o Fôlego recuperam 1 uso no descanso curto e todos
+  no longo: `recupera` é `descanso-longo` e `recuperaNoDescansoCurto` é 1.
+- `derivados.proficiencias` junta o que vem da classe, do antecedente, da espécie e das
+  opções escolhidas, sem repetir; armas, armaduras e ferramentas usam o texto das regras.
+- `derivados.magiasConcedidas` tem os truques e magias sempre preparadas que a ficha ganha
+  sem escolher. As magias de Iniciado em Magia são escolhidas e ficam só em `escolhas`.
+- `derivados.outrasConjuracoes` fica vazio: nos seis, as magias de espécie e de talento usam
+  o mesmo atributo da classe.

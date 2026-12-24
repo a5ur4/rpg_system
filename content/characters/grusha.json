@@ -100,7 +100,7 @@
         "bonus": 5,
         "dano": "1d12+3",
         "tipoDano": "cortante",
-        "observacao": "Duas mãos. Em Fúria: 1d12+5. Trespassar: acertou, pode atacar outro inimigo colado no primeiro."
+        "observacao": "Duas mãos. Em Fúria: 1d12+5. Trespassar (uma vez por turno): acertou, ataque também um segundo inimigo a até 1,5 m do primeiro e no seu alcance. O dano desse golpe não soma o modificador de Força: 1d12 (em Fúria, 1d12+2)."
       },
       {
         "nome": "Machadinha",
@@ -125,10 +125,17 @@
       }
     ],
     "usos": [
-      { "id": "barbaro-furia", "nome": "Fúria", "maximo": 2, "recupera": "descanso-longo" },
+      { "id": "barbaro-furia", "nome": "Fúria", "maximo": 2, "recupera": "descanso-longo", "recuperaNoDescansoCurto": 1 },
       { "id": "orc-surto-de-adrenalina", "nome": "Surto de Adrenalina", "maximo": 2, "recupera": "descanso-curto" },
       { "id": "orc-resistencia-implacavel", "nome": "Resistência Implacável", "maximo": 1, "recupera": "descanso-longo" }
-    ]
+    ],
+    "proficiencias": {
+      "pericias": ["atletismo", "intimidacao", "percepcao", "sobrevivencia"],
+      "especializacoes": [],
+      "armas": ["Armas simples", "Armas marciais"],
+      "armaduras": ["Armaduras leves", "Armaduras médias", "Escudos"],
+      "ferramentas": ["Kit de jogo: dados"]
+    }
   },
   "estado": {
     "pvAtual": 25,

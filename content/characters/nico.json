@@ -117,7 +117,14 @@
         "tipoDano": "perfurante",
         "observacao": "Corpo a corpo ou arremesso 6/18 m. Ataque Furtivo: +1d6, uma vez por turno."
       }
-    ]
+    ],
+    "proficiencias": {
+      "pericias": ["prestidigitacao", "furtividade", "percepcao", "investigacao", "acrobacia", "intuicao"],
+      "especializacoes": ["furtividade", "percepcao"],
+      "armas": ["Armas simples", "Armas marciais com Acuidade ou Leve"],
+      "armaduras": ["Armaduras leves"],
+      "ferramentas": ["Ferramentas de ladrão"]
+    }
   },
   "estado": {
     "pvAtual": 17,

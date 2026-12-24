@@ -109,10 +109,17 @@
     "conjuracao": { "atributo": "sabedoria", "cd": 13, "bonusAtaque": 5 },
     "espacosMagia": [{ "circulo": 1, "total": 3 }],
     "usos": [
-      { "id": "clerigo-canalizar-divindade", "nome": "Canalizar Divindade", "maximo": 2, "recupera": "descanso-longo" },
+      { "id": "clerigo-canalizar-divindade", "nome": "Canalizar Divindade", "maximo": 2, "recupera": "descanso-longo", "recuperaNoDescansoCurto": 1 },
       { "id": "anao-ligacao-com-pedra", "nome": "Ligação com Pedra", "maximo": 2, "recupera": "descanso-longo" },
       { "id": "iniciado-em-magia-clerigo", "nome": "Curar Ferimentos sem gastar espaço", "maximo": 1, "recupera": "descanso-longo" }
-    ]
+    ],
+    "proficiencias": {
+      "pericias": ["intuicao", "religiao", "medicina", "persuasao"],
+      "especializacoes": [],
+      "armas": ["Armas simples"],
+      "armaduras": ["Armaduras leves", "Armaduras médias", "Escudos"],
+      "ferramentas": ["Suprimentos de calígrafo"]
+    }
   },
   "estado": {
     "pvAtual": 19,

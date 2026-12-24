@@ -136,10 +136,17 @@
       }
     ],
     "usos": [
-      { "id": "guerreiro-retomar-o-folego", "nome": "Retomar o Fôlego", "maximo": 2, "recupera": "descanso-longo" },
+      { "id": "guerreiro-retomar-o-folego", "nome": "Retomar o Fôlego", "maximo": 2, "recupera": "descanso-longo", "recuperaNoDescansoCurto": 1 },
       { "id": "guerreiro-surto-de-acao", "nome": "Surto de Ação", "maximo": 1, "recupera": "descanso-curto" },
       { "id": "draconato-sopro", "nome": "Ataque de Sopro", "maximo": 2, "recupera": "descanso-longo" }
-    ]
+    ],
+    "proficiencias": {
+      "pericias": ["atletismo", "intimidacao", "percepcao", "historia"],
+      "especializacoes": [],
+      "armas": ["Armas simples", "Armas marciais"],
+      "armaduras": ["Armaduras leves", "Armaduras médias", "Armaduras pesadas", "Escudos"],
+      "ferramentas": ["Kit de jogo: baralho"]
+    }
   },
   "estado": {
     "pvAtual": 20,

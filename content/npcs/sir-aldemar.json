@@ -8,7 +8,7 @@
   "mestre": {
     "voz": "Grave e pausada, de frases curtas e antigas: “Lembrais o meu nome?”",
     "objetivo": "Guardar Pedravau, como jurou, e voltar a dormir.",
-    "segredo": "A lâmina que o feriu era amaldiçoada: sem o medalhão ele perde um pouco de si a cada noite. Depois da sétima noite, não haverá como trazê-lo de volta; restam três.",
-    "notas": "Enquanto está erguido, use o bloco wight ou wight-enfraquecido. Ele só fala como Aldemar quando o medalhão volta."
+    "segredo": "A lâmina que o feriu era amaldiçoada. O medalhão puxava a maldição para si e o mantinha dormindo; sem ele, Aldemar perde um pouco de si a cada noite. Depois da sétima noite, não haverá como trazê-lo de volta; restam três.",
+    "notas": "Enquanto está erguido, use o bloco wight ou wight-enfraquecido. Solta falas curtas e partidas (por momento, nas notas da câmara); só conversa de verdade como Aldemar quando o medalhão volta."
   }
 }

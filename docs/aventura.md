@@ -10,14 +10,19 @@ Ferido por uma lâmina amaldiçoada, pediu que um medalhão guardasse seu sono; 
 lembrar seu nome. A vila esqueceu o nome. Há quatro noites, o medalhão foi roubado: Aldemar
 acordou como wight e os mortos se erguem.
 
+O medalhão o mantinha dormindo porque puxava para si a maldição da lâmina. Fora do sarcófago,
+essa maldição sussurra promessas a quem o carrega; no lugar certo, ele se cala.
+
 **A reviravolta:** quem encomendou o roubo foi Mirela, a alcaidessa que contratou o grupo,
-para pagar uma dívida de 400 PO. Os ladrões Tobias e Rufo ficaram presos na cripta (Selma
+para pagar uma dívida de 400 PO: o grão que ela comprou para a vila não passar fome depois
+das colheitas ruins. Os ladrões Tobias e Rufo ficaram presos na cripta (Selma
 escapou antes de a grade descer). Rufo morreu com o medalhão.
 
 ## Antes do jogo
 
 - Copie as quatro cartas do juramento (etapa 2) e anote numa folha os PV dos monstros.
 - Separe quatro marcadores de poção de cura, para entregar no ossuário.
+- Se for usar os sussurros (etapa 3), copie os três em bilhetes.
 - Tenha d20, d8, d6, d4 à mão. As imagens são opcionais (`docs/imagens-necessarias.md`).
 
 ## Linha do tempo
@@ -39,13 +44,14 @@ o chefe vai das 3:05 às 4:00 e o fim fica em **4h15**. O limite é 4h30.
 ## Se atrasar, corte nesta ordem
 
 1. O extra (câmara alagada).
-2. Os esqueletos do ossuário.
-3. No salão, os goblins se rendem na 3ª rodada.
-4. Na capela, entregue a primeira carta já no lugar.
-5. No ossuário, Tobias entrega a mochila e a alavanca está ao alcance.
-6. No chefe, use direto o bloco enfraquecido quando o medalhão aparecer e conte os últimos
+2. Os sussurros do medalhão e as letras do mapa (o resto da história não muda).
+3. Os esqueletos do ossuário (os companheiros continuam podendo ajudar).
+4. No salão, os goblins se rendem na 3ª rodada.
+5. Na capela, entregue a primeira carta já no lugar.
+6. No ossuário, Tobias entrega a mochila e a alavanca está ao alcance.
+7. No chefe, use direto o bloco enfraquecido quando o medalhão aparecer e conte os últimos
    golpes como decisivos.
-7. No fim, pergunte só: “entregam ou não, e contam ou não?” e narre o final.
+8. No fim, pergunte só: “entregam ou não, e contam ou não?” e narre o final com o preço.
 
 ## Consulta rápida
 
@@ -197,7 +203,7 @@ Etapa 2: enigma. Quatro estátuas, quatro velas, quatro frases. A ordem certa é
 
 **Notas**
 
-Entregue as quatro cartas do juramento (acima) embaralhadas e deixe os jogadores ordenarem na mesa. Não peça teste para resolver: os testes só dão dicas. Ordem errada: as velas se apagam com um sopro frio, sem dano; tentem de novo. Ao acertar, a porta do fundo abre e um baixo-relevo aparece atrás das estátuas: o medalhão encaixado no sarcófago e quatro bocas abertas. O grupo fica com as quatro frases: é a vantagem contra o chefe. A água benta, no lugar de um ataque, é arremessada a até 6 m: salvaguarda de Destreza (CD 8 + Destreza + proficiência de quem joga) ou 2d8 radiante em morto-vivo. A capela é segura para descanso curto. Se perguntarem como os ladrões passaram: o mapa de Mirela trazia a ordem das velas; ao amanhecer, depois que Selma fugiu, a porta se fechou e as velas se apagaram.
+Entregue as quatro cartas do juramento (acima) embaralhadas e deixe os jogadores ordenarem na mesa. Não peça teste para resolver: os testes só dão dicas. Ordem errada: as velas se apagam com um sopro frio, sem dano; tentem de novo. Ao acertar, a porta do fundo abre e um baixo-relevo aparece atrás das estátuas: o medalhão encaixado no sarcófago e quatro bocas abertas. O grupo fica com as quatro frases: é a vantagem contra o chefe. A água benta, no lugar de um ataque, é arremessada a até 6 m: salvaguarda de Destreza (CD 8 + Destreza + proficiência de quem joga) ou 2d8 radiante em morto-vivo. A capela é segura para descanso curto. Se perguntarem como os ladrões passaram: o mapa que Mirela lhes deu (está na mochila deles, no ossuário) trazia a ordem das velas; ao amanhecer, depois que Selma fugiu, a porta se fechou e as velas se apagaram.
 
 **Testes**
 
@@ -238,11 +244,55 @@ Entregue as quatro cartas do juramento (acima) embaralhadas e deixe os jogadores
 
 **O que há**
 
-Etapa 3: armadilha e revés. Fosso de 3 m de fundo com lajes que viram. Tobias, com a perna quebrada, está encolhido num nicho desta margem. No fundo do fosso, entre os ossos, está o corpo de Rufo, outro ladrão, com o medalhão no pescoço. Na beirada, a mochila dos ladrões: 4 poções de cura embrulhadas num lenço com o selo do salgueiro e um bilhete com o mesmo selo: “Tragam o medalhão pela porta dos fundos. Metade na entrega.”
+Etapa 3: armadilha e revés. Fosso de 3 m de fundo com lajes que viram. Tobias, com a perna quebrada, está encolhido num nicho desta margem. No fundo do fosso, entre os ossos, está o corpo de Rufo, outro ladrão, com o medalhão no pescoço. Na beirada, a mochila dos ladrões: 4 poções de cura embrulhadas num lenço com o selo do salgueiro e um bilhete com o mesmo selo: “Tragam o medalhão pela porta dos fundos. Metade na entrega.” Junto, o mapa velho que os guiou: veio do arquivo da vila e foi desenhado pela sacerdotisa de Aldemar.
 
 **Notas**
 
 Armadilha: o primeiro que pisar no meio faz as lajes virarem. Salvaguarda de Destreza CD 12; falha: cai 3 m, 1d6 contundente e fica Caído (quem vinha a menos de 1,5 m também testa). A grade da entrada desce: é o revés. Sair do fosso não pede teste (parede irregular, custa o dobro do deslocamento) e dá para subir já do outro lado. A alavanca do outro lado abre as duas grades. A mochila é achada sem teste: entregue 1 poção a cada jogador agora. O medalhão é sempre encontrado; nunca o esconda atrás de um dado. Quando o medalhão sair do pescoço de Rufo, os ossos começam a tremer (esqueletos opcionais). Eles não sobem a parede do fosso: quem está em cima pode atirar de lá, e eles atiram de volta. Ao sair, o grupo pode fazer um descanso curto na capela.
+
+Se perguntarem por que a grade estava aberta: ela se rearma sozinha ao amanhecer; Tobias ficou por
+causa da perna e da porta da capela fechada.
+
+**O medalhão sussurra** (opcional)
+
+Passe cada sussurro só ao portador, em bilhete ou ao ouvido. Se o medalhão mudar de mão, o novo
+portador ouve o próximo.
+
+| Quando | Sussurro |
+|---|---|
+| Ao pegar o medalhão | “Você me achou. Fique comigo, e sua mão não vai falhar quando mais importar.” |
+| Na câmara do cavaleiro, antes da iniciativa | “Não me devolva. Comigo, nenhum dos seus amigos cai hoje.” |
+| No amanhecer, **só se** o medalhão estiver fora do sarcófago | “Ninguém precisa saber de mim. Guarde-me, e nunca mais lhe faltará nada.” |
+
+Se quiser, troque a promessa pelo que o personagem quer: Grusha, “nenhuma criança vai chorar de
+medo outra vez”; Rhaskar, “vão contar sua história como a de um herói”; Dora, “nenhum morto seu
+ficará sem descanso”; Nico, “muito mais que cinquenta peças de ouro”; Thalia, “os bichos voltam e
+o inverno está garantido”; Íris, “a lenda inteira será sua”.
+
+- **Aceitar:** antes de rolar um d20, o portador aceita o último sussurro e tem **vantagem**. No
+  máximo **2 vezes na sessão**, somando todos. Avise que há um preço, sem dizer qual.
+- **Preço antes da luta final:** o cavaleiro ganha PV temporários (um aceite: 5; dois: 10).
+- **Preço depois que a luta final começa:** o personagem perde uma lembrança querida. O jogador escolhe
+  qual e conta à mesa.
+- Recusar não custa nada. Nunca controle o personagem nem peça teste para largar o medalhão. Quem o
+  soltar diz em uma frase por quê.
+- Tobias pode contar: “Rufo não queria largar aquilo. Dizia que o medalhão falava com ele.”
+
+**O mapa velho** (opcional)
+
+Com o medalhão perto do mapa da mochila, ele brilha, e à sua luz surgem letras (sem teste): “Ponham o medalhão no
+sarcófago e digam o juramento. Só os dois juntos dão descanso ao cavaleiro.”
+
+Se for rodar o extra (decida na pausa), surge então uma segunda linha: “Atrás da parede do nicho
+frio, a vila guarda as oferendas.” Se não for, não há segunda linha.
+
+**Os companheiros de Aldemar**
+
+Na beirada do fosso lê-se (sem teste): “Aqui descansam os que não deixaram o vau.” Os ossos são de
+quem ficou com Aldemar. Se o grupo **disser o nome dele com respeito, ou pedir licença ou perdão**,
+a qualquer momento até o fim da luta final, eles ajudam **uma vez** nela. Vale sem esqueletos e
+também depois de destruí-los. Sem teste. Anote que o grupo ganhou a ajuda e descreva um sopro
+morno subindo do fosso.
 
 **Encontro: Os ossos do fosso** (opcional) — 4× Esqueleto
 
@@ -277,6 +327,8 @@ Quatro esqueletos se montam no fundo do fosso; levam uma rodada para ficar de p�
   - Tobias confessa se prometerem tirá-lo dali, ou se virem o bilhete
   - Bento confirma no amanhecer
   - Juntar com a história de Triz sobre o “selo da árvore”
+- Letras escondidas surgem no mapa velho: “Ponham o medalhão no sarcófago e digam o juramento. Só os dois juntos dão descanso ao cavaleiro.”
+  - Aproximar o medalhão do mapa que está na mochila (sem teste)
 
 **Saídas**
 
@@ -362,9 +414,32 @@ Etapa 4: chefe. Sir Aldemar, erguido como wight, fica entre a porta e o sarcófa
 | Derruba o lustre | 1 ação: Atletismo CD 12 ou ataque à corrente (CA 10) | Destreza CD 12 ou 2d6 contundente e Caído (uma vez) |
 | Usa água benta | no lugar de um ataque, até 6 m | Destreza CD 8 + Des + proficiência ou 2d8 radiante |
 | Usa as colunas | posição | +2 de CA contra o arco |
+| Aceitou sussurros antes da luta | já aconteceu | Ele começa com 5 PV temporários (um aceite) ou 10 (dois). É um valor só |
+| Aceita um sussurro durante a luta | antes de rolar o d20 | Vantagem; o personagem perde uma lembrança (ele não ganha PV) |
+| Chama os companheiros (se ganharam a ajuda) | sem ação, uma vez | Vultos se põem na frente: um ataque de espada ou arco que acertaria, mesmo crítico, erra |
 
 Antes de começar, confirme: **cada jogador tem 1 poção de cura** (ação bônus para beber ou dar:
 2d4+2). Se alguém não pegou, Tobias ou Triz entrega agora.
+
+Antes da iniciativa, também:
+
+- **Sussurro** (opcional), só ao portador: “Não me devolva. Comigo, nenhum dos seus amigos cai hoje.”
+- **PV temporários:** o dano os gasta primeiro, e eles continuam se você trocar de bloco.
+- **Companheiros:** se o grupo ganhou a ajuda, avise: “Vocês não estão sozinhos. Uma vez, quando um
+  golpe dele for acertar, chamem por eles.” Não vale contra o Dreno de Vida. Se ganharem durante a
+  luta, avise na hora.
+
+**Falas de Sir Aldemar** (curtas; não mudam as regras)
+
+| Momento | Fala |
+|---|---|
+| Entrada | “Quem quebrou o juramento?” (já está na leitura) |
+| Ao ouvir o nome | “Esse nome... era assim que me chamavam à porta de casa.” |
+| Ao ouvir o juramento | “São palavras minhas. Havia velas. Já não vejo os rostos.” |
+| Com metade dos PV (41; no bloco enfraquecido, 22) | “Afastai-vos! Já não sei de que lado do vau estou.” |
+| Ao receber o medalhão | “Que silêncio. Há quatro noites eu não ouvia a minha própria voz.” |
+| Ao descansar | “Atravessaram? As crianças... chegaram à outra margem?” |
+| Ao descansar, por último | “Então valeu. Dizei meu nome, para que eu não me perca.” |
 
 **Se dois personagens caírem**, faça nesta ordem, sem anunciar:
 
@@ -428,7 +503,11 @@ Etapa 5: recompensa e escolha sobre a alcaidessa. Mirela está sozinha com o gru
 
 **Notas**
 
-Deixe o grupo decidir; não julgue. Se mostrarem o bilhete ou trouxerem Tobias, ela desaba e conta da dívida sem precisar de teste. Três finais: O juramento cumprido, A segunda chance e O preço do salgueiro (abaixo). Se o medalhão ficou no sarcófago e ela pedir por ele, o grupo precisaria voltar e tirá-lo.
+Deixe o grupo decidir; não julgue. Se mostrarem o bilhete ou trouxerem Tobias, ela desaba e conta da dívida do grão sem precisar de teste. Três finais: O juramento cumprido, A segunda chance e O preço do salgueiro (abaixo). Se o medalhão ficou no sarcófago e ela pedir por ele, o grupo precisaria voltar e tirá-lo.
+
+**Sussurro** (opcional), só se o medalhão estiver fora do sarcófago (o grupo ainda o tem, ou voltou
+para tirá-lo): “Ninguém precisa saber de mim. Guarde-me, e nunca mais lhe faltará nada.” No
+sarcófago ele se cala.
 
 **Testes**
 
@@ -456,6 +535,11 @@ medalhão voltar, ele se refaz na noite seguinte até que o medalhão volte ao s
 
 **Quando:** o medalhão está no sarcófago e o grupo conta a verdade à vila.
 **Recompensa:** 50 PO cada, do sinal que Mirela traz na bolsa, e a espora de Sir Aldemar.
+**A espora** (criação nossa, não é do SRD): brilha em azul quando há mortos-vivos a até 18 m.
+Sem bônus. Gancho opcional: numa próxima aventura, ela se acende numa noite qualquer, longe do
+morro.
+**O preço:** Mirela perde o cargo e o respeito da vila que alimentou; se a dívida ficar sem
+pagar, o moinho vai para o mercador.
 **Leia:**
 
 > Na praça, Mirela conta tudo sem levantar os olhos. Ninguém grita. Bento é o primeiro a dizer o
@@ -471,6 +555,8 @@ Se o grupo trouxe o ouro das oferendas, ou doar a recompensa (a vila completa o 
 **Como pagar a dívida de 400 PO:** as 420 PO das oferendas; ou o grupo doa a recompensa e
 Mirela junta a vila para completar (sem teste se doarem; Persuasão CD 13 se não).
 **Recompensa:** 50 PO cada (se não doarem) e a gratidão dela.
+**O preço:** a vila não sabe por que passou quatro noites atrás das portas e não pode cobrar
+isso de Mirela, que segue alcaidessa.
 **Leia:**
 
 > Mirela guarda a bolsa e olha longamente para o morro. “Eu não mereço isso.” No ano seguinte, na
@@ -484,6 +570,8 @@ Se não houver como pagar, ela promete contar a verdade na próxima lua: a dívi
 **Quando:** o grupo entrega o medalhão a Mirela (ou o tira do sarcófago para isso).
 **Recompensa:** 50 PO cada na hora (os 200 PO que ela tem) e a promessa de mais 50 PO cada em
 um mês, quando o colecionador pagar o resto.
+**O preço:** a dívida será paga, mas os mortos voltam a se erguer já nesta noite, e Aldemar
+recomeça a se perder.
 **Leia:**
 
 > O medalhão some no casaco dela. Mirela entrega a bolsa e jura mandar outro tanto em um mês.
@@ -503,8 +591,8 @@ e termine pedindo a cada um uma frase sobre o que seu personagem faz depois.
 - **Aparência:** Grisalha, casaco verde de boa lã já gasto, anel de sinete com um salgueiro, olheiras.
 - **Voz:** Calma e formal, escolhe as palavras. Chama o grupo de “meus bons contratados”. Quando mente, fala mais depressa.
 - **Objetivo:** Ficar com o medalhão, vendê-lo a um colecionador e pagar a dívida antes da lua cheia.
-- **Segredo:** Encomendou o roubo a Tobias, Rufo e Selma. Deve 400 PO a um mercador de Águas Profundas, com o moinho da vila em garantia; o colecionador paga 800 PO, 200 deles de sinal. Não sabia que os mortos se ergueriam.
-- **Como usar:** Não é vilã de teatro: ama a vila e está apavorada. Confrontada com prova, admite. Só tem 200 PO (o sinal do colecionador) para pagar o grupo. Se receber o medalhão, paga essas 200 e promete mais 200 para depois da venda.
+- **Segredo:** Depois das colheitas ruins, comprou grão para a vila não passar fome e ficou devendo 400 PO a um mercador de Águas Profundas, com o moinho em garantia. Para pagar, encomendou o roubo a Tobias, Rufo e Selma: o colecionador paga 800 PO, 200 deles de sinal. Não sabia que os mortos se ergueriam.
+- **Como usar:** Nem vilã nem inocente: o grão salvou a vila; o roubo a pôs em perigo, e ela decidiu tudo sozinha e ainda esperou duas noites para pedir ajuda. Deu aos ladrões um mapa velho do arquivo da vila. Confrontada com prova, admite. Só tem 200 PO (o sinal do colecionador) para pagar o grupo. Se receber o medalhão, paga essas 200 e promete mais 200 para depois da venda.
 
 ### Bento, o coveiro
 
@@ -528,15 +616,15 @@ e termine pedindo a cada um uma frase sobre o que seu personagem faz depois.
 - **Voz:** Fraca e nervosa. Pede água antes de qualquer coisa e jura demais: “juro pela minha mãe”.
 - **Objetivo:** Sair dali com vida e não acabar na forca.
 - **Segredo:** É um dos ladrões que Mirela contratou. Rufo, seu parceiro, morreu no fosso com o medalhão; Selma fugiu e os deixou.
-- **Como usar:** Conta onde está o medalhão sem exigir nada. Confessa quem mandou se prometerem tirá-lo dali, ou ao ver o bilhete. Não luta.
+- **Como usar:** Conta onde está o medalhão sem exigir nada. Confessa quem mandou se prometerem tirá-lo dali, ou ao ver o bilhete. Pode contar: “Rufo não queria largar aquilo. Dizia que o medalhão falava com ele.” Não luta.
 
 ### Sir Aldemar, o Cavaleiro do Vau
 
 - **Aparência:** Um cavaleiro sereno e quase transparente, com as mãos sobre o punho da espada.
 - **Voz:** Grave e pausada, de frases curtas e antigas: “Lembrais o meu nome?”
 - **Objetivo:** Guardar Pedravau, como jurou, e voltar a dormir.
-- **Segredo:** A lâmina que o feriu era amaldiçoada: sem o medalhão ele perde um pouco de si a cada noite. Depois da sétima noite, não haverá como trazê-lo de volta; restam três.
-- **Como usar:** Enquanto está erguido, use o bloco wight ou wight-enfraquecido. Ele só fala como Aldemar quando o medalhão volta.
+- **Segredo:** A lâmina que o feriu era amaldiçoada. O medalhão puxava a maldição para si e o mantinha dormindo; sem ele, Aldemar perde um pouco de si a cada noite. Depois da sétima noite, não haverá como trazê-lo de volta; restam três.
+- **Como usar:** Enquanto está erguido, use o bloco wight ou wight-enfraquecido. Solta falas curtas e partidas (tabela na etapa 4); só conversa de verdade como Aldemar quando o medalhão volta.
 
 ## Monstros
 

@@ -27,6 +27,9 @@ ossuário sobre um fosso, onde descansam os companheiros do cavaleiro, e, no fun
 sarcófago. Há também uma câmara alagada, escondida, onde a vila deixava oferendas quando ainda
 se lembrava de deixá-las. Hoje a porta está arrombada.
 
+No arquivo da vila havia um mapa velho da cripta, desenhado pela sacerdotisa do cavaleiro. Ela
+deixou nele letras que só aparecem à luz do medalhão.
+
 ## O cavaleiro
 
 Há cerca de duzentos anos veio a **Noite dos Afogados**: os mortos de um antigo campo de batalha,
@@ -37,8 +40,9 @@ amaldiçoada.
 
 Sabendo que a ferida o faria se erguer como um deles, pediu à sacerdotisa da vila que o prendesse
 ao seu juramento. Ela fez um **medalhão** de bronze e o pousou sobre o peito dele. Enquanto o
-medalhão estivesse ali, ele dormiria, e nenhum morto se levantaria naquelas terras. Aldemar fez
-então seu último juramento:
+medalhão estivesse ali, ele dormiria, e nenhum morto se levantaria naquelas terras. O medalhão
+puxa para si a maldição da lâmina: fora do sarcófago, ela sussurra promessas a quem o carrega;
+no lugar certo, ele se cala. Aldemar fez então seu último juramento:
 
 > Juro guardar o vau enquanto houver fôlego.
 > Se a noite vier, ficarei de pé diante dela.
@@ -49,3 +53,22 @@ A vila prometeu acender velas e dizer o nome dele todo ano. Cumpriu por algumas 
 a festa virou costume, o costume virou história de criança, e o nome se perdeu: hoje só se fala no
 **Cavaleiro do Vau**. Agora o medalhão saiu de seu lugar, e Aldemar acordou sem saber quem quebrou
 o juramento.
+
+Os companheiros que caíram no vau foram levados para o ossuário. Juraram ficar ao lado dele e ainda
+cumprem a palavra: basta que alguém os trate com respeito (regra em `docs/aventura.md`).
+
+A espora de Sir Aldemar, que o grupo pode ganhar no fim, brilha em azul quando há mortos-vivos a
+até 18 m. É criação nossa, não do SRD.
+
+## Inspirações
+
+Só para o mestre. Tudo na aventura é original; são homenagens pelo tema.
+
+| Na aventura | Homenageia |
+|---|---|
+| O medalhão que promete coisas a quem o carrega | o Um Anel, de O Senhor dos Anéis |
+| Os companheiros que cumprem a palavra depois da morte | os Mortos de Dunharrow, de O Senhor dos Anéis |
+| As letras que só aparecem sob uma luz no mapa velho | o mapa de O Hobbit |
+| A espora que brilha em azul | Ferroada, de O Hobbit e O Senhor dos Anéis |
+| O cavaleiro preso ao dever, que esquece quem foi | Dark Souls |
+| A alcaidessa sem lado fácil e os finais com preço | The Witcher e Game of Thrones |

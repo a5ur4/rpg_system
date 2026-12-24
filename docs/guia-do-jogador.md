@@ -92,7 +92,7 @@ graça.
 | **Desengajar** | Sair de perto dos inimigos sem levar ataque de oportunidade |
 | **Esquivar** | Ataques contra você (de quem você vê) têm desvantagem; vantagem em salvaguardas de Destreza |
 | **Ajudar** | Aliado ganha vantagem num teste (perto, proficiente na perícia/ferramenta) ou no próximo ataque contra inimigo a 1,5 m de você |
-| **Esconder-se** | Furtividade (CD 15), fora da vista e no breu, em névoa densa ou atrás de cobertura ¾ ou total |
+| **Esconder-se** | Furtividade CD 15, fora da vista e em breu, névoa densa ou cobertura ¾/total |
 | **Procurar** ou **Estudar** | Notar algo (Sabedoria) ou lembrar algo (Inteligência) |
 | **Influenciar** | Convencer, enganar ou intimidar |
 | **Preparar** | "Quando ele abrir a porta, eu atiro": você age depois, usando a reação |

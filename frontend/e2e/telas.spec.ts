@@ -101,7 +101,9 @@ for (const tamanho of TAMANHOS) {
     await expect(page.getByRole("button", { name: /Rolar iniciativa/ })).toBeVisible();
     await foto.tirar("21-combate");
     await page.getByRole("button", { name: /Rolar iniciativa/ }).click();
-    await page.getByRole("dialog").getByLabel("O que saiu no dado").fill("18");
+    // Envenenada: já abre em desvantagem, com dois dados.
+    await page.getByRole("dialog").getByLabel("Dado 1").fill("18");
+    await page.getByRole("dialog").getByLabel("Dado 2").fill("19");
     await foto.tirar("22-rolagem");
     await page.getByRole("button", { name: "Registrar na mesa" }).click();
     await expect(page.getByRole("dialog")).toContainText("Iniciativa 22 registrada.");

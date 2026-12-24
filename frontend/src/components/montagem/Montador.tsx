@@ -62,7 +62,7 @@ export function Montador({
   return (
     <>
       <main className="mx-auto flex max-w-xl flex-col gap-3 p-3 pb-28">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-suave">
             Passo {indice + 1} de {passos.length}
           </p>

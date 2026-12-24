@@ -570,13 +570,17 @@ export function PassoMagias(props: PropsDoPasso) {
   const total = (circulo: number) =>
     doCirculo(circulo).reduce((soma, v) => soma + v.quantidade, 0);
   const deOndeVem = (circulo: number) => {
-    const partes = doCirculo(circulo);
-    if (partes.length < 2) return null;
+    // Classe e talento da mesma lista somam: a divisão só importa entre listas diferentes.
+    const porLista = new Map<ListaMagia, number>();
+    for (const v of doCirculo(circulo)) {
+      porLista.set(v.lista, (porLista.get(v.lista) ?? 0) + v.quantidade);
+    }
+    if (porLista.size < 2) return null;
     return (
       <p className="text-sm">
         São{" "}
         <strong>
-          {partes.map((v) => `${v.quantidade} de ${NOME_DA_LISTA[v.lista]}`).join(" + ")}
+          {[...porLista].map(([lista, n]) => `${n} de ${NOME_DA_LISTA[lista]}`).join(" + ")}
         </strong>
         .
       </p>

@@ -56,6 +56,16 @@
   }
 }
 
+/* Na rede da mesa a resposta costuma ser imediata: o "Enviando…" só aparece se demorar. */
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}
+.aviso-de-envio {
+  animation: surgir 0.15s 0.3s both;
+}
+
 /* Campos de texto: 16px evita o zoom automático do iPhone. */
 @utility campo {
   min-height: 2.75rem;

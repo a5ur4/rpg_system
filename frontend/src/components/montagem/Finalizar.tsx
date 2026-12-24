@@ -17,11 +17,14 @@ export function EstadoDaGravacao({
 }) {
   if (gravacao === "erro") {
     return (
-      <Aviso tom="perigo">
-        <p>Não salvou: {motivo}</p>
-        {naoSalvo.length > 0 && <p>Não foi salvo: {naoSalvo.join(", ")}.</p>}
-        <p>Corrija e o app salva de novo.</p>
-      </Aviso>
+      // Largura toda: ao lado do número do passo, o motivo ficaria espremido.
+      <div className="w-full">
+        <Aviso tom="perigo">
+          <p>Não salvou: {motivo}</p>
+          {naoSalvo.length > 0 && <p>Não foi salvo: {naoSalvo.join(", ")}.</p>}
+          <p>Corrija e o app salva de novo.</p>
+        </Aviso>
+      </div>
     );
   }
   return (

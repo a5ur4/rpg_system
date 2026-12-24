@@ -12,7 +12,7 @@ acordou como wight e os mortos se erguem.
 
 **A reviravolta:** quem encomendou o roubo foi Mirela, a alcaidessa que contratou o grupo,
 para pagar uma dívida de 400 PO. Os ladrões Tobias e Rufo ficaram presos na cripta (Selma
-fugiu). Rufo morreu com o medalhão.
+escapou antes de a grade descer). Rufo morreu com o medalhão.
 
 ## Antes do jogo
 
@@ -50,10 +50,20 @@ o chefe vai das 3:05 às 4:00 e o fim fica em **4h15**. O limite é 4h30.
 ## Consulta rápida
 
 - Teste: d20 + modificador + proficiência; igualou a CD, conseguiu. Vantagem: dois d20, o maior.
+  Desvantagem: dois d20, o menor. As duas juntas se anulam.
 - 0 PV: no começo do turno, d20 (10+ sucesso). 20 natural volta com 1 PV; 1 vale duas falhas.
   Três sucessos estabilizam, três falhas matam. Estabilizar: Ajudar + Medicina CD 10.
 - Poção de cura: ação bônus para beber ou dar, 2d4+2.
 - Descanso curto (1 hora no jogo): gastar Dados de Vida para recuperar PV.
+- **Caído:** desvantagem nos próprios ataques. Quem ataca o caído a até 1,5 m tem vantagem; de mais
+  longe, desvantagem. Só dá para rastejar ou levantar (custa metade do deslocamento). (p. 186)
+- **Esconder-se** (ação): só totalmente obscurecido ou atrás de cobertura de três quartos ou
+  total, e fora da vista dos inimigos. Furtividade CD 15; passou, fica Invisível (vantagem ao atacar,
+  desvantagem para quem o ataca). Acaba ao atacar, fazer barulho, conjurar falando ou ser achado
+  (ação para procurar: Percepção contra o total da Furtividade). (p. 183)
+- **Desengajar** (ação): seu movimento não provoca ataques de oportunidade até o fim do turno.
+  Sem isso, quem sai do alcance de um inimigo pode levar um ataque corpo a corpo (a reação dele).
+- **Terreno difícil:** cada 1,5 m percorrido gasta 3 m de deslocamento. (p. 181)
 - Nenhuma pista essencial depende de um teste: se o grupo não achar, entregue.
 
 ## Abertura — A porta da cripta
@@ -77,7 +87,7 @@ Abertura. O grupo já aceitou a missão e está na porta. Há Bento, a lanterna,
 | Quando | Teste | Sucesso | Falha |
 |---|---|---|---|
 | Lembrar a lenda do Cavaleiro do Vau | História CD 12 | O cavaleiro jurou guardar a vila, e a vila prometeu lembrar dele. | Ninguém lembra; Bento conta a mesma coisa se perguntarem. |
-| Ler as pegadas na lama | Sobrevivência CD 10 | Três pessoas entraram há alguns dias. Nenhuma saiu. | A lama está revirada demais; Bento diz ter visto três vultos subindo o morro. |
+| Ler as pegadas na lama | Sobrevivência CD 10 | Três pessoas entraram há alguns dias. Só uma saiu, correndo. | A lama está revirada demais; Bento diz ter visto três vultos subindo o morro e só um descer, correndo. |
 | Notar que Bento esconde alguma coisa | Intuição CD 12 | Ele muda de assunto quando falam na alcaidessa. Diz só que “não é da conta dele”. | Ele parece apenas um velho com medo. |
 
 **Pistas**
@@ -85,7 +95,7 @@ Abertura. O grupo já aceitou a missão e está na porta. Há Bento, a lanterna,
 - O medalhão do cavaleiro foi roubado, e desde então os mortos se erguem. Diz a vila que ele só descansa com o medalhão no lugar. **(essencial)**
   - Automático: Bento diz isso na abertura
   - O baixo-relevo da capela mostra o mesmo
-- Três pessoas entraram na cripta e nenhuma saiu.
+- Três pessoas entraram na cripta e só uma saiu, correndo.
   - Sobrevivência CD 10 nas pegadas
   - Perguntar a Bento quem ele viu
   - Encontrar Tobias no ossuário
@@ -102,32 +112,32 @@ Abertura. O grupo já aceitou a missão e está na porta. Há Bento, a lanterna,
 
 **Leia em voz alta**
 
-> A escada termina num salão redondo, de colunas baixas. No centro, uma fogueirinha solta fumaça, e quatro figuras miúdas, de orelhas pontudas e olhos amarelos, brigam por um pedaço de queijo. Uma delas ergue a faca e guincha: “Mais gente de noite! Vocês são dos mortos ou dos vivos?” As outras agarram as armas. Ninguém atacou ainda.
+> A escada termina num salão redondo, de colunas baixas e grossas. No centro, uma fogueirinha solta fumaça, e quatro figuras miúdas, de orelhas pontudas e olhos amarelos, brigam por um pedaço de queijo. Uma delas ergue a faca e guincha: “Mais gente de noite! Vocês são dos mortos ou dos vivos?” As outras agarram as armas. Ninguém atacou ainda.
 
 **O que há**
 
-Etapa 1: combate tutorial ou conversa. Dois goblins guerreiros e dois lacaios (um deles é Triz) se abrigaram aqui. Há quatro colunas (meia cobertura, +2 de CA), a fogueira, um saco de comida roubada e, ao fundo, a passagem para a capela.
+Etapa 1: combate tutorial ou conversa. Dois goblins guerreiros e dois lacaios (um deles é Triz) se abrigaram aqui. Há quatro colunas grossas (meio atrás: meia cobertura, +2 de CA; inteiro atrás: cobertura total, e só assim dá para Esconder-se), a fogueira, um saco de comida roubada e, ao fundo, a passagem para a capela.
 
 **Roteiro de ensino do primeiro combate** (se a conversa evitar a luta, use no próximo)
 
 Antes de começar, diga: “Agora o tempo anda em turnos.” Peça **iniciativa** (d20 + Destreza).
 Role uma vez pelos guerreiros e uma pelos lacaios (+2). Se um goblin vencer a iniciativa, no
-primeiro turno ele só grita e se esconde: assim um jogador ataca primeiro.
+primeiro turno ele só grita e encosta numa coluna, ainda à vista: assim um jogador ataca primeiro.
 
 | Momento | O que explicar | Exemplo para dizer |
 |---|---|---|
 | 1º turno de jogador | Deslocamento + 1 ação | “Você anda até 9 m e faz uma coisa. O que quer?” |
 | 2º turno de jogador | Jogada de ataque e dano | “d20 + bônus de ataque. Igualou a CA, acertou; role o dano.” |
-| 1º turno de um goblin | CA e PV do personagem; ação bônus | “13 contra sua CA. Acertou? Desconte os PV. Ele se esconde com a ação bônus.” |
+| 1º turno de um goblin | CA e PV do personagem; ação bônus | “13 contra sua CA. Acertou? Desconte os PV.” Depois ele some atrás da coluna e tenta Esconder-se (ação bônus): d20+6, precisa de 15. |
 | 3º turno de jogador | Magia: ataque mágico ou salvaguarda; truques não gastam espaço | “Esta magia pede que ele role para resistir.” |
 | 4º turno de jogador | Habilidades de classe e ação bônus própria | “Olhe sua ficha: há algo de ‘ação bônus’?” |
-| Rodada 2, quando couber | Cobertura, vantagem e desvantagem | “A coluna dá +2 de CA. Você não o vê: role dois d20 e fique com o menor.” |
+| Rodada 2, quando couber | Cobertura, vantagem e desvantagem | “Meio atrás da coluna: +2 de CA. Inteiro atrás: não dá para mirar, dê a volta. Atirar com inimigo colado em você: dois d20, o menor.” |
 | Rodada 2, se alguém se afastar | Ataque de oportunidade (reação) e Desengajar | “Ele saiu do seu alcance: quer usar a reação?” |
 | Rodada 2 ou 3 | Ajudar | “Você pode gastar sua ação para dar vantagem a um amigo.” |
 | Primeiro personagem a 0 PV | Salvaguardas contra a morte e cura | “No seu turno role um d20: 10 ou mais é sucesso. Três sucessos ou três falhas.” |
 | Dois goblins caídos | Rendição | Os que sobraram largam as armas e pedem comida. |
 
-Crítico: 20 no d20 de ataque dobra os dados de dano. Goblin que ataca com vantagem soma 1d4.
+Crítico: 20 no d20 de ataque dobra os dados de dano. Só o goblin **guerreiro** soma 1d4 ao dano quando ataca com vantagem; o lacaio não.
 
 **Notas**
 
@@ -135,7 +145,7 @@ Os goblins têm medo dos mortos lá fora e fome. Querem comida e uma saída segu
 
 **Encontro: Os goblins assustados** — 2× Goblin guerreiro, 2× Goblin lacaio
 
-Guerreiros atiram de trás das colunas; lacaios avançam com facas e usam Escape Ágil. 150 XP: dificuldade baixa.
+Guerreiros atiram, voltam para trás das colunas e tentam se esconder; lacaios avançam com facas e usam Escape Ágil. 150 XP: dificuldade baixa.
 
 - Goblin guerreiro: CA 15, PV 10, iniciativa +2, Cimitarra +4, 1d6+2; Arco curto +4, 1d6+2
 - Goblin lacaio: CA 12, PV 7, iniciativa +2, Adaga +4, 1d4+2
@@ -187,7 +197,7 @@ Etapa 2: enigma. Quatro estátuas, quatro velas, quatro frases. A ordem certa é
 
 **Notas**
 
-Entregue as quatro cartas do juramento (acima) embaralhadas e deixe os jogadores ordenarem na mesa. Não peça teste para resolver: os testes só dão dicas. Ordem errada: as velas se apagam com um sopro frio, sem dano; tentem de novo. Ao acertar, a porta do fundo abre e um baixo-relevo aparece atrás das estátuas: o medalhão encaixado no sarcófago e quatro bocas abertas. O grupo fica com as quatro frases: é a vantagem contra o chefe. A água benta, no lugar de um ataque, é arremessada a até 6 m: salvaguarda de Destreza (CD 8 + Destreza + proficiência de quem joga) ou 2d8 radiante em morto-vivo. A capela é segura para descanso curto.
+Entregue as quatro cartas do juramento (acima) embaralhadas e deixe os jogadores ordenarem na mesa. Não peça teste para resolver: os testes só dão dicas. Ordem errada: as velas se apagam com um sopro frio, sem dano; tentem de novo. Ao acertar, a porta do fundo abre e um baixo-relevo aparece atrás das estátuas: o medalhão encaixado no sarcófago e quatro bocas abertas. O grupo fica com as quatro frases: é a vantagem contra o chefe. A água benta, no lugar de um ataque, é arremessada a até 6 m: salvaguarda de Destreza (CD 8 + Destreza + proficiência de quem joga) ou 2d8 radiante em morto-vivo. A capela é segura para descanso curto. Se perguntarem como os ladrões passaram: o mapa de Mirela trazia a ordem das velas; ao amanhecer, depois que Selma fugiu, a porta se fechou e as velas se apagaram.
 
 **Testes**
 
@@ -472,12 +482,14 @@ Se não houver como pagar, ela promete contar a verdade na próxima lua: a dívi
 ### 3. O preço do salgueiro
 
 **Quando:** o grupo entrega o medalhão a Mirela (ou o tira do sarcófago para isso).
-**Recompensa:** 100 PO cada.
+**Recompensa:** 50 PO cada na hora (os 200 PO que ela tem) e a promessa de mais 50 PO cada em
+um mês, quando o colecionador pagar o resto.
 **Leia:**
 
-> A bolsa é pesada e o medalhão some no casaco dela. Vocês deixam Pedravau antes do meio-dia. Já
-> longe, ao cair da noite, alguém olha para trás: todas as janelas se fecham ao mesmo tempo. No
-> alto do morro, dois pontos azuis se acendem e começam a descer.
+> O medalhão some no casaco dela. Mirela entrega a bolsa e jura mandar outro tanto em um mês.
+> Vocês deixam Pedravau antes do meio-dia. Já longe, ao cair da noite, alguém olha para trás:
+> todas as janelas se fecham ao mesmo tempo. No alto do morro, dois pontos azuis se acendem e
+> começam a descer.
 
 É um final sombrio e um bom gancho para uma próxima sessão.
 
@@ -492,7 +504,7 @@ e termine pedindo a cada um uma frase sobre o que seu personagem faz depois.
 - **Voz:** Calma e formal, escolhe as palavras. Chama o grupo de “meus bons contratados”. Quando mente, fala mais depressa.
 - **Objetivo:** Ficar com o medalhão, vendê-lo a um colecionador e pagar a dívida antes da lua cheia.
 - **Segredo:** Encomendou o roubo a Tobias, Rufo e Selma. Deve 400 PO a um mercador de Águas Profundas, com o moinho da vila em garantia; o colecionador paga 800 PO, 200 deles de sinal. Não sabia que os mortos se ergueriam.
-- **Como usar:** Não é vilã de teatro: ama a vila e está apavorada. Confrontada com prova, admite. Só tem 200 PO (o sinal do colecionador) para pagar o grupo.
+- **Como usar:** Não é vilã de teatro: ama a vila e está apavorada. Confrontada com prova, admite. Só tem 200 PO (o sinal do colecionador) para pagar o grupo. Se receber o medalhão, paga essas 200 e promete mais 200 para depois da venda.
 
 ### Bento, o coveiro
 
@@ -543,7 +555,7 @@ e termine pedindo a cada um uma frase sobre o que seu personagem faz depois.
 - **Arco curto** (ação): Ataque à distância: +4, alcance 24/96 m. Acerto: 5 (1d6+2) perfurante, mais 2 (1d4) perfurante se o ataque teve vantagem.
 - **Escape Ágil** (ação bônus): Usa a ação Desengajar ou Esconder-se.
 
-*Tática:* Atira de trás de uma coluna e usa Escape Ágil para se esconder; com vantagem, o dano ganha 1d4. Usa a cimitarra só se encurralado. *Iniciativa +2. Equipamento: armadura de couro, cimitarra, escudo, arco curto.*
+*Tática:* Atira, anda até ficar inteiro atrás de uma coluna (cobertura total) e usa Escape Ágil para se esconder: Furtividade +6 contra CD 15. Se passar, fica Invisível até atacar, e esse ataque tem vantagem (+1d4 de dano). Usa a cimitarra só se encurralado. *Iniciativa +2. Equipamento: armadura de couro, cimitarra, escudo, arco curto.*
 
 ### Goblin lacaio — Goblin Minion, SRD p. 290
 

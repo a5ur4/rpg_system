@@ -2,7 +2,7 @@
   "id": "a-cripta-do-ultimo-juramento",
   "nome": "A Cripta do Último Juramento",
   "premissa": "Há três noites os mortos se erguem em Pedravau, e esta é a quarta. Alguém roubou o medalhão do Cavaleiro do Vau, sepultado sob o Morro da Vigília. A alcaidessa Mirela Duarte contratou vocês para entrar na cripta, acabar com isso e entregar a ela o medalhão, para os ritos.",
-  "notasMestre": "A verdade: Mirela encomendou o roubo para vender o medalhão e pagar uma dívida de 400 PO que custaria a Pedravau o moinho. Não sabia que os mortos se ergueriam. Os ladrões Tobias e Rufo ficaram presos no ossuário; a terceira, Selma, fugiu para o sul. O chefe é Sir Aldemar, erguido como wight: medalhão + juramento o fazem dormir; só o medalhão o enfraquece. Tempos: as salas obrigatórias somam 195 minutos, mais 15 de pausa depois do ossuário = 3h30. A câmara das oferendas é extra (até 45 minutos): com ela, 4h15.",
+  "notasMestre": "A verdade: Mirela encomendou o roubo para vender o medalhão e pagar uma dívida de 400 PO que custaria a Pedravau o moinho. Não sabia que os mortos se ergueriam. Os ladrões Tobias e Rufo ficaram presos no ossuário; a terceira, Selma, escapou antes de a grade descer e fugiu para o sul. O chefe é Sir Aldemar, erguido como wight: medalhão + juramento o fazem dormir; só o medalhão o enfraquece. Tempos: as salas obrigatórias somam 195 minutos, mais 15 de pausa depois do ossuário = 3h30. A câmara das oferendas é extra (até 45 minutos): com ela, 4h15.",
   "salas": [
     {
       "id": "porta-da-cripta",
@@ -28,8 +28,8 @@
             "atributo": "sabedoria",
             "periciaId": "sobrevivencia",
             "cd": 10,
-            "sucesso": "Três pessoas entraram há alguns dias. Nenhuma saiu.",
-            "falha": "A lama está revirada demais; Bento diz ter visto três vultos subindo o morro."
+            "sucesso": "Três pessoas entraram há alguns dias. Só uma saiu, correndo.",
+            "falha": "A lama está revirada demais; Bento diz ter visto três vultos subindo o morro e só um descer, correndo."
           },
           {
             "descricao": "Notar que Bento esconde alguma coisa",
@@ -52,7 +52,7 @@
           },
           {
             "id": "p-tres-entraram",
-            "texto": "Três pessoas entraram na cripta e nenhuma saiu.",
+            "texto": "Três pessoas entraram na cripta e só uma saiu, correndo.",
             "essencial": false,
             "comoObter": [
               "Sobrevivência CD 10 nas pegadas",
@@ -85,11 +85,11 @@
       "id": "salao-dos-goblins",
       "publico": {
         "nome": "O salão de entrada",
-        "textoLeitura": "A escada termina num salão redondo, de colunas baixas. No centro, uma fogueirinha solta fumaça, e quatro figuras miúdas, de orelhas pontudas e olhos amarelos, brigam por um pedaço de queijo. Uma delas ergue a faca e guincha: “Mais gente de noite! Vocês são dos mortos ou dos vivos?” As outras agarram as armas. Ninguém atacou ainda.",
+        "textoLeitura": "A escada termina num salão redondo, de colunas baixas e grossas. No centro, uma fogueirinha solta fumaça, e quatro figuras miúdas, de orelhas pontudas e olhos amarelos, brigam por um pedaço de queijo. Uma delas ergue a faca e guincha: “Mais gente de noite! Vocês são dos mortos ou dos vivos?” As outras agarram as armas. Ninguém atacou ainda.",
         "cenarioImagemId": "cenario-salao-de-entrada"
       },
       "mestre": {
-        "descricao": "Etapa 1: combate tutorial ou conversa. Dois goblins guerreiros e dois lacaios (um deles é Triz) se abrigaram aqui. Há quatro colunas (meia cobertura, +2 de CA), a fogueira, um saco de comida roubada e, ao fundo, a passagem para a capela.",
+        "descricao": "Etapa 1: combate tutorial ou conversa. Dois goblins guerreiros e dois lacaios (um deles é Triz) se abrigaram aqui. Há quatro colunas grossas (meio atrás: meia cobertura, +2 de CA; inteiro atrás: cobertura total, e só assim dá para Esconder-se), a fogueira, um saco de comida roubada e, ao fundo, a passagem para a capela.",
         "notas": "Os goblins têm medo dos mortos lá fora e fome. Querem comida e uma saída segura. Se o grupo oferecer isso, aceitam sem teste (Influenciar, p. 184). Se pedir algo que os deixa em dúvida (guiar o grupo, entregar armas), CD 15. Se houver combate, siga o roteiro de ensino do docs/aventura.md. Os goblins se rendem quando dois caírem. Triz nunca morre: com 0 PV, só desmaia.",
         "testes": [
           {
@@ -140,7 +140,7 @@
           {
             "id": "goblins-do-salao",
             "nome": "Os goblins assustados",
-            "descricao": "Guerreiros atiram de trás das colunas; lacaios avançam com facas e usam Escape Ágil. 150 XP: dificuldade baixa.",
+            "descricao": "Guerreiros atiram, voltam para trás das colunas e tentam se esconder; lacaios avançam com facas e usam Escape Ágil. 150 XP: dificuldade baixa.",
             "dificuldade": "baixa",
             "monstros": [
               {
@@ -181,7 +181,7 @@
       },
       "mestre": {
         "descricao": "Etapa 2: enigma. Quatro estátuas, quatro velas, quatro frases. A ordem certa é a da vida dele: 1 ajoelhado (juramento), 2 no rio (vigília), 3 deitado (queda), 4 com as velas (lembrança). A pia tem 1 frasco de água benta.",
-        "notas": "Entregue as quatro cartas do juramento (docs/aventura.md) embaralhadas e deixe os jogadores ordenarem na mesa. Não peça teste para resolver: os testes só dão dicas. Ordem errada: as velas se apagam com um sopro frio, sem dano; tentem de novo. Ao acertar, a porta do fundo abre e um baixo-relevo aparece atrás das estátuas: o medalhão encaixado no sarcófago e quatro bocas abertas. O grupo fica com as quatro frases: é a vantagem contra o chefe. A água benta, no lugar de um ataque, é arremessada a até 6 m: salvaguarda de Destreza (CD 8 + Destreza + proficiência de quem joga) ou 2d8 radiante em morto-vivo. A capela é segura para descanso curto.",
+        "notas": "Entregue as quatro cartas do juramento (docs/aventura.md) embaralhadas e deixe os jogadores ordenarem na mesa. Não peça teste para resolver: os testes só dão dicas. Ordem errada: as velas se apagam com um sopro frio, sem dano; tentem de novo. Ao acertar, a porta do fundo abre e um baixo-relevo aparece atrás das estátuas: o medalhão encaixado no sarcófago e quatro bocas abertas. O grupo fica com as quatro frases: é a vantagem contra o chefe. A água benta, no lugar de um ataque, é arremessada a até 6 m: salvaguarda de Destreza (CD 8 + Destreza + proficiência de quem joga) ou 2d8 radiante em morto-vivo. A capela é segura para descanso curto. Se perguntarem como os ladrões passaram: o mapa de Mirela trazia a ordem das velas; ao amanhecer, depois que Selma fugiu, a porta se fechou e as velas se apagaram.",
         "testes": [
           {
             "descricao": "Reconhecer o rito de um juramento",
@@ -476,7 +476,7 @@
       },
       "mestre": {
         "descricao": "Etapa 4: chefe. Sir Aldemar, erguido como wight, fica entre a porta e o sarcófago (9 m da porta). Quatro colunas dão meia cobertura (+2). O lustre pende sobre o meio da sala.",
-        "notas": "Antes de rolar iniciativa, dê ao grupo a chance de falar: ele só ataca se atacarem ou se chegarem perto do sarcófago sem o juramento. MEDALHÃO: uma ação a até 1,5 m do sarcófago (ou entregando nas mãos dele). JURAMENTO: uma ação para recitar as quatro frases. Medalhão + juramento, em qualquer ordem: a luta acaba. Só o medalhão: troque pelo bloco wight-enfraquecido. Só o juramento: ele perde o próximo turno (uma vez). Dizer o nome “Sir Aldemar” pela primeira vez: ele não usa Dreno de Vida no próximo turno. Lustre: Atletismo CD 12 na corrente, ou um ataque contra ela (CA 10); ele faz salvaguarda de Destreza CD 12 ou sofre 2d6 contundente e fica Caído. SE DOIS PERSONAGENS CAÍREM: um só ataque por turno, sem Dreno de Vida, nunca ataque quem está caído, e troque pelo bloco enfraquecido. Se todos caírem, ele não mata ninguém: volta a se ajoelhar, o grupo acorda com 1 PV ao amanhecer, e Triz (ou Tobias) encaixou o medalhão. Se a luta acabar cedo ou nem começar, não force o combate: use o tempo na conversa com Aldemar e no amanhecer.",
+        "notas": "Antes de rolar iniciativa, dê ao grupo a chance de falar: ele só ataca se atacarem ou se chegarem perto do sarcófago sem o juramento. MEDALHÃO: uma ação a até 1,5 m do sarcófago (ou entregando nas mãos dele). JURAMENTO: uma ação para recitar as quatro frases. Medalhão + juramento, em qualquer ordem: a luta acaba. Só o medalhão: troque pelo bloco wight-enfraquecido. Só o juramento: ele perde o próximo turno (uma vez). Dizer o nome “Sir Aldemar” pela primeira vez: ele não usa Dreno de Vida no próximo turno. Lustre: Atletismo CD 12 na corrente, ou um ataque contra ela (CA 10); ele faz salvaguarda de Destreza CD 12 ou sofre 2d6 contundente e fica Caído. SE DOIS PERSONAGENS CAÍREM: um só ataque por turno, sem Dreno de Vida, nunca ataque quem está caído; se ainda estiver duro, troque pelo bloco enfraquecido. Se todos caírem, ele não mata ninguém: volta a se ajoelhar, o grupo acorda com 1 PV ao amanhecer, e Triz (ou Tobias) encaixou o medalhão. Se a luta acabar cedo ou nem começar, não force o combate: use o tempo na conversa com Aldemar e no amanhecer.",
         "testes": [
           {
             "descricao": "Derrubar o lustre pela corrente",

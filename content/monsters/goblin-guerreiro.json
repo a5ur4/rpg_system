@@ -8,7 +8,7 @@
   },
   "mestre": {
     "paginaSrd": 290,
-    "tatica": "Atira de trás de uma coluna e usa Escape Ágil para se esconder; com vantagem, o dano ganha 1d4. Usa a cimitarra só se encurralado.",
+    "tatica": "Atira, anda até ficar inteiro atrás de uma coluna (cobertura total) e usa Escape Ágil para se esconder: Furtividade +6 contra CD 15. Se passar, fica Invisível até atacar, e esse ataque tem vantagem (+1d4 de dano). Usa a cimitarra só se encurralado.",
     "notas": "Iniciativa +2. Equipamento: armadura de couro, cimitarra, escudo, arco curto.",
     "estatisticas": {
       "tamanho": "pequeno",

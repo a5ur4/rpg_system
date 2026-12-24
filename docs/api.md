@@ -107,8 +107,8 @@ Cenário da sala e imagem de combatente só aparecem se a imagem já for públic
 Envio: PNG, JPG ou WebP (conferido pelo conteúdo), até 15 MB e 50 megapixels. O servidor
 gera o nome, guarda o original e cria a versão otimizada (até 1920 px) e a miniatura (até
 320 px), em WebP, 8 bits por canal e sem metadados, em `data/uploads`. A orientação do EXIF
-é aplicada; se o EXIF estiver ilegível, a imagem entra sem girar. As `url` são relativas à API e mudam
-quando o arquivo é trocado.
+é aplicada; se o EXIF estiver ilegível, a imagem entra sem girar. As `url` são relativas à
+API e mudam quando o arquivo é trocado.
 
 ### Monstros e NPCs (só o mestre)
 

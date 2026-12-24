@@ -24,7 +24,7 @@ from app.schemas.base import (
     tem_texto,
 )
 from app.schemas.personagem import EfeitoCA
-from app.schemas.sessao import ModoTelao, NovaRolagem
+from app.schemas.sessao import ModoRolagem, ModoTelao, NovaRolagem
 
 type Valor = Annotated[int, Field(ge=0, le=9999)]
 type Delta = Annotated[int, Field(ge=-9999, le=9999)]
@@ -64,6 +64,18 @@ class DadosToken(Esquema):
 class Autenticar(_Acao):
     tipo: Literal["sistema.autenticar"] = "sistema.autenticar"
     dados: DadosToken
+
+
+class DadosConferir(Esquema):
+    ref: Annotated[str, Field(min_length=1, max_length=40)]
+    """O `ref` da ação cuja resposta se perdeu."""
+    instancia: Annotated[str, Field(max_length=40)]
+    """A de `sistema.conectado` quando a ação foi mandada."""
+
+
+class Conferir(_Acao):
+    tipo: Literal["sistema.conferir"] = "sistema.conferir"
+    dados: DadosConferir
 
 
 # Sessão (mestre)
@@ -386,6 +398,8 @@ class AlvoCombatente(Esquema):
 class DadosIniciativa(AlvoCombatente):
     valor: Iniciativa | None = None
     """O total do dado físico. Nulo: o servidor rola."""
+    modo: ModoRolagem = ModoRolagem.NORMAL
+    """Só no dado virtual: no físico, o jogador já manda o total."""
 
 
 class DefinirIniciativa(_Acao):
@@ -493,6 +507,7 @@ class Rolar(_Acao):
 type EventoCliente = Annotated[
     Ping
     | Autenticar
+    | Conferir
     | SessaoIniciar
     | SessaoPausar
     | SessaoEncerrar

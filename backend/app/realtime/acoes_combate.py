@@ -20,6 +20,7 @@ from app.schemas.personagem import EstadoSessao
 from app.schemas.sessao import (
     CombatenteMestre,
     FonteRolagem,
+    ModoRolagem,
     TipoCombatente,
 )
 from app.servicos import regras_mesa as regras
@@ -254,10 +255,12 @@ async def definir_iniciativa(mesa: Mesa, d: a.DadosIniciativa) -> str:
         raise Recusa("Você já informou a iniciativa. Para corrigir, fale com o mestre.")
     valor = d.valor
     if valor is None:
+        penalidade = 0
         personagem = c.tipo == TipoCombatente.PERSONAGEM
         if personagem:
-            linha, _, derivados = ficha_em_jogo(mesa, c.referencia_id)
+            linha, estado, derivados = ficha_em_jogo(mesa, c.referencia_id)
             mesa.exigir_dados_virtuais(linha.id)
+            penalidade = regras.penalidade_exaustao(estado.condicoes)
             bonus = derivados.iniciativa
         else:
             tipo = TipoAlvo.MONSTRO if c.tipo == TipoCombatente.MONSTRO else TipoAlvo.NPC
@@ -267,12 +270,14 @@ async def definir_iniciativa(mesa: Mesa, d: a.DadosIniciativa) -> str:
             )
         valor = mesa.rolagem(
             Dado.D20,
-            sortear(Dado.D20),
+            sortear(Dado.D20, 1 if d.modo == ModoRolagem.NORMAL else 2),
+            quantidade=1,
+            modo=d.modo,
             autor_id=c.referencia_id if personagem else None,
             autor_nome=c.nome if personagem else "Mestre",
             fonte=FonteRolagem.VIRTUAL,
             motivo="Iniciativa" if personagem else f"Iniciativa: {c.nome}",
-            modificador=bonus,
+            modificador=bonus - penalidade,
             secreta=not personagem,
         ).total
     _trocar(mesa, lista, c.model_copy(update={"iniciativa": valor, "aguardando_iniciativa": False}))

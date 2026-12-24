@@ -18,6 +18,7 @@ from pydantic import TypeAdapter, ValidationError
 from app.api.deps import identificar
 from app.db.escrita import escrita
 from app.realtime.acoes import SemAcesso, executar
+from app.realtime.recibos import DESCARTADA
 from app.realtime.transmissao import (
     SEM_ACESSO,
     Conexao,
@@ -26,7 +27,7 @@ from app.realtime.transmissao import (
     estado_completo,
 )
 from app.schemas import eventos as ev
-from app.schemas.acoes import Autenticar, EventoCliente, Ping
+from app.schemas.acoes import Autenticar, Conferir, EventoCliente, Ping
 from app.servicos.regras_mesa import Recusa
 from app.servicos.seguranca import hash_token
 from app.servicos.visao import visoes
@@ -50,7 +51,11 @@ async def conectar(socket: WebSocket) -> None:
     transmissor.enviar(
         conexao,
         ev.Conectado(
-            dados=ev.DadosConectado(mensagem="Conectado à cripta.", servidor_em=datetime.now(UTC))
+            dados=ev.DadosConectado(
+                mensagem="Conectado à cripta.",
+                servidor_em=datetime.now(UTC),
+                instancia=socket.app.state.recibos.instancia,
+            )
         ),
     )
     try:
@@ -111,6 +116,7 @@ async def _tratar(app, conexao: Conexao, texto: str) -> None:
     if isinstance(acao, Ping):
         transmissor.enviar(conexao, ev.Pong())
         return
+    recibo = None
     try:
         if isinstance(acao, Autenticar):
             if not await _autenticar(app, conexao, acao.dados.token):
@@ -118,18 +124,44 @@ async def _tratar(app, conexao: Conexao, texto: str) -> None:
         elif conexao.token_hash is None:
             _erro(app, conexao, "Entre primeiro: mande sistema.autenticar.", acao.ref)
             return
+        elif isinstance(acao, Conferir):
+            await _conferir(app, conexao, acao)
         else:
+            if acao.ref:
+                recibo = app.state.recibos.abrir(conexao.token_hash, acao.ref)
+                if recibo is None:
+                    _erro(app, conexao, DESCARTADA, acao.ref)
+                    return
             await executar(app.state.sessoes, acervo_do_app(app), conexao.token_hash, acao)
     except SemAcesso as recusa:
-        _erro(app, conexao, str(recusa), acao.ref)
+        _falhar(app, conexao, recibo, str(recusa), acao.ref)
         conexao.despedir(SEM_ACESSO)
     except Recusa as recusa:
-        _erro(app, conexao, str(recusa), acao.ref)
+        _falhar(app, conexao, recibo, str(recusa), acao.ref)
     except Exception:
         log.exception("Falha ao executar %s", acao.tipo)
-        _erro(app, conexao, "Não deu para concluir a ação.", acao.ref)
+        _falhar(app, conexao, recibo, "Não deu para concluir a ação.", acao.ref)
     else:
+        if recibo:
+            recibo.fechar()
         transmissor.enviar(conexao, ev.AcaoConfirmada(dados=ev.DadosConfirmada(ref=acao.ref)))
+
+
+def _falhar(app, conexao: Conexao, recibo, mensagem: str, ref: str | None) -> None:
+    if recibo:
+        recibo.fechar(mensagem)
+    _erro(app, conexao, mensagem, ref)
+
+
+async def _conferir(app, conexao: Conexao, pedido: Conferir) -> None:
+    """Diz se a ação entrou. Espera a que ainda estiver sendo gravada."""
+    ref, aplicada, mensagem = pedido.dados.ref, None, None
+    if pedido.dados.instancia == app.state.recibos.instancia:
+        recibo = await app.state.recibos.conferir(conexao.token_hash, ref)
+        aplicada = recibo.aplicada
+        mensagem = None if recibo.mensagem == DESCARTADA else recibo.mensagem
+    dados = ev.DadosConferida(ref=ref, aplicada=aplicada, mensagem=mensagem)
+    app.state.transmissor.enviar(conexao, ev.AcaoConferida(dados=dados))
 
 
 async def _autenticar(app, conexao: Conexao, token: str) -> bool:

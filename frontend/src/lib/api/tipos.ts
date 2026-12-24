@@ -44,6 +44,7 @@ export type Tamanho = "miudo" | "pequeno" | "medio" | "grande" | "enorme" | "ime
 export type EventoCliente =
   | Ping
   | Autenticar
+  | Conferir
   | SessaoIniciar
   | SessaoPausar
   | SessaoEncerrar
@@ -98,14 +99,15 @@ export type IdCondicao = string;
 export type TipoDescanso = "curto" | "longo";
 export type Copias = number;
 export type Iniciativa = number;
-export type FonteRolagem = "fisico" | "virtual";
 export type ModoRolagem = "normal" | "vantagem" | "desvantagem";
+export type FonteRolagem = "fisico" | "virtual";
 export type Quantidade = number;
 export type EventoJogador =
   | Conectado
   | Pong
   | Erro
   | AcaoConfirmada
+  | AcaoConferida
   | ImagemTelao
   | EstadoJogador
   | SalaAtualizadaPublica
@@ -137,6 +139,7 @@ export type EventoMestre =
   | Pong
   | Erro
   | AcaoConfirmada
+  | AcaoConferida
   | ImagemTelao
   | EstadoMestre
   | SalaAtualizadaMestre
@@ -151,6 +154,7 @@ export type EventoTelao =
   | Pong
   | Erro
   | AcaoConfirmada
+  | AcaoConferida
   | ImagemTelao
   | EstadoTelao
   | SalaAtualizadaPublica
@@ -497,6 +501,15 @@ export interface Autenticar {
 export interface DadosToken {
   token: string;
 }
+export interface Conferir {
+  dados: DadosConferir;
+  ref: string | null;
+  tipo: "sistema.conferir";
+}
+export interface DadosConferir {
+  instancia: string;
+  ref: string;
+}
 export interface SessaoIniciar {
   dados: Vazio;
   ref: string | null;
@@ -774,6 +787,7 @@ export interface DefinirIniciativa {
 }
 export interface DadosIniciativa {
   combatenteId: Id;
+  modo: ModoRolagem;
   valor: Iniciativa | null;
 }
 export interface Desempatar {
@@ -895,6 +909,7 @@ export interface Conectado {
   tipo: "sistema.conectado";
 }
 export interface DadosConectado {
+  instancia: string;
   mensagem: Texto;
   servidorEm: string;
 }
@@ -922,6 +937,19 @@ export interface AcaoConfirmada {
 }
 export interface DadosConfirmada {
   ref: string | null;
+}
+/**
+ * Resposta a `sistema.conferir`.
+ */
+export interface AcaoConferida {
+  dados: DadosConferida;
+  seq: number;
+  tipo: "acao.conferida";
+}
+export interface DadosConferida {
+  aplicada: boolean | null;
+  mensagem: string | null;
+  ref: string;
 }
 export interface ImagemTelao {
   dados: DadosImagemTelao;
@@ -1011,6 +1039,7 @@ export interface Personagem {
  */
 export interface Derivados {
   ataques: Ataque[];
+  ataquesOutrasArmas: Ataque[];
   atributos: Atributos;
   bonusProficiencia: number;
   ca: number;
@@ -1629,6 +1658,16 @@ export interface Previa {
   inventario: ItemInventario[];
   pecasDeOuro: number;
   pendencias: Problema[];
+  vagasMagia: VagaMagia[];
+}
+/**
+ * Quantas magias de uma lista a ficha escolhe, e de onde vem o direito.
+ */
+export interface VagaMagia {
+  circulo: number;
+  lista: ListaMagia;
+  quantidade: number;
+  talento: Id | null;
 }
 /**
  * Tudo o que o montador de fichas precisa.

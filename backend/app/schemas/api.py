@@ -18,6 +18,7 @@ from app.schemas.regras import (
     Condicao,
     Especie,
     Item,
+    ListaMagia,
     Maestria,
     Magia,
     MetodosAtributos,
@@ -78,6 +79,16 @@ class Problema(Esquema):
     """Nas pendências de uma lista: quantas escolhas faltam."""
 
 
+class VagaMagia(Esquema):
+    """Quantas magias de uma lista a ficha escolhe, e de onde vem o direito."""
+
+    lista: ListaMagia
+    circulo: int
+    quantidade: int
+    talento: Id | None = None
+    """Nulo: vem da classe (ou do estilo de luta)."""
+
+
 class Previa(Esquema):
     """Resultado do cálculo. `erros` são escolhas ilegais; `pendencias`, o que falta."""
 
@@ -86,6 +97,7 @@ class Previa(Esquema):
     pendencias: list[Problema] = []
     inventario: list[ItemInventario] = []
     pecas_de_ouro: int = 0
+    vagas_magia: list[VagaMagia] = []
 
 
 class PedidoPrevia(Esquema):

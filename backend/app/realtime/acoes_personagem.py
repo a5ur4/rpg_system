@@ -403,6 +403,13 @@ async def concentracao(mesa: Mesa, d: a.DadosConcentracao) -> str:
     linha, estado, _ = ficha_em_jogo(mesa, d.personagem_id)
     if d.magia_id and d.magia_id not in mesa.acervo.catalogo.magias:
         raise Recusa("Não há essa magia.")
+    if d.magia_id:
+        # É um novo lançamento, mesmo que da mesma magia: o efeito anterior acaba.
+        for outra, antes in _outros_com_escudo_da_fe(mesa, d.personagem_id, alvo_id=""):
+            ficam = [x for x in antes.ajustes_ca if not _escudo_da_fe_de(x, d.personagem_id)]
+            _guardar(outra, antes.model_copy(update={"ajustes_ca": ficam}))
+            mesa.registrar(f"{nome_de(outra)}: Escudo da Fé acabou.")
+        estado = ler(EstadoSessao, linha.estado)
     _guardar(linha, estado.model_copy(update={"concentracao_magia_id": d.magia_id}))
     mesa.registrar(f"Concentração de {nome_de(linha)} mudou.", publico=False)
     return f"Concentração de {nome_de(linha)}"
@@ -425,6 +432,7 @@ async def teste_contra_morte(mesa: Mesa, d: a.DadosTesteMorte) -> str:
         autor_nome=nome,
         fonte=fonte,
         motivo="Salvaguarda contra a morte",
+        modificador=-regras.penalidade_exaustao(antes.condicoes),
     )
     if regras.morto(depois):
         mesa.registrar(f"{nome} morreu.")

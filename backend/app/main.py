@@ -16,6 +16,7 @@ from app.config import Config, obter_config
 from app.db.escrita import info_das_sessoes
 from app.db.session import criar_engine
 from app.realtime import websocket
+from app.realtime.recibos import Recibos
 from app.realtime.transmissao import Transmissor
 from app.servicos.acervo import acervo_do_app, carregar_acervo
 from app.servicos.conferencia import EstadoInvalido, conferir
@@ -65,6 +66,7 @@ def criar_app(config: Config | None = None) -> FastAPI:
     app.state.acervo = None
     app.state.senha_mestre = config.senha_mestre
     app.state.limitador = Limitador()
+    app.state.recibos = Recibos()
     app.state.processando = asyncio.Semaphore(2)
 
     app.add_exception_handler(RequestValidationError, erro_de_validacao)

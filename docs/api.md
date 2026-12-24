@@ -191,7 +191,8 @@ servidor → {"tipo": "sessao.estado", "seq": 1798000000001, "dados": {...}}
 servidor → {"tipo": "acao.confirmada", "seq": 1798000000002, "dados": {"ref": "1"}}
 ```
 
-1. Ao conectar chega `sistema.conectado` (`servidorEm` serve para acertar o relógio).
+1. Ao conectar chega `sistema.conectado` (`servidorEm` serve para acertar o relógio;
+   `instancia` muda a cada vez que o servidor sobe).
 2. Mande `sistema.autenticar` com o token do login. O papel vem do token. Antes disso, só
    `sistema.ping` funciona.
 3. Chega `sessao.estado`, o estado completo do papel; depois, só o que mudar.
@@ -209,8 +210,13 @@ servidor → {"tipo": "acao.confirmada", "seq": 1798000000002, "dados": {"ref": 
   espera 0,5, 1, 2, 4 e depois 8 segundos entre as tentativas, sem desistir.
 - Celular que dormiu ou trocou de rede pode ter um WebSocket que parece aberto e está
   morto. Ao voltar (`visibilitychange`, `online`), mande `sistema.ping` e reconecte se nada
-  chegar em poucos segundos. Sem resposta, uma ação enviada pode ou não ter sido gravada:
-  confira o `sessao.estado` antes de repetir.
+  chegar em poucos segundos.
+- Sem resposta, uma ação enviada pode ou não ter sido gravada. Mande a ação com um `ref`
+  que não se repita (nem depois de recarregar a página) e, depois de entrar de novo,
+  pergunte: `sistema.conferir` com `{ref, instancia}` (a `instancia` de quando a ação saiu).
+  A resposta é `acao.conferida` com `{ref, aplicada, mensagem}`. `aplicada: true` é gravada;
+  `false` não foi (com o motivo, se houve recusa) e não será, mesmo que a mensagem chegue
+  atrasada; `null` quer dizer que o servidor reiniciou: confira o `sessao.estado`.
 - Nada é enviado antes de estar gravado, e a ordem é a das gravações, venham elas do
   WebSocket ou da API REST. Um aparelho lento não atrasa os outros: é desconectado.
 
@@ -227,7 +233,7 @@ servidor → {"tipo": "acao.confirmada", "seq": 1798000000002, "dados": {"ref": 
 | `sala.atualizada` | todos | `{sala}`: `salaAtual` (M: também `salaAtualId`) |
 | `telao.imagem` | J T | `{imagem}`: `imagemTelao` |
 | `desfazer.atualizado` | M | `{acoes}`: `desfazer` |
-| `acao.confirmada`, `sistema.erro`, `sistema.pong`, `sistema.conectado` | todos | resposta |
+| `acao.confirmada`, `acao.conferida`, `sistema.erro`, `sistema.pong`, `sistema.conectado` | todos | resposta |
 
 O que não tem evento próprio (situação, modo do telão, revelados, dados virtuais,
 cronômetro, algo que sumiu de uma lista) vem num `sessao.estado` completo.
@@ -260,7 +266,7 @@ M = mestre, J = jogador (só o próprio personagem). O telão não age.
 | `personagem.descanso` | M J | `{personagemId, tipo: "curto"\|"longo", resultados?, virtuais?}` (Dados de Vida) |
 | `combate.iniciar` | M | `{encontroId?, monstros?: [{monstroId, quantidade, oculto}], personagemIds?}` |
 | `combate.adicionar` | M | `{monstroId \| npcId \| personagemId, quantidade?, nome?, iniciativa?, oculto?, pvTemporario?}` |
-| `combate.iniciativa` | M J | `{combatenteId, valor}` (total do dado; `null` rola). J só uma vez |
+| `combate.iniciativa` | M J | `{combatenteId, valor, modo?}` (total do dado; `null` rola, com `modo` `vantagem` ou `desvantagem` se for o caso). J só uma vez |
 | `combate.desempate` | M | `{ids}`: todos, na ordem; só empatados mudam de lugar |
 | `combate.proximo-turno` · `combate.encerrar` | M | `{}` |
 | `combate.dano` | M | `{combatenteId, danos: [{valor, tipoDano?}], critico?, reduzMaximo?}` (só em personagem) |
@@ -278,6 +284,9 @@ Os tipos TypeScript pedem todos os campos; mande `null`, `0`, `[]` ou `false` no
 - **0 PV**: Inconsciente e Caído, sem concentração. Dano que sobra igual ao máximo mata;
   dano a 0 PV conta uma falha (duas se crítico). Cura acorda e zera os testes (continua
   Caído). `testesContraMorte`: `sucessos: 3` é estável, `falhas: 3` é morto.
+- **Exaustão**: −2 por nível na salvaguarda contra a morte e na iniciativa virtual (20 e 1
+  no dado continuam valendo). Nas outras rolagens, o cliente manda o `modificador` já
+  descontado.
 - **PV temporários**: saem primeiro, não se somam (o novo valor substitui) e não são
   curados. Somem no descanso longo. Em monstro, só o mestre vê e o `estado` não os conta.
 - **Descanso curto**: gasta Dados de Vida (dado + Constituição, mínimo 1) e devolve os usos
@@ -335,6 +344,8 @@ personagem; o mestre, em qualquer um. O app não gasta o espaço de magia: use
   marca a concentração dele e tira o efeito do alvo anterior. O jogador que recebe a magia de
   outro só consegue ligá-la depois que o conjurador (ou o mestre) marcar a concentração em
   `escudo-da-fe`.
+- `personagem.concentracao` com uma magia é um novo lançamento: o Escudo da Fé anterior
+  desse conjurador acaba, mesmo que a magia seja a mesma.
 - Uma condição (ex.: inconsciente por outro motivo que não 0 PV) não encerra a concentração
   sozinha: use `personagem.concentracao` com `magiaId: null`.
 - Magia de NPC ou item: use o ajuste `livre`.
@@ -381,8 +392,10 @@ gravação da coluna a conserta.
 - `pericias` são só as da classe.
 - `truques` e `magias` incluem os de Iniciado em Magia (e o truque extra do Taumaturgo).
   Os concedidos por espécie ou classe não entram: saem em `derivados.magiasConcedidas`.
-- `derivados.ataques` tem um item por arma do inventário, sem bônus situacionais; a
-  `observacao` os descreve.
+- `derivados.ataques` tem um item por arma do equipamento inicial, sem bônus situacionais; a
+  `observacao` os descreve. `derivados.ataquesOutrasArmas` traz as demais armas das regras,
+  para a que entrar no inventário durante o jogo.
+- `vagasMagia` (na prévia): quantas magias de cada lista a ficha escolhe, e de qual talento.
 - `derivados.outrasConjuracoes`: magias de espécie ou talento com outro atributo.
 - `usos[].recupera` é o descanso que devolve tudo; `recuperaNoDescansoCurto`, quantos voltam
   no curto (Fúria, Retomar o Fôlego, Canalizar Divindade).

@@ -144,6 +144,9 @@ class Derivados(Esquema):
     pericias: dict[IdPericia, int]
     percepcao_passiva: int
     ataques: list[Ataque] = []
+    """Um por arma do equipamento inicial."""
+    ataques_outras_armas: list[Ataque] = []
+    """Os das demais armas das regras, para a que entrar no inventário durante o jogo."""
     conjuracao: ConjuracaoDerivada | None = None
     espacos_magia: list[EspacoMagia] = []
     usos: list[UsoHabilidade] = []

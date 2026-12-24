@@ -59,7 +59,10 @@ ESTATISTICAS = {
     "bonusProficiencia": 2,
 }
 ROLAGEM = {"dado": "d20", "resultados": [17]}
-CONECTADO = {"tipo": "sistema.conectado", "dados": {"mensagem": "Oi", "servidorEm": AGORA}}
+CONECTADO = {
+    "tipo": "sistema.conectado",
+    "dados": {"mensagem": "Oi", "servidorEm": AGORA, "instancia": "abc"},
+}
 
 # (schema, exemplo válido, mudança que o torna inválido)
 CASOS = [

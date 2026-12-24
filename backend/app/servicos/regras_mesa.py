@@ -147,6 +147,11 @@ def _a_zero(estado: EstadoSessao) -> None:
         raise Recusa("O personagem não está com 0 PV.")
 
 
+def penalidade_exaustao(condicoes: list[str]) -> int:
+    """O que sai de todo teste de d20: 2 por nível (SRD p. 181)."""
+    return 2 * condicoes.count(EXAUSTAO)
+
+
 def salvaguarda_contra_morte(estado: EstadoSessao, d20: int) -> EstadoSessao:
     _a_zero(estado)
     testes = estado.testes_contra_morte
@@ -154,7 +159,7 @@ def salvaguarda_contra_morte(estado: EstadoSessao, d20: int) -> EstadoSessao:
         raise Recusa("O personagem está estável.")
     if d20 == 20:
         return _levantar(estado, 1)
-    if d20 >= 10:
+    if d20 - penalidade_exaustao(estado.condicoes) >= 10:
         sucessos = testes.sucessos + 1
         return _com_testes(estado, sucessos, 0 if sucessos >= 3 else testes.falhas)
     return _com_testes(estado, testes.sucessos, testes.falhas + (2 if d20 == 1 else 1))

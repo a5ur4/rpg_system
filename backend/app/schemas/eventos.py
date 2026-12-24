@@ -31,6 +31,16 @@ __all__ = ["EventoCliente", "EventoJogador", "EventoMestre", "EventoTelao", "Pin
 class DadosConectado(Esquema):
     mensagem: Texto
     servidor_em: AwareDatetime
+    instancia: str
+    """Muda a cada vez que o servidor sobe."""
+
+
+class DadosConferida(Esquema):
+    ref: str
+    aplicada: bool | None
+    """Nulo: o servidor reiniciou e não dá para saber."""
+    mensagem: str | None = None
+    """O motivo, se não entrou."""
 
 
 class DadosErro(Esquema):
@@ -79,6 +89,13 @@ class AcaoConfirmada(_Evento):
 
     tipo: Literal["acao.confirmada"] = "acao.confirmada"
     dados: DadosConfirmada
+
+
+class AcaoConferida(_Evento):
+    """Resposta a `sistema.conferir`."""
+
+    tipo: Literal["acao.conferida"] = "acao.conferida"
+    dados: DadosConferida
 
 
 class ImagemTelao(_Evento):
@@ -168,6 +185,7 @@ type EventoMestre = Annotated[
     | Pong
     | Erro
     | AcaoConfirmada
+    | AcaoConferida
     | ImagemTelao
     | EstadoMestre
     | SalaAtualizadaMestre
@@ -184,6 +202,7 @@ type EventoJogador = Annotated[
     | Pong
     | Erro
     | AcaoConfirmada
+    | AcaoConferida
     | ImagemTelao
     | EstadoJogador
     | SalaAtualizadaPublica
@@ -200,6 +219,7 @@ type EventoTelao = Annotated[
     | Pong
     | Erro
     | AcaoConfirmada
+    | AcaoConferida
     | ImagemTelao
     | EstadoTelao
     | SalaAtualizadaPublica

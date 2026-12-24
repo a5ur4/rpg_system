@@ -19,7 +19,8 @@ def catalogo() -> Catalogo:
 
 def _comparavel(derivados) -> dict:
     """Sem o que é texto livre ou não tem ordem."""
-    dados = derivados.model_dump(mode="json", by_alias=False)
+    # Os ataques das armas que não vieram no início não são gravados nos arquivos.
+    dados = derivados.model_dump(mode="json", by_alias=False, exclude={"ataques_outras_armas"})
     for ataque in dados["ataques"]:
         # A observação do arquivo é escrita à mão; a do app é gerada.
         del ataque["observacao"]

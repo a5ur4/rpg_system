@@ -11,7 +11,7 @@ from functools import cached_property
 from pathlib import Path
 
 from app.content.carregar import Conteudo, carregar_conteudo
-from app.schemas.api import Previa, Problema
+from app.schemas.api import Previa, Problema, VagaMagia
 from app.schemas.base import Atributo, Atributos, Recarga, ValoresPorAtributo
 from app.schemas.personagem import (
     Ataque,
@@ -685,6 +685,11 @@ def calcular(escolhas: EscolhasPersonagem, cat: Catalogo) -> Previa:
         pendencias=p.pendencias,
         inventario=inventario,
         pecas_de_ouro=ouro,
+        vagas_magia=[
+            VagaMagia(lista=v.lista, circulo=circulo, quantidade=v.quantidade, talento=v.talento)
+            for circulo, vagas in enumerate((truques, preparadas))
+            for v in vagas
+        ],
     )
 
 
@@ -772,6 +777,13 @@ def _derivados(
     )
     # Na mão: ver a regra na docstring.
     ataques = _ataques(inventario, mods, proficiencias.armas, estilos, maestrias, classe, cat)
+    no_inicio = {i.item_id for i in inventario}
+    outras = [
+        ItemInventario(item_id=a.id, nome=a.nome)
+        for a in cat.armas.values()
+        if a.id not in no_inicio
+    ]
+    ataques_outras = _ataques(outras, mods, proficiencias.armas, estilos, maestrias, classe, cat)
     if escolhidos:
         for item in inventario:
             item.equipado = item.item_id in escolhidos
@@ -863,6 +875,7 @@ def _derivados(
         pericias=pericias,
         percepcao_passiva=10 + pericias["percepcao"],
         ataques=ataques,
+        ataques_outras_armas=ataques_outras,
         conjuracao=conjuracao(usados[0]) if usados else None,
         outras_conjuracoes=[conjuracao(a) for a in usados[1:]],
         espacos_magia=do_nivel.espacos_magia,

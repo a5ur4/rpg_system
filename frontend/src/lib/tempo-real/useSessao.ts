@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { EventoCliente, EventoJogador, SessaoJogador } from "@/lib/api/tipos";
 import { urlWebSocket } from "@/lib/enderecos";
-import { Conexao, SEM_CONEXAO, type Situacao } from "./conexao";
+import { Conexao, SEM_CONEXAO, type Entrega, type Situacao } from "./conexao";
 import { aplicar } from "./estado";
 
 export type Enviar = <T extends EventoCliente["tipo"]>(
   tipo: T,
   dados: Extract<EventoCliente, { tipo: T }>["dados"],
-) => Promise<void>;
+) => Promise<Entrega>;
 
 export function useSessao(token: string | null, aoPerderAcesso: () => void) {
   const [sessao, setSessao] = useState<SessaoJogador | null>(null);

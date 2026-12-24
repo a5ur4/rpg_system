@@ -16,7 +16,16 @@ export type Situacao = "conectando" | "conectado" | "reconectando" | "encerrado"
 
 export type Mensagem = { tipo: string; dados: unknown; seq: number };
 
-type Pendente = { resolver: () => void; recusar: (erro: Error) => void };
+type Conferida = { ref: string; aplicada: boolean | null; mensagem: string | null };
+
+type Pendente = {
+  resolver: (entrega?: Entrega) => void;
+  recusar: (erro: Error) => void;
+  /** O servidor que recebeu (ou ia receber) a ação. */
+  instancia: string;
+  /** A conexão caiu antes da resposta: perguntar quando voltar. */
+  emDuvida: boolean;
+};
 
 export type OpcoesConexao = {
   url: string;
@@ -29,12 +38,19 @@ export type OpcoesConexao = {
 
 export const SEM_CONEXAO = "Sem conexão: nada foi enviado. Espere o aviso sumir.";
 export const CAIU_NO_MEIO = "A conexão caiu. Confira se a mudança entrou antes de repetir.";
+export const NAO_VALEU = "A conexão caiu e a mudança não entrou. Pode repetir.";
+
+/** `aposQueda`: a resposta se perdeu e, ao voltar, o servidor disse que a ação entrou. */
+export type Entrega = { aposQueda: true } | void;
 
 export class Conexao {
   private socket: WebSocket | null = null;
   private situacao: Situacao = "conectando";
   private tentativas = 0;
   private ref = 0;
+  // O servidor lembra dos `ref`: não podem se repetir nem depois de recarregar a página.
+  private readonly prefixo = Math.random().toString(36).slice(2, 10);
+  private instancia = "";
   private pendentes = new Map<string, Pendente>();
   private espera: ReturnType<typeof setTimeout> | undefined;
   private ping: ReturnType<typeof setInterval> | undefined;
@@ -48,18 +64,21 @@ export class Conexao {
 
   encerrar(): void {
     this.largar();
+    for (const pendente of this.pendentes.values()) pendente.recusar(new Error(CAIU_NO_MEIO));
+    this.pendentes.clear();
     clearTimeout(this.espera);
     this.mudar("encerrado");
   }
 
-  enviar(tipo: string, dados: unknown): Promise<void> {
+  enviar(tipo: string, dados: unknown): Promise<Entrega> {
     const socket = this.socket;
     if (this.situacao !== "conectado" || !socket || socket.readyState !== 1) {
       return Promise.reject(new Error(SEM_CONEXAO));
     }
-    const ref = String(++this.ref);
+    const ref = `${this.prefixo}-${++this.ref}`;
     return new Promise((resolver, recusar) => {
-      this.pendentes.set(ref, { resolver, recusar });
+      const { instancia } = this;
+      this.pendentes.set(ref, { resolver, recusar, instancia, emDuvida: false });
       socket.send(JSON.stringify({ tipo, dados, ref }));
     });
   }
@@ -116,13 +135,29 @@ export class Conexao {
         else pendente.recusar(new Error(motivo));
       }
     }
+    if (tipo === "sistema.conectado") {
+      this.instancia = (dados as { instancia: string }).instancia;
+    }
+    if (tipo === "acao.conferida") this.conferida(dados as Conferida);
     if (tipo === "sessao.estado") {
+      for (const [ref, { instancia, emDuvida }] of this.pendentes) {
+        if (emDuvida) this.mandar("sistema.conferir", { ref, instancia });
+      }
       this.tentativas = 0;
       this.mudar("conectado");
       clearInterval(this.ping);
       this.ping = setInterval(() => this.mandar("sistema.ping"), PING_MS);
     }
     this.opcoes.aoReceber(mensagem);
+  }
+
+  private conferida({ ref, aplicada, mensagem }: Conferida): void {
+    const pendente = this.pendentes.get(ref);
+    if (!pendente) return;
+    this.pendentes.delete(ref);
+    if (aplicada) pendente.resolver({ aposQueda: true });
+    else if (aplicada === false) pendente.recusar(new Error(mensagem ?? NAO_VALEU));
+    else pendente.recusar(new Error(CAIU_NO_MEIO));
   }
 
   private mandar(tipo: string, dados: unknown = {}): void {
@@ -147,8 +182,7 @@ export class Conexao {
       if (socket.readyState === 0) socket.onopen = () => socket.close();
       else socket.close();
     }
-    for (const pendente of this.pendentes.values()) pendente.recusar(new Error(CAIU_NO_MEIO));
-    this.pendentes.clear();
+    for (const pendente of this.pendentes.values()) pendente.emDuvida = true;
   }
 
   private cair(): void {

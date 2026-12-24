@@ -85,14 +85,66 @@ describe("reconexão", () => {
     expect(situacoes).toEqual(["conectado"]);
   });
 
-  test("ação em andamento quando cai é recusada, e sem conexão nada sai", async () => {
+  test("sem conexão nada sai", async () => {
     const { conexao } = ligar();
     entrar();
-    const acao = expect(conexao.enviar("personagem.cura", {})).rejects.toThrow(
-      "A conexão caiu",
-    );
     conexao.semRede();
-    await acao;
     await expect(conexao.enviar("personagem.cura", {})).rejects.toThrow("nada foi enviado");
+  });
+});
+
+describe("ação cuja resposta se perdeu", () => {
+  /** Manda uma ação, derruba a conexão e volta: devolve o que o app perguntou. */
+  function cairNoMeio() {
+    const { conexao } = ligar();
+    const antes = ultimo();
+    antes.abrir();
+    antes.mandar("sistema.conectado", { instancia: "s1" });
+    antes.mandar("sessao.estado", {});
+    const acao = conexao.enviar("personagem.cura", {});
+    const { ref } = antes.enviados.at(-1) as unknown as { ref: string };
+    antes.cair(1006);
+    vi.advanceTimersByTime(ESPERAS_MS[0]);
+    const depois = entrar();
+    return { acao, ref, depois, conexao };
+  }
+
+  test("pergunta ao servidor e não repete a ação", () => {
+    const { ref, depois } = cairNoMeio();
+    expect(depois.enviados.filter((m) => m.tipo !== "sistema.autenticar")).toEqual([
+      { tipo: "sistema.conferir", dados: { ref, instancia: "s1" } },
+    ]);
+  });
+
+  test.each([
+    [true, null, { aposQueda: true }],
+    [false, null, "não entrou. Pode repetir"],
+    [false, "Não há tantos.", "Não há tantos."],
+    [null, null, "Confira se a mudança entrou"],
+  ])("aplicada=%s %s", async (aplicada, mensagem, esperado) => {
+    const { acao, ref, depois } = cairNoMeio();
+    const conferida =
+      typeof esperado === "string"
+        ? expect(acao).rejects.toThrow(esperado)
+        : expect(acao).resolves.toEqual(esperado);
+    depois.mandar("acao.conferida", { ref, aplicada, mensagem });
+    await conferida;
+  });
+
+  test("os ref não se repetem de uma página para outra", () => {
+    const refs = [0, 1].map(() => {
+      const { conexao } = ligar();
+      const socket = entrar();
+      void conexao.enviar("personagem.cura", {});
+      return (socket.enviados.at(-1) as unknown as { ref: string }).ref;
+    });
+    expect(refs[0]).not.toBe(refs[1]);
+  });
+
+  test("sair encerra a espera", async () => {
+    const { acao, conexao } = cairNoMeio();
+    const recusada = expect(acao).rejects.toThrow("A conexão caiu");
+    conexao.encerrar();
+    await recusada;
   });
 });

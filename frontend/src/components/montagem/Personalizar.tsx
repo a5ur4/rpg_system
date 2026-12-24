@@ -18,7 +18,7 @@ export function Personalizar({
 }: PropsDaMontagem & { personagem: Personagem }) {
   const catalogo = useCatalogo();
   const rascunho = useRascunho(personagem.id, personagem.escolhas, token);
-  const { escolhas, mudar, previa, gravacao, motivo } = rascunho;
+  const { escolhas, mudar, previa, gravacao, motivo, naoSalvo } = rascunho;
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
       <h1>Deixe do seu jeito</h1>
@@ -27,7 +27,7 @@ export function Personalizar({
         {catalogo.classes.get(escolhas.classeId ?? "")?.nome}. Mude o que quiser; os números já
         estão prontos.
       </p>
-      <EstadoDaGravacao gravacao={gravacao} motivo={motivo} />
+      <EstadoDaGravacao gravacao={gravacao} motivo={motivo} naoSalvo={naoSalvo} />
       <PassoIdentidade
         escolhas={escolhas}
         mudar={mudar}

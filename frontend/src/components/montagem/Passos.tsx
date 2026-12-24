@@ -5,28 +5,28 @@ import { CampoDeRetrato } from "@/components/CampoDeRetrato";
 import { Termo, useCatalogo } from "@/components/Explicacao";
 import { AreaDeTexto, Aviso, Botao, Campo, Cartao, Retrato } from "@/components/ui";
 import { urlDoRetrato } from "@/lib/api/cliente";
-import type { EscolhasPersonagem, GrupoEscolha, OpcaoEquipamento, Previa } from "@/lib/api/tipos";
+import type {
+  EscolhasPersonagem,
+  GrupoEscolha,
+  ListaMagia,
+  OpcaoEquipamento,
+  Previa,
+} from "@/lib/api/tipos";
 import { nomeDeItem } from "@/lib/ficha/catalogo";
 import { metros } from "@/lib/ficha/formato";
 import { ehEscudo, maosDaArma } from "@/lib/ficha/maos";
 import {
   caracteristicasDaClasse,
   gruposDe,
+  listasDeMagia,
+  magiasDaLista,
   podar,
-  talentosDe,
   trocarAntecedente,
   trocarClasse,
   trocarEspecie,
   type PassoId,
 } from "@/lib/montagem/passos";
-import {
-  equipadosSugeridos,
-  listasDeMagia,
-  magiasDaLista,
-  PARA_QUEM,
-  SUGESTOES,
-  totalDe,
-} from "@/lib/montagem/sugestoes";
+import { equipadosSugeridos, PARA_QUEM, SUGESTOES } from "@/lib/montagem/sugestoes";
 import { Lista, Opcao } from "./Opcoes";
 
 export type PropsDoPasso = {
@@ -282,7 +282,9 @@ export function PassoPericias({ escolhas, mudar, previa }: PropsDoPasso) {
           ),
         );
         for (const o of grupo.opcoes) {
-          if (!catalogo.pericias.has(o.id) && ferramentas.has(o.nome)) jaTem.add(o.id);
+          // A marcada aqui também está entre as da prévia: precisa continuar à vista.
+          const deFora = !marcados.includes(o.id) && ferramentas.has(o.nome);
+          if (!catalogo.pericias.has(o.id) && deFora) jaTem.add(o.id);
         }
         if (grupo.opcoes.every((o) => jaTem.has(o.id) && !marcados.includes(o.id))) {
           return (
@@ -513,6 +515,13 @@ export function PassoEquipamento({ escolhas, mudar, previa, emDia }: PropsDoPass
   );
 }
 
+const NOME_DA_LISTA: Record<ListaMagia, string> = {
+  clerigo: "Clérigo",
+  druida: "Druida",
+  mago: "Mago",
+  patrulheiro: "Patrulheiro",
+};
+
 export function PassoMagias(props: PropsDoPasso) {
   const { escolhas, mudar, previa } = props;
   const catalogo = useCatalogo();
@@ -525,12 +534,20 @@ export function PassoMagias(props: PropsDoPasso) {
   const magias = (ids: string[]) =>
     ids.map((id) => {
       const m = catalogo.magias.get(id)!;
-      return { id, nome: m.nome, resumo: m.resumo, explicacao: `magia:${id}` };
+      const de = m.classes.filter((c) => dasVagas.has(c)).map((c) => NOME_DA_LISTA[c]);
+      // Com mais de uma lista, cada magia diz de qual é.
+      const detalhe = dasVagas.size > 1 && de.length ? de.join(" ou ") : undefined;
+      return { id, nome: m.nome, resumo: m.resumo, detalhe, explicacao: `magia:${id}` };
     });
   const disponiveis = (ids: string[], marcadas: string[]) =>
     ids.filter((id) => marcadas.includes(id) || !concedidas.has(id));
   const truques = disponiveis(
-    magiasDaLista(catalogo, listas.truques, 0).map((m) => m.id),
+    [
+      ...new Set([
+        ...magiasDaLista(catalogo, listas.truques, 0).map((m) => m.id),
+        ...escolhas.truques,
+      ]),
+    ],
     escolhas.truques,
   );
   // O mago prepara as do grimório; o talento traz uma de outra lista.
@@ -547,11 +564,27 @@ export function PassoMagias(props: PropsDoPasso) {
     ],
     escolhas.magias,
   );
-  const totalTruques = totalDe(previa, "truques", escolhas.truques.length);
-  const totalMagias = totalDe(previa, "magias", escolhas.magias.length);
-  const talentos = talentosDe(catalogo, escolhas)
-    .filter((t) => t.startsWith("iniciado-em-magia-"))
-    .map((t) => catalogo.talentos.get(t)!.nome);
+  const vagas = previa?.vagasMagia ?? [];
+  const dasVagas = new Set(vagas.map((v) => v.lista));
+  const doCirculo = (circulo: number) => vagas.filter((v) => v.circulo === circulo);
+  const total = (circulo: number) =>
+    doCirculo(circulo).reduce((soma, v) => soma + v.quantidade, 0);
+  const deOndeVem = (circulo: number) => {
+    const partes = doCirculo(circulo);
+    if (partes.length < 2) return null;
+    return (
+      <p className="text-sm">
+        São{" "}
+        <strong>
+          {partes.map((v) => `${v.quantidade} de ${NOME_DA_LISTA[v.lista]}`).join(" + ")}
+        </strong>
+        .
+      </p>
+    );
+  };
+  const talentos = vagas
+    .filter((v) => v.talento && v.circulo === 0)
+    .map((v) => catalogo.talentos.get(v.talento!)!.nome);
 
   return (
     <>
@@ -568,14 +601,17 @@ export function PassoMagias(props: PropsDoPasso) {
         </Aviso>
       )}
       <GruposDoPasso passo="magias" {...props} />
-      {totalTruques > 0 && (
-        <Lista
-          titulo="Truques"
-          quantidade={totalTruques}
-          itens={magias(truques)}
-          marcados={escolhas.truques}
-          aoMudar={(ids) => mudar({ ...escolhas, truques: ids })}
-        />
+      {total(0) > 0 && (
+        <>
+          {deOndeVem(0)}
+          <Lista
+            titulo="Truques"
+            quantidade={total(0)}
+            itens={magias(truques)}
+            marcados={escolhas.truques}
+            aoMudar={(ids) => mudar({ ...escolhas, truques: ids })}
+          />
+        </>
       )}
       {!!nivel?.magiasGrimorio && (
         <Lista
@@ -586,14 +622,17 @@ export function PassoMagias(props: PropsDoPasso) {
           aoMudar={(grimorio) => mudar({ ...escolhas, grimorio })}
         />
       )}
-      {totalMagias > 0 && (
-        <Lista
-          titulo="Magias preparadas"
-          quantidade={totalMagias}
-          itens={magias(preparaveis)}
-          marcados={escolhas.magias}
-          aoMudar={(ids) => mudar({ ...escolhas, magias: ids })}
-        />
+      {total(1) > 0 && (
+        <>
+          {deOndeVem(1)}
+          <Lista
+            titulo="Magias preparadas"
+            quantidade={total(1)}
+            itens={magias(preparaveis)}
+            marcados={escolhas.magias}
+            aoMudar={(ids) => mudar({ ...escolhas, magias: ids })}
+          />
+        </>
       )}
     </>
   );

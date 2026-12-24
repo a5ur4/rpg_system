@@ -7,7 +7,7 @@ import type { Catalogo } from "@/lib/ficha/catalogo";
 import { ehEscudo, maosDaArma } from "@/lib/ficha/maos";
 import {
   gruposDe,
-  talentosDe,
+  magiasDaLista,
   trocarAntecedente,
   trocarEspecie,
   SEM_BONUS,
@@ -214,32 +214,6 @@ function responderGrupos(
   return atual;
 }
 
-/** O que a classe e o talento deixam escolher: cada lista de magias envolvida. */
-export function listasDeMagia(catalogo: Catalogo, escolhas: EscolhasPersonagem) {
-  const classe = catalogo.classes.get(escolhas.classeId ?? "");
-  const daClasse: ListaMagia[] = classe?.niveis.some((n) => n.truques || n.magiasPreparadas)
-    ? [classe.id as ListaMagia]
-    : [];
-  const deTalento = talentosDe(catalogo, escolhas)
-    .filter((t) => t.startsWith("iniciado-em-magia-"))
-    .map((t) => t.replace("iniciado-em-magia-", "") as ListaMagia);
-  const druidico: ListaMagia[] = Object.values(escolhas.opcoes).flat().includes("guerreiro-druidico")
-    ? ["druida"]
-    : [];
-  return { daClasse, deTalento, truques: [...daClasse, ...deTalento, ...druidico] };
-}
-
-export function magiasDaLista(catalogo: Catalogo, listas: ListaMagia[], circulo: number) {
-  return catalogo.regras.magias.filter(
-    (m) => m.circulo === circulo && m.classes.some((c) => listas.includes(c)),
-  );
-}
-
-export function totalDe(previa: Previa | null, campo: string, atuais: number): number {
-  const falta = previa?.pendencias.find((p) => p.campo === campo)?.quantidade ?? 0;
-  return atuais + falta;
-}
-
 function bonusSugerido(catalogo: Catalogo, escolhas: EscolhasPersonagem) {
   const antecedente = catalogo.antecedentes.get(escolhas.antecedenteId ?? "");
   if (!antecedente) return SEM_BONUS;
@@ -367,41 +341,35 @@ export function sugerir(
       return { ...nova, maestriasArma: escolher(armas, quantas ?? 0, preferidas) };
     }
     case "magias": {
-      let nova = responderGrupos(catalogo, escolhas, "magias", [sugestao.atributoDeMagia]);
-      const listas = listasDeMagia(catalogo, nova);
+      const nova = responderGrupos(catalogo, escolhas, "magias", [sugestao.atributoDeMagia]);
+      const vagas = previa?.vagasMagia ?? [];
       const concedidas = new Set(previa?.derivados?.magiasConcedidas ?? []);
       const nivel = catalogo.classes
         .get(nova.classeId!)
         ?.niveis.filter((n) => n.nivel <= nova.nivel)
         .at(-1);
-      const ids = (l: ListaMagia[], circulo: number) =>
-        magiasDaLista(catalogo, l, circulo).map((m) => m.id);
-      nova = {
-        ...nova,
-        truques: escolher(
-          ids(listas.truques, 0),
-          totalDe(previa, "truques", nova.truques.length),
-          preferidas,
-          concedidas,
-        ),
-      };
+      const ids = (lista: ListaMagia, circulo: number) =>
+        magiasDaLista(catalogo, [lista], circulo).map((m) => m.id);
       const grimorio = nivel?.magiasGrimorio
-        ? escolher(ids(["mago"], 1), nivel.magiasGrimorio, preferidas)
+        ? escolher(ids("mago", 1), nivel.magiasGrimorio, preferidas)
         : [];
-      const total = totalDe(previa, "magias", nova.magias.length);
-      const daClasse = escolher(
-        grimorio.length ? grimorio : ids(listas.daClasse, 1),
-        Math.min(total, nivel?.magiasPreparadas ?? 0),
-        preferidas,
-        concedidas,
-      );
-      const resto = escolher(
-        ids(listas.deTalento, 1),
-        total - daClasse.length,
-        preferidas,
-        new Set([...concedidas, ...daClasse]),
-      );
-      return { ...nova, grimorio, magias: [...daClasse, ...resto] };
+      // Uma vaga de cada vez (a da classe primeiro), cada uma só com a própria lista.
+      const preencher = (circulo: number) => {
+        const escolhidas: string[] = [];
+        for (const vaga of vagas.filter((v) => v.circulo === circulo)) {
+          const doGrimorio = circulo && !vaga.talento && grimorio.length;
+          escolhidas.push(
+            ...escolher(
+              doGrimorio ? grimorio : ids(vaga.lista, circulo),
+              vaga.quantidade,
+              [...preferidas, ...(SUGESTOES[vaga.lista]?.preferidas ?? [])],
+              new Set([...concedidas, ...escolhidas]),
+            ),
+          );
+        }
+        return escolhidas;
+      };
+      return { ...nova, grimorio, truques: preencher(0), magias: preencher(1) };
     }
     default:
       return escolhas;

@@ -28,7 +28,7 @@ export function Montador({
 }: PropsDaMontagem & { personagem: Personagem }) {
   const catalogo = useCatalogo();
   const rascunho = useRascunho(personagem.id, personagem.escolhas, token);
-  const { escolhas, mudar, previa, emDia, gravacao, motivo } = rascunho;
+  const { escolhas, mudar, previa, emDia, gravacao, motivo, naoSalvo } = rascunho;
   const chave = `cripta.passo.${personagem.id}`;
   const [guardado, setGuardado] = useState<PassoId>(
     () => (localStorage.getItem(chave) as PassoId | null) ?? "classe",
@@ -66,7 +66,7 @@ export function Montador({
           <p className="text-sm text-suave">
             Passo {indice + 1} de {passos.length}
           </p>
-          <EstadoDaGravacao gravacao={gravacao} motivo={motivo} />
+          <EstadoDaGravacao gravacao={gravacao} motivo={motivo} naoSalvo={naoSalvo} />
         </div>
         <h1>{passo.nome}</h1>
         <label className="flex flex-col gap-1 text-sm">
@@ -166,7 +166,9 @@ export function Montador({
                 </ul>
               </Cartao>
             ) : (
-              <Aviso tom="cura">✓ Tudo certo. Pode terminar.</Aviso>
+              previa &&
+              emDia &&
+              gravacao !== "erro" && <Aviso tom="cura">✓ Tudo certo. Pode terminar.</Aviso>
             )}
             <BotaoFinalizar
               personagem={personagem}

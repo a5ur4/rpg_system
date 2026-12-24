@@ -6,8 +6,24 @@ import { ErroApi, pedir } from "@/lib/api/cliente";
 import type { Personagem, Problema } from "@/lib/api/tipos";
 import { esquecerRascunho, type Gravacao, type Rascunho } from "@/lib/montagem/useRascunho";
 
-export function EstadoDaGravacao({ gravacao, motivo }: { gravacao: Gravacao; motivo: string }) {
-  if (gravacao === "erro") return <Aviso tom="perigo">Não salvou: {motivo}</Aviso>;
+export function EstadoDaGravacao({
+  gravacao,
+  motivo,
+  naoSalvo,
+}: {
+  gravacao: Gravacao;
+  motivo: string;
+  naoSalvo: string[];
+}) {
+  if (gravacao === "erro") {
+    return (
+      <Aviso tom="perigo">
+        <p>Não salvou: {motivo}</p>
+        {naoSalvo.length > 0 && <p>Não foi salvo: {naoSalvo.join(", ")}.</p>}
+        <p>Corrija e o app salva de novo.</p>
+      </Aviso>
+    );
+  }
   return (
     <p role="status" data-testid="gravacao" className="text-sm text-suave">
       {gravacao === "salvo" && "✓ Salvo"}
@@ -38,7 +54,7 @@ export function BotaoFinalizar({
     setEnviando(true);
     try {
       if (!(await rascunho.gravarAgora())) {
-        setProblemas(["Ainda não deu para salvar. Confira a conexão e tente de novo."]);
+        setProblemas(["Ainda não deu para salvar. Confira os avisos e a conexão."]);
         setEnviando(false);
         return;
       }
@@ -55,8 +71,14 @@ export function BotaoFinalizar({
     }
   }
 
-  const completa =
-    rascunho.emDia && !rascunho.previa?.erros.length && !rascunho.previa?.pendencias.length;
+  const porQueNao =
+    rascunho.gravacao === "erro"
+      ? "A última mudança não foi salva: veja o aviso e corrija."
+      : !rascunho.emDia
+        ? "Esperando o computador do mestre calcular a ficha. Confira a conexão se demorar."
+        : rascunho.previa?.erros.length || rascunho.previa?.pendencias.length
+          ? "Ainda falta resolver o que está apontado acima."
+          : null;
 
   return (
     <>
@@ -71,11 +93,12 @@ export function BotaoFinalizar({
       )}
       <Botao
         variante="primario"
-        disabled={!completa || enviando}
+        disabled={!!porQueNao || enviando}
         onClick={() => setConfirmando(true)}
       >
         {enviando ? "Criando a ficha…" : rotulo}
       </Botao>
+      {porQueNao && <p className="text-sm text-suave">{porQueNao}</p>}
       {confirmando && (
         <Confirmacao
           titulo="Terminar a ficha?"

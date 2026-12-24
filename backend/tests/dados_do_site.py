@@ -63,7 +63,22 @@ def coletar() -> dict:
 
         mago = FICHAS["mago"]
         sem_magias = mago | {"truques": [], "grimorio": [], "magias": []}
+        habilidoso = FICHAS["guerreiro"] | {
+            "especieId": "humano",
+            "tamanho": "medio",
+            "opcoes": {
+                "guerreiro-estilo": ["defesa"],
+                "humano-talento": ["habilidoso"],
+                "habilidoso-proficiencia": ["suprimentos-de-alquimista"],
+            },
+        }
         dados = {
+            "habilidoso": {
+                "previa": previa(habilidoso),
+                "escolhas": EscolhasPersonagem.model_validate(habilidoso).model_dump(
+                    mode="json", by_alias=True
+                ),
+            },
             "regras": regras,
             "prontos": prontos,
             "sessao": sessao,

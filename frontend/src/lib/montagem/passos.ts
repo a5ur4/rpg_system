@@ -2,7 +2,7 @@
  * Que perguntas a montagem faz, e em que passo. Só organiza o que está nas regras: quem
  * confere quantidades e legalidade é a rota de cálculo da API.
  */
-import type { EscolhasPersonagem, GrupoEscolha } from "@/lib/api/tipos";
+import type { EscolhasPersonagem, GrupoEscolha, ListaMagia } from "@/lib/api/tipos";
 import type { Catalogo } from "@/lib/ficha/catalogo";
 
 export const PASSOS = [
@@ -115,7 +115,31 @@ export function passoDoCampo(campo: string, grupos: GrupoDaFicha[]): PassoId {
   return CAMPOS[campo] ?? "revisao";
 }
 
-/** Tira as respostas de perguntas que deixaram de existir (trocou de classe, espécie...). */
+/** O que a classe e o talento deixam escolher: cada lista de magias envolvida. */
+export function listasDeMagia(catalogo: Catalogo, escolhas: EscolhasPersonagem) {
+  const classe = catalogo.classes.get(escolhas.classeId ?? "");
+  const daClasse: ListaMagia[] = classe?.niveis.some((n) => n.truques || n.magiasPreparadas)
+    ? [classe.id as ListaMagia]
+    : [];
+  const deTalento = talentosDe(catalogo, escolhas)
+    .filter((t) => t.startsWith("iniciado-em-magia-"))
+    .map((t) => t.replace("iniciado-em-magia-", "") as ListaMagia);
+  const druidico: ListaMagia[] = Object.values(escolhas.opcoes).flat().includes("guerreiro-druidico")
+    ? ["druida"]
+    : [];
+  return { daClasse, deTalento, truques: [...daClasse, ...deTalento, ...druidico] };
+}
+
+export function magiasDaLista(catalogo: Catalogo, listas: ListaMagia[], circulo: number) {
+  return catalogo.regras.magias.filter(
+    (m) => m.circulo === circulo && m.classes.some((c) => listas.includes(c)),
+  );
+}
+
+/**
+ * Tira o que deixou de valer (trocou de classe, espécie, antecedente...): respostas de
+ * perguntas que sumiram e magias de listas que a ficha não tem mais.
+ */
 export function podar(catalogo: Catalogo, escolhas: EscolhasPersonagem): EscolhasPersonagem {
   let atual = escolhas;
   // Duas voltas: um grupo de talento some depois que o grupo que dava o talento some.
@@ -126,7 +150,20 @@ export function podar(catalogo: Catalogo, escolhas: EscolhasPersonagem): Escolha
       opcoes: Object.fromEntries(Object.entries(atual.opcoes).filter(([id]) => validos.has(id))),
     };
   }
-  return atual;
+  const listas = listasDeMagia(catalogo, atual);
+  const validas = (ids: string[], doCirculo: ListaMagia[], circulo: number) => {
+    const possiveis = new Set(magiasDaLista(catalogo, doCirculo, circulo).map((m) => m.id));
+    return ids.filter((id) => possiveis.has(id));
+  };
+  const temGrimorio = catalogo.classes
+    .get(atual.classeId ?? "")
+    ?.niveis.some((n) => n.magiasGrimorio);
+  return {
+    ...atual,
+    truques: validas(atual.truques, listas.truques, 0),
+    magias: validas(atual.magias, [...listas.daClasse, ...listas.deTalento], 1),
+    grimorio: temGrimorio ? atual.grimorio : [],
+  };
 }
 
 export function trocarClasse(

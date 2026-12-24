@@ -87,6 +87,7 @@ export function Lista({
       <p role="status" className="mb-2 text-sm">
         {marcados.length} de {quantidade} escolhido(s)
         {marcados.length === quantidade && " ✓"}
+        {marcados.length > quantidade && ` — desmarque ${marcados.length - quantidade}`}
       </p>
       <ul className="flex flex-col gap-2">
         {itens.map((item) => {

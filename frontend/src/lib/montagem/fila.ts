@@ -1,6 +1,7 @@
 /**
  * Uma gravação por vez, sempre a versão mais nova. Sem resposta (rede caída), tenta de novo
- * sozinha; recusada pelo servidor, desiste e conta o motivo.
+ * sozinha; recusada pelo servidor, desiste, conta o motivo e não se dá por salva até que uma
+ * versão nova entre.
  */
 export const NOVA_TENTATIVA_MS = 3_000;
 
@@ -10,6 +11,7 @@ export class FilaDeGravacao<T> {
   private pendente: T | null = null;
   private emVoo: Promise<boolean> | null = null;
   private espera: ReturnType<typeof setTimeout> | undefined;
+  private recusada = false;
 
   constructor(
     private readonly enviar: (valor: T) => Promise<unknown>,
@@ -29,7 +31,7 @@ export class FilaDeGravacao<T> {
   gravar(): Promise<boolean> {
     clearTimeout(this.espera);
     if (this.emVoo) return this.emVoo;
-    if (this.pendente === null) return Promise.resolve(true);
+    if (this.pendente === null) return Promise.resolve(!this.recusada);
     this.emVoo = this.esvaziar().finally(() => {
       this.emVoo = null;
     });
@@ -46,7 +48,10 @@ export class FilaDeGravacao<T> {
       } catch (erro) {
         const { status, message } = erro as { status?: number; message: string };
         if (status) {
+          this.recusada = true;
           this.avisar("erro", message);
+          // Há uma mais nova esperando: ela ainda tem a chance dela.
+          if (this.pendente !== null) continue;
         } else {
           this.pendente ??= atual;
           this.avisar("sem-conexao", "");
@@ -55,6 +60,7 @@ export class FilaDeGravacao<T> {
         return false;
       }
     }
+    this.recusada = false;
     this.avisar("salvo", "");
     this.emDia();
     return true;

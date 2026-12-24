@@ -1,0 +1,70 @@
+import { describe, expect, inject, test } from "vitest";
+import { montarCatalogo } from "@/lib/ficha/catalogo";
+import { escolhasVazias, trocarAntecedente, trocarEspecie } from "./passos";
+import { sugerir } from "./sugestoes";
+
+const dados = inject("dados");
+const catalogo = montarCatalogo(dados.regras);
+const listas = (id: string) => catalogo.magias.get(id)!.classes;
+
+describe("Mago com Acólito", () => {
+  const { escolhas, semMagias } = dados.mago;
+
+  test("a sugestão respeita quantas magias vêm de cada lista", () => {
+    const sugerido = sugerir("magias", catalogo, escolhas, semMagias);
+    const soDe = (ids: string[], lista: "mago" | "clerigo") =>
+      ids.filter((id) => listas(id).includes(lista)).filter((id) => {
+        const outra = lista === "mago" ? "clerigo" : "mago";
+        return !listas(id).includes(outra);
+      }).length;
+
+    expect(sugerido.truques).toHaveLength(5);
+    expect(soDe(sugerido.truques, "mago")).toBeLessThanOrEqual(3);
+    expect(soDe(sugerido.truques, "clerigo")).toBeLessThanOrEqual(2);
+    expect(sugerido.magias).toHaveLength(6);
+    expect(soDe(sugerido.magias, "clerigo")).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("trocar tira o que deixou de valer", () => {
+  const guerreiro = {
+    ...escolhasVazias(),
+    classeId: "guerreiro",
+    especieId: "humano",
+    antecedenteId: "acolito",
+    truques: ["chama-sagrada", "luz"],
+    magias: ["bencao"],
+  };
+
+  test("antecedente sem magia", () => {
+    const soldado = trocarAntecedente(catalogo, guerreiro, "soldado");
+    expect(soldado.truques).toEqual([]);
+    expect(soldado.magias).toEqual([]);
+  });
+
+  test("antecedente de outra lista fica só com as que ela também tem", () => {
+    const sabio = trocarAntecedente(catalogo, guerreiro, "sabio");
+    expect(sabio.truques).toEqual(["luz"]);
+    expect(sabio.magias).toEqual([]);
+  });
+
+  test("espécie que dava o talento", () => {
+    const comTalento = {
+      ...guerreiro,
+      antecedenteId: "soldado",
+      opcoes: { "humano-talento": ["iniciado-em-magia-clerigo"] },
+    };
+    const orc = trocarEspecie(catalogo, comTalento, "orc");
+    expect(orc.truques).toEqual([]);
+    expect(orc.magias).toEqual([]);
+  });
+
+  test("o que continua valendo fica", () => {
+    const mago = dados.mago.escolhas;
+    const escolhido = { ...mago, truques: ["raio-de-fogo"], grimorio: ["sono"], magias: ["sono"] };
+    const outro = trocarAntecedente(catalogo, escolhido, "sabio");
+    expect(outro.truques).toEqual(["raio-de-fogo"]);
+    expect(outro.grimorio).toEqual(["sono"]);
+    expect(outro.magias).toEqual(["sono"]);
+  });
+});

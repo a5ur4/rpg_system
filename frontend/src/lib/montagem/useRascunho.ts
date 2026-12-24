@@ -9,6 +9,37 @@ export type { Gravacao };
 
 export const ESPERA_MS = 300;
 
+/** Como chamar, para o jogador, cada parte que o servidor não aceitou. */
+const NOMES: Record<keyof EscolhasPersonagem, string> = {
+  nome: "nome",
+  nivel: "nível",
+  especieId: "espécie",
+  tamanho: "tamanho",
+  classeId: "classe",
+  antecedenteId: "antecedente",
+  metodoAtributos: "atributos",
+  atributosBase: "atributos",
+  bonusAntecedente: "bônus do antecedente",
+  pericias: "perícias",
+  especializacoes: "especializações",
+  talentos: "talentos",
+  opcoes: "escolhas de classe, espécie ou talento",
+  truques: "truques",
+  magias: "magias",
+  grimorio: "grimório",
+  maestriasArma: "maestria",
+  equipamentoClasse: "equipamento",
+  equipamentoAntecedente: "equipamento",
+  equipados: "o que está na mão",
+  detalhes: "aparência e história",
+};
+
+function diferencas(salvo: EscolhasPersonagem, atual: EscolhasPersonagem): string[] {
+  const campos = Object.keys(NOMES) as (keyof EscolhasPersonagem)[];
+  const mudados = campos.filter((c) => JSON.stringify(salvo[c]) !== JSON.stringify(atual[c]));
+  return [...new Set(mudados.map((c) => NOMES[c]))];
+}
+
 const chaveDe = (id: string) => `cripta.rascunho.${id}`;
 
 /**
@@ -29,15 +60,25 @@ export function useRascunho(id: string, doServidor: EscolhasPersonagem, token: s
   const [calculo, setCalculo] = useState<{ de: EscolhasPersonagem; previa: Previa } | null>(null);
   const [gravacao, setGravacao] = useState<Gravacao>("salvo");
   const [motivo, setMotivo] = useState("");
+  // A última versão que o servidor aceitou, para dizer o que ficou de fora.
+  const [salvo] = useState({ escolhas: doServidor });
+  const [naoSalvo, setNaoSalvo] = useState<string[]>([]);
   const [fila] = useState(
     () =>
       new FilaDeGravacao<EscolhasPersonagem>(
-        (atual) =>
-          pedir(`/api/personagens/${id}`, {
-            metodo: "PUT",
-            corpo: { escolhas: atual },
-            token,
-          }),
+        async (atual) => {
+          try {
+            await pedir(`/api/personagens/${id}`, {
+              metodo: "PUT",
+              corpo: { escolhas: atual },
+              token,
+            });
+          } catch (erro) {
+            setNaoSalvo(diferencas(salvo.escolhas, atual));
+            throw erro;
+          }
+          salvo.escolhas = atual;
+        },
         (estado, porque) => {
           setGravacao(estado);
           setMotivo(porque);
@@ -96,6 +137,8 @@ export function useRascunho(id: string, doServidor: EscolhasPersonagem, token: s
     emDia: calculo?.de === escolhas,
     gravacao,
     motivo,
+    /** Numa recusa: as partes que o servidor não tem. */
+    naoSalvo,
     /** Grava já, antes de finalizar. */
     gravarAgora: () => fila.gravar(),
   };

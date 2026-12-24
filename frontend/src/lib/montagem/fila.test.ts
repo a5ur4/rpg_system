@@ -43,3 +43,32 @@ test("recusada pelo servidor, não insiste", async () => {
   expect(enviar).toHaveBeenCalledOnce();
   expect(estados.at(-1)).toBe("erro");
 });
+
+test("depois de recusada, não diz que está tudo salvo até uma gravação entrar", async () => {
+  const enviar = vi
+    .fn()
+    .mockRejectedValueOnce({ status: 422, message: "não pode" })
+    .mockResolvedValue(null);
+  const { f, emDia } = fila(enviar);
+  f.agendar("ruim", 0);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(await f.gravar()).toBe(false);
+  expect(emDia).not.toHaveBeenCalled();
+  f.agendar("boa", 0);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(await f.gravar()).toBe(true);
+});
+
+test("recusada com uma mais nova na fila, a nova ainda vai", async () => {
+  const enviar = vi.fn(async (valor: string) => {
+    if (valor === "ruim") {
+      f.agendar("boa", 300);
+      throw Object.assign(new Error("não pode"), { status: 422 });
+    }
+  });
+  const { f, estados } = fila(enviar);
+  f.agendar("ruim", 0);
+  await vi.advanceTimersByTimeAsync(300);
+  expect(enviar.mock.calls.map((c) => c[0])).toEqual(["ruim", "boa"]);
+  expect(estados.at(-1)).toBe("salvo");
+});

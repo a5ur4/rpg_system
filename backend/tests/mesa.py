@@ -68,6 +68,14 @@ AVENTURA = {
             "mestre": {
                 "descricao": "SEGREDO-SALA",
                 "tempoMinutos": 5,
+                "encontros": [
+                    {
+                        "id": "encontro-teste",
+                        "nome": "SEGREDO-ENCONTRO",
+                        "descricao": "SEGREDO-EMBOSCADA",
+                        "monstros": [{"monstroId": "vulto-teste", "quantidade": 2}],
+                    }
+                ],
                 "pistas": [
                     {
                         "id": "pista-segredo",

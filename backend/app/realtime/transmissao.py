@@ -1,0 +1,215 @@
+"""Quem está conectado e o que cada um precisa receber.
+
+Depois de cada gravação (ver `app.db.escrita`), a visão de cada papel é montada de novo e
+só o que mudou é enviado. Nada aqui espera um aparelho: cada conexão tem a própria fila, e
+quem não a esvazia é desconectado (ao voltar, recebe o estado completo).
+"""
+
+import asyncio
+import itertools
+import logging
+import time
+from contextlib import suppress
+
+import anyio
+from fastapi import WebSocket
+from sqlalchemy import select
+
+from app.models import AcessoDB
+from app.schemas import eventos as ev
+from app.schemas.api import Identidade
+from app.schemas.sessao import SessaoJogador, SessaoMestre, SessaoTelao
+from app.servicos.acervo import acervo_do_app
+from app.servicos.visao import visoes
+
+LIMITE_DA_FILA = 256
+PRAZO_DE_ENVIO = 10
+# Códigos de fechamento do WebSocket.
+SEM_ACESSO = 4401
+SOBRECARGA = 1013
+
+log = logging.getLogger(__name__)
+
+type Visao = SessaoMestre | SessaoJogador | SessaoTelao
+
+_COMBATE = {"rodada", "turno_combatente_id", "iniciativa"}
+
+
+class Conexao:
+    def __init__(self, socket: WebSocket) -> None:
+        self.socket = socket
+        self.fila: asyncio.Queue[str | None] = asyncio.Queue(LIMITE_DA_FILA)
+        self.quem: Identidade | None = None
+        self.token_hash: str | None = None
+        self.visao: Visao | None = None
+        self.codigo = 1000
+        self.escopo = anyio.CancelScope()
+
+    def enviar(self, texto: str) -> None:
+        try:
+            self.fila.put_nowait(texto)
+        except asyncio.QueueFull:
+            self.derrubar(SOBRECARGA)
+
+    def derrubar(self, codigo: int) -> None:
+        """Fecha já, descartando o que estava na fila."""
+        self.codigo = codigo
+        self.visao = self.quem = None
+        self.escopo.cancel()
+
+    def despedir(self, codigo: int) -> None:
+        """Fecha depois de enviar o que já está na fila."""
+        self.codigo = codigo
+        self.visao = self.quem = None
+        try:
+            self.fila.put_nowait(None)
+        except asyncio.QueueFull:
+            self.derrubar(codigo)
+
+    async def escrever(self) -> None:
+        """Manda a fila até a despedida, uma falha, o prazo estourar ou `derrubar`."""
+        with self.escopo, suppress(Exception):
+            while (texto := await self.fila.get()) is not None:
+                with anyio.fail_after(PRAZO_DE_ENVIO):
+                    await self.socket.send_text(texto)
+
+
+class Transmissor:
+    def __init__(self, app) -> None:
+        self.app = app
+        self.conexoes: set[Conexao] = set()
+        # Começa no relógio para continuar crescendo depois de reiniciar o servidor.
+        self._seq = itertools.count(time.time_ns() // 1_000_000)
+
+    def enviar(self, conexao: Conexao, evento) -> None:
+        evento.seq = next(self._seq)
+        conexao.enviar(evento.model_dump_json())
+
+    async def sincronizar(self) -> None:
+        """Chamado com a trava de escrita: a ordem das mensagens é a das gravações."""
+        conectados = [c for c in self.conexoes if c.quem]
+        if not conectados:
+            return
+        try:
+            await self._sincronizar(conectados)
+        except Exception:
+            # Sem saber o que cada um tem, é melhor reconectar e receber tudo.
+            for conexao in conectados:
+                conexao.derrubar(1011)
+            raise
+
+    async def _sincronizar(self, conectados: list[Conexao]) -> None:
+        async with self.app.state.sessoes() as db:
+            validos = set(await db.scalars(select(AcessoDB.token_hash)))
+            for conexao in [c for c in conectados if c.token_hash not in validos]:
+                # PIN redefinido, jogador removido, link novo do telão ou saída.
+                conexao.despedir(SEM_ACESSO)
+                conectados.remove(conexao)
+            quens = {(c.quem.papel, c.quem.jogador_id): c.quem for c in conectados}
+            novas = await visoes(db, acervo_do_app(self.app), list(quens.values()))
+        por_chave = dict(zip(quens, novas, strict=True))
+        for conexao in conectados:
+            # Uma conexão pode ter caído enquanto as visões eram montadas.
+            if conexao.quem is None:
+                continue
+            nova = por_chave[conexao.quem.papel, conexao.quem.jogador_id]
+            for evento in diferencas(conexao.visao, nova):
+                self.enviar(conexao, evento)
+            conexao.visao = nova
+
+
+def estado_completo(visao: Visao):
+    if isinstance(visao, SessaoMestre):
+        return ev.EstadoMestre(dados=visao)
+    if isinstance(visao, SessaoJogador):
+        return ev.EstadoJogador(dados=visao)
+    return ev.EstadoTelao(dados=visao)
+
+
+def _acrescentados(antes: list, depois: list) -> list | None:
+    """Os itens novos no fim de um histórico, ou None se algo sumiu do meio (ou do fim)."""
+    ids = [item.id for item in depois]
+    velhos = {item.id for item in antes}
+    novos = [item for item in depois if item.id not in velhos]
+    mantidos = [item.id for item in antes if item.id in set(ids)]
+    # Só os mais antigos podem sair (a lista é cortada no limite).
+    if mantidos != [item.id for item in antes][len(antes) - len(mantidos) :]:
+        return None
+    if ids != mantidos + [item.id for item in novos]:
+        return None
+    return novos
+
+
+def diferencas(antes: Visao, depois: Visao) -> list:
+    """Os eventos que levam `antes` a `depois`.
+
+    O que não tem evento próprio (ou que sumiu) vai num `sessao.estado` completo.
+    """
+    mudou = {
+        nome for nome in type(depois).model_fields if getattr(antes, nome) != getattr(depois, nome)
+    }
+    if not mudou:
+        return []
+    completo = [estado_completo(depois)]
+    mestre = isinstance(depois, SessaoMestre)
+    lista = []
+
+    if mudou & _COMBATE:
+        tipo, dados = (
+            (ev.CombateAtualizadoMestre, ev.CombateMestre)
+            if mestre
+            else (ev.CombateAtualizadoPublico, ev.CombatePublico)
+        )
+        lista.append(tipo(dados=dados(**{n: getattr(depois, n) for n in _COMBATE})))
+        mudou -= _COMBATE
+
+    if "grupo" in mudou:
+        velhos = {p.id: p for p in antes.grupo}
+        if velhos.keys() - {p.id for p in depois.grupo}:
+            return completo
+        for p in depois.grupo:
+            if velhos.get(p.id) != p:
+                lista.append(
+                    ev.PersonagemAtualizado(dados=p)
+                    if mestre
+                    else ev.PersonagemResumoAtualizado(dados=p)
+                )
+        mudou.remove("grupo")
+
+    if "personagem" in mudou:
+        if depois.personagem is None:
+            return completo
+        lista.append(ev.PersonagemAtualizado(dados=depois.personagem))
+        mudou.remove("personagem")
+
+    historicos = {
+        "rolagens": ev.RolagemRegistradaMestre if mestre else ev.RolagemRegistradaPublica,
+        "registro": ev.RegistroAdicionadoMestre if mestre else ev.RegistroAdicionadoPublico,
+    }
+    for nome, tipo in historicos.items():
+        if nome not in mudou:
+            continue
+        novos = _acrescentados(getattr(antes, nome), getattr(depois, nome))
+        if novos is None:
+            return completo
+        lista += [tipo(dados=item) for item in novos]
+        mudou.remove(nome)
+
+    if mudou & {"sala_atual", "sala_atual_id"}:
+        tipo, dados = (
+            (ev.SalaAtualizadaMestre, ev.DadosSala)
+            if mestre
+            else (ev.SalaAtualizadaPublica, ev.DadosSalaPublica)
+        )
+        lista.append(tipo(dados=dados(sala=depois.sala_atual)))
+        mudou -= {"sala_atual", "sala_atual_id"}
+
+    if "desfazer" in mudou:
+        lista.append(ev.DesfazerAtualizado(dados=ev.DadosDesfazivel(acoes=depois.desfazer)))
+        mudou.remove("desfazer")
+
+    if "imagem_telao" in mudou:
+        lista.append(ev.ImagemTelao(dados=ev.DadosImagemTelao(imagem=depois.imagem_telao)))
+        mudou.remove("imagem_telao")
+
+    return completo if mudou else lista

@@ -1,0 +1,211 @@
+"""O que toda ação tem à mão (`Mesa`), o registro, as rolagens e o desfazer."""
+
+import copy
+import secrets
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models import EventoDB, PersonagemDB, SessaoDB
+from app.schemas import acoes as a
+from app.schemas.api import Identidade, Papel
+from app.schemas.base import Dado
+from app.schemas.sessao import (
+    FonteRolagem,
+    ModoRolagem,
+    RegistroEvento,
+    Rolagem,
+    Visibilidade,
+)
+from app.servicos.acervo import Acervo
+from app.servicos.regras_mesa import Recusa
+from app.servicos.visao import (
+    ID_SESSAO,
+    dados_virtuais_liberados,
+)
+
+LIMITE_DESFAZER = 20
+# O que "desfazer" restaura na sessão; as fichas entram pelo `estado` de cada uma.
+CAMPOS_DA_SESSAO = (
+    "situacao",
+    "sala_atual_id",
+    "modo_telao",
+    "imagem_telao_id",
+    "imagens_reveladas",
+    "pistas_reveladas",
+    "npcs_revelados",
+    "dados_virtuais",
+    "iniciativa",
+    "rodada",
+    "turno_combatente_id",
+    "segundos",
+    "contando_desde",
+    "tempo_salas",
+)
+SEM_PERMISSAO = "Você não tem permissão para isso."
+
+
+class SemAcesso(Recusa):
+    """O token deixou de valer."""
+
+
+class RecusaGravando(Recusa):
+    """Recusa, mas o que já foi mudado (limpeza da pilha) precisa ser gravado."""
+
+
+@dataclass
+class Mesa:
+    """O que uma ação lê e muda, já dentro da trava."""
+
+    db: AsyncSession
+    acervo: Acervo
+    quem: Identidade
+    sala: SessaoDB
+    fichas: dict[str, PersonagemDB]
+    registro: list[str] = field(default_factory=list)
+
+    @property
+    def mestre(self) -> bool:
+        return self.quem.papel == Papel.MESTRE
+
+    @property
+    def autor(self) -> str:
+        return "Mestre" if self.mestre else (self.quem.nome or "Jogador")
+
+    def novo_id(self, prefixo: str) -> str:
+        """Ids em sequência, que não dizem nada sobre o conteúdo e não se repetem."""
+        self.sala.proximo_id += 1
+        return f"{prefixo}-{self.sala.proximo_id}"
+
+    def registrar(self, texto: str, publico: bool = True) -> None:
+        visibilidade = Visibilidade.PUBLICO if publico else Visibilidade.MESTRE
+        item = RegistroEvento(
+            id=self.novo_id("r"),
+            texto=texto,
+            criado_em=datetime.now(UTC),
+            visibilidade=visibilidade,
+        )
+        self.registro.append(item.id)
+        self.db.add(
+            EventoDB(
+                sessao_id=ID_SESSAO,
+                tipo="registro",
+                visibilidade=visibilidade.value,
+                dados=item.model_dump(mode="json"),
+            )
+        )
+
+    def rolagem(
+        self,
+        dado: Dado,
+        resultados: list[int],
+        *,
+        autor_id: str | None,
+        autor_nome: str,
+        fonte: FonteRolagem,
+        motivo: str = "",
+        quantidade: int | None = None,
+        modificador: int = 0,
+        modo: ModoRolagem = ModoRolagem.NORMAL,
+        secreta: bool = False,
+    ) -> Rolagem:
+        escolher = {
+            ModoRolagem.NORMAL: sum,
+            ModoRolagem.VANTAGEM: max,
+            ModoRolagem.DESVANTAGEM: min,
+        }[modo]
+        item = Rolagem(
+            id=self.novo_id("d"),
+            autor_id=autor_id,
+            autor_nome=autor_nome,
+            dado=dado,
+            quantidade=quantidade or len(resultados),
+            resultados=resultados,
+            modificador=modificador,
+            modo=modo,
+            total=escolher(resultados) + modificador,
+            fonte=fonte,
+            motivo=motivo,
+            criado_em=datetime.now(UTC),
+            secreta=secreta,
+        )
+        self.db.add(
+            EventoDB(
+                sessao_id=ID_SESSAO,
+                tipo="rolagem",
+                visibilidade=(Visibilidade.MESTRE if secreta else Visibilidade.PUBLICO).value,
+                dados=item.model_dump(mode="json"),
+            )
+        )
+        return item
+
+    def exigir_dados_virtuais(self, personagem_id: str | None) -> None:
+        if not self.mestre and not dados_virtuais_liberados(self.sala, personagem_id):
+            raise Recusa("Os dados virtuais não estão liberados. Role o dado e digite o resultado.")
+
+
+def sortear(dado: Dado, vezes: int = 1) -> list[int]:
+    return [secrets.randbelow(dado.faces) + 1 for _ in range(vezes)]
+
+
+def foto_da_mesa(mesa: Mesa) -> dict:
+    foto = {}
+    for campo in CAMPOS_DA_SESSAO:
+        valor = getattr(mesa.sala, campo)
+        if isinstance(valor, datetime):
+            valor = valor.astimezone(UTC).isoformat()
+        foto[campo] = copy.deepcopy(valor)
+    for id_, linha in mesa.fichas.items():
+        foto[f"ficha:{id_}"] = copy.deepcopy(linha.estado)
+    return foto
+
+
+def empilhar(mesa: Mesa, descricao: str, antes: dict) -> None:
+    depois = foto_da_mesa(mesa)
+    mudancas = {k: [antes.get(k), v] for k, v in depois.items() if antes.get(k) != v}
+    if not mudancas:
+        return
+    item = {
+        "id": mesa.novo_id("a"),
+        "descricao": descricao,
+        "autor": mesa.autor,
+        "criadoEm": datetime.now(UTC).isoformat(),
+        "mudancas": mudancas,
+        "registro": mesa.registro,
+    }
+    mesa.sala.historico = [*mesa.sala.historico, item][-LIMITE_DESFAZER:]
+
+
+async def desfazer(mesa: Mesa, dados: a.DadosDesfazer) -> None:
+    if not mesa.sala.historico:
+        raise Recusa("Não há o que desfazer.")
+    ultima = mesa.sala.historico[-1]
+    if dados.acao_id != ultima["id"]:
+        raise Recusa(
+            f"Depois disso houve outra ação: {ultima['descricao']} ({ultima['autor']}). "
+            "Confira antes de desfazer."
+        )
+    mesa.sala.historico = mesa.sala.historico[:-1]
+    atual = foto_da_mesa(mesa)
+    if any(atual.get(k) != depois for k, (_, depois) in ultima["mudancas"].items()):
+        # Mudou por fora (ex.: imagem revelada ou ficha refeita pela API): voltar apagaria isso.
+        raise RecusaGravando(
+            f"Não dá para desfazer “{ultima['descricao']}”: isso já mudou por outro caminho. "
+            "Ela saiu da lista."
+        )
+    for chave, (antes, _) in ultima["mudancas"].items():
+        if chave.startswith("ficha:"):
+            mesa.fichas[chave.removeprefix("ficha:")].estado = antes
+        else:
+            if chave == "contando_desde" and antes:
+                antes = datetime.fromisoformat(antes)
+            setattr(mesa.sala, chave, antes)
+    apagar = set(ultima["registro"])
+    if apagar:
+        consulta = select(EventoDB).where(EventoDB.tipo == "registro")
+        for linha in await mesa.db.scalars(consulta):
+            if linha.dados["id"] in apagar:
+                await mesa.db.delete(linha)
+    mesa.registrar(f"Desfeito: {ultima['descricao']} ({ultima['autor']}).", publico=False)

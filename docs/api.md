@@ -2,7 +2,7 @@
 
 Base: `http://<computador>:8000`. Corpos e respostas em JSON, com campos em `camelCase`
 (tipos em `frontend/src/lib/api/tipos.ts`). O esquema completo está em `/docs` (Swagger)
-com o servidor no ar. O tempo real (WebSocket) ainda não tem eventos de jogo.
+com o servidor no ar. A sessão ao vivo (combate, dados, PV) usa o [WebSocket](#tempo-real-ws).
 
 ## Acesso e permissões
 
@@ -101,8 +101,13 @@ estado de jogo (PV, inventário, gastos) é mantido ao finalizar de novo.
 
 Uma imagem é **pública** quando está em `imagensReveladas`, é a `imagemTelao` num modo que
 a exibe (`cenario`, `imagem`, `mapa`), é retrato de um personagem ou é de um NPC revelado.
-Cenário da sala e imagem de combatente só aparecem se a imagem já for pública. O `id` e o
-`titulo` vão para jogadores e telão: não entregue a surpresa neles.
+Cenário da sala e imagem de combatente só aparecem se a imagem já for pública. O `titulo`
+vai para jogadores e telão: não entregue a surpresa nele.
+
+A imagem enviada no lugar de uma esperada (`id` como `npc-cavaleiro-em-paz`) ganha um **id
+público** opaco: é ele que jogador e telão veem em `ImagemPublica` e nas `url`, também em
+`cenarioImagemId`, `imagemId` e `retratoImagemId` das visões deles. O mestre usa o `id`
+interno; a rota do arquivo aceita os dois.
 
 Envio: PNG, JPG ou WebP (conferido pelo conteúdo), até 15 MB e 50 megapixels. O servidor
 gera o nome, guarda o original e cria a versão otimizada (até 1920 px) e a miniatura (até
@@ -149,6 +154,115 @@ segundo já encontra o resultado do primeiro (e pode receber `409` ou `422`).
 curl -s $API/api/mestre/jogadores -H "Authorization: Bearer $M"
 curl -s -X DELETE $API/api/mestre/jogadores/ID -H "Authorization: Bearer $M"
 ```
+
+## Tempo real (`/ws`)
+
+`ws://<computador>:8000/ws`. Toda mensagem é JSON; os tipos são `EventoMestre`,
+`EventoJogador`, `EventoTelao` (servidor) e `EventoCliente` (cliente).
+
+```
+cliente  → {"tipo": "sistema.autenticar", "dados": {"token": "..."}, "ref": "1"}
+servidor → {"tipo": "sessao.estado", "seq": 1798000000001, "dados": {...}}
+servidor → {"tipo": "acao.confirmada", "seq": 1798000000002, "dados": {"ref": "1"}}
+```
+
+1. Ao conectar chega `sistema.conectado` (`servidorEm` serve para acertar o relógio).
+2. Mande `sistema.autenticar` com o token do login. O papel vem do token. Antes disso, só
+   `sistema.ping` funciona.
+3. Chega `sessao.estado`, o estado completo do papel; depois, só o que mudar.
+4. Cada ação é `{"tipo", "dados", "ref"?}` e termina em `acao.confirmada` ou `sistema.erro`
+   (mensagem em português), com o mesmo `ref`. Os eventos da própria ação chegam antes.
+
+**Regras para o cliente**
+
+- `seq` cresce a cada mensagem (inclusive depois de reiniciar o servidor); há saltos.
+- Ao reconectar, autentique de novo e **troque** o estado pelo `sessao.estado` recebido.
+- Fechamento `4401`: o token não vale (PIN redefinido, jogador removido, link novo do
+  telão, saída): entre de novo. `1013` ou `1011`: reconecte.
+- Nada é enviado antes de estar gravado, e a ordem é a das gravações, venham elas do
+  WebSocket ou da API REST. Um aparelho lento não atrasa os outros: é desconectado.
+
+### Eventos do servidor
+
+| `tipo` | Quem | `dados` e o que fazer |
+|---|---|---|
+| `sessao.estado` | todos | `Sessao…` completa: substitua o estado |
+| `combate.atualizado` | todos | `rodada`, `turnoCombatenteId`, `iniciativa`: substitua os três |
+| `personagem.atualizado` | M; J (própria) | `Personagem`: M troca em `grupo`; J troca `personagem` |
+| `personagem.resumo` | J T | `PersonagemResumo`: troque em `grupo` (pelo `id`; se não houver, acrescente) |
+| `rolagem.registrada` | todos | acrescente a `rolagens` |
+| `registro.adicionado` | todos | acrescente a `registro` |
+| `sala.atualizada` | todos | `{sala}`: `salaAtual` (M: também `salaAtualId`) |
+| `telao.imagem` | J T | `{imagem}`: `imagemTelao` |
+| `desfazer.atualizado` | M | `{acoes}`: `desfazer` |
+| `acao.confirmada`, `sistema.erro`, `sistema.pong`, `sistema.conectado` | todos | resposta |
+
+O que não tem evento próprio (situação, modo do telão, revelados, dados virtuais,
+cronômetro, algo que sumiu de uma lista) vem num `sessao.estado` completo.
+
+### Ações
+
+M = mestre, J = jogador (só o próprio personagem). O telão não age.
+
+| `tipo` | Quem | `dados` |
+|---|---|---|
+| `sessao.iniciar` · `sessao.pausar` · `sessao.encerrar` | M | `{}` |
+| `sessao.sala` | M | `{salaId}` (ou `null`) |
+| `sessao.telao` | M | `{modo, imagemId?}`; `cenario` sem `imagemId` usa o da sala |
+| `sessao.dados-virtuais` | M | `{liberado, personagemId?}`; sem personagem vale para todos e apaga as exceções; `liberado: null` tira a exceção |
+| `sessao.desfazer` | M | `{acaoId}`: o primeiro de `desfazer` |
+| `revelar.pista` · `revelar.npc` · `revelar.imagem` | M | `{pistaId, revelada}`, `{npcId, revelado}`, `{imagemId, revelada}` |
+| `personagem.dano` | M J | `{personagemId, valor, critico?}`, já com resistências |
+| `personagem.cura` · `personagem.pv-temporario` | M J | `{personagemId, valor}` |
+| `personagem.pv` | M | `{personagemId, valor}`: acerta os PV (correção) |
+| `personagem.espaco-magia` | M J | `{personagemId, circulo, quantidade}` (+ gasta, − devolve) |
+| `personagem.uso` | M J | `{personagemId, usoId, quantidade}` (+ gasta, − devolve) |
+| `personagem.item` | M J | `{personagemId, nome, itemId?, quantidade, equipado?}`; `quantidade` soma ou tira |
+| `personagem.ouro` | M J | `{personagemId, quantidade}` |
+| `personagem.condicao` | M J | `{personagemId, condicaoId, ativa}` |
+| `personagem.inspiracao` · `personagem.concentracao` | M J | `{personagemId, inspiracao}`, `{personagemId, magiaId}` |
+| `personagem.teste-morte` | M J | `{personagemId, resultado}` (o d20; `null` rola no servidor) |
+| `personagem.estabilizar` | M J | `{personagemId}` |
+| `personagem.descanso` | M J | `{personagemId, tipo: "curto"\|"longo", resultados?, virtuais?}` (Dados de Vida) |
+| `combate.iniciar` | M | `{encontroId?, monstros?: [{monstroId, quantidade, oculto}], personagemIds?}` |
+| `combate.adicionar` | M | `{monstroId \| npcId \| personagemId, quantidade?, nome?, iniciativa?, oculto?, pvTemporario?}` |
+| `combate.iniciativa` | M J | `{combatenteId, valor}` (total do dado; `null` rola). J só uma vez |
+| `combate.desempate` | M | `{ids}`: todos, na ordem; só empatados mudam de lugar |
+| `combate.proximo-turno` · `combate.encerrar` | M | `{}` |
+| `combate.dano` | M | `{combatenteId, danos: [{valor, tipoDano?}], critico?}` |
+| `combate.cura` · `combate.pv-temporario` | M | `{combatenteId, valor}` |
+| `combate.condicao` | M | `{combatenteId, condicaoId, ativa}` |
+| `combate.editar` | M | `{combatenteId, nome?, oculto?}` |
+| `combate.remover` | M | `{combatenteId}` |
+| `dados.rolar` | M J | `NovaRolagem`: `{dado, quantidade, modificador, modo, fonte, resultados, motivo, secreta}` |
+
+Os tipos TypeScript pedem todos os campos; mande `null`, `0`, `[]` ou `false` no que não usar.
+
+### O que o servidor aplica
+
+- **0 PV**: Inconsciente e Caído, sem concentração. Dano que sobra igual ao máximo mata;
+  dano a 0 PV conta uma falha (duas se crítico). Cura acorda e zera os testes (continua
+  Caído). `testesContraMorte`: `sucessos: 3` é estável, `falhas: 3` é morto.
+- **PV temporários**: saem primeiro, não se somam (o novo valor substitui) e não são
+  curados. Somem no descanso longo. Em monstro, só o mestre vê e o `estado` não os conta.
+- **Descanso curto**: gasta Dados de Vida (dado + Constituição, mínimo 1) e devolve os usos
+  de `recuperaNoDescansoCurto`. **Longo**: PV, Dados de Vida, espaços e usos; −1 de
+  Exaustão (cada nível é um item `exaustao` em `condicoes`). Os dois pedem 1 PV.
+- **Dano em monstro**: imunidade, resistência e vulnerabilidade por tipo. Personagens não
+  têm resistências na ficha: informe o dano já reduzido.
+- **Combate**: criaturas iguais rolam uma iniciativa só (rolagem secreta). Derrotados e
+  mortos perdem a vez; personagem caído não. Ids de combatente (`c-3`), pista (`p-1`) e NPC
+  (`n-2`) são gerados pelo servidor.
+- **Dados**: o padrão é o físico. Virtual só se o mestre liberar (o mestre sempre pode).
+- **Desfazer**: as últimas 20 ações que mudaram a sessão, da mais nova para a mais antiga,
+  com autor. Se outra ação entrou depois de o mestre olhar, o pedido é recusado com o nome
+  dela. Rolagens continuam no histórico. Se o que a ação mudou já foi alterado pela API
+  REST, ela sai da lista sem desfazer.
+- **Cronômetro** (`SessaoMestre.cronometro`): pausar ou encerrar para a contagem; com
+  `contandoDesde`, some `agora − contandoDesde` ao total e à sala atual.
+
+`scripts/simular_mesa.py` liga os 6 aparelhos num servidor temporário e mede a latência:
+`cd backend && uv run python ../scripts/simular_mesa.py`.
 
 ## Cálculo da ficha
 

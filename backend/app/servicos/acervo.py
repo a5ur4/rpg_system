@@ -72,6 +72,13 @@ def carregar_acervo(pasta: Path) -> Acervo:
     )
 
 
+def acervo_do_app(app) -> Acervo:
+    """Carrega no primeiro uso, se o app subiu sem o ciclo de vida."""
+    if app.state.acervo is None:
+        app.state.acervo = carregar_acervo(app.state.config.content_dir)
+    return app.state.acervo
+
+
 async def associacoes(db: AsyncSession, tipo: TipoAlvo) -> dict[str, str]:
     """Id do alvo -> id da imagem que o mestre ligou a ele."""
     linhas = await db.scalars(select(AssociacaoDB).where(AssociacaoDB.alvo_tipo == tipo.value))

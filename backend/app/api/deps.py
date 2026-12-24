@@ -10,7 +10,7 @@ from app.config import Config
 from app.db.session import obter_sessao
 from app.models import AcessoDB, JogadorDB
 from app.schemas.api import Identidade, Papel
-from app.servicos.acervo import Acervo, carregar_acervo
+from app.servicos.acervo import Acervo, acervo_do_app
 from app.servicos.seguranca import hash_token
 
 portador = HTTPBearer(auto_error=False, description="Token devolvido por `/api/acesso/*`.")
@@ -24,9 +24,7 @@ def obter_config_do_app(request: Request) -> Config:
 
 
 def obter_acervo(request: Request) -> Acervo:
-    if request.app.state.acervo is None:
-        request.app.state.acervo = carregar_acervo(request.app.state.config.content_dir)
-    return request.app.state.acervo
+    return acervo_do_app(request.app)
 
 
 Configuracao = Annotated[Config, Depends(obter_config_do_app)]

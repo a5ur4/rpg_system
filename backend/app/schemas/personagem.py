@@ -161,6 +161,8 @@ class ItemInventario(Esquema):
 
 
 class TestesContraMorte(Esquema):
+    """3 sucessos: estável. 3 falhas: morto."""
+
     sucessos: Annotated[int, Field(ge=0, le=3)] = 0
     falhas: Annotated[int, Field(ge=0, le=3)] = 0
 
@@ -175,6 +177,8 @@ class EstadoSessao(Esquema):
     pv_temporario: NaoNegativo = 0
     espacos_magia_gastos: list[EspacoGasto] = []
     usos_gastos: dict[Id, NaoNegativo] = {}
+    dados_vida_gastos: NaoNegativo = 0
+    """Gastos em descansos curtos; o total é o nível."""
     inventario: list[ItemInventario] = []
     pecas_de_ouro: NaoNegativo = 0
     condicoes: list[IdCondicao] = []

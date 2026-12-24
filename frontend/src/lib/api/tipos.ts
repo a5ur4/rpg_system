@@ -41,10 +41,63 @@ export type Nivel = number;
 export type NomeDeEntrada = string;
 export type Pin = string;
 export type Tamanho = "miudo" | "pequeno" | "medio" | "grande" | "enorme" | "imenso";
+export type EventoCliente =
+  | Ping
+  | Autenticar
+  | SessaoIniciar
+  | SessaoPausar
+  | SessaoEncerrar
+  | MudarSala
+  | MudarTelao
+  | LiberarDados
+  | Desfazer
+  | RevelarPista
+  | RevelarNpc
+  | RevelarImagem
+  | DanoPersonagem
+  | CuraPersonagem
+  | PvTemporarioPersonagem
+  | DefinirPv
+  | EspacoMagiaPersonagem
+  | UsoPersonagem
+  | ItemPersonagem
+  | OuroPersonagem
+  | CondicaoPersonagem
+  | InspiracaoPersonagem
+  | ConcentracaoPersonagem
+  | TesteMorte
+  | Estabilizar
+  | Descanso
+  | IniciarCombate
+  | AdicionarCombatente
+  | DefinirIniciativa
+  | Desempatar
+  | ProximoTurno
+  | DanoCombatente
+  | CuraCombatente
+  | PvTemporarioCombatente
+  | CondicaoCombatente
+  | EditarCombatente
+  | RemoverCombatente
+  | EncerrarCombate
+  | Rolar;
+export type ModoTelao = "espera" | "cenario" | "imagem" | "mapa" | "combate";
+export type IdPista = string;
+export type App_Schemas_Acoes__Valor = number;
+export type Delta = number;
+export type IdCondicao = string;
+export type TipoDescanso = "curto" | "longo";
+export type Copias = number;
+export type Iniciativa = number;
+export type Nome = string;
+export type FonteRolagem = "fisico" | "virtual";
+export type ModoRolagem = "normal" | "vantagem" | "desvantagem";
+export type Quantidade = number;
 export type EventoJogador =
   | Conectado
   | Pong
   | Erro
+  | AcaoConfirmada
   | ImagemTelao
   | EstadoJogador
   | SalaAtualizadaPublica
@@ -56,7 +109,6 @@ export type EventoJogador =
 export type TipoImagem = "cenario" | "personagem" | "monstro" | "npc" | "mapa";
 export type TituloImagem = string;
 export type IdClasse = string;
-export type IdCondicao = string;
 export type IdEspecie = string;
 export type NomeJogador = string;
 export type NaoNegativo = number;
@@ -65,34 +117,32 @@ export type NaoNegativo = number;
  */
 export type EstadoCriatura = "ileso" | "ferido" | "muito-ferido" | "derrotado";
 export type TipoCombatente = "personagem" | "monstro" | "npc";
-export type Valor = number;
+export type App_Schemas_Base__Valor = number;
 export type IdAntecedente = string;
 export type ValorBase = number;
 export type Dificuldade = "facil" | "media" | "dificil";
 export type IdArma = string;
 export type MetodoAtributos = "conjunto-padrao" | "compra-pontos" | "rolagem";
-export type FonteRolagem = "fisico" | "virtual";
-export type ModoRolagem = "normal" | "vantagem" | "desvantagem";
-export type Quantidade = number;
 export type SituacaoSessao = "preparacao" | "em-andamento" | "pausada" | "encerrada";
 export type EventoMestre =
   | Conectado
   | Pong
   | Erro
+  | AcaoConfirmada
   | ImagemTelao
   | EstadoMestre
   | SalaAtualizadaMestre
   | CombateAtualizadoMestre
   | RolagemRegistradaMestre
   | RegistroAdicionadoMestre
-  | PersonagemAtualizado;
-export type ModoTelao = "espera" | "cenario" | "imagem" | "mapa" | "combate";
-export type IdPista = string;
+  | PersonagemAtualizado
+  | DesfazerAtualizado;
 export type Visibilidade = "publico" | "mestre";
 export type EventoTelao =
   | Conectado
   | Pong
   | Erro
+  | AcaoConfirmada
   | ImagemTelao
   | EstadoTelao
   | SalaAtualizadaPublica
@@ -425,13 +475,380 @@ export interface Especie {
   tracos: Caracteristica[];
   visaoNoEscuroMetros: number;
 }
-export interface EventoCliente {
+export interface Ping {
   dados: Vazio;
+  ref: string | null;
   tipo: "sistema.ping";
 }
 export interface Vazio {}
+export interface Autenticar {
+  dados: DadosToken;
+  ref: string | null;
+  tipo: "sistema.autenticar";
+}
+export interface DadosToken {
+  token: string;
+}
+export interface SessaoIniciar {
+  dados: Vazio;
+  ref: string | null;
+  tipo: "sessao.iniciar";
+}
+export interface SessaoPausar {
+  dados: Vazio;
+  ref: string | null;
+  tipo: "sessao.pausar";
+}
+export interface SessaoEncerrar {
+  dados: Vazio;
+  ref: string | null;
+  tipo: "sessao.encerrar";
+}
+export interface MudarSala {
+  dados: DadosMudarSala;
+  ref: string | null;
+  tipo: "sessao.sala";
+}
+export interface DadosMudarSala {
+  salaId: IdSala | null;
+}
+export interface MudarTelao {
+  dados: DadosMudarTelao;
+  ref: string | null;
+  tipo: "sessao.telao";
+}
+export interface DadosMudarTelao {
+  imagemId: IdImagem | null;
+  modo: ModoTelao;
+}
+export interface LiberarDados {
+  dados: DadosLiberarDados;
+  ref: string | null;
+  tipo: "sessao.dados-virtuais";
+}
+export interface DadosLiberarDados {
+  liberado: boolean | null;
+  personagemId: Id | null;
+}
+export interface Desfazer {
+  dados: DadosDesfazer;
+  ref: string | null;
+  tipo: "sessao.desfazer";
+}
+export interface DadosDesfazer {
+  acaoId: Id;
+}
+export interface RevelarPista {
+  dados: DadosRevelarPista;
+  ref: string | null;
+  tipo: "revelar.pista";
+}
+export interface DadosRevelarPista {
+  pistaId: IdPista;
+  revelada: boolean;
+}
+export interface RevelarNpc {
+  dados: DadosRevelarNpc;
+  ref: string | null;
+  tipo: "revelar.npc";
+}
+export interface DadosRevelarNpc {
+  npcId: IdNpc;
+  revelado: boolean;
+}
+export interface RevelarImagem {
+  dados: DadosRevelarImagem;
+  ref: string | null;
+  tipo: "revelar.imagem";
+}
+export interface DadosRevelarImagem {
+  imagemId: IdImagem;
+  revelada: boolean;
+}
+export interface DanoPersonagem {
+  dados: DadosDanoPersonagem;
+  ref: string | null;
+  tipo: "personagem.dano";
+}
+export interface DadosDanoPersonagem {
+  critico: boolean;
+  personagemId: Id;
+  valor: App_Schemas_Acoes__Valor;
+}
+export interface CuraPersonagem {
+  dados: DadosValorPersonagem;
+  ref: string | null;
+  tipo: "personagem.cura";
+}
+export interface DadosValorPersonagem {
+  personagemId: Id;
+  valor: App_Schemas_Acoes__Valor;
+}
+/**
+ * Troca o valor (PV temporários não se somam). 0 tira.
+ */
+export interface PvTemporarioPersonagem {
+  dados: DadosValorPersonagem;
+  ref: string | null;
+  tipo: "personagem.pv-temporario";
+}
+/**
+ * Correção do mestre.
+ */
+export interface DefinirPv {
+  dados: DadosValorPersonagem;
+  ref: string | null;
+  tipo: "personagem.pv";
+}
+export interface EspacoMagiaPersonagem {
+  dados: DadosEspacoMagia;
+  ref: string | null;
+  tipo: "personagem.espaco-magia";
+}
+export interface DadosEspacoMagia {
+  circulo: number;
+  personagemId: Id;
+  quantidade: Delta;
+}
+export interface UsoPersonagem {
+  dados: DadosUso;
+  ref: string | null;
+  tipo: "personagem.uso";
+}
+export interface DadosUso {
+  personagemId: Id;
+  quantidade: Delta;
+  usoId: Id;
+}
+export interface ItemPersonagem {
+  dados: DadosItem;
+  ref: string | null;
+  tipo: "personagem.item";
+}
+export interface DadosItem {
+  equipado: boolean | null;
+  itemId: IdEquipamento | null;
+  nome: string;
+  personagemId: Id;
+  quantidade: Delta;
+}
+export interface OuroPersonagem {
+  dados: DadosOuro;
+  ref: string | null;
+  tipo: "personagem.ouro";
+}
+export interface DadosOuro {
+  personagemId: Id;
+  quantidade: Delta;
+}
+export interface CondicaoPersonagem {
+  dados: DadosCondicao;
+  ref: string | null;
+  tipo: "personagem.condicao";
+}
+export interface DadosCondicao {
+  ativa: boolean;
+  condicaoId: IdCondicao;
+  personagemId: Id;
+}
+export interface InspiracaoPersonagem {
+  dados: DadosInspiracao;
+  ref: string | null;
+  tipo: "personagem.inspiracao";
+}
+export interface DadosInspiracao {
+  inspiracao: boolean;
+  personagemId: Id;
+}
+export interface ConcentracaoPersonagem {
+  dados: DadosConcentracao;
+  ref: string | null;
+  tipo: "personagem.concentracao";
+}
+export interface DadosConcentracao {
+  magiaId: IdMagia | null;
+  personagemId: Id;
+}
+export interface TesteMorte {
+  dados: DadosTesteMorte;
+  ref: string | null;
+  tipo: "personagem.teste-morte";
+}
+export interface DadosTesteMorte {
+  personagemId: Id;
+  resultado: number | null;
+}
+export interface Estabilizar {
+  dados: AlvoPersonagem;
+  ref: string | null;
+  tipo: "personagem.estabilizar";
+}
+export interface AlvoPersonagem {
+  personagemId: Id;
+}
+export interface Descanso {
+  dados: DadosDescanso;
+  ref: string | null;
+  tipo: "personagem.descanso";
+}
+export interface DadosDescanso {
+  personagemId: Id;
+  /**
+   * @maxItems 20
+   */
+  resultados: number[];
+  tipo: TipoDescanso;
+  virtuais: number;
+}
+export interface IniciarCombate {
+  dados: DadosIniciarCombate;
+  ref: string | null;
+  tipo: "combate.iniciar";
+}
+export interface DadosIniciarCombate {
+  encontroId: Id | null;
+  /**
+   * @maxItems 20
+   */
+  monstros: MonstrosDoCombate[];
+  personagemIds: Id[] | null;
+}
+export interface MonstrosDoCombate {
+  monstroId: IdMonstro;
+  oculto: boolean;
+  quantidade: Copias;
+}
+export interface AdicionarCombatente {
+  dados: DadosAdicionarCombatente;
+  ref: string | null;
+  tipo: "combate.adicionar";
+}
+/**
+ * Um entre `monstroId`, `npcId` (com estatísticas) e `personagemId`.
+ */
+export interface DadosAdicionarCombatente {
+  iniciativa: Iniciativa | null;
+  monstroId: IdMonstro | null;
+  nome: Nome | null;
+  npcId: IdNpc | null;
+  oculto: boolean;
+  personagemId: Id | null;
+  pvTemporario: App_Schemas_Acoes__Valor;
+  quantidade: Copias;
+}
+export interface DefinirIniciativa {
+  dados: DadosIniciativa;
+  ref: string | null;
+  tipo: "combate.iniciativa";
+}
+export interface DadosIniciativa {
+  combatenteId: Id;
+  valor: Iniciativa | null;
+}
+export interface Desempatar {
+  dados: DadosDesempate;
+  ref: string | null;
+  tipo: "combate.desempate";
+}
+export interface DadosDesempate {
+  /**
+   * @maxItems 100
+   */
+  ids: Id[];
+}
+export interface ProximoTurno {
+  dados: Vazio;
+  ref: string | null;
+  tipo: "combate.proximo-turno";
+}
+export interface DanoCombatente {
+  dados: DadosDanoCombatente;
+  ref: string | null;
+  tipo: "combate.dano";
+}
+export interface DadosDanoCombatente {
+  combatenteId: Id;
+  critico: boolean;
+  /**
+   * @minItems 1
+   * @maxItems 10
+   */
+  danos: ItemDeDano[];
+}
+export interface ItemDeDano {
+  tipoDano: TipoDano | null;
+  valor: App_Schemas_Acoes__Valor;
+}
+export interface CuraCombatente {
+  dados: DadosValorCombatente;
+  ref: string | null;
+  tipo: "combate.cura";
+}
+export interface DadosValorCombatente {
+  combatenteId: Id;
+  valor: App_Schemas_Acoes__Valor;
+}
+export interface PvTemporarioCombatente {
+  dados: DadosValorCombatente;
+  ref: string | null;
+  tipo: "combate.pv-temporario";
+}
+export interface CondicaoCombatente {
+  dados: DadosCondicaoCombatente;
+  ref: string | null;
+  tipo: "combate.condicao";
+}
+export interface DadosCondicaoCombatente {
+  ativa: boolean;
+  combatenteId: Id;
+  condicaoId: IdCondicao;
+}
+export interface EditarCombatente {
+  dados: DadosEditarCombatente;
+  ref: string | null;
+  tipo: "combate.editar";
+}
+export interface DadosEditarCombatente {
+  combatenteId: Id;
+  nome: Nome | null;
+  oculto: boolean | null;
+}
+export interface RemoverCombatente {
+  dados: AlvoCombatente;
+  ref: string | null;
+  tipo: "combate.remover";
+}
+export interface AlvoCombatente {
+  combatenteId: Id;
+}
+export interface EncerrarCombate {
+  dados: Vazio;
+  ref: string | null;
+  tipo: "combate.encerrar";
+}
+export interface Rolar {
+  dados: NovaRolagem;
+  ref: string | null;
+  tipo: "dados.rolar";
+}
+/**
+ * Enviada pelo cliente. Dado físico informa os resultados; no virtual o servidor sorteia.
+ *
+ * Com vantagem ou desvantagem: só d20, `quantidade` 1 e `resultados` com os dois d20.
+ */
+export interface NovaRolagem {
+  dado: Dado;
+  fonte: FonteRolagem;
+  modificador: number;
+  modo: ModoRolagem;
+  motivo: string;
+  quantidade: Quantidade;
+  resultados: number[] | null;
+  secreta: boolean;
+}
 export interface Conectado {
   dados: DadosConectado;
+  seq: number;
   tipo: "sistema.conectado";
 }
 export interface DadosConectado {
@@ -440,17 +857,32 @@ export interface DadosConectado {
 }
 export interface Pong {
   dados: Vazio;
+  seq: number;
   tipo: "sistema.pong";
 }
 export interface Erro {
   dados: DadosErro;
+  seq: number;
   tipo: "sistema.erro";
 }
 export interface DadosErro {
   mensagem: Texto;
+  ref: string | null;
+}
+/**
+ * A ação foi gravada; os eventos dela chegam antes.
+ */
+export interface AcaoConfirmada {
+  dados: DadosConfirmada;
+  seq: number;
+  tipo: "acao.confirmada";
+}
+export interface DadosConfirmada {
+  ref: string | null;
 }
 export interface ImagemTelao {
   dados: DadosImagemTelao;
+  seq: number;
   tipo: "telao.imagem";
 }
 export interface DadosImagemTelao {
@@ -467,6 +899,7 @@ export interface ImagemPublica {
 }
 export interface EstadoJogador {
   dados: SessaoJogador;
+  seq: number;
   tipo: "sessao.estado";
 }
 export interface SessaoJogador {
@@ -503,6 +936,7 @@ export interface PersonagemResumo {
   retratoImagemId: IdImagem | null;
 }
 export interface CombatentePublico {
+  aguardandoIniciativa: boolean;
   condicoes: IdCondicao[];
   estado: EstadoCriatura | null;
   id: Id;
@@ -562,12 +996,12 @@ export interface Ataque {
  * Valores de atributo (1 a 30).
  */
 export interface Atributos {
-  carisma: Valor;
-  constituicao: Valor;
-  destreza: Valor;
-  forca: Valor;
-  inteligencia: Valor;
-  sabedoria: Valor;
+  carisma: App_Schemas_Base__Valor;
+  constituicao: App_Schemas_Base__Valor;
+  destreza: App_Schemas_Base__Valor;
+  forca: App_Schemas_Base__Valor;
+  inteligencia: App_Schemas_Base__Valor;
+  sabedoria: App_Schemas_Base__Valor;
 }
 export interface ConjuracaoDerivada {
   atributo: Atributo;
@@ -650,6 +1084,7 @@ export interface DetalhesPersonagem {
 export interface EstadoSessao {
   concentracaoMagiaId: IdMagia | null;
   condicoes: IdCondicao[];
+  dadosVidaGastos: NaoNegativo;
   espacosMagiaGastos: EspacoGasto[];
   inspiracao: boolean;
   inventario: ItemInventario[];
@@ -671,6 +1106,9 @@ export interface ItemInventario {
   nome: Texto;
   quantidade: NaoNegativo;
 }
+/**
+ * 3 sucessos: estável. 3 falhas: morto.
+ */
 export interface TestesContraMorte {
   falhas: number;
   sucessos: number;
@@ -700,6 +1138,7 @@ export interface RolagemPublica {
 }
 export interface SalaAtualizadaPublica {
   dados: DadosSalaPublica;
+  seq: number;
   tipo: "sala.atualizada";
 }
 export interface DadosSalaPublica {
@@ -707,6 +1146,7 @@ export interface DadosSalaPublica {
 }
 export interface CombateAtualizadoPublico {
   dados: CombatePublico;
+  seq: number;
   tipo: "combate.atualizado";
 }
 export interface CombatePublico {
@@ -716,26 +1156,33 @@ export interface CombatePublico {
 }
 export interface RolagemRegistradaPublica {
   dados: RolagemPublica;
+  seq: number;
   tipo: "rolagem.registrada";
 }
 export interface RegistroAdicionadoPublico {
   dados: RegistroPublico;
+  seq: number;
   tipo: "registro.adicionado";
 }
 export interface PersonagemAtualizado {
   dados: Personagem;
+  seq: number;
   tipo: "personagem.atualizado";
 }
 export interface PersonagemResumoAtualizado {
   dados: PersonagemResumo;
+  seq: number;
   tipo: "personagem.resumo";
 }
 export interface EstadoMestre {
   dados: SessaoMestre;
+  seq: number;
   tipo: "sessao.estado";
 }
 export interface SessaoMestre {
+  cronometro: Cronometro;
   dadosVirtuais: DadosVirtuais;
+  desfazer: AcaoDesfazivel[];
   grupo: Personagem[];
   id: Id;
   imagemTelaoId: IdImagem | null;
@@ -753,6 +1200,21 @@ export interface SessaoMestre {
   turnoCombatenteId: Id | null;
 }
 /**
+ * Tempo de jogo, sem as pausas. Com `contandoDesde`, some `agora - contandoDesde` ao
+ * total e ao tempo da sala atual.
+ */
+export interface Cronometro {
+  contandoDesde: string | null;
+  salas: TempoSala[];
+  segundos: number;
+}
+export interface TempoSala {
+  nome: Texto;
+  previstoMinutos: number;
+  salaId: IdSala;
+  segundos: number;
+}
+/**
  * Ajuste do mestre. Vale `porJogador[id]`, se houver; senão, `todos`.
  */
 export interface DadosVirtuais {
@@ -761,7 +1223,14 @@ export interface DadosVirtuais {
   };
   todos: boolean;
 }
+export interface AcaoDesfazivel {
+  autor: Texto;
+  criadoEm: string;
+  descricao: Texto;
+  id: Id;
+}
 export interface CombatenteMestre {
+  aguardandoIniciativa: boolean;
   ca: number;
   condicoes: IdCondicao[];
   id: Id;
@@ -771,6 +1240,7 @@ export interface CombatenteMestre {
   oculto: boolean;
   pvAtual: number;
   pvMaximo: number;
+  pvTemporario: number;
   referenciaId: Id;
   tipo: TipoCombatente;
 }
@@ -811,6 +1281,7 @@ export interface Rolagem {
 }
 export interface SalaAtualizadaMestre {
   dados: DadosSala;
+  seq: number;
   tipo: "sala.atualizada";
 }
 export interface DadosSala {
@@ -818,6 +1289,7 @@ export interface DadosSala {
 }
 export interface CombateAtualizadoMestre {
   dados: CombateMestre;
+  seq: number;
   tipo: "combate.atualizado";
 }
 export interface CombateMestre {
@@ -827,14 +1299,25 @@ export interface CombateMestre {
 }
 export interface RolagemRegistradaMestre {
   dados: Rolagem;
+  seq: number;
   tipo: "rolagem.registrada";
 }
 export interface RegistroAdicionadoMestre {
   dados: RegistroEvento;
+  seq: number;
   tipo: "registro.adicionado";
+}
+export interface DesfazerAtualizado {
+  dados: DadosDesfazivel;
+  seq: number;
+  tipo: "desfazer.atualizado";
+}
+export interface DadosDesfazivel {
+  acoes: AcaoDesfazivel[];
 }
 export interface EstadoTelao {
   dados: SessaoTelao;
+  seq: number;
   tipo: "sessao.estado";
 }
 export interface SessaoTelao {
@@ -1041,21 +1524,6 @@ export interface CriaturaPublico {
 export interface MudancaImagem {
   tipo: TipoImagem | null;
   titulo: TituloImagem | null;
-}
-/**
- * Enviada pelo cliente. Dado físico informa os resultados; no virtual o servidor sorteia.
- *
- * Com vantagem ou desvantagem: só d20, `quantidade` 1 e `resultados` com os dois d20.
- */
-export interface NovaRolagem {
-  dado: Dado;
-  fonte: FonteRolagem;
-  modificador: number;
-  modo: ModoRolagem;
-  motivo: string;
-  quantidade: Quantidade;
-  resultados: number[] | null;
-  secreta: boolean;
 }
 /**
  * Vazio, com `escolhas`, ou cópia de um pronto (`prontoId`).

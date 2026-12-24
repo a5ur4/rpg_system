@@ -41,6 +41,40 @@ def test_sessao_antiga_ganha_os_padroes(url_banco):
     assert (sessao.situacao, sessao.modo_telao) == ("preparacao", "espera")
     assert (sessao.pistas_reveladas, sessao.npcs_revelados) == ([], [])
     assert DadosVirtuais.model_validate(sessao.dados_virtuais) == DadosVirtuais()
+    assert (sessao.proximo_id, sessao.segundos, sessao.contando_desde) == (0, 0, None)
+    assert (sessao.tempo_salas, sessao.historico) == ({}, [])
+
+
+def test_imagem_enviada_antes_da_migracao_ganha_id_opaco(url_banco):
+    alembic(url_banco, "upgrade", "0003")
+    asyncio.run(_inserir_imagens(url_banco, ["monstro-cavaleiro", "img-0123456789abcdef"]))
+    alembic(url_banco, "upgrade", "head")
+    publicos = asyncio.run(_ids_publicos(url_banco))
+    assert publicos["img-0123456789abcdef"] is None
+    assert publicos["monstro-cavaleiro"].startswith("img-")
+
+
+async def _inserir_imagens(url: str, ids: list[str]) -> None:
+    engine = criar_engine(url)
+    async with engine.begin() as conexao:
+        for id_ in ids:
+            await conexao.execute(
+                text(
+                    "INSERT INTO imagens (id, tipo, arquivo, titulo, criado_em)"
+                    " VALUES (:id, 'monstro', 'a.webp', 'A', CURRENT_TIMESTAMP)"
+                ),
+                {"id": id_},
+            )
+    await engine.dispose()
+
+
+async def _ids_publicos(url: str) -> dict:
+    engine = criar_engine(url)
+    async with engine.connect() as conexao:
+        linhas = await conexao.execute(text("SELECT id, id_publico FROM imagens"))
+        publicos = dict(linhas.all())
+    await engine.dispose()
+    return publicos
 
 
 def test_estado_da_sessao_persiste(url_banco):

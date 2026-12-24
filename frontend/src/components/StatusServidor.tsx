@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { EventoTelao, Saude } from "@/lib/api/tipos";
 import { urlApi, urlWebSocket } from "@/lib/enderecos";
+import { fecharSocket } from "@/lib/socket";
 
 export function StatusServidor() {
   const [saude, setSaude] = useState("Consultando…");
@@ -28,8 +29,7 @@ export function StatusServidor() {
 
     return () => {
       controle.abort();
-      socket.onclose = null;
-      socket.close();
+      fecharSocket(socket);
     };
   }, []);
 

@@ -121,7 +121,9 @@ def test_visoes_publicas_filtram_a_sessao(mesa):
         }
         assert visao["imagemTelao"] is None
         assert visao["pistas"] == [{"id": "p-1", "texto": "Há marcas no chão."}]
-        assert visao["npcs"][0]["imagem"]["id"] == revelada["id"]
+        # A imagem veio no lugar de uma esperada: o id dela ("npc-...") não sai.
+        assert visao["npcs"][0]["imagem"]["id"].startswith("img-")
+        assert visao["npcs"][0]["imagem"]["id"] != revelada["id"]
         assert [r["id"] for r in visao["rolagens"]] == ["r-1"]
         assert [r["id"] for r in visao["registro"]] == ["e-1"]
     assert mesa.ok("GET", "/api/sessao", ana)["personagem"]["escolhas"]["nome"]
@@ -132,6 +134,8 @@ def test_visoes_publicas_filtram_a_sessao(mesa):
 def test_nenhuma_rota_entrega_segredo_a_jogador_ou_telao(mesa):
     _, ana, telao, escondidas, _ = montar_cena(mesa)
     proibido = ["SEGREDO", "vulto-teste", "velho-teste", "pista-segredo", "dadosDeVida"]
+    # Ids de imagem esperada contam o que ela é.
+    proibido += ["cenario-teste", "monstro-teste", "npc-teste"]
     proibido += [i["id"] for i in escondidas] + [i["arquivo"] for i in escondidas]
     consultas = [
         caminho for metodo, caminho in PERMISSOES if metodo == "GET" and "{" not in caminho

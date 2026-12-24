@@ -3,6 +3,9 @@
 Jogador e telão recebem objetos montados campo a campo; nada do mestre é repassado.
 Uma imagem é pública quando está em `imagensReveladas`, é a que o telão mostra, é o
 retrato de um personagem ou é a de um NPC revelado.
+
+As visões não usam a hora atual: a mesma sessão dá sempre o mesmo resultado, e o tempo
+real só transmite o que mudou.
 """
 
 from pathlib import Path
@@ -12,12 +15,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import EventoDB, ImagemDB, PersonagemDB, SessaoDB
 from app.schemas.api import Identidade, Papel, TipoAlvo
-from app.schemas.aventura import SalaPublico
+from app.schemas.aventura import Aventura, SalaPublico
 from app.schemas.imagem import ImagemPublica
 from app.schemas.personagem import Personagem, PersonagemResumo
 from app.schemas.sessao import (
+    AcaoDesfazivel,
     CombatenteMestre,
     CombatentePublico,
+    Cronometro,
     EstadoCriatura,
     ModoTelao,
     NpcPublico,
@@ -29,6 +34,7 @@ from app.schemas.sessao import (
     SessaoJogador,
     SessaoMestre,
     SessaoTelao,
+    TempoSala,
     TipoCombatente,
     Visibilidade,
 )
@@ -77,14 +83,20 @@ async def personagens(db: AsyncSession) -> list[Personagem]:
     )
 
 
-def resumir(p: Personagem) -> PersonagemResumo:
+async def ids_publicos(db: AsyncSession) -> dict[str, str]:
+    """Id da imagem -> id que jogador e telão veem, para as que têm um diferente."""
+    consulta = select(ImagemDB.id, ImagemDB.id_publico).where(ImagemDB.id_publico.is_not(None))
+    return dict((await db.execute(consulta)).all())
+
+
+def resumir(p: Personagem, publicos: dict[str, str]) -> PersonagemResumo:
     return PersonagemResumo(
         id=p.id,
         nome=p.escolhas.nome,
         jogador=p.jogador,
         especie_id=p.escolhas.especie_id,
         classe_id=p.escolhas.classe_id,
-        retrato_imagem_id=p.retrato_imagem_id,
+        retrato_imagem_id=publicos.get(p.retrato_imagem_id, p.retrato_imagem_id),
         pv_atual=p.estado.pv_atual if p.estado else None,
         pv_maximo=p.derivados.pv_maximo if p.derivados else None,
         ca=p.derivados.ca if p.derivados else None,
@@ -93,15 +105,16 @@ def resumir(p: Personagem) -> PersonagemResumo:
     )
 
 
-def endereco_da_imagem(linha: ImagemDB, versao: str | None = None) -> str:
+def endereco_da_imagem(linha: ImagemDB, versao: str | None = None, id_: str | None = None) -> str:
     """O `v` muda quando o arquivo é trocado, para o navegador não usar o antigo."""
     extra = f"&versao={versao}" if versao else ""
-    return f"/api/imagens/{linha.id}/arquivo?v={Path(linha.arquivo).stem[:8]}{extra}"
+    return f"/api/imagens/{id_ or linha.id}/arquivo?v={Path(linha.arquivo).stem[:8]}{extra}"
 
 
 def imagem_publica(linha: ImagemDB) -> ImagemPublica:
+    id_ = linha.id_publico or linha.id
     return ImagemPublica(
-        id=linha.id, tipo=linha.tipo, titulo=linha.titulo, url=endereco_da_imagem(linha)
+        id=id_, tipo=linha.tipo, titulo=linha.titulo, url=endereco_da_imagem(linha, id_=id_)
     )
 
 
@@ -122,6 +135,7 @@ async def ids_visiveis(db: AsyncSession, acervo: Acervo) -> set[str]:
 
 
 async def imagens_publicas(db: AsyncSession, acervo: Acervo) -> dict[str, ImagemPublica]:
+    """Id interno -> a imagem como jogador e telão a veem (com o id público)."""
     ids = await ids_visiveis(db, acervo)
     linhas = await db.scalars(select(ImagemDB).where(ImagemDB.id.in_(ids)))
     return {linha.id: imagem_publica(linha) for linha in linhas}
@@ -135,21 +149,59 @@ async def _eventos(db: AsyncSession, tipo: str, publicos: bool) -> list[dict]:
     return [linha.dados for linha in reversed(linhas.all())]
 
 
-def _combatentes(sala: SessaoDB) -> list[CombatenteMestre]:
-    return [CombatenteMestre.model_validate(c) for c in sala.iniciativa]
+def combatentes(sala: SessaoDB, fichas: list[Personagem]) -> list[CombatenteMestre]:
+    """O combate guardado, com PV, CA e condições dos personagens lidos das fichas."""
+    por_id = {p.id: p for p in fichas}
+    lista = []
+    for bruto in sala.iniciativa:
+        c = CombatenteMestre.model_validate(bruto)
+        ficha = por_id.get(c.referencia_id) if c.tipo == TipoCombatente.PERSONAGEM else None
+        if ficha and ficha.estado and ficha.derivados:
+            c = c.model_copy(
+                update={
+                    "nome": ficha.escolhas.nome or c.nome,
+                    "imagem_id": ficha.retrato_imagem_id,
+                    "condicoes": ficha.estado.condicoes,
+                    "pv_atual": ficha.estado.pv_atual,
+                    "pv_maximo": ficha.derivados.pv_maximo,
+                    "pv_temporario": ficha.estado.pv_temporario,
+                    "ca": ficha.derivados.ca,
+                }
+            )
+        lista.append(c)
+    return lista
+
+
+def _sala_atual(aventura: Aventura | None, sala: SessaoDB):
+    salas = aventura.salas if aventura else []
+    return next((s for s in salas if s.id == sala.sala_atual_id), None)
+
+
+def _cronometro(aventura: Aventura | None, sala: SessaoDB) -> Cronometro:
+    return Cronometro(
+        segundos=round(sala.segundos, 1),
+        contando_desde=sala.contando_desde,
+        salas=[
+            TempoSala(
+                sala_id=s.id,
+                nome=s.publico.nome,
+                segundos=round(sala.tempo_salas.get(s.id, 0), 1),
+                previsto_minutos=s.mestre.tempo_minutos,
+            )
+            for s in (aventura.salas if aventura else [])
+        ],
+    )
 
 
 async def sessao_mestre(db: AsyncSession, acervo: Acervo) -> SessaoMestre:
     sala = await sala_de_jogo(db)
     aventura = await aventura_em_vigor(db, acervo)
-    atual = next(
-        (s for s in (aventura.salas if aventura else []) if s.id == sala.sala_atual_id), None
-    )
+    grupo = await personagens(db)
     return SessaoMestre(
         id=sala.id,
         situacao=sala.situacao,
         sala_atual_id=sala.sala_atual_id,
-        sala_atual=atual,
+        sala_atual=_sala_atual(aventura, sala),
         modo_telao=sala.modo_telao,
         imagem_telao_id=sala.imagem_telao_id,
         imagens_reveladas=sala.imagens_reveladas,
@@ -158,10 +210,17 @@ async def sessao_mestre(db: AsyncSession, acervo: Acervo) -> SessaoMestre:
         dados_virtuais=sala.dados_virtuais,
         rodada=sala.rodada,
         turno_combatente_id=sala.turno_combatente_id,
-        iniciativa=_combatentes(sala),
-        grupo=await personagens(db),
+        iniciativa=combatentes(sala, grupo),
+        grupo=grupo,
         rolagens=[Rolagem.model_validate(d) for d in await _eventos(db, "rolagem", False)],
         registro=[RegistroEvento.model_validate(d) for d in await _eventos(db, "registro", False)],
+        cronometro=_cronometro(aventura, sala),
+        desfazer=[
+            AcaoDesfazivel(
+                id=a["id"], descricao=a["descricao"], autor=a["autor"], criado_em=a["criadoEm"]
+            )
+            for a in reversed(sala.historico)
+        ],
     )
 
 
@@ -173,29 +232,29 @@ def estado_aproximado(pv_atual: int, pv_maximo: int) -> EstadoCriatura:
     return EstadoCriatura.FERIDO if pv_atual < pv_maximo else EstadoCriatura.ILESO
 
 
-async def sessao_publica(
-    db: AsyncSession, acervo: Acervo, quem: Identidade
-) -> SessaoJogador | SessaoTelao:
+async def _comum_publico(db: AsyncSession, acervo: Acervo) -> dict:
+    """O que jogadores e telão veem igual."""
     sala = await sala_de_jogo(db)
     imagens = await imagens_publicas(db, acervo)
+    publicos = await ids_publicos(db)
     grupo = await personagens(db)
 
-    aventura = await aventura_em_vigor(db, acervo)
-    atual = next(
-        (s for s in (aventura.salas if aventura else []) if s.id == sala.sala_atual_id), None
-    )
+    def id_publico(imagem_id: str | None) -> str | None:
+        """Só de imagem que já é pública."""
+        return imagens[imagem_id].id if imagem_id in imagens else None
+
+    atual = _sala_atual(await aventura_em_vigor(db, acervo), sala)
     sala_publica = None
     if atual:
-        cenario = atual.publico.cenario_imagem_id
         sala_publica = SalaPublico(
             nome=atual.publico.nome,
             texto_leitura=atual.publico.texto_leitura,
-            cenario_imagem_id=cenario if cenario in imagens else None,
+            cenario_imagem_id=id_publico(atual.publico.cenario_imagem_id),
         )
 
     iniciativa = []
     ocultos = set()
-    for c in _combatentes(sala):
+    for c in combatentes(sala, grupo):
         if c.oculto:
             ocultos.add(c.id)
             continue
@@ -206,8 +265,9 @@ async def sessao_publica(
                 tipo=c.tipo,
                 nome=c.nome,
                 iniciativa=c.iniciativa,
-                imagem_id=c.imagem_id if c.imagem_id in imagens else None,
+                imagem_id=id_publico(c.imagem_id),
                 condicoes=c.condicoes,
+                aguardando_iniciativa=c.aguardando_iniciativa,
                 personagem_id=c.referencia_id if personagem else None,
                 estado=None if personagem else estado_aproximado(c.pv_atual, c.pv_maximo),
             )
@@ -240,8 +300,9 @@ async def sessao_publica(
         if (e := RegistroEvento.model_validate(d)).visibilidade == Visibilidade.PUBLICO
     ]
     na_tela = sala.imagem_telao_id if sala.modo_telao in MODOS_COM_IMAGEM else None
+    turno = sala.turno_combatente_id
 
-    comum = {
+    return {
         "id": sala.id,
         "situacao": sala.situacao,
         "sala_atual": sala_publica,
@@ -249,20 +310,52 @@ async def sessao_publica(
         "imagens_reveladas": [imagens[i] for i in sala.imagens_reveladas if i in imagens],
         "pistas": pistas,
         "npcs": npcs,
-        "grupo": [resumir(p) for p in grupo],
+        "grupo": [resumir(p, publicos) for p in grupo],
         "rolagens": rolagens,
         "registro": registro,
         "rodada": sala.rodada,
-        "turno_combatente_id": (
-            None if sala.turno_combatente_id in ocultos else sala.turno_combatente_id
-        ),
+        "turno_combatente_id": None if turno in ocultos else turno,
         "iniciativa": iniciativa,
     }
+
+
+async def _para(db: AsyncSession, comum: dict, quem: Identidade) -> SessaoJogador | SessaoTelao:
+    sala = await sala_de_jogo(db)
     if quem.papel == Papel.TELAO:
         return SessaoTelao(**comum, modo=sala.modo_telao)
-
     linha = await db.scalar(select(PersonagemDB).where(PersonagemDB.jogador_id == quem.jogador_id))
     meu = montar_personagem(linha) if linha else None
+    if meu and meu.retrato_imagem_id:
+        publicos = await ids_publicos(db)
+        retrato = publicos.get(meu.retrato_imagem_id, meu.retrato_imagem_id)
+        meu = meu.model_copy(update={"retrato_imagem_id": retrato})
+    liberado = dados_virtuais_liberados(sala, meu.id if meu else None)
+    return SessaoJogador(**comum, personagem=meu, dados_virtuais=liberado)
+
+
+def dados_virtuais_liberados(sala: SessaoDB, personagem_id: str | None) -> bool:
+    """Vale `porJogador[id]`, se houver; senão, `todos`."""
     virtuais = sala.dados_virtuais or {}
-    liberado = virtuais.get("porJogador", {}).get(meu.id if meu else "", virtuais.get("todos"))
-    return SessaoJogador(**comum, personagem=meu, dados_virtuais=bool(liberado))
+    return bool(virtuais.get("porJogador", {}).get(personagem_id or "", virtuais.get("todos")))
+
+
+async def visoes(
+    db: AsyncSession, acervo: Acervo, quens: list[Identidade]
+) -> list[SessaoMestre | SessaoJogador | SessaoTelao]:
+    """Uma visão para cada identidade, montando uma vez só o que é comum."""
+    mestre = comum = None
+    resultado = []
+    for quem in quens:
+        if quem.papel == Papel.MESTRE:
+            mestre = mestre or await sessao_mestre(db, acervo)
+            resultado.append(mestre)
+        else:
+            comum = comum or await _comum_publico(db, acervo)
+            resultado.append(await _para(db, comum, quem))
+    return resultado
+
+
+async def sessao_publica(
+    db: AsyncSession, acervo: Acervo, quem: Identidade
+) -> SessaoJogador | SessaoTelao:
+    return await _para(db, await _comum_publico(db, acervo), quem)

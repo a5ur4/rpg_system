@@ -15,6 +15,7 @@ from app.config import Config, obter_config
 from app.db.escrita import info_das_sessoes
 from app.db.session import criar_engine
 from app.realtime import websocket
+from app.realtime.transmissao import Transmissor
 from app.servicos.acervo import carregar_acervo
 from app.servicos.imagens import MAXIMO_BYTES
 from app.servicos.rede import endereco_do_site
@@ -43,8 +44,11 @@ def criar_app(config: Config | None = None) -> FastAPI:
     app = FastAPI(title="A Cripta do Último Juramento", version=saude.VERSAO, lifespan=_ciclo)
     app.state.config = config
     app.state.engine = criar_engine(config.database_url)
+    app.state.transmissor = Transmissor(app)
     app.state.sessoes = async_sessionmaker(
-        app.state.engine, expire_on_commit=False, info=info_das_sessoes()
+        app.state.engine,
+        expire_on_commit=False,
+        info=info_das_sessoes(avisar=app.state.transmissor.sincronizar),
     )
     app.state.acervo = None
     app.state.senha_mestre = config.senha_mestre

@@ -1,14 +1,19 @@
-"""Mensagens do WebSocket. Formato: `{"tipo": "...", "dados": {...}}`."""
+"""Mensagens do servidor no WebSocket. Formato: `{"tipo", "seq", "dados"}`.
+
+`seq` cresce a cada mensagem enviada. As do cliente estão em `app.schemas.acoes`.
+"""
 
 from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, Field
 
+from app.schemas.acoes import EventoCliente, Ping, Vazio
 from app.schemas.aventura import Sala, SalaPublico
 from app.schemas.base import Esquema, Texto
 from app.schemas.imagem import ImagemPublica
 from app.schemas.personagem import Personagem, PersonagemResumo
 from app.schemas.sessao import (
+    AcaoDesfazivel,
     CombateMestre,
     CombatePublico,
     RegistroEvento,
@@ -20,9 +25,7 @@ from app.schemas.sessao import (
     SessaoTelao,
 )
 
-
-class Vazio(Esquema):
-    pass
+__all__ = ["EventoCliente", "EventoJogador", "EventoMestre", "EventoTelao", "Ping"]
 
 
 class DadosConectado(Esquema):
@@ -32,6 +35,11 @@ class DadosConectado(Esquema):
 
 class DadosErro(Esquema):
     mensagem: Texto
+    ref: str | None = None
+
+
+class DadosConfirmada(Esquema):
+    ref: str | None = None
 
 
 class DadosImagemTelao(Esquema):
@@ -46,112 +54,128 @@ class DadosSalaPublica(Esquema):
     sala: SalaPublico | None
 
 
+class _Evento(Esquema):
+    seq: Annotated[int, Field(ge=0)] = 0
+
+
 # Todos os papéis
-class Conectado(Esquema):
+class Conectado(_Evento):
     tipo: Literal["sistema.conectado"] = "sistema.conectado"
     dados: DadosConectado
 
 
-class Pong(Esquema):
+class Pong(_Evento):
     tipo: Literal["sistema.pong"] = "sistema.pong"
     dados: Vazio = Vazio()
 
 
-class Erro(Esquema):
+class Erro(_Evento):
     tipo: Literal["sistema.erro"] = "sistema.erro"
     dados: DadosErro
 
 
-class ImagemTelao(Esquema):
+class AcaoConfirmada(_Evento):
+    """A ação foi gravada; os eventos dela chegam antes."""
+
+    tipo: Literal["acao.confirmada"] = "acao.confirmada"
+    dados: DadosConfirmada
+
+
+class ImagemTelao(_Evento):
     tipo: Literal["telao.imagem"] = "telao.imagem"
     dados: DadosImagemTelao
 
 
 # Mestre
-class EstadoMestre(Esquema):
+class EstadoMestre(_Evento):
     tipo: Literal["sessao.estado"] = "sessao.estado"
     dados: SessaoMestre
 
 
-class SalaAtualizadaMestre(Esquema):
+class SalaAtualizadaMestre(_Evento):
     tipo: Literal["sala.atualizada"] = "sala.atualizada"
     dados: DadosSala
 
 
-class CombateAtualizadoMestre(Esquema):
+class CombateAtualizadoMestre(_Evento):
     tipo: Literal["combate.atualizado"] = "combate.atualizado"
     dados: CombateMestre
 
 
-class RolagemRegistradaMestre(Esquema):
+class RolagemRegistradaMestre(_Evento):
     tipo: Literal["rolagem.registrada"] = "rolagem.registrada"
     dados: Rolagem
 
 
-class RegistroAdicionadoMestre(Esquema):
+class RegistroAdicionadoMestre(_Evento):
     tipo: Literal["registro.adicionado"] = "registro.adicionado"
     dados: RegistroEvento
 
 
+class DadosDesfazivel(Esquema):
+    acoes: list[AcaoDesfazivel]
+
+
+class DesfazerAtualizado(_Evento):
+    tipo: Literal["desfazer.atualizado"] = "desfazer.atualizado"
+    dados: DadosDesfazivel
+
+
 # Mestre (qualquer ficha) e jogador (só a própria)
-class PersonagemAtualizado(Esquema):
+class PersonagemAtualizado(_Evento):
     tipo: Literal["personagem.atualizado"] = "personagem.atualizado"
     dados: Personagem
 
 
 # Jogador e telão
-class EstadoJogador(Esquema):
+class EstadoJogador(_Evento):
     tipo: Literal["sessao.estado"] = "sessao.estado"
     dados: SessaoJogador
 
 
-class EstadoTelao(Esquema):
+class EstadoTelao(_Evento):
     tipo: Literal["sessao.estado"] = "sessao.estado"
     dados: SessaoTelao
 
 
-class SalaAtualizadaPublica(Esquema):
+class SalaAtualizadaPublica(_Evento):
     tipo: Literal["sala.atualizada"] = "sala.atualizada"
     dados: DadosSalaPublica
 
 
-class CombateAtualizadoPublico(Esquema):
+class CombateAtualizadoPublico(_Evento):
     tipo: Literal["combate.atualizado"] = "combate.atualizado"
     dados: CombatePublico
 
 
-class RolagemRegistradaPublica(Esquema):
+class RolagemRegistradaPublica(_Evento):
     tipo: Literal["rolagem.registrada"] = "rolagem.registrada"
     dados: RolagemPublica
 
 
-class RegistroAdicionadoPublico(Esquema):
+class RegistroAdicionadoPublico(_Evento):
     tipo: Literal["registro.adicionado"] = "registro.adicionado"
     dados: RegistroPublico
 
 
-class PersonagemResumoAtualizado(Esquema):
+class PersonagemResumoAtualizado(_Evento):
     tipo: Literal["personagem.resumo"] = "personagem.resumo"
     dados: PersonagemResumo
-
-
-# Cliente -> servidor
-class Ping(Esquema):
-    tipo: Literal["sistema.ping"] = "sistema.ping"
-    dados: Vazio = Vazio()
 
 
 type EventoMestre = Annotated[
     Conectado
     | Pong
     | Erro
+    | AcaoConfirmada
     | ImagemTelao
     | EstadoMestre
     | SalaAtualizadaMestre
     | CombateAtualizadoMestre
     | RolagemRegistradaMestre
     | RegistroAdicionadoMestre
-    | PersonagemAtualizado,
+    | PersonagemAtualizado
+    | DesfazerAtualizado,
     Field(discriminator="tipo"),
 ]
 
@@ -159,6 +183,7 @@ type EventoJogador = Annotated[
     Conectado
     | Pong
     | Erro
+    | AcaoConfirmada
     | ImagemTelao
     | EstadoJogador
     | SalaAtualizadaPublica
@@ -174,6 +199,7 @@ type EventoTelao = Annotated[
     Conectado
     | Pong
     | Erro
+    | AcaoConfirmada
     | ImagemTelao
     | EstadoTelao
     | SalaAtualizadaPublica
@@ -183,5 +209,3 @@ type EventoTelao = Annotated[
     | PersonagemResumoAtualizado,
     Field(discriminator="tipo"),
 ]
-
-type EventoCliente = Ping

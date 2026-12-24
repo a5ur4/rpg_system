@@ -32,7 +32,13 @@ from app.schemas.personagem import (
 from app.schemas.sessao import SituacaoSessao
 from app.servicos import imagens as arquivos
 from app.servicos.remocao import remover_ficha, remover_retrato_enviado
-from app.servicos.visao import montar_personagem, personagens, resumir, sala_de_jogo
+from app.servicos.visao import (
+    ids_publicos,
+    montar_personagem,
+    personagens,
+    resumir,
+    sala_de_jogo,
+)
 
 router = APIRouter(prefix="/api/personagens", tags=["personagens"])
 
@@ -84,7 +90,8 @@ async def prontos(quem: MestreOuJogador, acervo: AcervoDoJogo) -> list[Personage
 
 @router.get("/grupo")
 async def grupo(quem: Qualquer, db: Banco) -> list[PersonagemResumo]:
-    return [resumir(p) for p in await personagens(db)]
+    publicos = await ids_publicos(db)
+    return [resumir(p, publicos) for p in await personagens(db)]
 
 
 @router.post("/previa")

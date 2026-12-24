@@ -133,6 +133,9 @@ async def enviar(
             raise HTTPException(409, "Essa imagem já foi enviada: troque o arquivo dela.")
     nome = await receber_arquivo(request, arquivo)
     linha = ImagemDB(id=id or f"img-{secrets.token_hex(8)}", tipo=tipo, arquivo=nome, titulo=titulo)
+    # O id de uma imagem esperada conta o que ela é: jogador e telão recebem outro.
+    if id:
+        linha.id_publico = f"img-{secrets.token_hex(8)}"
     try:
         async with escrita(db):
             db.add(linha)
@@ -153,10 +156,13 @@ async def abrir(
     versao: arquivos.Versao = arquivos.Versao.OTIMIZADA,
 ) -> FileResponse:
     mestre = any(quem.papel == Papel.MESTRE for quem in identidades)
+    # Jogador e telão usam o id público; o interno também vale (retrato da própria ficha).
+    linha = await db.get(ImagemDB, imagem_id) or await db.scalar(
+        select(ImagemDB).where(ImagemDB.id_publico == imagem_id)
+    )
     # Imagem escondida responde como se não existisse.
-    if not mestre and imagem_id not in await ids_visiveis(db, acervo):
+    if linha is None or not (mestre or linha.id in await ids_visiveis(db, acervo)):
         raise HTTPException(404, "Imagem não encontrada.")
-    linha = await _buscar(db, imagem_id)
     if versao == arquivos.Versao.ORIGINAL and not mestre:
         raise HTTPException(403, "O arquivo original é só do mestre.")
     caminho = config.data_dir / "uploads" / arquivos.nome_da_versao(linha.arquivo, versao)

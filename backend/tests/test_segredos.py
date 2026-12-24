@@ -32,6 +32,9 @@ SO_DO_MESTRE = {
     "Rolagem",
     "RegistroEvento",
     "SessaoMestre",
+    "Cronometro",
+    "TempoSala",
+    "AcaoDesfazivel",
 }
 # Nomes de campo que entregariam um segredo, em qualquer tipo que chegue ao público.
 CAMPOS_DO_MESTRE = {
@@ -52,6 +55,9 @@ CAMPOS_DO_MESTRE = {
     "porJogador",
     "pistasReveladas",
     "npcsRevelados",
+    "cronometro",
+    "previstoMinutos",
+    "desfazer",
 }
 NOVOS_PUBLICOS = {"EstadoCriatura", "SituacaoSessao", "PistaPublica", "NpcPublico", "ImagemPublica"}
 

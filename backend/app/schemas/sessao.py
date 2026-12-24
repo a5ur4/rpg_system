@@ -61,12 +61,13 @@ class NovaRolagem(Esquema):
 
     dado: Dado
     quantidade: Quantidade = 1
-    modificador: int = 0
+    modificador: Annotated[int, Field(ge=-999, le=999)] = 0
     modo: ModoRolagem = ModoRolagem.NORMAL
     fonte: FonteRolagem = FonteRolagem.FISICO
     resultados: list[int] | None = None
-    motivo: str = ""
+    motivo: Annotated[str, Field(max_length=200)] = ""
     secreta: bool = False
+    """Só o mestre."""
 
     @model_validator(mode="after")
     def _validar(self) -> Self:
@@ -140,6 +141,8 @@ class _Combatente(Esquema):
     iniciativa: int
     imagem_id: IdImagem | None = None
     condicoes: list[IdCondicao] = []
+    aguardando_iniciativa: bool = False
+    """Personagem que ainda não informou a iniciativa."""
 
 
 class EstadoCriatura(StrEnum):
@@ -170,6 +173,8 @@ class CombatenteMestre(_Combatente):
     pv_maximo: Annotated[int, Field(ge=1)]
     ca: int
     oculto: bool = False
+    pv_temporario: Annotated[int, Field(ge=0)] = 0
+    """Só o mestre vê. Não entra no estado aproximado."""
 
 
 class Visibilidade(StrEnum):
@@ -258,6 +263,29 @@ class NpcPublico(Esquema):
     imagem: ImagemPublica | None = None
 
 
+class TempoSala(Esquema):
+    sala_id: IdSala
+    nome: Texto
+    segundos: float = 0
+    previsto_minutos: int
+
+
+class Cronometro(Esquema):
+    """Tempo de jogo, sem as pausas. Com `contandoDesde`, some `agora - contandoDesde` ao
+    total e ao tempo da sala atual."""
+
+    segundos: float = 0
+    contando_desde: AwareDatetime | None = None
+    salas: list[TempoSala] = []
+
+
+class AcaoDesfazivel(Esquema):
+    id: Id
+    descricao: Texto
+    autor: Texto
+    criado_em: AwareDatetime
+
+
 class SessaoMestre(CombateMestre):
     id: Id
     situacao: SituacaoSessao = SituacaoSessao.PREPARACAO
@@ -272,6 +300,9 @@ class SessaoMestre(CombateMestre):
     grupo: list[Personagem] = []
     rolagens: list[Rolagem] = []
     registro: list[RegistroEvento] = []
+    cronometro: Cronometro = Cronometro()
+    desfazer: list[AcaoDesfazivel] = []
+    """As últimas ações de sessão, da mais nova para a mais antiga (até 20)."""
 
 
 class _SessaoPublica(CombatePublico):

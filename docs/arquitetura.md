@@ -29,7 +29,7 @@ navegador não filtra nada: se chegou ao aparelho, considere que o jogador viu.
 | `backend/app/api` | Rotas HTTP (ver [`api.md`](api.md)) |
 | `backend/app/servicos` | Visões por papel, imagens, backup, acesso e remoção |
 | `backend/app/ficha` | Cálculo das fichas |
-| `backend/app/realtime` | WebSocket `/ws` (hoje só saudação e ping) |
+| `backend/app/realtime` | WebSocket `/ws`: ações da mesa e transmissão |
 | `backend/app/content` | Carga e validação de `content/` |
 | `backend/alembic` | Migrações. Nenhuma tabela é criada fora delas |
 | `frontend/src/app` | Telas |
@@ -58,6 +58,8 @@ async with escrita(db):
 - Não é reentrante: funções chamadas de dentro do bloco não abrem outro.
 - Deixe fora o que demora e não depende do banco (processar imagem, receber arquivo) e
   apague arquivos só depois do `commit`.
+- Ao sair do bloco sem erro, o tempo real transmite o que mudou (ver "Eventos em tempo
+  real"): grave sempre por aqui, ou as telas não ficam sabendo.
 - Só leitura não precisa da trava.
 - Apagar imagem ou ficha passa por `app.servicos.remocao`, que limpa as referências.
 
@@ -90,7 +92,7 @@ três papéis. O que muda de um papel para outro:
 
 | Dado | Mestre | Jogador | Telão |
 |---|---|---|---|
-| Vida de monstro e NPC no combate | `pvAtual`, `pvMaximo`, `ca` | `estado` | `estado` |
+| Vida de monstro e NPC no combate | `pvAtual`, `pvMaximo`, `pvTemporario`, `ca` | `estado` | `estado` |
 | Imagens reveladas | `imagensReveladas` (ids) | `imagensReveladas` (`ImagemPublica`) | igual ao jogador |
 | Pistas reveladas | `pistasReveladas`: `id`, `pistaId` | `pistas`: `id`, `texto` | igual ao jogador |
 | NPCs revelados | `npcsRevelados`: `id`, `npcId` | `npcs`: `id`, `nome`, `aparencia`, `imagem` | igual ao jogador |
@@ -108,7 +110,8 @@ três papéis. O que muda de um papel para outro:
   `imagemTelao` é a imagem exibida em `cenario`, `imagem` e `mapa`. As áreas reveladas do
   mapa ainda não têm contrato.
 
-Esses campos chegam em `sessao.estado`; não há evento próprio para cada um.
+Esses campos chegam em `sessao.estado`; não há evento próprio para cada um. O mestre ainda
+tem `cronometro` e `desfazer`.
 
 ### Personagens, monstros e NPCs
 
@@ -162,28 +165,23 @@ problemas; o comando `uv run python -m app.content.validate` usa a mesma funçã
 
 ## Eventos em tempo real
 
-Envelope: `{"tipo": "...", "dados": {...}}`. Cada papel tem o seu tipo de união:
-`EventoMestre`, `EventoJogador` e `EventoTelao` (servidor → cliente) e `EventoCliente`.
+Protocolo, eventos e ações: [`api.md`](api.md#tempo-real-ws). Cada papel tem o seu tipo de
+união (`EventoMestre`, `EventoJogador`, `EventoTelao`); o cliente manda `EventoCliente`
+(`app/schemas/acoes.py`).
 
-| `tipo` | Mestre | Jogador | Telão |
-|---|---|---|---|
-| `sistema.conectado`, `sistema.pong`, `sistema.erro` | sim | sim | sim |
-| `sessao.estado` | `SessaoMestre` | `SessaoJogador` | `SessaoTelao` |
-| `telao.imagem` | imagem pública | imagem pública | imagem pública |
-| `sala.atualizada` | `Sala` | `SalaPublico` | `SalaPublico` |
-| `combate.atualizado` | com PV, CA e ocultos | sem eles | sem eles |
-| `rolagem.registrada` | `Rolagem` | `RolagemPublica` | `RolagemPublica` |
-| `registro.adicionado` | `RegistroEvento` | `RegistroPublico` | `RegistroPublico` |
-| `personagem.atualizado` | qualquer ficha | só a própria | não recebe |
-| `personagem.resumo` | não recebe | `PersonagemResumo` | `PersonagemResumo` |
+| Peça | Papel |
+|---|---|
+| `realtime/websocket.py` | conexão, autenticação pela primeira mensagem, respostas |
+| `realtime/acoes*.py` e `mesa.py` | o que cada ação faz, quem pode e o desfazer |
+| `realtime/transmissao.py` | fila por aparelho, `seq` e a diferença entre visões |
+| `servicos/regras_mesa.py` | regras do SRD (funções puras) |
 
-Cliente → servidor: `sistema.ping`.
+Ninguém publica evento à mão: ao fim de cada `escrita(db)`, ainda com a trava, a visão de
+cada papel é montada de novo (`servicos/visao.py`) e comparada com a última enviada. Assim,
+uma rota REST nova já aparece nas telas, e o filtro de segredos fica num lugar só. As visões
+não podem depender da hora atual.
 
 No turno de uma criatura oculta, `turnoCombatenteId` vai nulo para jogador e telão.
-
-Ainda não há autenticação nem papéis no `/ws`. Antes de enviar qualquer evento além
-dos de sistema, o servidor precisa identificar o papel da conexão, sem confiar no que
-o cliente declara.
 
 ## Rede local
 

@@ -6,7 +6,7 @@ As colunas JSON guardam objetos validados pelos schemas de `app.schemas`.
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, ForeignKey, String
+from sqlalchemy import JSON, Float, ForeignKey, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -26,6 +26,8 @@ class ImagemDB(Base):
     titulo: Mapped[str] = mapped_column(String(200))
     enviado_por: Mapped[str | None] = mapped_column(String(80))
     """Id do jogador que enviou; nulo quando foi o mestre."""
+    id_publico: Mapped[str | None] = mapped_column(String(80), unique=True)
+    """Id que jogador e telão veem, quando o `id` entregaria o que é a imagem."""
     criado_em: Mapped[datetime] = mapped_column(DataHoraUTC, default=agora)
 
 
@@ -89,6 +91,18 @@ class SessaoDB(Base):
     iniciativa: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
     rodada: Mapped[int] = mapped_column(default=0)
     turno_combatente_id: Mapped[str | None] = mapped_column(String(80))
+    # Numera combatentes, revelações e registro com ids que não dizem o que são.
+    proximo_id: Mapped[int] = mapped_column(default=0, server_default=text("0"))
+    # Cronômetro: tempo acumulado e desde quando está contando.
+    segundos: Mapped[float] = mapped_column(Float, default=0, server_default=text("0"))
+    contando_desde: Mapped[datetime | None] = mapped_column(DataHoraUTC)
+    tempo_salas: Mapped[dict[str, float]] = mapped_column(
+        JSON, default=dict, server_default=text("'{}'")
+    )
+    # Pilha do desfazer: as últimas ações, a mais nova no fim.
+    historico: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSON, default=list, server_default=text("'[]'")
+    )
 
 
 class EventoDB(Base):

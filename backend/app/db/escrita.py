@@ -5,17 +5,25 @@ não serve: o SQLite o ignora). Quando usar: ver "Escritas" em `docs/arquitetura
 """
 
 import asyncio
-from collections.abc import AsyncIterator
+import logging
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 _TRAVA = "trava_de_escrita"
+_AVISAR = "avisar_apos_escrita"
+
+log = logging.getLogger(__name__)
 
 
-def info_das_sessoes() -> dict[str, asyncio.Lock]:
-    """Para o `async_sessionmaker`: as sessões de um app dividem a mesma trava."""
-    return {_TRAVA: asyncio.Lock()}
+def info_das_sessoes(avisar: Callable[[], Awaitable[None]] | None = None) -> dict:
+    """Para o `async_sessionmaker`: as sessões de um app dividem a mesma trava.
+
+    `avisar` roda depois de cada bloco que terminou bem, ainda com a trava: é o tempo real
+    mandando o que mudou, na ordem das gravações.
+    """
+    return {_TRAVA: asyncio.Lock(), _AVISAR: avisar}
 
 
 @asynccontextmanager
@@ -34,3 +42,9 @@ async def escrita(db: AsyncSession) -> AsyncIterator[None]:
             # Desfaz antes de soltar a trava, para o próximo não achar o banco ocupado.
             await db.rollback()
             raise
+        if avisar := db.info.get(_AVISAR):
+            try:
+                await avisar()
+            except Exception:
+                # Já está gravado: o pedido não pode falhar por causa do aviso.
+                log.exception("Falha ao transmitir a mudança")

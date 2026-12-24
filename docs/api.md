@@ -64,7 +64,7 @@ M = mestre, J = jogador, T = telão. "J (própria)" = só a ficha do próprio jo
 |---|---|---|
 | `GET /api/personagens` | M: todas; J: a sua | fichas completas |
 | `GET /api/personagens/grupo` | M J T | resumo de todos (sem escolhas) |
-| `GET /api/personagens/prontos` | M J | personagens de `content/characters` |
+| `GET /api/personagens/prontos` | M J | personagens de `content/characters`, com os `derivados` calculados pelo app |
 | `POST /api/personagens/previa` | M J | calcula `{"escolhas"}` sem salvar |
 | `POST /api/personagens` | M J | cria: `{}`, `{"escolhas"}` ou `{"prontoId"}`. M pode mandar `jogadorId`. Um por jogador |
 | `GET /api/personagens/{id}` | M, J (própria) | uma ficha |
@@ -76,7 +76,8 @@ M = mestre, J = jogador, T = telão. "J (própria)" = só a ficha do próprio jo
 | `DELETE /api/personagens/{id}/retrato` | M, J (própria) | tira o retrato |
 
 `PUT` e `POST` devolvem `{"personagem", "erros", "pendencias"}`. `erros` são escolhas
-ilegais; `pendencias`, o que falta. Só `/finalizar` exige as duas listas vazias.
+ilegais; `pendencias`, o que falta. Só `/finalizar` exige as duas listas vazias. Enquanto
+faltam espécie, classe ou antecedente, o que pode vir deles não é acusado como erro.
 
 Ao finalizar, o `estado` começa com PV cheio, o inventário e o ouro do equipamento e, para
 humanos, Inspiração Heroica. Se o mestre reabrir com a sessão fora de `preparacao`, o

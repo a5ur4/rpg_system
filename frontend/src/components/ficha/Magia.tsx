@@ -3,12 +3,15 @@
 import { useState } from "react";
 import { Termo, useCatalogo } from "@/components/Explicacao";
 import { Aviso, Botao, Folha } from "@/components/ui";
+import { impedeAgir } from "@/lib/ficha/custos";
 import { formatarDados, lerDados, nomeDoDano, sinal } from "@/lib/ficha/formato";
 import { espacos, temArmadura, usoGratis } from "@/lib/ficha/sessao";
 import { useFicha } from "./contexto";
 
 /** Magias que mudam a CA: o app liga o efeito junto com a conjuração. */
 const MUDAM_CA = ["armadura-arcana", "escudo-da-fe", "escudo-arcano"] as const;
+/** O dado de `dano` é de um projétil só: a magia lança vários. */
+const DARDOS: Record<string, number> = { "misseis-magicos": 3 };
 type MagiaDeCA = (typeof MUDAM_CA)[number];
 
 function mudaCA(id: string): id is MagiaDeCA {
@@ -22,6 +25,12 @@ export function FolhaDeMagia({ magiaId, aoFechar }: { magiaId: string; aoFechar:
   const [alvo, setAlvo] = useState(personagem.id);
   const [feito, setFeito] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  const semAgir =
+    estado.pvAtual === 0
+      ? "Com 0 PV você não conjura."
+      : impedeAgir(estado.condicoes)
+        ? `${catalogo.condicoes.get(impedeAgir(estado.condicoes)!)?.nome}: você não conjura.`
+        : null;
 
   const espaco = espacos(derivados, estado).find((e) => e.circulo === magia.circulo);
   const gratis = usoGratis(catalogo, derivados, estado, magiaId);
@@ -40,6 +49,13 @@ export function FolhaDeMagia({ magiaId, aoFechar }: { magiaId: string; aoFechar:
   const somaModificador = /modificador/i.test(magia.descricao);
   const modificador = conjuracao ? derivados.modificadores[conjuracao.atributo] : 0;
   const dano = magia.dano ? lerDados(magia.dano) : null;
+  const dardos = DARDOS[magia.id];
+  const todos = dano &&
+    dardos && {
+      quantidade: dano.quantidade * dardos,
+      faces: dano.faces,
+      modificador: dano.modificador * dardos,
+    };
   const cura = magia.cura ? lerDados(magia.cura) : null;
   const curaTotal = cura && {
     ...cura,
@@ -149,15 +165,25 @@ export function FolhaDeMagia({ magiaId, aoFechar }: { magiaId: string; aoFechar:
       {armadura && (
         <Aviso tom="perigo">Armadura Arcana não vale em quem está vestindo armadura.</Aviso>
       )}
-      {magia.concentracao && concentrando && concentrando.id !== magia.id && (
-        <Aviso>Isto encerra sua concentração em {concentrando.nome}.</Aviso>
+      {magia.concentracao && concentrando && (
+        <Aviso>
+          {concentrando.id !== magia.id
+            ? `Isto encerra sua concentração em ${concentrando.nome}.`
+            : `Conjurar de novo encerra o efeito anterior de ${magia.nome}.`}
+        </Aviso>
       )}
+      {semAgir && <Aviso tom="perigo">{semAgir}</Aviso>}
 
       {feito ? (
         <Aviso tom="cura">{feito}</Aviso>
       ) : magia.circulo === 0 ? (
         magia.concentracao ? (
-          <Botao variante="primario" disabled={ocupado} onClick={() => conjurar("nenhum")}>
+          <Botao
+            muda
+            variante="primario"
+            disabled={ocupado || !!semAgir}
+            onClick={() => conjurar("nenhum")}
+          >
             Conjurar (não gasta nada)
           </Botao>
         ) : (
@@ -172,8 +198,9 @@ export function FolhaDeMagia({ magiaId, aoFechar }: { magiaId: string; aoFechar:
           )}
           {preparada && gratis && (
             <Botao
+              muda
               variante="primario"
-              disabled={ocupado || armadura || gratis.livres < 1}
+              disabled={ocupado || !!semAgir || armadura || gratis.livres < 1}
               onClick={() => conjurar("gratis")}
             >
               Usar sem gastar espaço (restam {gratis.livres})
@@ -181,15 +208,16 @@ export function FolhaDeMagia({ magiaId, aoFechar }: { magiaId: string; aoFechar:
           )}
           {preparada && (
             <Botao
+              muda
               variante={gratis?.livres ? "secundario" : "primario"}
-              disabled={ocupado || armadura || !espaco?.livres}
+              disabled={ocupado || !!semAgir || armadura || !espaco?.livres}
               onClick={() => conjurar("espaco")}
             >
               Gastar espaço de magia (restam {espaco?.livres ?? 0})
             </Botao>
           )}
           {magia.ritual && (
-            <Botao disabled={ocupado} onClick={() => conjurar("nenhum")}>
+            <Botao muda disabled={ocupado || !!semAgir} onClick={() => conjurar("nenhum")}>
               Como ritual: +10 minutos, sem gastar
             </Botao>
           )}
@@ -205,24 +233,50 @@ export function FolhaDeMagia({ magiaId, aoFechar }: { magiaId: string; aoFechar:
                 faces: 20,
                 quantidade: 1,
                 modificador: conjuracao.bonusAtaque,
-                comVantagem: true,
+                teste: { tipo: "ataque" },
               })
             }
           >
             Rolar ataque ({sinal(conjuracao.bonusAtaque)})
           </Botao>
         )}
+        {todos && magia.tipoDano && (
+          <>
+            <p className="text-sm">
+              Os dardos nunca erram: não há rolagem de ataque. No mesmo alvo, role tudo de uma
+              vez; para dividir entre alvos, role um dardo de cada vez.
+            </p>
+            <Botao onClick={() => rolar({ titulo: `Dano: ${magia.nome}`, ...todos })}>
+              Rolar dano dos {dardos} dardos ({formatarDados(todos)} {nomeDoDano(magia.tipoDano)})
+            </Botao>
+          </>
+        )}
         {dano && magia.tipoDano && (
           <Botao
             onClick={() =>
-              rolar({ titulo: `Dano: ${magia.nome}`, ...dano, dano: true })
+              rolar({
+                titulo: `${dardos ? "Um dardo" : "Dano"}: ${magia.nome}`,
+                ...dano,
+                // Só quem rola ataque tem acerto crítico.
+                dano: temAtaque,
+              })
             }
           >
-            Rolar dano ({formatarDados(dano)} {nomeDoDano(magia.tipoDano)})
+            {dardos ? "Só um dardo" : "Rolar dano"} ({formatarDados(dano)}{" "}
+            {nomeDoDano(magia.tipoDano)})
           </Botao>
         )}
         {curaTotal && (
-          <Botao onClick={() => rolar({ titulo: `Cura: ${magia.nome}`, ...curaTotal })}>
+          <Botao
+            onClick={() =>
+              rolar({
+                titulo: `Cura: ${magia.nome}`,
+                ...curaTotal,
+                cura: true,
+                notas: ["Some nos PV de quem recebeu: toque no PV e use Curar."],
+              })
+            }
+          >
             Rolar cura ({formatarDados(curaTotal)})
           </Botao>
         )}

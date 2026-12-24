@@ -5,6 +5,7 @@ import type { Derivados, EstadoSessao, Personagem, SessaoJogador } from "@/lib/a
 import type { Situacao } from "@/lib/tempo-real/conexao";
 import type { Enviar } from "@/lib/tempo-real/useSessao";
 import type { PedidoRolagem } from "./Rolagem";
+import type { useGastos } from "./useGastos";
 
 export type DadosDaFicha = {
   sessao: SessaoJogador;
@@ -20,6 +21,8 @@ export type DadosDaFicha = {
   obter: () => SessaoJogador | null;
   rolar: (pedido: PedidoRolagem) => void;
   avisar: (texto: string) => void;
+  gastos: ReturnType<typeof useGastos>[0];
+  marcar: ReturnType<typeof useGastos>[1];
 };
 
 export const ContextoDaFicha = createContext<DadosDaFicha | null>(null);

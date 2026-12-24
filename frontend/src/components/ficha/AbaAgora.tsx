@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Termo, useCatalogo } from "@/components/Explicacao";
 import { Aviso, Botao, Cartao, Etiqueta, cx } from "@/components/ui";
 import { CUSTOS, custoDaMagia, impedeAgir, impedeAndar, type Custo } from "@/lib/ficha/custos";
@@ -8,33 +8,8 @@ import { metros, sinal } from "@/lib/ficha/formato";
 import { ataquesDe, espacos, magiasDe, temArmadura, usoGratis, usos } from "@/lib/ficha/sessao";
 import { useFicha } from "./contexto";
 import { FolhaDeMagia } from "./Magia";
+import { pedidoDeIniciativa } from "./iniciativa";
 import { CartaoDeAtaque, TestesContraMorte } from "./partes";
-
-type Gastos = { rodada: number; acao: boolean; bonus: boolean; reacao: boolean; movimento: boolean };
-const NADA = { acao: false, bonus: false, reacao: false, movimento: false };
-
-/** O que já foi usado nesta rodada: anotação do próprio jogador, guardada no aparelho. */
-function useGastos(personagemId: string, rodada: number, minhaVez: boolean) {
-  const chave = `cripta.turno.${personagemId}`;
-  const [gastos, setGastos] = useState<Gastos>(() => {
-    try {
-      return JSON.parse(localStorage.getItem(chave)!) ?? { rodada, ...NADA };
-    } catch {
-      return { rodada, ...NADA };
-    }
-  });
-  // Começou o meu turno numa rodada nova: tudo volta.
-  const atual =
-    rodada === 0 || (minhaVez && gastos.rodada !== rodada) ? { rodada, ...NADA } : gastos;
-  useEffect(() => {
-    localStorage.setItem(chave, JSON.stringify(atual));
-  });
-  if (atual !== gastos && minhaVez) setGastos(atual);
-  return [
-    atual,
-    (qual: keyof typeof NADA) => setGastos({ ...atual, rodada, [qual]: !atual[qual] }),
-  ] as const;
-}
 
 const PADRAO = [
   ["atacar", "Atacar"],
@@ -90,17 +65,16 @@ function Secao({
 
 export function AbaAgora() {
   const catalogo = useCatalogo();
-  const { sessao, personagem, derivados, estado, enviar, rolar } = useFicha();
+  const { sessao, personagem, derivados, estado, enviar, rolar, gastos, marcar } = useFicha();
   const [magiaAberta, setMagiaAberta] = useState<string | null>(null);
 
   const meu = sessao.iniciativa.find((c) => c.personagemId === personagem.id);
-  const minhaVez = !!meu && sessao.turnoCombatenteId === meu.id;
-  const emCombate = sessao.iniciativa.length > 0 && sessao.rodada > 0;
-  const [gastos, marcar] = useGastos(personagem.id, sessao.rodada, minhaVez);
+  const emCombate = !!meu && sessao.rodada > 0;
 
   const condicao = (id: string | null) => (id ? (catalogo.condicoes.get(id)?.nome ?? id) : null);
-  const semAgir = condicao(impedeAgir(estado.condicoes));
-  const semAndar = condicao(impedeAndar(estado.condicoes));
+  const caido = estado.pvAtual === 0 ? "você está com 0 PV" : null;
+  const semAgir = caido ?? condicao(impedeAgir(estado.condicoes));
+  const semAndar = caido ?? condicao(impedeAndar(estado.condicoes));
 
   const magias = magiasDe(catalogo, personagem);
   const listaDeUsos = usos(derivados, estado);
@@ -170,26 +144,14 @@ export function AbaAgora() {
           <Botao
             variante="primario"
             className="w-full"
-            onClick={() =>
-              rolar({
-                titulo: "Iniciativa",
-                faces: 20,
-                quantidade: 1,
-                modificador: derivados.iniciativa,
-                comVantagem: true,
-                enviar: async (resultados, total) => {
-                  await enviar("combate.iniciativa", { combatenteId: meu.id, valor: total });
-                  return resultados ? `Iniciativa ${total} registrada.` : "Iniciativa rolada.";
-                },
-              })
-            }
+            onClick={() => rolar(pedidoDeIniciativa(meu.id, derivados.iniciativa, enviar))}
           >
             Rolar iniciativa ({sinal(derivados.iniciativa)})
           </Botao>
         </Aviso>
       )}
 
-      {sabeArmaduraArcana && !ligada && !temArmadura(catalogo, estado.inventario) && (
+      {sabeArmaduraArcana && !semAgir && !ligada && !temArmadura(catalogo, estado.inventario) && (
         <Aviso>
           <p className="mb-2">Sua Armadura Arcana está desligada. Ligue antes do perigo.</p>
           <Botao
@@ -276,11 +238,11 @@ export function AbaAgora() {
         </p>
       </Secao>
 
-      {habilidades("junto").length > 0 && (
+      {!semAgir && habilidades("junto").length > 0 && (
         <Cartao titulo="Junto com outra coisa">{habilidades("junto")}</Cartao>
       )}
 
-      {personagem.escolhas.detalhes.noSeuTurno.length > 0 && (
+      {!semAgir && personagem.escolhas.detalhes.noSeuTurno.length > 0 && (
         <Cartao titulo="No seu turno, normalmente você…">
           <ol className="list-decimal pl-5">
             {personagem.escolhas.detalhes.noSeuTurno.map((dica) => (

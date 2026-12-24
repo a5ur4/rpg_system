@@ -6,6 +6,7 @@ import { Botao, Cartao, Confirmacao, Etiqueta } from "@/components/ui";
 import type { ItemInventario } from "@/lib/api/tipos";
 import { nomeDeItem } from "@/lib/ficha/catalogo";
 import { lerDados } from "@/lib/ficha/formato";
+import { escudoNaCa, maosDemais } from "@/lib/ficha/maos";
 import { useFicha } from "./contexto";
 import { useEquipar } from "./partes";
 
@@ -41,6 +42,7 @@ export function AbaMochila() {
     rolar({
       titulo: `Cura: ${item.nome}`,
       ...cura,
+      cura: true,
       notas: ["Some o resultado nos PV de quem bebeu: toque no PV e use Curar."],
     });
   }
@@ -62,6 +64,8 @@ export function AbaMochila() {
   async function ouro(sinalDaConta: 1 | -1) {
     const valor = Number(moedas);
     if (!valor) return avisar("Digite quantas moedas.");
+    // O limite de uma anotação no servidor.
+    if (valor > 9999) return avisar("Anote no máximo 9999 moedas por vez.");
     const ok = await acao("personagem.ouro", {
       personagemId: personagem.id,
       quantidade: sinalDaConta * valor,
@@ -92,33 +96,42 @@ export function AbaMochila() {
                   )}
                   <span>× {item.quantidade}</span>
                   {item.equipado && (
-                    <Etiqueta tom="ouro">{ehArma ? "✋ Na mão" : "✓ Em uso"}</Etiqueta>
+                    <Etiqueta tom="ouro">
+                      {!ehArma
+                        ? "✓ Em uso"
+                        : maosDemais(catalogo, estado.inventario)
+                          ? "⇄ À mão: uma por vez"
+                          : "✋ Na mão"}
+                    </Etiqueta>
                   )}
                 </div>
                 <div className="mt-1 flex flex-wrap gap-2">
                   <Botao
+                    muda
                     aria-label={`Menos um: ${item.nome}`}
                     onClick={() => (item.quantidade <= 1 ? setRemovendo(item) : mudar(item, -1))}
                   >
                     −1
                   </Botao>
-                  <Botao aria-label={`Mais um: ${item.nome}`} onClick={() => mudar(item, 1)}>
+                  <Botao muda aria-label={`Mais um: ${item.nome}`} onClick={() => mudar(item, 1)}>
                     +1
                   </Botao>
                   {(ehArma || (escudo && !item.equipado)) && (
-                    <Botao className="flex-1" onClick={() => equipar(item, !item.equipado)}>
+                    <Botao muda className="flex-1" onClick={() => equipar(item, !item.equipado)}>
                       {item.equipado ? "Guardar" : "Pegar"}
                     </Botao>
                   )}
                   {pocao && (
-                    <Botao variante="cura" className="flex-1" onClick={() => beber(item)}>
+                    <Botao muda variante="cura" className="flex-1" onClick={() => beber(item)}>
                       Beber
                     </Botao>
                   )}
                 </div>
                 {tipo === "armadura" && item.equipado && (
                   <p className="text-sm text-suave">
-                    Já conta na sua CA. Para tirar, fale com o mestre.
+                    {escudo && !escudoNaCa(personagem.escolhas.equipados, item.itemId!)
+                      ? "Não conta na CA da ficha: peça ao mestre o ajuste de +2."
+                      : "Já conta na sua CA. Para tirar, fale com o mestre."}
                   </p>
                 )}
               </li>
@@ -134,7 +147,9 @@ export function AbaMochila() {
             maxLength={80}
             onChange={(e) => setNovo(e.target.value)}
           />
-          <Botao onClick={adicionar}>Guardar item</Botao>
+          <Botao muda onClick={adicionar}>
+            Guardar item
+          </Botao>
         </div>
       </Cartao>
       <Cartao titulo={<Termo id="termo:po">Ouro</Termo>}>
@@ -149,8 +164,12 @@ export function AbaMochila() {
             value={moedas}
             onChange={(e) => setMoedas(e.target.value.replace(/\D/g, "").slice(0, 6))}
           />
-          <Botao onClick={() => ouro(1)}>Ganhei</Botao>
-          <Botao onClick={() => ouro(-1)}>Gastei</Botao>
+          <Botao muda onClick={() => ouro(1)}>
+            Ganhei
+          </Botao>
+          <Botao muda onClick={() => ouro(-1)}>
+            Gastei
+          </Botao>
         </div>
       </Cartao>
       {removendo && (
@@ -158,6 +177,7 @@ export function AbaMochila() {
           titulo="Tirar da mochila?"
           confirmar="Tirar"
           perigo
+          muda
           aoFechar={() => setRemovendo(null)}
           aoConfirmar={() => void mudar(removendo, -removendo.quantidade)}
         >

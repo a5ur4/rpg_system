@@ -13,6 +13,37 @@ export function maosDaArma(catalogo: Catalogo, itemId: string): number {
   return catalogo.armas.get(itemId)?.propriedades.includes("duas-maos") ? 2 : 1;
 }
 
+/** Mais coisas "na mão" do que há mãos: estão à mão, uma por vez (ex.: espada e arco). */
+export function maosDemais(catalogo: Catalogo, inventario: ItemInventario[]): boolean {
+  const ocupadas = inventario
+    .filter((i) => i.equipado && i.quantidade && i.itemId)
+    .reduce((soma, i) => {
+      if (ehEscudo(catalogo, i.itemId)) return soma + 1;
+      return catalogo.armas.has(i.itemId!) ? soma + maosDaArma(catalogo, i.itemId!) : soma;
+    }, 0);
+  return ocupadas > 2;
+}
+
+/** As armas que precisam ser guardadas para uma mão segurar o escudo. */
+export function guardarParaOEscudo(
+  catalogo: Catalogo,
+  inventario: ItemInventario[],
+): ItemInventario[] {
+  let ocupadas = 1;
+  return inventario.filter((i) => {
+    if (!i.equipado || !i.itemId || !catalogo.armas.has(i.itemId)) return false;
+    const maos = maosDaArma(catalogo, i.itemId);
+    if (ocupadas + maos > 2) return true;
+    ocupadas += maos;
+    return false;
+  });
+}
+
+/** O escudo conta na CA da ficha se estava equipado quando ela foi calculada. */
+export function escudoNaCa(equipados: string[], itemId: string): boolean {
+  return !equipados.length || equipados.includes(itemId);
+}
+
 export type Troca =
   | { erro: string; guardar?: undefined }
   | { erro?: undefined; guardar: ItemInventario[] };

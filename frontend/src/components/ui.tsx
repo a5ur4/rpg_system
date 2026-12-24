@@ -1,9 +1,12 @@
 "use client";
 
 import {
+  createContext,
+  useContext,
   useEffect,
   useId,
   useRef,
+  useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
@@ -22,14 +25,37 @@ const VARIANTES = {
   fantasma: "border-transparent bg-transparent text-ouro underline",
 };
 
+/** Verdadeiro enquanto uma mudança na ficha espera a resposta do servidor. */
+export const Ocupado = createContext(false);
+
 type BotaoProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variante?: keyof typeof VARIANTES;
+  /** Muda a ficha: não aceita toque enquanto houver envio, e o tocado mostra "Enviando…". */
+  muda?: boolean;
 };
 
-export function Botao({ variante = "secundario", className, type, ...props }: BotaoProps) {
+export function Botao({
+  variante = "secundario",
+  className,
+  type,
+  muda,
+  disabled,
+  onClick,
+  children,
+  ...props
+}: BotaoProps) {
+  const ocupado = useContext(Ocupado) && !!muda;
+  const [tocado, setTocado] = useState(false);
+  if (tocado && !ocupado) setTocado(false);
   return (
     <button
       type={type ?? "button"}
+      disabled={disabled || ocupado}
+      aria-busy={(tocado && ocupado) || undefined}
+      onClick={(evento) => {
+        if (muda) setTocado(true);
+        onClick?.(evento);
+      }}
       className={cx(
         "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-center",
         "disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-55",
@@ -37,7 +63,9 @@ export function Botao({ variante = "secundario", className, type, ...props }: Bo
         className,
       )}
       {...props}
-    />
+    >
+      {tocado && ocupado ? "Enviando…" : children}
+    </button>
   );
 }
 
@@ -166,9 +194,11 @@ export function Confirmacao({
   children,
   confirmar,
   perigo,
+  muda,
   aoConfirmar,
   aoFechar,
 }: {
+  muda?: boolean;
   titulo: string;
   children: ReactNode;
   confirmar: string;
@@ -182,6 +212,7 @@ export function Confirmacao({
       <div className="grid grid-cols-2 gap-2">
         <Botao onClick={aoFechar}>Cancelar</Botao>
         <Botao
+          muda={muda}
           variante={perigo ? "perigo" : "primario"}
           onClick={() => {
             aoFechar();
@@ -253,7 +284,8 @@ export function Segmentos<T extends string>({
           className="flex-auto px-2"
           variante={o.id === valor ? "primario" : "secundario"}
           aria-pressed={o.id === valor}
-          onClick={() => aoMudar(o.id)}
+          // Tocar no que já está escolhido não desfaz nada.
+          onClick={() => o.id !== valor && aoMudar(o.id)}
         >
           {o.nome}
         </Botao>

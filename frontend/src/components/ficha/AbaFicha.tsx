@@ -5,6 +5,7 @@ import { Termo, useCatalogo } from "@/components/Explicacao";
 import { Aviso, Botao, Cartao, Etiqueta, Retrato, Segmentos } from "@/components/ui";
 import { pedir, urlDoRetrato } from "@/lib/api/cliente";
 import { ATRIBUTOS, sinal } from "@/lib/ficha/formato";
+import type { Teste } from "@/lib/ficha/rolagens";
 import { armaduraBarulhenta, ataquesDe, magiasDe } from "@/lib/ficha/sessao";
 import { useFicha } from "./contexto";
 import { FolhaDeMagia } from "./Magia";
@@ -187,21 +188,14 @@ function Pericias() {
   const catalogo = useCatalogo();
   const { derivados, estado, rolar } = useFicha();
   const barulhenta = armaduraBarulhenta(catalogo, estado.inventario);
-  const d20 = (titulo: string, modificador: number, desvantagem?: string) =>
+  const d20 = (titulo: string, modificador: number, teste: Teste, desvantagem?: string) =>
     rolar({
       titulo,
       faces: 20,
       quantidade: 1,
       modificador,
-      comVantagem: true,
-      modoInicial: desvantagem ? "desvantagem" : "normal",
-      notas: [
-        ...(desvantagem ? [desvantagem] : []),
-        ...estado.condicoes.map((id) => {
-          const c = catalogo.condicoes.get(id);
-          return `Atenção, ${c?.nome ?? id}: ${c?.resumo ?? ""}`;
-        }),
-      ],
+      teste,
+      motivos: desvantagem ? [{ modo: "desvantagem", texto: desvantagem }] : undefined,
     });
   const { proficiencias } = derivados;
 
@@ -217,14 +211,24 @@ function Pericias() {
               <Botao
                 className="flex-1"
                 aria-label={`Teste de ${a.nome}`}
-                onClick={() => d20(`Teste de ${a.nome}`, derivados.modificadores[a.id])}
+                onClick={() =>
+                  d20(`Teste de ${a.nome}`, derivados.modificadores[a.id], {
+                    tipo: "teste",
+                    atributo: a.id,
+                  })
+                }
               >
                 Teste {sinal(derivados.modificadores[a.id])}
               </Botao>
               <Botao
                 className="flex-1"
                 aria-label={`Salvaguarda de ${a.nome}`}
-                onClick={() => d20(`Salvaguarda de ${a.nome}`, derivados.salvaguardas[a.id])}
+                onClick={() =>
+                  d20(`Salvaguarda de ${a.nome}`, derivados.salvaguardas[a.id], {
+                    tipo: "salvaguarda",
+                    atributo: a.id,
+                  })
+                }
               >
                 Salvaguarda {sinal(derivados.salvaguardas[a.id])}
               </Botao>
@@ -258,7 +262,10 @@ function Pericias() {
                   ) : (
                     proficiencias.pericias.includes(id) && <Etiqueta tom="ouro">★ Treinado</Etiqueta>
                   )}
-                  <Botao aria-label={`Rolar ${nome}`} onClick={() => d20(nome, bonus, desvantagem)}>
+                  <Botao
+                    aria-label={`Rolar ${nome}`}
+                    onClick={() => d20(nome, bonus, { tipo: "teste" }, desvantagem)}
+                  >
                     {sinal(bonus)}
                   </Botao>
                   {desvantagem && (

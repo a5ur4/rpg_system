@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import type { ModoRolagem } from "@/lib/api/tipos";
+import type { Motivo, Teste } from "@/lib/ficha/rolagens";
 import { Termo } from "@/components/Explicacao";
 import { Aviso, Botao, Folha, Segmentos } from "@/components/ui";
 import { dado, resultadoValido, sinal } from "@/lib/ficha/formato";
@@ -16,15 +17,27 @@ export type PedidoRolagem = {
   modificador: number;
   /** Dano: oferece dobrar os dados no acerto crítico. */
   dano?: boolean;
-  /** Onde o modificador pode mudar: mostra o seletor de vantagem. */
-  comVantagem?: boolean;
+  cura?: boolean;
+  /**
+   * Teste de d20: a ficha sugere o modo pelas condições e desconta a Exaustão. Fora a
+   * salvaguarda contra a morte, mostra o seletor de vantagem.
+   */
+  teste?: Teste;
+  /** O que mais muda o modo (ex.: a armadura em Furtividade). */
+  motivos?: Motivo[];
+  /** Preenchidos pela ficha a partir das condições. */
   modoInicial?: ModoRolagem;
+  falha?: string | null;
   notas?: string[];
   /**
    * Envio próprio (iniciativa, salvaguarda contra a morte). Sem ele, a rolagem vai para o
    * histórico da mesa. `resultados` nulo pede o dado virtual.
    */
-  enviar?: (resultados: number[] | null, total: number | null) => Promise<string | void>;
+  enviar?: (
+    resultados: number[] | null,
+    total: number | null,
+    modo: ModoRolagem,
+  ) => Promise<string | void>;
 };
 
 export function contar(resultados: number[], modo: ModoRolagem, modificador: number): number {
@@ -47,7 +60,10 @@ type Props = {
 };
 
 export function FolhaDeRolagem({ pedido, virtualLiberado, registrar, aoFechar }: Props) {
-  const [modo, setModo] = useState<ModoRolagem>(pedido.modoInicial ?? "normal");
+  // Sem escolha do jogador, vale a sugestão, que acompanha as condições.
+  const [escolhido, setModo] = useState<ModoRolagem | null>(null);
+  const modo = escolhido ?? pedido.modoInicial ?? "normal";
+  const semDado = pedido.quantidade === 0 || !!pedido.falha;
   const [critico, setCritico] = useState(false);
   const [digitados, setDigitados] = useState<string[]>([]);
   const [resposta, setResposta] = useState<Resultado | string | null>(null);
@@ -87,9 +103,11 @@ export function FolhaDeRolagem({ pedido, virtualLiberado, registrar, aoFechar }:
 
   return (
     <Folha titulo={pedido.titulo} aoFechar={aoFechar}>
-      {pedido.quantidade === 0 ? (
+      {pedido.falha ? (
+        <Aviso tom="perigo">{pedido.falha} Avise o mestre.</Aviso>
+      ) : pedido.quantidade === 0 ? (
         <p>
-          Sem dado: o dano é <strong>{pedido.modificador}</strong>.
+          Sem dado: {pedido.cura ? "a cura" : "o dano"} é <strong>{pedido.modificador}</strong>.
         </p>
       ) : (
         <p className="text-lg">
@@ -111,7 +129,7 @@ export function FolhaDeRolagem({ pedido, virtualLiberado, registrar, aoFechar }:
       {pedido.notas?.map((nota) => (
         <Aviso key={nota}>{nota}</Aviso>
       ))}
-      {pedido.comVantagem && d20 && (
+      {pedido.teste && pedido.teste.tipo !== "morte" && !pedido.falha && (
         <>
           <Segmentos
             rotulo="Situação da rolagem"
@@ -146,7 +164,7 @@ export function FolhaDeRolagem({ pedido, virtualLiberado, registrar, aoFechar }:
         </label>
       )}
 
-      {resposta === null && pedido.quantidade > 0 && (
+      {resposta === null && !semDado && (
         <form onSubmit={registrarFisico} noValidate className="flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-2">
             {Array.from({ length: campos }, (_, i) => (
@@ -177,11 +195,11 @@ export function FolhaDeRolagem({ pedido, virtualLiberado, registrar, aoFechar }:
           </p>
           {usado === 20 && <Aviso tom="cura">20 no dado!</Aviso>}
           {usado === 1 && <Aviso tom="perigo">1 no dado.</Aviso>}
-          <Botao type="submit" variante="primario" disabled={enviando}>
+          <Botao type="submit" variante="primario" muda disabled={enviando}>
             Registrar na mesa
           </Botao>
           {virtualLiberado && (
-            <Botao disabled={enviando} onClick={() => void enviar(null)}>
+            <Botao muda disabled={enviando} onClick={() => void enviar(null)}>
               🎲 Rolar dado virtual
             </Botao>
           )}

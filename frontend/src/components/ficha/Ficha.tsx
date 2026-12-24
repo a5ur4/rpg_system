@@ -1,20 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Condicoes } from "@/components/Condicoes";
 import { useCatalogo } from "@/components/Explicacao";
 import { Guia } from "@/components/Guia";
-import { BarraDeVida, Botao, Retrato, cx } from "@/components/ui";
+import { BarraDeVida, Botao, Ocupado, Retrato, cx } from "@/components/ui";
 import { urlDoRetrato } from "@/lib/api/cliente";
 import type { Personagem, SessaoJogador } from "@/lib/api/tipos";
-import type { Situacao } from "@/lib/tempo-real/conexao";
+import { situacaoDaRolagem } from "@/lib/ficha/rolagens";
+import type { Entrega, Situacao } from "@/lib/tempo-real/conexao";
 import type { Enviar } from "@/lib/tempo-real/useSessao";
 import { AbaAgora } from "./AbaAgora";
 import { AbaFicha } from "./AbaFicha";
 import { AbaMesa } from "./AbaMesa";
 import { AbaMochila } from "./AbaMochila";
+import { AvisoDeConcentracao } from "./Concentracao";
 import { ContextoDaFicha, type DadosDaFicha } from "./contexto";
 import { FolhaDeRolagem, novaRolagem, type PedidoRolagem, type Resultado } from "./Rolagem";
+import { useGastos } from "./useGastos";
+import { pedidoDeIniciativa } from "./iniciativa";
 import { FolhaDeCA, FolhaDeVida } from "./Vida";
 
 const ABAS = [
@@ -26,6 +30,8 @@ const ABAS = [
 ] as const;
 
 type Aba = (typeof ABAS)[number]["id"];
+
+const AINDA_ENVIANDO = "Espere: a mudança anterior ainda está sendo enviada.";
 
 type Props = {
   sessao: SessaoJogador;
@@ -43,26 +49,54 @@ export function Ficha(props: Props) {
   const [aba, setAba] = useState<Aba>("agora");
   const [folha, setFolha] = useState<"vida" | "ca" | null>(null);
   const [pedido, setPedido] = useState<PedidoRolagem | null>(null);
-  const [aviso, setAviso] = useState("");
+  const [aviso, setAviso] = useState<{ texto: string; recusa?: boolean } | null>(null);
+  const avisar = useCallback((texto: string) => setAviso({ texto }), []);
+  const [gastos, marcar] = useGastos(personagem.id, sessao);
 
   useEffect(() => {
     if (!aviso) return;
-    const relogio = setTimeout(() => setAviso(""), 6000);
+    const relogio = setTimeout(() => setAviso(null), 8000);
     return () => clearTimeout(relogio);
   }, [aviso]);
+
+  // Uma mudança por vez: um segundo toque antes da resposta não vale.
+  const emVoo = useRef(false);
+  const [ocupado, setOcupado] = useState(false);
+  const enviarUma = useCallback(
+    async (tipo: string, dados: unknown) => {
+      if (emVoo.current) throw new Error(AINDA_ENVIANDO);
+      emVoo.current = true;
+      setOcupado(true);
+      try {
+        // Só repassa o que já foi conferido por quem chamou como `Enviar`.
+        const entrega = await (enviar as (tipo: string, dados: unknown) => Promise<Entrega>)(
+          tipo,
+          dados,
+        );
+        if (entrega?.aposQueda) avisar("A conexão caiu, mas a mudança valeu. Não repita.");
+        return entrega;
+      } finally {
+        emVoo.current = false;
+        setOcupado(false);
+      }
+    },
+    [enviar, avisar],
+  ) as Enviar;
 
   const acao = useCallback<DadosDaFicha["acao"]>(
     async (tipo, dados) => {
       try {
-        await enviar(tipo, dados);
-        setAviso("");
+        await enviarUma(tipo, dados);
+        // Só a recusa anterior deixa de valer: os outros avisos continuam na tela.
+        setAviso((atual) => (atual?.recusa ? null : atual));
         return true;
       } catch (erro) {
-        setAviso(erro instanceof Error ? erro.message : "Não deu para concluir.");
+        const texto = erro instanceof Error ? erro.message : "Não deu para concluir.";
+        if (texto !== AINDA_ENVIANDO) setAviso({ texto, recusa: true });
         return false;
       }
     },
-    [enviar],
+    [enviarUma],
   );
 
   const meu = sessao.iniciativa.find((c) => c.personagemId === personagem.id);
@@ -88,10 +122,10 @@ export function Ficha(props: Props) {
         resultados && resultados.length > 1
           ? (modo === "vantagem" ? Math.max : Math.min)(...resultados) + atual.modificador
           : total;
-      return (await atual.enviar(resultados, escolhido)) || "Registrado.";
+      return (await atual.enviar(resultados, escolhido, modo)) || "Registrado.";
     }
     const antes = new Set(obter()?.rolagens.map((r) => r.id));
-    await enviar("dados.rolar", novaRolagem(atual, modo, quantidade, resultados));
+    await enviarUma("dados.rolar", novaRolagem(atual, modo, quantidade, resultados));
     // Os eventos da ação chegam antes da confirmação.
     const minha = obter()
       ?.rolagens.filter((r) => r.autorId === personagem.id && !antes.has(r.id))
@@ -108,16 +142,31 @@ export function Ficha(props: Props) {
     token,
     situacao,
     acao,
-    enviar,
+    enviar: enviarUma,
     obter,
     rolar: setPedido,
-    avisar: setAviso,
+    avisar,
+    gastos,
+    marcar,
   };
+  // As condições podem mudar com o painel aberto: a conta é refeita a cada vez.
+  let rolagem = pedido;
+  if (pedido?.teste) {
+    const s = situacaoDaRolagem(catalogo, estado.condicoes, pedido.teste, pedido.motivos);
+    rolagem = {
+      ...pedido,
+      modificador: pedido.modificador - s.penalidade,
+      modoInicial: s.modo,
+      falha: s.falha,
+      notas: [...s.notas, ...(pedido.notas ?? [])],
+    };
+  }
   const nome = personagem.escolhas.nome || "Sem nome";
   const ajuste = estado.ajustesCa.map((a) => a.nome).join(" e ");
 
   return (
     <ContextoDaFicha.Provider value={dados}>
+      <Ocupado.Provider value={ocupado}>
       <header className="sticky top-0 z-20 border-b border-borda bg-superficie">
         <div className="mx-auto flex max-w-xl flex-col gap-1 p-2">
           <div className="flex items-center gap-2">
@@ -181,6 +230,16 @@ export function Ficha(props: Props) {
       </header>
 
       <main className="mx-auto max-w-xl p-3 pb-28">
+        {meu?.aguardandoIniciativa && aba !== "agora" && (
+          <Botao
+            variante="primario"
+            className="mb-3 w-full"
+            onClick={() => setPedido(pedidoDeIniciativa(meu.id, derivados.iniciativa, enviarUma))}
+          >
+            ⚔ Começou um combate! Rolar iniciativa
+          </Botao>
+        )}
+        <AvisoDeConcentracao />
         {aba === "agora" && <AbaAgora />}
         {aba === "ficha" && <AbaFicha />}
         {aba === "mochila" && <AbaMochila />}
@@ -194,14 +253,20 @@ export function Ficha(props: Props) {
         )}
       </main>
 
-      {aviso && (
-        <div
-          role="alert"
-          className="fixed inset-x-2 bottom-18 z-50 mx-auto max-w-xl rounded-lg border border-perigo bg-perigo-fundo p-3"
-        >
-          {aviso}
-        </div>
-      )}
+      <div className="pointer-events-none fixed inset-x-2 bottom-18 z-50 mx-auto flex max-w-xl flex-col gap-1">
+        {ocupado && (
+          <p role="status" className="aviso-de-envio rounded-lg border border-ouro bg-superficie p-2">
+            {situacao === "conectado"
+              ? "Enviando…"
+              : "Sem conexão. Quando voltar, o app confere se a mudança valeu."}
+          </p>
+        )}
+        {aviso && (
+          <div role="alert" className="rounded-lg border border-perigo bg-perigo-fundo p-3">
+            {aviso.texto}
+          </div>
+        )}
+      </div>
 
       <nav
         aria-label="Partes do app"
@@ -236,12 +301,13 @@ export function Ficha(props: Props) {
         <FolhaDeRolagem
           // Cada pedido começa do zero.
           key={pedido.titulo}
-          pedido={pedido}
+          pedido={rolagem!}
           virtualLiberado={sessao.dadosVirtuais}
           registrar={registrar}
           aoFechar={() => setPedido(null)}
         />
       )}
+      </Ocupado.Provider>
     </ContextoDaFicha.Provider>
   );
 }

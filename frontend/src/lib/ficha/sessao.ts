@@ -66,10 +66,15 @@ export function ataquesDe(
   derivados: Derivados,
   inventario: ItemInventario[],
 ): AtaqueDaFicha[] {
-  return derivados.ataques.map((ataque) => {
+  const comItem = (ataque: Ataque) => {
     const armaId = [...catalogo.armas.values()].find((a) => a.nome === ataque.nome)?.id ?? "";
     return { ataque, armaId, item: inventario.find((i) => i.itemId === armaId) };
-  });
+  };
+  // As armas do começo aparecem sempre; as outras, quando entram na mochila.
+  return [
+    ...derivados.ataques.map(comItem),
+    ...derivados.ataquesOutrasArmas.map(comItem).filter((a) => a.item?.quantidade),
+  ];
 }
 
 export function temArmadura(catalogo: Catalogo, inventario: ItemInventario[]): boolean {

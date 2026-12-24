@@ -6,7 +6,13 @@ import { Aviso, Botao, Cartao, Etiqueta } from "@/components/ui";
 import type { AtaqueDaFicha } from "@/lib/ficha/sessao";
 import { espacos, usos } from "@/lib/ficha/sessao";
 import { formatarDados, lerDados, nomeDoDano, sinal } from "@/lib/ficha/formato";
-import { empunhar, ehEscudo } from "@/lib/ficha/maos";
+import {
+  empunhar,
+  ehEscudo,
+  escudoNaCa,
+  guardarParaOEscudo,
+  maosDemais,
+} from "@/lib/ficha/maos";
 import type { ItemInventario } from "@/lib/api/tipos";
 import { useFicha } from "./contexto";
 
@@ -25,8 +31,14 @@ export function useEquipar() {
   return async (item: ItemInventario, equipado: boolean) => {
     if (!equipado) return mudar(item, false);
     if (ehEscudo(catalogo, item.itemId)) {
-      avisar("A CA da ficha foi calculada sem o escudo: peça ao mestre o ajuste de +2.");
-      return mudar(item, true);
+      for (const arma of guardarParaOEscudo(catalogo, estado.inventario)) {
+        if (!(await mudar(arma, false))) return;
+      }
+      if (!(await mudar(item, true))) return;
+      if (!escudoNaCa(personagem.escolhas.equipados, item.itemId!)) {
+        avisar("A CA da ficha foi calculada sem o escudo: peça ao mestre o ajuste de +2.");
+      }
+      return;
     }
     const troca = empunhar(catalogo, estado.inventario, item);
     if (troca.erro !== undefined) return avisar(troca.erro);
@@ -39,9 +51,10 @@ export function useEquipar() {
 
 export function CartaoDeAtaque({ ataque, armaId, item }: AtaqueDaFicha) {
   const { rolar, estado } = useFicha();
+  const catalogo = useCatalogo();
   const equipar = useEquipar();
   const dano = lerDados(ataque.dano);
-  const condicoes = estado.condicoes;
+  const umaPorVez = maosDemais(catalogo, estado.inventario);
   return (
     <li className="rounded-lg border border-borda p-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -51,7 +64,7 @@ export function CartaoDeAtaque({ ataque, armaId, item }: AtaqueDaFicha) {
         {!item || !item.quantidade ? (
           <Etiqueta>✕ Não está na mochila</Etiqueta>
         ) : item.equipado ? (
-          <Etiqueta tom="ouro">✋ Na mão</Etiqueta>
+          <Etiqueta tom="ouro">{umaPorVez ? "⇄ À mão: uma por vez" : "✋ Na mão"}</Etiqueta>
         ) : (
           <Etiqueta>🎒 Guardada</Etiqueta>
         )}
@@ -71,10 +84,7 @@ export function CartaoDeAtaque({ ataque, armaId, item }: AtaqueDaFicha) {
               faces: 20,
               quantidade: 1,
               modificador: ataque.bonus,
-              comVantagem: true,
-              notas: condicoes.length
-                ? ["Você tem condições ativas: veja se alguma atrapalha o ataque."]
-                : undefined,
+              teste: { tipo: "ataque" },
             })
           }
         >
@@ -90,7 +100,7 @@ export function CartaoDeAtaque({ ataque, armaId, item }: AtaqueDaFicha) {
           </Botao>
         )}
         {item && !!item.quantidade && (
-          <Botao className="flex-1" onClick={() => equipar(item, !item.equipado)}>
+          <Botao muda className="flex-1" onClick={() => equipar(item, !item.equipado)}>
             {item.equipado ? "Guardar" : "Pegar"}
           </Botao>
         )}
@@ -121,6 +131,7 @@ export function EspacosDeMagia() {
           </div>
           <div className="flex gap-2">
             <Botao
+              muda
               aria-label="Gastar um espaço de magia"
               disabled={!e.livres}
               onClick={() =>
@@ -134,6 +145,7 @@ export function EspacosDeMagia() {
               Gastar
             </Botao>
             <Botao
+              muda
               aria-label="Devolver um espaço de magia"
               disabled={e.livres === e.total}
               onClick={() =>
@@ -172,10 +184,11 @@ export function ContadorDeUsos({ id }: { id: string }) {
         </span>
       </p>
       <div className="flex gap-2">
-        <Botao aria-label={`Usar ${uso.nome}`} disabled={!uso.livres} onClick={() => mudar(1)}>
+        <Botao muda aria-label={`Usar ${uso.nome}`} disabled={!uso.livres} onClick={() => mudar(1)}>
           Usar
         </Botao>
         <Botao
+          muda
           aria-label={`Devolver ${uso.nome}`}
           disabled={uso.livres === uso.maximo}
           onClick={() => mudar(-1)}
@@ -200,6 +213,7 @@ export function TestesContraMorte() {
       faces: 20,
       quantidade: 1,
       modificador: 0,
+      teste: { tipo: "morte" },
       notas: ["Sem bônus: só o d20. Depois de registrar, só o mestre consegue desfazer."],
       enviar: async (resultados) => {
         await enviar("personagem.teste-morte", {
@@ -255,6 +269,7 @@ export function TestesContraMorte() {
                 Precisa de um teste de Medicina CD 10 ou de um kit de curandeiro. Confirmar?
               </p>
               <Botao
+                muda
                 variante="primario"
                 onClick={() => acao("personagem.estabilizar", { personagemId: personagem.id })}
               >

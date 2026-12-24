@@ -72,13 +72,13 @@ export function FolhaDeVida({ aoFechar }: { aoFechar: () => void }) {
         onChange={(e) => setValor(e.target.value.replace(/\D/g, "").slice(0, 3))}
       />
       <div className="grid grid-cols-3 gap-2">
-        <Botao variante="perigo" className="px-1" onClick={() => (valor ? dano() : aplicar("dano"))}>
+        <Botao muda variante="perigo" className="px-1" onClick={() => (valor ? dano() : aplicar("dano"))}>
           − Dano
         </Botao>
-        <Botao variante="cura" className="px-1" onClick={() => aplicar("cura")}>
+        <Botao muda variante="cura" className="px-1" onClick={() => aplicar("cura")}>
           + Cura
         </Botao>
-        <Botao className="px-1" onClick={() => aplicar("temporario")}>
+        <Botao muda className="px-1" onClick={() => aplicar("temporario")}>
           Temporários
         </Botao>
       </div>
@@ -88,6 +88,7 @@ export function FolhaDeVida({ aoFechar }: { aoFechar: () => void }) {
         {!estado.condicoes.length && <p className="text-suave">Nenhuma.</p>}
         {[...new Set(estado.condicoes)].map((c) => (
           <Botao
+            muda
             key={c}
             className="mt-2 w-full"
             onClick={() =>
@@ -112,6 +113,7 @@ export function FolhaDeVida({ aoFechar }: { aoFechar: () => void }) {
             ))}
           </select>
           <Botao
+            muda
             disabled={!condicao}
             onClick={async () => {
               const ok = await acao("personagem.condicao", {
@@ -129,6 +131,7 @@ export function FolhaDeVida({ aoFechar }: { aoFechar: () => void }) {
 
       <Cartao titulo={<Termo id="termo:inspiracao">Inspiração Heroica</Termo>}>
         <Botao
+          muda
           className="w-full"
           aria-pressed={estado.inspiracao}
           onClick={() =>
@@ -145,6 +148,7 @@ export function FolhaDeVida({ aoFechar }: { aoFechar: () => void }) {
             Em <strong>{catalogo.magias.get(estado.concentracaoMagiaId)?.nome}</strong>.
           </p>
           <Botao
+            muda
             className="w-full"
             onClick={() => acao("personagem.concentracao", { personagemId: id, magiaId: null })}
           >
@@ -166,6 +170,7 @@ export function FolhaDeVida({ aoFechar }: { aoFechar: () => void }) {
           titulo="Cair a 0 PV?"
           confirmar="Sim, levei o dano"
           perigo
+          muda
           aoFechar={() => setCaindo(false)}
           aoConfirmar={() => void aplicar("dano")}
         >
@@ -176,6 +181,7 @@ export function FolhaDeVida({ aoFechar }: { aoFechar: () => void }) {
         <Confirmacao
           titulo="Descanso longo?"
           confirmar="Descansar"
+          muda
           aoFechar={() => setDescanso(null)}
           aoConfirmar={() =>
             void acao("personagem.descanso", {
@@ -254,11 +260,13 @@ function DescansoCurto({ aoFechar }: { aoFechar: () => void }) {
           />
         </label>
       ))}
-      <Botao variante="primario" disabled={!prontos} onClick={() => descansar(false)}>
+      <Botao muda variante="primario" disabled={!prontos} onClick={() => descansar(false)}>
         Descansar
       </Botao>
       {sessao.dadosVirtuais && quantos > 0 && (
-        <Botao onClick={() => descansar(true)}>🎲 Rolar dados virtuais e descansar</Botao>
+        <Botao muda onClick={() => descansar(true)}>
+          🎲 Rolar dados virtuais e descansar
+        </Botao>
       )}
     </Folha>
   );
@@ -313,7 +321,7 @@ export function FolhaDeCA({ aoFechar }: { aoFechar: () => void }) {
       {estado.ajustesCa
         .filter((a) => a.efeito !== "livre")
         .map((a) => (
-          <Botao key={a.efeito} onClick={() => mudar(a.efeito, false)}>
+          <Botao muda key={a.efeito} onClick={() => mudar(a.efeito, false)}>
             Desligar {a.nome}
           </Botao>
         ))}
@@ -345,6 +353,7 @@ export function FolhaDeCA({ aoFechar }: { aoFechar: () => void }) {
             (conjurador === personagem.id ? minhas.includes(id) : id !== "escudo-arcano"),
         ).map(([id, nome]) => (
           <Botao
+            muda
             key={id}
             className="mt-2 w-full"
             onClick={() => mudar(id, true, conjurador === personagem.id ? null : conjurador)}

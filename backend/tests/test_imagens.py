@@ -65,6 +65,8 @@ def test_exif_estragado_nao_impede_o_envio(mesa, monkeypatch, erro):
     assert Image.open(io.BytesIO(otimizada.content)).size == (40, 30)
 
 
+# O Pillow avisa a cada EXIF estragado que ignora: é o esperado aqui.
+@pytest.mark.filterwarnings("ignore::UserWarning")
 def test_arquivos_com_bytes_trocados_sao_aceitos_ou_recusados(tmp_path):
     """Nada além de `ImagemInvalida` pode escapar (viraria erro 500)."""
     exif = Image.Exif()

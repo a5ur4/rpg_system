@@ -59,7 +59,7 @@
         {
           "id": "adaga",
           "nome": "Adaga",
-          "descricao": "Ataque corpo a corpo ou à distância: +4, alcance 1,5 m ou 6/18 m.",
+          "descricao": "Ataque corpo a corpo ou à distância: +4, alcance 1,5 m ou 6/18 m. Acerto: 4 (1d4+2) perfurante.",
           "bonusAtaque": 4,
           "danos": [
             {

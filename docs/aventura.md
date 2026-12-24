@@ -5,10 +5,10 @@ extra). Este arquivo basta para conduzir; a página entre parênteses é a do SR
 
 ## A história em um minuto
 
-Há muito tempo, Sir Aldemar segurou o vau de Pedravau contra os mortos e caiu ao amanhecer.
-Ferido por uma lâmina amaldiçoada, pediu que um medalhão guardasse seu sono; a vila prometeu
-lembrar seu nome. A vila esqueceu o nome. Há quatro noites, o medalhão foi roubado: Aldemar
-acordou como wight e os mortos se erguem.
+Há muito tempo, Sir Aldemar jurou diante de uma sacerdotisa guardar o vau de Pedravau, segurou-o
+contra os mortos e caiu ao amanhecer, ferido por uma lâmina amaldiçoada. Um medalhão posto sobre
+seu peito passou a guardar seu sono; a vila prometeu lembrar seu nome. A vila esqueceu o nome. Há
+quatro noites, o medalhão foi roubado: Aldemar acordou como wight e os mortos se erguem.
 
 O medalhão o mantinha dormindo porque puxava para si a maldição da lâmina. Fora do sarcófago,
 essa maldição sussurra promessas a quem o carrega; no lugar certo, ele se cala.
@@ -273,7 +273,8 @@ o inverno está garantido”; Íris, “a lenda inteira será sua”.
   máximo **2 vezes na sessão**, somando todos. Avise que há um preço, sem dizer qual.
 - **Preço antes da luta final:** o cavaleiro ganha PV temporários (um aceite: 5; dois: 10).
 - **Preço depois que a luta final começa:** o personagem perde uma lembrança querida. O jogador escolhe
-  qual e conta à mesa.
+  qual e conta à mesa. A luta começa na rolagem de iniciativa: um aceite nela já conta como depois
+  (o personagem perde uma lembrança e os PV temporários não mudam).
 - Recusar não custa nada. Nunca controle o personagem nem peça teste para largar o medalhão. Quem o
   soltar diz em uma frase por quê.
 - Tobias pode contar: “Rufo não queria largar aquilo. Dizia que o medalhão falava com ele.”
@@ -283,8 +284,8 @@ o inverno está garantido”; Íris, “a lenda inteira será sua”.
 Com o medalhão perto do mapa da mochila, ele brilha, e à sua luz surgem letras (sem teste): “Ponham o medalhão no
 sarcófago e digam o juramento. Só os dois juntos dão descanso ao cavaleiro.”
 
-Se for rodar o extra (decida na pausa), surge então uma segunda linha: “Atrás da parede do nicho
-frio, a vila guarda as oferendas.” Se não for, não há segunda linha.
+Na pausa, se for rodar o extra, avise que surge uma segunda linha: “Atrás da parede do nicho frio,
+a vila guarda as oferendas.” Se não for, não há segunda linha.
 
 **Os companheiros de Aldemar**
 
@@ -424,6 +425,8 @@ Antes de começar, confirme: **cada jogador tem 1 poção de cura** (ação bôn
 Antes da iniciativa, também:
 
 - **Sussurro** (opcional), só ao portador: “Não me devolva. Comigo, nenhum dos seus amigos cai hoje.”
+  Se ele aceitar na própria rolagem de iniciativa, já conta como depois de a luta começar: perde uma
+  lembrança, e os PV temporários não mudam.
 - **PV temporários:** o dano os gasta primeiro, e eles continuam se você trocar de bloco.
 - **Companheiros:** se o grupo ganhou a ajuda, avise: “Vocês não estão sozinhos. Uma vez, quando um
   golpe dele for acertar, chamem por eles.” Não vale contra o Dreno de Vida. Se ganharem durante a
@@ -437,9 +440,12 @@ Antes da iniciativa, também:
 | Ao ouvir o nome | “Esse nome... era assim que me chamavam à porta de casa.” |
 | Ao ouvir o juramento | “São palavras minhas. Havia velas. Já não vejo os rostos.” |
 | Com metade dos PV (41; no bloco enfraquecido, 22) | “Afastai-vos! Já não sei de que lado do vau estou.” |
-| Ao receber o medalhão | “Que silêncio. Há quatro noites eu não ouvia a minha própria voz.” |
-| Ao descansar | “Atravessaram? As crianças... chegaram à outra margem?” |
+| Ao receber o medalhão, 1ª | “Que silêncio. Há quatro noites eu não ouvia a minha própria voz.” |
+| Ao receber o medalhão, 2ª | “Quem pagou pelo meu sono traz um salgueiro no dedo.” |
+| Ao descansar, 1ª | “Atravessaram? As crianças... chegaram à outra margem?” |
 | Ao descansar, por último | “Então valeu. Dizei meu nome, para que eu não me perca.” |
+
+Se ele receber o medalhão e descansar no mesmo instante, diga as quatro na ordem da tabela.
 
 **Se dois personagens caírem**, faça nesta ordem, sem anunciar:
 
@@ -531,6 +537,10 @@ Antes de o grupo decidir, deixe claro o que sabem. Se alguém pensar em entregar
 Bento avisa: “Se tirarem dele, ele acorda.” A escolha é deles. Se o wight foi destruído sem o
 medalhão voltar, ele se refaz na noite seguinte até que o medalhão volte ao sarcófago.
 
+**Se perguntarem pelo colecionador** (finais 1 e 2): Mirela pagou o grupo com o sinal de 200 PO
+dele e não vai entregar o medalhão. O sinal vira dívida pessoal dela, e ele vai cobrar: deixe como
+gancho.
+
 ### 1. O juramento cumprido
 
 **Quando:** o medalhão está no sarcófago e o grupo conta a verdade à vila.
@@ -555,15 +565,14 @@ Se o grupo trouxe o ouro das oferendas, ou doar a recompensa (a vila completa o 
 **Como pagar a dívida de 400 PO:** as 420 PO das oferendas; ou o grupo doa a recompensa e
 Mirela junta a vila para completar (sem teste se doarem; Persuasão CD 13 se não).
 **Recompensa:** 50 PO cada (se não doarem) e a gratidão dela.
-**O preço:** a vila não sabe por que passou quatro noites atrás das portas e não pode cobrar
-isso de Mirela, que segue alcaidessa.
-**Leia:**
+**O preço:** se a dívida for paga, a vila nunca sabe por que passou quatro noites atrás das portas
+e não pode cobrar isso de Mirela, que segue alcaidessa. Se não houver como pagar, o segredo dura só
+até a próxima lua: ela promete contar a verdade, e a dívida fica em aberto.
+**Leia** (com a dívida em aberto, pare em “Eu não mereço isso.”):
 
 > Mirela guarda a bolsa e olha longamente para o morro. “Eu não mereço isso.” No ano seguinte, na
 > noite do juramento, é ela quem acende a primeira vela e lê em voz alta um nome que Pedravau
 > tinha esquecido. Só vocês sabem por que as mãos dela tremem.
-
-Se não houver como pagar, ela promete contar a verdade na próxima lua: a dívida fica em aberto.
 
 ### 3. O preço do salgueiro
 
@@ -656,7 +665,7 @@ e termine pedindo a cada um uma frase sobre o que seu personagem faz depois.
 
 **Perícias** Furtividade +6 · **Sentidos** Visão no Escuro 18 m
 
-- **Adaga** (ação): Ataque corpo a corpo ou à distância: +4, alcance 1,5 m ou 6/18 m.
+- **Adaga** (ação): Ataque corpo a corpo ou à distância: +4, alcance 1,5 m ou 6/18 m. Acerto: 4 (1d4+2) perfurante.
 - **Escape Ágil** (ação bônus): Usa a ação Desengajar ou Esconder-se.
 
 *Tática:* Ataca em dupla, usa Escape Ágil para recuar e foge ou se rende cedo. *Iniciativa +2. Equipamento: 3 adagas. Um dos dois lacaios é Triz.*
@@ -672,8 +681,8 @@ e termine pedindo a cada um uma frase sobre o que seu personagem faz depois.
 
 **Vulnerável a** contundente · **Imune a** veneno · **Condições imunes** Exaustão, Envenenado · **Sentidos** Visão no Escuro 18 m
 
-- **Espada curta** (ação): Ataque corpo a corpo: +5, alcance 1,5 m.
-- **Arco curto** (ação): Ataque à distância: +5, alcance 24/96 m.
+- **Espada curta** (ação): Ataque corpo a corpo: +5, alcance 1,5 m. Acerto: 6 (1d6+3) perfurante.
+- **Arco curto** (ação): Ataque à distância: +5, alcance 24/96 m. Acerto: 6 (1d6+3) perfurante.
 
 *Tática:* Ataca o mais próximo com a espada; contra quem não alcança, usa o arco. Não persegue quem sai da sala. *Iniciativa +3. Equipamento: arco curto, espada curta. Bloco nas p. 325-326. Lembre os jogadores de que dano contundente conta em dobro.*
 

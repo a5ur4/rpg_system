@@ -58,7 +58,7 @@
         {
           "id": "espada-curta",
           "nome": "Espada curta",
-          "descricao": "Ataque corpo a corpo: +5, alcance 1,5 m.",
+          "descricao": "Ataque corpo a corpo: +5, alcance 1,5 m. Acerto: 6 (1d6+3) perfurante.",
           "bonusAtaque": 5,
           "danos": [
             {
@@ -70,7 +70,7 @@
         {
           "id": "arco-curto",
           "nome": "Arco curto",
-          "descricao": "Ataque à distância: +5, alcance 24/96 m.",
+          "descricao": "Ataque à distância: +5, alcance 24/96 m. Acerto: 6 (1d6+3) perfurante.",
           "bonusAtaque": 5,
           "danos": [
             {

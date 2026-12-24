@@ -33,21 +33,22 @@ deixou nele letras que só aparecem à luz do medalhão.
 ## O cavaleiro
 
 Há cerca de duzentos anos veio a **Noite dos Afogados**: os mortos de um antigo campo de batalha,
-engolido pelo brejo, caminharam em direção à vila. **Sir Aldemar de Pedravau** e um punhado de
-companheiros ficaram no vau para que os moradores fugissem. Ele foi o último de pé. Segurou a
-travessia até o amanhecer, quando os mortos se desfizeram, e caiu ferido por uma lâmina
-amaldiçoada.
-
-Sabendo que a ferida o faria se erguer como um deles, pediu à sacerdotisa da vila que o prendesse
-ao seu juramento. Ela fez um **medalhão** de bronze e o pousou sobre o peito dele. Enquanto o
-medalhão estivesse ali, ele dormiria, e nenhum morto se levantaria naquelas terras. O medalhão
-puxa para si a maldição da lâmina: fora do sarcófago, ela sussurra promessas a quem o carrega;
-no lugar certo, ele se cala. Aldemar fez então seu último juramento:
+engolido pelo brejo, caminharam em direção à vila. Antes da batalha, **Sir Aldemar de Pedravau**
+ajoelhou-se diante da sacerdotisa da vila e fez seu juramento:
 
 > Juro guardar o vau enquanto houver fôlego.
 > Se a noite vier, ficarei de pé diante dela.
 > Se eu cair, guardem meu sono com este sinal.
 > E enquanto lembrarem meu nome, descansarei.
+
+A sacerdotisa preparou o sinal, um **medalhão** de bronze. Aldemar e um punhado de companheiros
+ficaram no vau para que os moradores fugissem. Ele foi o último de pé. Segurou a travessia até o
+amanhecer, quando os mortos se desfizeram, e caiu ferido por uma lâmina amaldiçoada.
+
+A ferida o faria se erguer como um deles. Depois da queda, a sacerdotisa pousou o medalhão sobre o
+peito dele. Enquanto o medalhão estivesse ali, ele dormiria, e nenhum morto se levantaria naquelas
+terras. O medalhão puxa para si a maldição da lâmina: fora do sarcófago, ela sussurra promessas a
+quem o carrega; no lugar certo, ele se cala.
 
 A vila prometeu acender velas e dizer o nome dele todo ano. Cumpriu por algumas gerações. Depois,
 a festa virou costume, o costume virou história de criança, e o nome se perdeu: hoje só se fala no

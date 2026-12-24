@@ -32,7 +32,7 @@ telão. A sala aceita até 12 jogadores.
 |---|---|
 | 401, 403, 429 | acesso (acima) |
 | 404 | não existe, ou imagem não revelada |
-| 409 | conflito (já tem personagem, ficha finalizada, id repetido) |
+| 409 | conflito (já tem personagem, ficha finalizada, id repetido, mesa cheia, jogador com ficha) |
 | 413 | imagem acima de 15 MB ou pedido grande demais |
 | 422 | dados inválidos, imagem que não é PNG/JPG/WebP ou backup inválido |
 
@@ -106,7 +106,8 @@ Cenário da sala e imagem de combatente só aparecem se a imagem já for públic
 
 Envio: PNG, JPG ou WebP (conferido pelo conteúdo), até 15 MB e 50 megapixels. O servidor
 gera o nome, guarda o original e cria a versão otimizada (até 1920 px) e a miniatura (até
-320 px), em WebP e sem metadados, em `data/uploads`. As `url` são relativas à API e mudam
+320 px), em WebP, 8 bits por canal e sem metadados, em `data/uploads`. A orientação do EXIF
+é aplicada; se o EXIF estiver ilegível, a imagem entra sem girar. As `url` são relativas à API e mudam
 quando o arquivo é trocado.
 
 ### Monstros e NPCs (só o mestre)
@@ -129,6 +130,7 @@ O mesmo para `/api/npcs`.
 | `GET /api/mestre/aventura` | a aventura completa, com os cenários associados |
 | `GET /api/mestre/jogadores` | quem entrou e qual ficha tem |
 | `PUT /api/mestre/jogadores/{id}/pin` | `{"pin"}`: redefine o PIN e desconecta os aparelhos |
+| `DELETE /api/mestre/jogadores/{id}` | remove o jogador (ex.: nome digitado errado), desconecta os aparelhos e libera a vaga. Se ele tiver ficha, `409`; com `?apagarFicha=true`, apaga também a ficha, o retrato que ele enviou e as referências |
 | `GET /api/mestre/backup` | baixa o ZIP com o banco (JSON) e as imagens |
 | `POST /api/mestre/backup` | restaura: o corpo é o próprio ZIP. **Substitui tudo** |
 
@@ -138,6 +140,15 @@ apontam para as telas `/entrar?codigo=` e `/telao?chave=` do site.
 O backup não leva tokens nem a senha do mestre. Depois de restaurar, o mestre segue
 conectado; jogadores entram de novo com o mesmo PIN e o telão abre o link outra vez. Só
 entra backup da mesma versão do banco.
+
+As escritas são atendidas uma de cada vez: se `salvar` e `finalizar` chegam juntos, o
+segundo já encontra o resultado do primeiro (e pode receber `409` ou `422`).
+
+```sh
+# Remove um jogador criado por engano (com ficha, acrescente ?apagarFicha=true)
+curl -s $API/api/mestre/jogadores -H "Authorization: Bearer $M"
+curl -s -X DELETE $API/api/mestre/jogadores/ID -H "Authorization: Bearer $M"
+```
 
 ## Cálculo da ficha
 

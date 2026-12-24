@@ -26,7 +26,9 @@ navegador não filtra nada: se chegou ao aparelho, considere que o jogador viu.
 | `backend/app/schemas` | Contratos Pydantic, a única fonte da verdade |
 | `backend/app/models` | Tabelas (as colunas JSON guardam objetos dos schemas) |
 | `backend/app/db` | Engine e sessão assíncronos |
-| `backend/app/api` | Rotas HTTP (hoje só `GET /api/health`) |
+| `backend/app/api` | Rotas HTTP (ver [`api.md`](api.md)) |
+| `backend/app/servicos` | Visões por papel, imagens, backup, acesso e remoção |
+| `backend/app/ficha` | Cálculo das fichas |
 | `backend/app/realtime` | WebSocket `/ws` (hoje só saudação e ping) |
 | `backend/app/content` | Carga e validação de `content/` |
 | `backend/alembic` | Migrações. Nenhuma tabela é criada fora delas |
@@ -34,6 +36,30 @@ navegador não filtra nada: se chegou ao aparelho, considere que o jogador viu.
 | `frontend/src/lib/api` | Tipos gerados. Não edite à mão |
 | `content/` | Regras, aventura, personagens, monstros e NPCs |
 | `data/` | Banco e imagens enviadas (fora do git) |
+
+## Escritas
+
+Dois pedidos ao mesmo tempo podem ler o mesmo estado e um desfazer o outro (salvar a
+ficha enquanto ela é finalizada, revelar duas imagens de uma vez). Por isso **todo código
+que grava** (rota HTTP ou mensagem do WebSocket) faz a leitura, a conferência, a gravação
+e o `commit` dentro de `app.db.escrita.escrita`:
+
+```python
+async with escrita(db):
+    sala = await sala_de_jogo(db)
+    sala.imagens_reveladas = [*sala.imagens_reveladas, imagem_id]
+    await db.commit()
+```
+
+- É uma trava só por app, em memória: vale porque o servidor é um processo único.
+  `SELECT ... FOR UPDATE` não serve, o SQLite o ignora.
+- Ao entrar, a sessão esquece o que já tinha lido. Releia dentro do bloco o que for usar;
+  um objeto carregado antes não é gravado.
+- Não é reentrante: funções chamadas de dentro do bloco não abrem outro.
+- Deixe fora o que demora e não depende do banco (processar imagem, receber arquivo) e
+  apague arquivos só depois do `commit`.
+- Só leitura não precisa da trava.
+- Apagar imagem ou ficha passa por `app.servicos.remocao`, que limpa as referências.
 
 ## Contratos
 

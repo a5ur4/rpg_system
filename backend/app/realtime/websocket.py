@@ -97,7 +97,8 @@ def _recusar_mensagem(app, conexao: Conexao, texto: str, erro: ValidationError) 
     else:
         campo = ".".join(str(parte) for parte in primeiro["loc"][1:])
         mensagem = f"Dados inválidos em {campo or 'mensagem'}."
-    _erro(app, conexao, mensagem, ref if isinstance(ref, str) else None)
+    # O `json` da stdlib aceita surrogate solto, que depois não serializa na resposta.
+    _erro(app, conexao, mensagem, ref if isinstance(ref, str) and ref.isprintable() else None)
 
 
 async def _tratar(app, conexao: Conexao, texto: str) -> None:

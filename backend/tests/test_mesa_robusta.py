@@ -254,6 +254,15 @@ def test_backup_que_estragaria_a_sessao_e_recusado(mesa):
     assert mesa.ok("GET", "/api/sessao", mestre)["avisos"] == []
 
 
+def test_ref_que_nao_vira_json_nao_derruba_quem_mandou(mesa):
+    with mesa.cliente.websocket_connect("/ws") as ws:
+        entrar(ws, mesa.mestre())
+        ws.send_text('{"tipo": "combate.editar", "dados": {"nome": "\\ud800"}, "ref": "\\ud800"}')
+        erro = ws.receive_json()
+        assert (erro["tipo"], erro["dados"]["ref"]) == ("sistema.erro", None)
+        assert pedir(ws, "sessao.iniciar")[-1]["tipo"] == "acao.confirmada"
+
+
 def montar_mesa_estragada(mesa) -> tuple[str, str, str, str]:
     """Um combate em andamento e, depois, lixo gravado direto no banco."""
     mestre, ana, telao = mesa.mestre(), mesa.jogador("Ana"), mesa.telao()

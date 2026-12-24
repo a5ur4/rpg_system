@@ -1,0 +1,14 @@
+{
+  "id": "mirela",
+  "publico": {
+    "nome": "Alcaidessa Mirela Duarte",
+    "aparencia": "Grisalha, casaco verde de boa lã já gasto, anel de sinete com um salgueiro, olheiras.",
+    "imagemId": "npc-alcaidessa"
+  },
+  "mestre": {
+    "voz": "Calma e formal, escolhe as palavras. Chama o grupo de “meus bons contratados”. Quando mente, fala mais depressa.",
+    "objetivo": "Ficar com o medalhão, vendê-lo a um colecionador e pagar a dívida antes da lua cheia.",
+    "segredo": "Encomendou o roubo a Tobias, Rufo e Selma. Deve 400 PO a um mercador de Águas Profundas, com o moinho da vila em garantia; o colecionador paga 800 PO, 200 deles de sinal. Não sabia que os mortos se ergueriam.",
+    "notas": "Não é vilã de teatro: ama a vila e está apavorada. Confrontada com prova, admite. Só tem 200 PO (o sinal do colecionador) para pagar o grupo."
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "id": "wight",
+  "nomeOriginal": "Wight",
+  "publico": {
+    "nome": "Cavaleiro erguido",
+    "aparencia": "Armadura de couro cravejado sob um tabardo desbotado, olhos de brasa azul e uma espada envolta em névoa escura.",
+    "imagemId": "monstro-cavaleiro"
+  },
+  "mestre": {
+    "paginaSrd": 341,
+    "tatica": "Ataca quem está entre ele e o sarcófago. Use Dreno de Vida só a partir da segunda rodada e no máximo uma vez a cada duas. Não ataca quem está caído. Fala enquanto luta.",
+    "notas": "Iniciativa +4. Equipamento: armadura de couro cravejado. A redução do máximo de PV acaba no descanso longo. Os zumbis do Dreno de Vida não importam numa one-shot.",
+    "estatisticas": {
+      "tamanho": "medio",
+      "tipo": "Morto-vivo",
+      "alinhamento": "Neutro e mau",
+      "ca": 14,
+      "deslocamentoMetros": 9,
+      "atributos": {
+        "forca": 15,
+        "destreza": 14,
+        "constituicao": 16,
+        "inteligencia": 10,
+        "sabedoria": 13,
+        "carisma": 15
+      },
+      "salvaguardas": {
+        "forca": 2,
+        "destreza": 2,
+        "constituicao": 3,
+        "inteligencia": 0,
+        "sabedoria": 1,
+        "carisma": 2
+      },
+      "pericias": {
+        "percepcao": 3,
+        "furtividade": 4
+      },
+      "imunidades": [
+        "veneno"
+      ],
+      "imunidadesCondicao": [
+        "exaustao",
+        "envenenado"
+      ],
+      "sentidos": [
+        "Visão no Escuro 18 m"
+      ],
+      "percepcaoPassiva": 13,
+      "idiomas": [
+        "Comum e mais um idioma"
+      ],
+      "bonusProficiencia": 2,
+      "tracos": [
+        {
+          "id": "sensibilidade-a-luz-solar",
+          "nome": "Sensibilidade à Luz Solar",
+          "descricao": "Sob luz do sol, tem desvantagem em testes de atributo e jogadas de ataque."
+        }
+      ],
+      "pv": 82,
+      "dadosDeVida": "11d8+33",
+      "resistencias": [
+        "necrotico"
+      ],
+      "nivelDesafio": "3",
+      "xp": 700,
+      "acoes": [
+        {
+          "id": "ataques-multiplos",
+          "nome": "Ataques Múltiplos",
+          "descricao": "Faz dois ataques, com a Espada Necrótica ou o Arco Necrótico em qualquer combinação. Pode trocar um deles por Dreno de Vida."
+        },
+        {
+          "id": "espada-necrotica",
+          "nome": "Espada Necrótica",
+          "descricao": "Ataque corpo a corpo: +4, alcance 1,5 m. Acerto: 6 (1d8+2) cortante mais 4 (1d8) necrótico.",
+          "bonusAtaque": 4,
+          "danos": [
+            {
+              "dano": "1d8+2",
+              "tipoDano": "cortante"
+            },
+            {
+              "dano": "1d8",
+              "tipoDano": "necrotico"
+            }
+          ]
+        },
+        {
+          "id": "arco-necrotico",
+          "nome": "Arco Necrótico",
+          "descricao": "Ataque à distância: +4, alcance 45/180 m. Acerto: 6 (1d8+2) perfurante mais 4 (1d8) necrótico.",
+          "bonusAtaque": 4,
+          "danos": [
+            {
+              "dano": "1d8+2",
+              "tipoDano": "perfurante"
+            },
+            {
+              "dano": "1d8",
+              "tipoDano": "necrotico"
+            }
+          ]
+        },
+        {
+          "id": "dreno-de-vida",
+          "nome": "Dreno de Vida",
+          "descricao": "Salvaguarda de Constituição CD 13, uma criatura a até 1,5 m. Falha: 6 (1d8+2) necrótico, e o máximo de PV do alvo diminui no mesmo valor. Um humanoide morto por este ataque se ergue 24 horas depois como zumbi sob controle do wight, a menos que volte à vida ou o corpo seja destruído (no máximo 12 zumbis).",
+          "danos": [
+            {
+              "dano": "1d8+2",
+              "tipoDano": "necrotico"
+            }
+          ],
+          "cd": 13
+        }
+      ]
+    }
+  }
+}

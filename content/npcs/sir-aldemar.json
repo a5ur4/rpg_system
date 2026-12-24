@@ -1,0 +1,14 @@
+{
+  "id": "sir-aldemar",
+  "publico": {
+    "nome": "Sir Aldemar, o Cavaleiro do Vau",
+    "aparencia": "Um cavaleiro sereno e quase transparente, com as mãos sobre o punho da espada.",
+    "imagemId": "npc-cavaleiro-em-paz"
+  },
+  "mestre": {
+    "voz": "Grave e pausada, de frases curtas e antigas: “Lembrais o meu nome?”",
+    "objetivo": "Guardar Pedravau, como jurou, e voltar a dormir.",
+    "segredo": "A lâmina que o feriu era amaldiçoada: sem o medalhão ele perde um pouco de si a cada noite. Depois da sétima noite, não haverá como trazê-lo de volta; restam três.",
+    "notas": "Enquanto está erguido, use o bloco wight ou wight-enfraquecido. Ele só fala como Aldemar quando o medalhão volta."
+  }
+}

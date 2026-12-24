@@ -1,0 +1,101 @@
+{
+  "id": "wight-enfraquecido",
+  "publico": {
+    "nome": "Cavaleiro erguido",
+    "aparencia": "Ele vacila: a luz dos olhos falha e a névoa da espada se desfaz.",
+    "imagemId": "monstro-cavaleiro-vacilante"
+  },
+  "mestre": {
+    "paginaSrd": 341,
+    "adaptacao": "Adaptação nossa do Wight (não é um bloco do SRD). Mudanças: PV 45 em vez de 82; um só ataque por turno (sem Ataques Múltiplos); sem Dreno de Vida; sem resistência a necrótico; dano necrótico extra de 1d4 em vez de 1d8. ND e XP são estimativa nossa.",
+    "tatica": "Um ataque por turno. Não ataca quem está caído. Hesita quando ouve o próprio nome.",
+    "notas": "Iniciativa +4. Ao trocar de bloco no meio da luta, mantenha a iniciativa; os PV atuais passam a ser o menor entre os atuais e 45.",
+    "estatisticas": {
+      "tamanho": "medio",
+      "tipo": "Morto-vivo",
+      "alinhamento": "Neutro e mau",
+      "ca": 14,
+      "deslocamentoMetros": 9,
+      "atributos": {
+        "forca": 15,
+        "destreza": 14,
+        "constituicao": 16,
+        "inteligencia": 10,
+        "sabedoria": 13,
+        "carisma": 15
+      },
+      "salvaguardas": {
+        "forca": 2,
+        "destreza": 2,
+        "constituicao": 3,
+        "inteligencia": 0,
+        "sabedoria": 1,
+        "carisma": 2
+      },
+      "pericias": {
+        "percepcao": 3,
+        "furtividade": 4
+      },
+      "imunidades": [
+        "veneno"
+      ],
+      "imunidadesCondicao": [
+        "exaustao",
+        "envenenado"
+      ],
+      "sentidos": [
+        "Visão no Escuro 18 m"
+      ],
+      "percepcaoPassiva": 13,
+      "idiomas": [
+        "Comum e mais um idioma"
+      ],
+      "bonusProficiencia": 2,
+      "tracos": [
+        {
+          "id": "sensibilidade-a-luz-solar",
+          "nome": "Sensibilidade à Luz Solar",
+          "descricao": "Sob luz do sol, tem desvantagem em testes de atributo e jogadas de ataque."
+        }
+      ],
+      "pv": 45,
+      "dadosDeVida": "6d8+18",
+      "nivelDesafio": "2",
+      "xp": 450,
+      "acoes": [
+        {
+          "id": "espada-necrotica",
+          "nome": "Espada Necrótica",
+          "descricao": "Ataque corpo a corpo: +4, alcance 1,5 m. Acerto: 6 (1d8+2) cortante mais 2 (1d4) necrótico.",
+          "bonusAtaque": 4,
+          "danos": [
+            {
+              "dano": "1d8+2",
+              "tipoDano": "cortante"
+            },
+            {
+              "dano": "1d4",
+              "tipoDano": "necrotico"
+            }
+          ]
+        },
+        {
+          "id": "arco-necrotico",
+          "nome": "Arco Necrótico",
+          "descricao": "Ataque à distância: +4, alcance 45/180 m. Acerto: 6 (1d8+2) perfurante mais 2 (1d4) necrótico.",
+          "bonusAtaque": 4,
+          "danos": [
+            {
+              "dano": "1d8+2",
+              "tipoDano": "perfurante"
+            },
+            {
+              "dano": "1d4",
+              "tipoDano": "necrotico"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

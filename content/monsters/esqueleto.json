@@ -1,10 +1,15 @@
 {
   "id": "esqueleto",
   "nomeOriginal": "Skeleton",
-  "publico": { "nome": "Esqueleto", "aparencia": "Ossos amarelados que se mexem sozinhos." },
+  "publico": {
+    "nome": "Esqueleto",
+    "aparencia": "Ossos amarelados que se encaixam sozinhos, com restos de cota antiga.",
+    "imagemId": "monstro-esqueleto"
+  },
   "mestre": {
     "paginaSrd": 325,
-    "notas": "Exemplo mínimo: o bloco inteiro ainda precisa ser conferido com o SRD.",
+    "tatica": "Ataca o mais próximo com a espada; contra quem não alcança, usa o arco. Não persegue quem sai da sala.",
+    "notas": "Iniciativa +3. Equipamento: arco curto, espada curta. Bloco nas p. 325-326. Lembre os jogadores de que dano contundente conta em dobro.",
     "estatisticas": {
       "tamanho": "medio",
       "tipo": "Morto-vivo",
@@ -21,8 +26,31 @@
         "sabedoria": 8,
         "carisma": 5
       },
-      "salvaguardas": { "destreza": 3, "constituicao": 2, "inteligencia": -2, "sabedoria": -1 },
+      "salvaguardas": {
+        "forca": 0,
+        "destreza": 3,
+        "constituicao": 2,
+        "inteligencia": -2,
+        "sabedoria": -1,
+        "carisma": -3
+      },
+      "vulnerabilidades": [
+        "contundente"
+      ],
+      "imunidades": [
+        "veneno"
+      ],
+      "imunidadesCondicao": [
+        "exaustao",
+        "envenenado"
+      ],
+      "sentidos": [
+        "Visão no Escuro 18 m"
+      ],
       "percepcaoPassiva": 9,
+      "idiomas": [
+        "Entende Comum e mais um idioma, mas não fala"
+      ],
       "nivelDesafio": "1/4",
       "xp": 50,
       "bonusProficiencia": 2,
@@ -32,14 +60,24 @@
           "nome": "Espada curta",
           "descricao": "Ataque corpo a corpo: +5, alcance 1,5 m.",
           "bonusAtaque": 5,
-          "danos": [{ "dano": "1d6+3", "tipoDano": "perfurante" }]
+          "danos": [
+            {
+              "dano": "1d6+3",
+              "tipoDano": "perfurante"
+            }
+          ]
         },
         {
           "id": "arco-curto",
           "nome": "Arco curto",
           "descricao": "Ataque à distância: +5, alcance 24/96 m.",
           "bonusAtaque": 5,
-          "danos": [{ "dano": "1d6+3", "tipoDano": "perfurante" }]
+          "danos": [
+            {
+              "dano": "1d6+3",
+              "tipoDano": "perfurante"
+            }
+          ]
         }
       ]
     }

@@ -108,7 +108,11 @@ def test_arquivo_desconhecido(raiz):
 
 def monstro_do_repositorio() -> dict:
     caminho = RAIZ / "content" / "monsters" / "esqueleto.json"
-    return json.loads(caminho.read_text(encoding="utf-8"))
+    monstro = json.loads(caminho.read_text(encoding="utf-8"))
+    # Os testes copiam só este arquivo: sem as referências a imagens e condições.
+    monstro["publico"].pop("imagemId", None)
+    monstro["mestre"]["estatisticas"].pop("imunidadesCondicao", None)
+    return monstro
 
 
 def test_monstro_do_srd_precisa_da_origem(raiz):

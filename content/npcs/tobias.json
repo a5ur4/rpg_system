@@ -1,0 +1,14 @@
+{
+  "id": "tobias",
+  "publico": {
+    "nome": "Tobias",
+    "aparencia": "Jovem magro, roupa de viagem coberta de pó, perna presa numa tala improvisada.",
+    "imagemId": "npc-homem-ferido"
+  },
+  "mestre": {
+    "voz": "Fraca e nervosa. Pede água antes de qualquer coisa e jura demais: “juro pela minha mãe”.",
+    "objetivo": "Sair dali com vida e não acabar na forca.",
+    "segredo": "É um dos ladrões que Mirela contratou. Rufo, seu parceiro, morreu no fosso com o medalhão; Selma fugiu e os deixou.",
+    "notas": "Conta onde está o medalhão sem exigir nada. Confessa quem mandou se prometerem tirá-lo dali, ou ao ver o bilhete. Não luta."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "triz",
+  "publico": {
+    "nome": "Triz",
+    "aparencia": "Um goblin miúdo, de gorro grande demais, que não larga um pedaço de queijo.",
+    "imagemId": "npc-triz"
+  },
+  "mestre": {
+    "voz": "Aguda e rápida, fala de si em terceira pessoa: “Triz não mordeu ninguém hoje!”",
+    "objetivo": "Sair vivo, de barriga cheia, levando os primos.",
+    "segredo": "Seguiu os ladrões: viu um deles cair no fosso com a “moeda grande”, ouviu falar da mulher do selo da árvore e conhece o nicho falso do ossuário. Ficou com o queijo deles.",
+    "notas": "É um dos dois goblins lacaios (use esse bloco). Se amigo do grupo, pode vir junto: passa por frestas, dá dicas, não luta."
+  }
+}

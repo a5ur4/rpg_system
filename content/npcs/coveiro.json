@@ -1,9 +1,14 @@
 {
   "id": "coveiro",
-  "publico": { "nome": "O coveiro", "aparencia": "Um homem curvado, de mãos sujas de terra." },
+  "publico": {
+    "nome": "Bento, o coveiro",
+    "aparencia": "Velho curvado, barba branca rala, mãos sujas de terra, lanterna sempre acesa.",
+    "imagemId": "npc-coveiro"
+  },
   "mestre": {
-    "voz": "Fala baixo e devagar.",
-    "objetivo": "Que os mortos voltem a descansar.",
-    "segredo": "Exemplo mínimo: viu quem levou o medalhão."
+    "voz": "Lento e rouco, com pausas longas. “Os antigos diziam...”",
+    "objetivo": "Que os mortos voltem a descansar e ninguém mais suba o morro à noite.",
+    "segredo": "Viu a alcaidessa entregar um mapa a três forasteiros na estrada do morro e calou, porque é ela quem paga seu sustento.",
+    "notas": "Fica na porta da cripta na abertura e reaparece no amanhecer. Não entra."
   }
 }

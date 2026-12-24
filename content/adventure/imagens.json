@@ -1,8 +1,110 @@
 [
   {
-    "id": "cenario-entrada",
+    "id": "cenario-porta-da-cripta",
     "tipo": "cenario",
-    "arquivo": "cenario-entrada.webp",
-    "titulo": "Entrada da cripta"
+    "arquivo": "cenario-porta-da-cripta.webp",
+    "titulo": "A porta da cripta"
+  },
+  {
+    "id": "cenario-salao-de-entrada",
+    "tipo": "cenario",
+    "arquivo": "cenario-salao-de-entrada.webp",
+    "titulo": "O salão de entrada"
+  },
+  {
+    "id": "cenario-capela",
+    "tipo": "cenario",
+    "arquivo": "cenario-capela.webp",
+    "titulo": "A capela"
+  },
+  {
+    "id": "cenario-ossuario",
+    "tipo": "cenario",
+    "arquivo": "cenario-ossuario.webp",
+    "titulo": "O ossuário"
+  },
+  {
+    "id": "cenario-camara-alagada",
+    "tipo": "cenario",
+    "arquivo": "cenario-camara-alagada.webp",
+    "titulo": "A câmara alagada"
+  },
+  {
+    "id": "cenario-camara-do-cavaleiro",
+    "tipo": "cenario",
+    "arquivo": "cenario-camara-do-cavaleiro.webp",
+    "titulo": "A câmara do cavaleiro"
+  },
+  {
+    "id": "cenario-vila",
+    "tipo": "cenario",
+    "arquivo": "cenario-vila.webp",
+    "titulo": "Pedravau ao amanhecer"
+  },
+  {
+    "id": "mapa-da-cripta",
+    "tipo": "mapa",
+    "arquivo": "mapa-da-cripta.webp",
+    "titulo": "Mapa da cripta"
+  },
+  {
+    "id": "monstro-goblin-guerreiro",
+    "tipo": "monstro",
+    "arquivo": "monstro-goblin-guerreiro.webp",
+    "titulo": "Goblin guerreiro"
+  },
+  {
+    "id": "monstro-goblin-lacaio",
+    "tipo": "monstro",
+    "arquivo": "monstro-goblin-lacaio.webp",
+    "titulo": "Goblin lacaio"
+  },
+  {
+    "id": "monstro-esqueleto",
+    "tipo": "monstro",
+    "arquivo": "monstro-esqueleto.webp",
+    "titulo": "Esqueleto"
+  },
+  {
+    "id": "monstro-cavaleiro",
+    "tipo": "monstro",
+    "arquivo": "monstro-cavaleiro.webp",
+    "titulo": "Cavaleiro erguido"
+  },
+  {
+    "id": "monstro-cavaleiro-vacilante",
+    "tipo": "monstro",
+    "arquivo": "monstro-cavaleiro-vacilante.webp",
+    "titulo": "O cavaleiro vacila"
+  },
+  {
+    "id": "npc-alcaidessa",
+    "tipo": "npc",
+    "arquivo": "npc-alcaidessa.webp",
+    "titulo": "Alcaidessa Mirela"
+  },
+  {
+    "id": "npc-coveiro",
+    "tipo": "npc",
+    "arquivo": "npc-coveiro.webp",
+    "titulo": "Bento, o coveiro"
+  },
+  {
+    "id": "npc-triz",
+    "tipo": "npc",
+    "arquivo": "npc-triz.webp",
+    "titulo": "Triz"
+  },
+  {
+    "id": "npc-homem-ferido",
+    "tipo": "npc",
+    "arquivo": "npc-homem-ferido.webp",
+    "titulo": "Tobias"
+  },
+  {
+    "id": "npc-cavaleiro-em-paz",
+    "tipo": "npc",
+    "arquivo": "npc-cavaleiro-em-paz.webp",
+    "titulo": "Sir Aldemar"
   }
 ]

@@ -1,27 +1,615 @@
 {
   "id": "a-cripta-do-ultimo-juramento",
   "nome": "A Cripta do Último Juramento",
-  "premissa": "Exemplo mínimo: o grupo foi contratado para entrar na cripta.",
+  "premissa": "Há três noites os mortos se erguem em Pedravau, e esta é a quarta. Alguém roubou o medalhão do Cavaleiro do Vau, sepultado sob o Morro da Vigília. A alcaidessa Mirela Duarte contratou vocês para entrar na cripta, acabar com isso e entregar a ela o medalhão, para os ritos.",
+  "notasMestre": "A verdade: Mirela encomendou o roubo para vender o medalhão e pagar uma dívida de 400 PO que custaria a Pedravau o moinho. Não sabia que os mortos se ergueriam. Os ladrões Tobias e Rufo ficaram presos no ossuário; a terceira, Selma, fugiu para o sul. O chefe é Sir Aldemar, erguido como wight: medalhão + juramento o fazem dormir; só o medalhão o enfraquece. Tempos: as salas obrigatórias somam 195 minutos, mais 15 de pausa depois do ossuário = 3h30. A câmara das oferendas é extra (até 45 minutos): com ela, 4h15.",
   "salas": [
     {
-      "id": "entrada",
+      "id": "porta-da-cripta",
       "publico": {
-        "nome": "Entrada da cripta",
-        "textoLeitura": "Uma porta de pedra entreaberta solta um ar frio.",
-        "cenarioImagemId": "cenario-entrada"
+        "nome": "A porta da cripta",
+        "textoLeitura": "A chuva acabou de parar. No flanco do Morro da Vigília há uma porta de pedra arrombada, e dela sai um ar frio com cheiro de terra. Lá embaixo, Pedravau está toda trancada: esta é a quarta noite em que os mortos se erguem. Bento, o coveiro, segura a lanterna. Vocês levam o contrato da alcaidessa Mirela, selado com um salgueiro: cinquenta peças de ouro para cada um, e o medalhão entregue a ela.",
+        "cenarioImagemId": "cenario-porta-da-cripta"
       },
       "mestre": {
-        "descricao": "Exemplo mínimo de sala.",
-        "encontros": [
+        "descricao": "Abertura. O grupo já aceitou a missão e está na porta. Há Bento, a lanterna, a porta arrombada e pegadas na lama.",
+        "notas": "1) Cada jogador apresenta o personagem em duas frases: quem é e por que aceitou. 2) Explique a regra principal: descreva o que quer fazer, o mestre pede o dado; d20 + bônus, igual ou maior que a CD. 3) Releia o contrato: a alcaidessa pediu o medalhão para “fazer os ritos”. Diga isso com naturalidade, sem suspense. 4) Bento não entra: espera na porta com a lanterna. Se perguntarem, ele conta: os mortos do cemitério velho levantam ao anoitecer, arranham as portas e voltam à terra com o sol; começou na noite do roubo; o morto lá embaixo é o Cavaleiro do Vau, de quem ninguém lembra o nome; a alcaidessa esperou duas noites antes de chamar ajuda.",
+        "testes": [
           {
-            "id": "guarda",
-            "nome": "Guarda da porta",
-            "descricao": "Um esqueleto vigia a porta.",
-            "monstros": [{ "monstroId": "esqueleto", "quantidade": 1 }],
-            "npcs": ["coveiro"]
+            "descricao": "Lembrar a lenda do Cavaleiro do Vau",
+            "atributo": "inteligencia",
+            "periciaId": "historia",
+            "cd": 12,
+            "sucesso": "O cavaleiro jurou guardar a vila, e a vila prometeu lembrar dele.",
+            "falha": "Ninguém lembra; Bento conta a mesma coisa se perguntarem."
+          },
+          {
+            "descricao": "Ler as pegadas na lama",
+            "atributo": "sabedoria",
+            "periciaId": "sobrevivencia",
+            "cd": 10,
+            "sucesso": "Três pessoas entraram há alguns dias. Nenhuma saiu.",
+            "falha": "A lama está revirada demais; Bento diz ter visto três vultos subindo o morro."
+          },
+          {
+            "descricao": "Notar que Bento esconde alguma coisa",
+            "atributo": "sabedoria",
+            "periciaId": "intuicao",
+            "cd": 12,
+            "sucesso": "Ele muda de assunto quando falam na alcaidessa. Diz só que “não é da conta dele”.",
+            "falha": "Ele parece apenas um velho com medo."
           }
         ],
-        "tempoMinutos": 10
+        "pistas": [
+          {
+            "id": "p-medalhao-roubado",
+            "texto": "O medalhão do cavaleiro foi roubado, e desde então os mortos se erguem. Diz a vila que ele só descansa com o medalhão no lugar.",
+            "essencial": true,
+            "comoObter": [
+              "Automático: Bento diz isso na abertura",
+              "O baixo-relevo da capela mostra o mesmo"
+            ]
+          },
+          {
+            "id": "p-tres-entraram",
+            "texto": "Três pessoas entraram na cripta e nenhuma saiu.",
+            "essencial": false,
+            "comoObter": [
+              "Sobrevivência CD 10 nas pegadas",
+              "Perguntar a Bento quem ele viu",
+              "Encontrar Tobias no ossuário"
+            ]
+          }
+        ],
+        "encontros": [
+          {
+            "id": "conversa-com-bento",
+            "nome": "Última conversa antes de descer",
+            "descricao": "Bento responde perguntas sobre a vila e o cavaleiro.",
+            "npcs": [
+              "coveiro"
+            ]
+          }
+        ],
+        "saidas": [
+          {
+            "salaId": "salao-dos-goblins",
+            "descricao": "A escada de pedra desce para dentro do morro."
+          }
+        ],
+        "tempoMinutos": 20,
+        "seTravar": "Bento levanta a lanterna e diz: “A noite não espera.” Descreva um arranhar de unhas vindo da vila e leia o salão seguinte."
+      }
+    },
+    {
+      "id": "salao-dos-goblins",
+      "publico": {
+        "nome": "O salão de entrada",
+        "textoLeitura": "A escada termina num salão redondo, de colunas baixas. No centro, uma fogueirinha solta fumaça, e quatro figuras miúdas, de orelhas pontudas e olhos amarelos, brigam por um pedaço de queijo. Uma delas ergue a faca e guincha: “Mais gente de noite! Vocês são dos mortos ou dos vivos?” As outras agarram as armas. Ninguém atacou ainda.",
+        "cenarioImagemId": "cenario-salao-de-entrada"
+      },
+      "mestre": {
+        "descricao": "Etapa 1: combate tutorial ou conversa. Dois goblins guerreiros e dois lacaios (um deles é Triz) se abrigaram aqui. Há quatro colunas (meia cobertura, +2 de CA), a fogueira, um saco de comida roubada e, ao fundo, a passagem para a capela.",
+        "notas": "Os goblins têm medo dos mortos lá fora e fome. Querem comida e uma saída segura. Se o grupo oferecer isso, aceitam sem teste (Influenciar, p. 184). Se pedir algo que os deixa em dúvida (guiar o grupo, entregar armas), CD 15. Se houver combate, siga o roteiro de ensino do docs/aventura.md. Os goblins se rendem quando dois caírem. Triz nunca morre: com 0 PV, só desmaia.",
+        "testes": [
+          {
+            "descricao": "Convencer os goblins a deixar passar, sem oferecer nada em troca",
+            "atributo": "carisma",
+            "periciaId": "persuasao",
+            "cd": 15,
+            "sucesso": "Eles baixam as armas e abrem caminho.",
+            "falha": "Eles desconfiam e exigem comida; oferecer comida resolve sem novo teste."
+          },
+          {
+            "descricao": "Ameaçar os goblins",
+            "atributo": "carisma",
+            "periciaId": "intimidacao",
+            "cd": 15,
+            "sucesso": "Os lacaios largam as facas; os guerreiros recuam para a parede.",
+            "falha": "Um goblin atira uma flecha no chão e o combate começa."
+          },
+          {
+            "descricao": "Fingir ser um morto-vivo no escuro",
+            "atributo": "carisma",
+            "periciaId": "atuacao",
+            "cd": 13,
+            "sucesso": "Os goblins fogem aos gritos para um buraco na parede. Triz fica para trás, tremendo.",
+            "falha": "Eles riem de nervoso e apontam os arcos. Comece o combate."
+          },
+          {
+            "descricao": "Perceber que Triz não quer lutar",
+            "atributo": "sabedoria",
+            "periciaId": "intuicao",
+            "cd": 10,
+            "sucesso": "O menor deles segura a faca ao contrário e olha para a saída: quer conversar.",
+            "falha": "Só se percebe quando Triz larga a faca no primeiro turno."
+          }
+        ],
+        "pistas": [
+          {
+            "id": "p-conversa-dos-ladroes",
+            "texto": "Triz ouviu um dos ladrões dizer que “a mulher do selo da árvore” pagaria na saída.",
+            "essencial": false,
+            "comoObter": [
+              "Conversar com Triz depois de oferecer comida ou ajuda (sem teste)",
+              "Um goblin rendido ou nocauteado conta o mesmo"
+            ]
+          }
+        ],
+        "encontros": [
+          {
+            "id": "goblins-do-salao",
+            "nome": "Os goblins assustados",
+            "descricao": "Guerreiros atiram de trás das colunas; lacaios avançam com facas e usam Escape Ágil. 150 XP: dificuldade baixa.",
+            "dificuldade": "baixa",
+            "monstros": [
+              {
+                "monstroId": "goblin-guerreiro",
+                "quantidade": 2
+              },
+              {
+                "monstroId": "goblin-lacaio",
+                "quantidade": 2
+              }
+            ],
+            "npcs": [
+              "triz"
+            ],
+            "saidaSemCombate": "Oferecer comida ou escolta para fora (sem teste), convencer ou ameaçar (CD 15), ou assustá-los fingindo ser um morto (Atuação CD 13)."
+          }
+        ],
+        "saidas": [
+          {
+            "salaId": "porta-da-cripta",
+            "descricao": "A escada volta para a porta."
+          },
+          {
+            "salaId": "capela-do-juramento",
+            "descricao": "Uma passagem baixa, atrás da fogueira, leva à capela."
+          }
+        ],
+        "tempoMinutos": 40,
+        "seTravar": "Se passar de 35 minutos, um uivo de morto ecoa na escada: os goblins que restam largam tudo e fogem. Triz fica e mostra a passagem."
+      }
+    },
+    {
+      "id": "capela-do-juramento",
+      "publico": {
+        "nome": "A capela",
+        "textoLeitura": "Uma capela estreita e silenciosa. Quatro estátuas mostram o mesmo cavaleiro: ajoelhado diante de uma sacerdotisa; de pé num rio, contra sombras; deitado entre aldeões; e, por fim, cercado de gente com velas nas mãos. Aos pés de cada estátua há uma vela apagada e uma frase gravada. Sobre a porta do fundo, lê-se: “Acendam minha vida na ordem em que a vivi.” Numa pia de pedra repousa um frasco lacrado.",
+        "cenarioImagemId": "cenario-capela"
+      },
+      "mestre": {
+        "descricao": "Etapa 2: enigma. Quatro estátuas, quatro velas, quatro frases. A ordem certa é a da vida dele: 1 ajoelhado (juramento), 2 no rio (vigília), 3 deitado (queda), 4 com as velas (lembrança). A pia tem 1 frasco de água benta.",
+        "notas": "Entregue as quatro cartas do juramento (docs/aventura.md) embaralhadas e deixe os jogadores ordenarem na mesa. Não peça teste para resolver: os testes só dão dicas. Ordem errada: as velas se apagam com um sopro frio, sem dano; tentem de novo. Ao acertar, a porta do fundo abre e um baixo-relevo aparece atrás das estátuas: o medalhão encaixado no sarcófago e quatro bocas abertas. O grupo fica com as quatro frases: é a vantagem contra o chefe. A água benta, no lugar de um ataque, é arremessada a até 6 m: salvaguarda de Destreza (CD 8 + Destreza + proficiência de quem joga) ou 2d8 radiante em morto-vivo. A capela é segura para descanso curto.",
+        "testes": [
+          {
+            "descricao": "Reconhecer o rito de um juramento",
+            "atributo": "inteligencia",
+            "periciaId": "religiao",
+            "cd": 12,
+            "sucesso": "Juramentos assim se contam na ordem: jurar, guardar, cair, ser lembrado.",
+            "falha": "Nenhuma ideia; as cenas continuam contando a história sozinhas."
+          },
+          {
+            "descricao": "Examinar a cera antiga",
+            "atributo": "inteligencia",
+            "periciaId": "investigacao",
+            "cd": 10,
+            "sucesso": "A vela do cavaleiro ajoelhado tem mais cera: era sempre a primeira a ser acesa.",
+            "falha": "Cera é cera."
+          },
+          {
+            "descricao": "Lembrar a batalha do rio",
+            "atributo": "inteligencia",
+            "periciaId": "historia",
+            "cd": 12,
+            "sucesso": "É a Noite dos Afogados: ele segurou o vau sozinho até o amanhecer e só caiu depois.",
+            "falha": "A cena parece uma batalha qualquer."
+          }
+        ],
+        "pistas": [
+          {
+            "id": "p-juramento",
+            "texto": "O juramento: “Juro guardar o vau enquanto houver fôlego. Se a noite vier, ficarei de pé diante dela. Se eu cair, guardem meu sono com este sinal. E enquanto lembrarem meu nome, descansarei.”",
+            "essencial": true,
+            "comoObter": [
+              "Acender as velas na ordem certa",
+              "Ler as quatro frases e ordená-las na mesa (sem teste)",
+              "Depois de dois erros ou 20 minutos, as velas se acendem sozinhas na ordem"
+            ]
+          },
+          {
+            "id": "p-nome-do-cavaleiro",
+            "texto": "O cavaleiro se chamava Sir Aldemar de Pedravau. A vila esqueceu esse nome.",
+            "essencial": false,
+            "comoObter": [
+              "Ler a base de qualquer estátua (sem teste)",
+              "Triz aponta as letras, sem saber ler"
+            ]
+          },
+          {
+            "id": "p-como-descansa",
+            "texto": "O medalhão no sarcófago enfraquece o cavaleiro. Se alguém também disser o juramento em voz alta, ele volta a dormir sem luta.",
+            "essencial": true,
+            "comoObter": [
+              "O baixo-relevo que surge ao abrir a porta (sem teste)",
+              "Religião CD 12 diante das estátuas",
+              "Se o grupo esquecer, Triz ou Tobias lembra na câmara final"
+            ]
+          }
+        ],
+        "encontros": [],
+        "saidas": [
+          {
+            "salaId": "salao-dos-goblins",
+            "descricao": "A passagem volta ao salão."
+          },
+          {
+            "salaId": "ossuario",
+            "descricao": "A porta do fundo abre quando o enigma é resolvido."
+          }
+        ],
+        "tempoMinutos": 30,
+        "seTravar": "Aos 15 minutos, acenda a primeira vela por eles (a do cavaleiro ajoelhado). Aos 20, todas se acendem na ordem e a porta se abre. O grupo recebe o juramento do mesmo jeito."
+      }
+    },
+    {
+      "id": "ossuario",
+      "publico": {
+        "nome": "O ossuário",
+        "textoLeitura": "O ar fica gelado. Nichos cheios de crânios sobem até o teto de um salão comprido. No meio, uma faixa de lajes cruza um fosso escuro, onde se empilham ossos antigos. Do outro lado há uma grade de ferro e uma alavanca. Uma voz rouca chama das sombras: “Não pisem no meio! Por favor... tem alguém aí? Estou aqui há dias.”",
+        "cenarioImagemId": "cenario-ossuario"
+      },
+      "mestre": {
+        "descricao": "Etapa 3: armadilha e revés. Fosso de 3 m de fundo com lajes que viram. Tobias, com a perna quebrada, está encolhido num nicho desta margem. No fundo do fosso, entre os ossos, está o corpo de Rufo, outro ladrão, com o medalhão no pescoço. Na beirada, a mochila dos ladrões: 4 poções de cura embrulhadas num lenço com o selo do salgueiro e um bilhete com o mesmo selo: “Tragam o medalhão pela porta dos fundos. Metade na entrega.”",
+        "notas": "Armadilha: o primeiro que pisar no meio faz as lajes virarem. Salvaguarda de Destreza CD 12; falha: cai 3 m, 1d6 contundente e fica Caído (quem vinha a menos de 1,5 m também testa). A grade da entrada desce: é o revés. Sair do fosso não pede teste (parede irregular, custa o dobro do deslocamento) e dá para subir já do outro lado. A alavanca do outro lado abre as duas grades. A mochila é achada sem teste: entregue 1 poção a cada jogador agora. O medalhão é sempre encontrado; nunca o esconda atrás de um dado. Quando o medalhão sair do pescoço de Rufo, os ossos começam a tremer (esqueletos opcionais). Eles não sobem a parede do fosso: quem está em cima pode atirar de lá, e eles atiram de volta. Ao sair, o grupo pode fazer um descanso curto na capela.",
+        "testes": [
+          {
+            "descricao": "Notar as lajes soltas antes de pisar",
+            "atributo": "sabedoria",
+            "periciaId": "percepcao",
+            "cd": 13,
+            "sucesso": "As lajes do meio têm marcas de arrasto: dá para evitá-las pela beirada.",
+            "falha": "Parece um piso velho como outro qualquer (Tobias já avisou para não pisar no meio)."
+          },
+          {
+            "descricao": "Travar as lajes com estacas, pedras ou um escudo velho",
+            "atributo": "inteligencia",
+            "periciaId": "investigacao",
+            "cd": 12,
+            "sucesso": "As lajes não viram mais; todos atravessam.",
+            "falha": "A laje gira: quem a travava faz a salvaguarda de Destreza."
+          },
+          {
+            "descricao": "Atravessar pela beirada estreita",
+            "atributo": "destreza",
+            "periciaId": "acrobacia",
+            "cd": 10,
+            "sucesso": "Chega à alavanca sem tocar nas lajes.",
+            "falha": "Escorrega para o fosso: 1d6 contundente e Caído."
+          },
+          {
+            "descricao": "Salvaguarda de Destreza quando as lajes viram",
+            "atributo": "destreza",
+            "cd": 12,
+            "sucesso": "Agarra a beirada.",
+            "falha": "Cai no fosso: 1d6 contundente e Caído, bem ao lado de Rufo."
+          },
+          {
+            "descricao": "Erguer uma grade sem a alavanca (um ajuda: vantagem)",
+            "atributo": "forca",
+            "periciaId": "atletismo",
+            "cd": 13,
+            "sucesso": "A grade sobe o bastante para todos passarem rastejando.",
+            "falha": "Não se mexe. A alavanca continua lá."
+          },
+          {
+            "descricao": "Saber como acalmar os ossos",
+            "atributo": "inteligencia",
+            "periciaId": "religiao",
+            "cd": 12,
+            "sucesso": "São os companheiros do cavaleiro: dizer o nome dele e pedir licença os faz deitar.",
+            "falha": "Não se sabe, mas qualquer palavra respeitosa com o nome “Aldemar” funciona."
+          },
+          {
+            "descricao": "Fazer uma tala na perna de Tobias",
+            "atributo": "sabedoria",
+            "periciaId": "medicina",
+            "cd": 10,
+            "sucesso": "Ele consegue andar devagar e fala sem reservas.",
+            "falha": "Ele geme, mas continua podendo falar."
+          }
+        ],
+        "pistas": [
+          {
+            "id": "p-onde-esta-o-medalhao",
+            "texto": "O medalhão está no pescoço do ladrão morto, no fundo do fosso.",
+            "essencial": true,
+            "comoObter": [
+              "Tobias conta assim que o grupo falar com ele (sem teste)",
+              "Descer ou cair no fosso: o corpo com capa nova salta à vista (sem teste)",
+              "Percepção CD 10 da beirada vê o brilho",
+              "Dizer o nome “Aldemar” faz o medalhão brilhar",
+              "Triz, se veio junto, aponta: “o homem caiu com a moeda grande”"
+            ]
+          },
+          {
+            "id": "p-quem-mandou",
+            "texto": "Quem encomendou o roubo foi a alcaidessa Mirela: o bilhete e o lenço na mochila têm o selo do salgueiro, o mesmo do contrato de vocês.",
+            "essencial": true,
+            "comoObter": [
+              "Abrir a mochila para pegar as poções (sem teste)",
+              "Tobias confessa se prometerem tirá-lo dali, ou se virem o bilhete",
+              "Bento confirma no amanhecer",
+              "Juntar com a história de Triz sobre o “selo da árvore”"
+            ]
+          }
+        ],
+        "encontros": [
+          {
+            "id": "ossos-do-fosso",
+            "nome": "Os ossos do fosso",
+            "descricao": "Quatro esqueletos se montam no fundo do fosso; levam uma rodada para ficar de pé. Armas contundentes causam o dobro de dano. 200 XP: dificuldade baixa. Só use se o grupo estiver no horário e com PV.",
+            "dificuldade": "baixa",
+            "opcional": true,
+            "monstros": [
+              {
+                "monstroId": "esqueleto",
+                "quantidade": 4
+              }
+            ],
+            "npcs": [
+              "tobias"
+            ],
+            "saidaSemCombate": "Dizer o nome de Aldemar e pedir licença (sem teste) os faz deitar. Também dá para sair do fosso antes que fiquem de pé e ir embora."
+          }
+        ],
+        "saidas": [
+          {
+            "salaId": "capela-do-juramento",
+            "descricao": "A grade da entrada reabre com a alavanca."
+          },
+          {
+            "salaId": "camara-das-oferendas",
+            "descricao": "Extra: um vento frio sai de um nicho; a parede é falsa."
+          },
+          {
+            "salaId": "camara-do-cavaleiro",
+            "descricao": "A grade do outro lado leva à câmara final."
+          }
+        ],
+        "tempoMinutos": 35,
+        "seTravar": "Tobias diz onde está a alavanca e o medalhão. Se ninguém alcançar a alavanca, a grade enferrujada cede no segundo puxão. Se passar de 30 minutos, os esqueletos não se erguem."
+      }
+    },
+    {
+      "id": "camara-das-oferendas",
+      "publico": {
+        "nome": "A câmara alagada",
+        "textoLeitura": "A parede range e revela um corredor estreito. Adiante, a água cobre o chão até os joelhos, e blocos de pedra formam um caminho torto. Ao fundo, sobre um altar, há um baú de ferro coberto de velhas moedas esverdeadas, deixadas por gerações. Duas figuras de ossos estão sentadas ao lado dele, imóveis, de cabeça baixa, como quem espera uma explicação.",
+        "cenarioImagemId": "cenario-camara-alagada"
+      },
+      "mestre": {
+        "descricao": "EXTRA OPCIONAL, até 45 minutos. Só use se, na pausa, o grupo estiver dentro do horário. Água até os joelhos (terreno difícil), blocos de pedra, um baú trancado com 420 PO em moedas antigas e 1 frasco de água benta. A chave está no pescoço de um dos guardiões.",
+        "notas": "As 420 PO bastam para pagar a dívida de Pedravau (400 PO): abrem o final “A segunda chance” sem sacrifício. Os guardiões só se levantam se alguém abrir o baú ou pegar a chave sem dizer para que quer o ouro. Fora do extra, ignore esta sala.",
+        "testes": [
+          {
+            "descricao": "Saltar de bloco em bloco",
+            "atributo": "destreza",
+            "periciaId": "acrobacia",
+            "cd": 10,
+            "sucesso": "Atravessa seco e rápido.",
+            "falha": "Cai na água: nada acontece além do banho e do terreno difícil."
+          },
+          {
+            "descricao": "Abrir a fechadura com ferramentas de ladrão",
+            "atributo": "destreza",
+            "cd": 15,
+            "sucesso": "O baú abre sem barulho.",
+            "falha": "A fechadura não cede; há a chave no guardião."
+          },
+          {
+            "descricao": "Arrombar o baú",
+            "atributo": "forca",
+            "periciaId": "atletismo",
+            "cd": 13,
+            "sucesso": "A tampa estala e abre.",
+            "falha": "O barulho acorda os guardiões."
+          },
+          {
+            "descricao": "Entender o que os guardiões esperam",
+            "atributo": "inteligencia",
+            "periciaId": "religiao",
+            "cd": 12,
+            "sucesso": "Eles guardam as oferendas para a vila: diga para que é o ouro.",
+            "falha": "Não se sabe; a postura de quem espera resposta é a única dica."
+          }
+        ],
+        "pistas": [
+          {
+            "id": "p-oferendas-da-vila",
+            "texto": "O baú guarda oferendas de gerações: ouro bastante para salvar Pedravau de uma grande dívida.",
+            "essencial": false,
+            "comoObter": [
+              "Ler a inscrição do altar (sem teste)",
+              "Tobias ouviu Mirela falar da dívida"
+            ]
+          }
+        ],
+        "encontros": [
+          {
+            "id": "guardioes-das-oferendas",
+            "nome": "Os guardiões das oferendas",
+            "descricao": "Dois esqueletos na água. 100 XP: dificuldade baixa.",
+            "dificuldade": "baixa",
+            "opcional": true,
+            "monstros": [
+              {
+                "monstroId": "esqueleto",
+                "quantidade": 2
+              }
+            ],
+            "saidaSemCombate": "Dizer que o ouro vai para a vila (sem teste): eles entregam a chave e voltam a baixar a cabeça."
+          }
+        ],
+        "saidas": [
+          {
+            "salaId": "ossuario",
+            "descricao": "O corredor volta ao ossuário."
+          },
+          {
+            "salaId": "camara-do-cavaleiro",
+            "descricao": "Uma escada submersa sobe até a câmara final."
+          }
+        ],
+        "tempoMinutos": 45,
+        "seTravar": "Os guardiões apontam para o desenho da vila gravado no altar. Se passar de 40 minutos, o baú se abre sozinho e a escada aparece."
+      }
+    },
+    {
+      "id": "camara-do-cavaleiro",
+      "publico": {
+        "nome": "A câmara do cavaleiro",
+        "textoLeitura": "A última porta se abre para uma câmara alta, cercada de colunas. Um lustre de ferro pende de uma corrente enferrujada. Ao fundo há um sarcófago aberto e, na tampa encostada a ele, um encaixe redondo e vazio. Um cavaleiro de armadura antiga está ajoelhado ali. Ele se levanta devagar, os olhos acesos como brasas azuis, arrastando a espada no chão. “Quem quebrou o juramento?”",
+        "cenarioImagemId": "cenario-camara-do-cavaleiro"
+      },
+      "mestre": {
+        "descricao": "Etapa 4: chefe. Sir Aldemar, erguido como wight, fica entre a porta e o sarcófago (9 m da porta). Quatro colunas dão meia cobertura (+2). O lustre pende sobre o meio da sala.",
+        "notas": "Antes de rolar iniciativa, dê ao grupo a chance de falar: ele só ataca se atacarem ou se chegarem perto do sarcófago sem o juramento. MEDALHÃO: uma ação a até 1,5 m do sarcófago (ou entregando nas mãos dele). JURAMENTO: uma ação para recitar as quatro frases. Medalhão + juramento, em qualquer ordem: a luta acaba. Só o medalhão: troque pelo bloco wight-enfraquecido. Só o juramento: ele perde o próximo turno (uma vez). Dizer o nome “Sir Aldemar” pela primeira vez: ele não usa Dreno de Vida no próximo turno. Lustre: Atletismo CD 12 na corrente, ou um ataque contra ela (CA 10); ele faz salvaguarda de Destreza CD 12 ou sofre 2d6 contundente e fica Caído. SE DOIS PERSONAGENS CAÍREM: um só ataque por turno, sem Dreno de Vida, nunca ataque quem está caído, e troque pelo bloco enfraquecido. Se todos caírem, ele não mata ninguém: volta a se ajoelhar, o grupo acorda com 1 PV ao amanhecer, e Triz (ou Tobias) encaixou o medalhão. Se a luta acabar cedo ou nem começar, não force o combate: use o tempo na conversa com Aldemar e no amanhecer.",
+        "testes": [
+          {
+            "descricao": "Derrubar o lustre pela corrente",
+            "atributo": "forca",
+            "periciaId": "atletismo",
+            "cd": 12,
+            "sucesso": "O lustre despenca: ele faz salvaguarda de Destreza CD 12.",
+            "falha": "A corrente range, mas aguenta."
+          },
+          {
+            "descricao": "Falar com o cavaleiro no meio da luta (uma ação; uma tentativa por luta)",
+            "atributo": "carisma",
+            "periciaId": "persuasao",
+            "cd": 13,
+            "sucesso": "Ele para para ouvir: perde o próximo turno (não soma com o do juramento).",
+            "falha": "Ele não escuta, e não vai parar para outra conversa."
+          }
+        ],
+        "pistas": [
+          {
+            "id": "p-voz-do-cavaleiro",
+            "texto": "O cavaleiro murmura: “Quem pagou pelo meu sono traz um salgueiro no dedo.”",
+            "essencial": false,
+            "comoObter": [
+              "Ele diz isso quando volta a dormir",
+              "Ele diz isso quando o medalhão volta e a força dele diminui"
+            ]
+          }
+        ],
+        "encontros": [
+          {
+            "id": "o-cavaleiro-erguido",
+            "nome": "O cavaleiro erguido",
+            "descricao": "Um wight. 700 XP: acima do orçamento moderado (600), abaixo do alto (800) para 4 personagens de nível 2.",
+            "dificuldade": "alta",
+            "monstros": [
+              {
+                "monstroId": "wight",
+                "quantidade": 1
+              }
+            ],
+            "npcs": [
+              "sir-aldemar"
+            ],
+            "saidaSemCombate": "Recitar o juramento e devolver o medalhão encerra o encontro, sem teste."
+          },
+          {
+            "id": "o-cavaleiro-vacila",
+            "nome": "Alternativa: o cavaleiro vacila (troca de bloco, não soma)",
+            "descricao": "Substitui o encontro acima quando só o medalhão volta, ou para aliviar a luta. Os PV atuais passam a ser o menor entre os atuais e 45.",
+            "dificuldade": "moderada",
+            "opcional": true,
+            "monstros": [
+              {
+                "monstroId": "wight-enfraquecido",
+                "quantidade": 1
+              }
+            ],
+            "saidaSemCombate": "Recitar o juramento com o medalhão no lugar encerra a luta."
+          }
+        ],
+        "saidas": [
+          {
+            "salaId": "amanhecer-em-pedravau",
+            "descricao": "Com o cavaleiro em paz (ou vencido), vocês sobem."
+          }
+        ],
+        "tempoMinutos": 55,
+        "seTravar": "Se ninguém lembrar do medalhão, ele brilha e pulsa na direção do sarcófago, e o cavaleiro hesita. Aos 45 minutos de luta, o próximo golpe que o acertar o faz cair de joelhos: qualquer um pode encaixar o medalhão."
+      }
+    },
+    {
+      "id": "amanhecer-em-pedravau",
+      "publico": {
+        "nome": "Amanhecer em Pedravau",
+        "textoLeitura": "O céu clareia enquanto vocês descem o morro. Pedravau vai abrindo as janelas, e gente de camisolão sai para a praça. A alcaidessa Mirela vem ao encontro de vocês, um casaco jogado sobre os ombros e uma bolsa de moedas na mão. Ela sorri, cansada, e olha primeiro para as mãos de vocês. “Acabou? E o medalhão?”",
+        "cenarioImagemId": "cenario-vila"
+      },
+      "mestre": {
+        "descricao": "Etapa 5: recompensa e escolha sobre a alcaidessa. Mirela está sozinha com o grupo por um momento; Bento chega em seguida, e a vila olha de longe.",
+        "notas": "Deixe o grupo decidir; não julgue. Se mostrarem o bilhete ou trouxerem Tobias, ela desaba e conta da dívida sem precisar de teste. Três finais: O juramento cumprido, A segunda chance e O preço do salgueiro (docs/aventura.md). Se o medalhão ficou no sarcófago e ela pedir por ele, o grupo precisaria voltar e tirá-lo.",
+        "testes": [
+          {
+            "descricao": "Ver através das respostas de Mirela",
+            "atributo": "sabedoria",
+            "periciaId": "intuicao",
+            "cd": 12,
+            "sucesso": "Ela quer o medalhão depressa demais e tem medo, não alívio.",
+            "falha": "Ela parece só exausta."
+          },
+          {
+            "descricao": "Fazer Mirela confessar sem mostrar prova",
+            "atributo": "carisma",
+            "periciaId": "persuasao",
+            "cd": 15,
+            "sucesso": "Ela pede para conversar longe da praça e conta tudo.",
+            "falha": "Ela nega; com o bilhete ou com Bento, não há como negar."
+          },
+          {
+            "descricao": "Convencer a vila a dividir a dívida",
+            "atributo": "carisma",
+            "periciaId": "persuasao",
+            "cd": 13,
+            "sucesso": "A vila aceita pagar em duas colheitas.",
+            "falha": "Precisam de um exemplo: se o grupo doar a recompensa, aceitam sem teste."
+          }
+        ],
+        "pistas": [
+          {
+            "id": "p-bento-viu",
+            "texto": "Bento viu a alcaidessa entregar um mapa a três forasteiros na estrada do morro.",
+            "essencial": false,
+            "comoObter": [
+              "Perguntar a Bento com gentileza depois de mostrar o bilhete (sem teste)",
+              "Perguntar na praça quem Mirela recebeu nesta semana: Bento responde"
+            ]
+          }
+        ],
+        "encontros": [
+          {
+            "id": "a-escolha",
+            "nome": "A escolha",
+            "descricao": "Conversa com Mirela e Bento. Sem combate.",
+            "npcs": [
+              "mirela",
+              "coveiro"
+            ],
+            "saidaSemCombate": "Toda a cena é conversa."
+          }
+        ],
+        "saidas": [],
+        "tempoMinutos": 15,
+        "seTravar": "Bento pergunta em voz alta: “E então, o que a gente faz com a verdade?” Peça a cada jogador uma frase e siga a maioria."
       }
     }
   ]

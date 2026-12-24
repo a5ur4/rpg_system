@@ -1,0 +1,86 @@
+{
+  "id": "goblin-guerreiro",
+  "nomeOriginal": "Goblin Warrior",
+  "publico": {
+    "nome": "Goblin guerreiro",
+    "aparencia": "Pequeno, orelhas pontudas, olhos amarelos, escudo remendado e arco curto.",
+    "imagemId": "monstro-goblin-guerreiro"
+  },
+  "mestre": {
+    "paginaSrd": 290,
+    "tatica": "Atira de trás de uma coluna e usa Escape Ágil para se esconder; com vantagem, o dano ganha 1d4. Usa a cimitarra só se encurralado.",
+    "notas": "Iniciativa +2. Equipamento: armadura de couro, cimitarra, escudo, arco curto.",
+    "estatisticas": {
+      "tamanho": "pequeno",
+      "tipo": "Fada (goblinoide)",
+      "alinhamento": "Caótico e neutro",
+      "deslocamentoMetros": 9,
+      "atributos": {
+        "forca": 8,
+        "destreza": 15,
+        "constituicao": 10,
+        "inteligencia": 10,
+        "sabedoria": 8,
+        "carisma": 8
+      },
+      "salvaguardas": {
+        "forca": -1,
+        "destreza": 2,
+        "constituicao": 0,
+        "inteligencia": 0,
+        "sabedoria": -1,
+        "carisma": -1
+      },
+      "pericias": {
+        "furtividade": 6
+      },
+      "sentidos": [
+        "Visão no Escuro 18 m"
+      ],
+      "percepcaoPassiva": 9,
+      "idiomas": [
+        "Comum",
+        "Goblin"
+      ],
+      "bonusProficiencia": 2,
+      "acoesBonus": [
+        {
+          "id": "escape-agil",
+          "nome": "Escape Ágil",
+          "descricao": "Usa a ação Desengajar ou Esconder-se."
+        }
+      ],
+      "ca": 15,
+      "pv": 10,
+      "dadosDeVida": "3d6",
+      "nivelDesafio": "1/4",
+      "xp": 50,
+      "acoes": [
+        {
+          "id": "cimitarra",
+          "nome": "Cimitarra",
+          "descricao": "Ataque corpo a corpo: +4, alcance 1,5 m. Acerto: 5 (1d6+2) cortante, mais 2 (1d4) cortante se o ataque teve vantagem.",
+          "bonusAtaque": 4,
+          "danos": [
+            {
+              "dano": "1d6+2",
+              "tipoDano": "cortante"
+            }
+          ]
+        },
+        {
+          "id": "arco-curto",
+          "nome": "Arco curto",
+          "descricao": "Ataque à distância: +4, alcance 24/96 m. Acerto: 5 (1d6+2) perfurante, mais 2 (1d4) perfurante se o ataque teve vantagem.",
+          "bonusAtaque": 4,
+          "danos": [
+            {
+              "dano": "1d6+2",
+              "tipoDano": "perfurante"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

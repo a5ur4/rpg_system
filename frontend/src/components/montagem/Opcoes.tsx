@@ -67,14 +67,18 @@ export function Lista({
   itens,
   marcados,
   aoMudar,
+  sobra,
 }: {
   titulo: string;
   quantidade: number;
   itens: ItemDaLista[];
   marcados: string[];
   aoMudar: (marcados: string[]) => void;
+  /** O que desmarcar quando há marcados sem vaga, mesmo sem passar do total ("2 de Mago"). */
+  sobra?: string;
 }) {
   const cheia = marcados.length >= quantidade;
+  const desmarcar = sobra || Math.max(0, marcados.length - quantidade);
   function alternar(id: string) {
     if (marcados.includes(id)) aoMudar(marcados.filter((m) => m !== id));
     // Com uma só vaga, tocar em outra troca.
@@ -86,8 +90,8 @@ export function Lista({
       <legend className="px-1 font-titulo font-bold text-ouro">{titulo}</legend>
       <p role="status" className="mb-2 text-sm">
         {marcados.length} de {quantidade} escolhido(s)
-        {marcados.length === quantidade && " ✓"}
-        {marcados.length > quantidade && ` — desmarque ${marcados.length - quantidade}`}
+        {marcados.length === quantidade && !desmarcar && " ✓"}
+        {!!desmarcar && ` — desmarque ${desmarcar}`}
       </p>
       <ul className="flex flex-col gap-2">
         {itens.map((item) => {

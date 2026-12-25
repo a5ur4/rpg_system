@@ -1,6 +1,6 @@
 import { describe, expect, inject, test } from "vitest";
 import { montarCatalogo } from "@/lib/ficha/catalogo";
-import { escolhasVazias, trocarAntecedente, trocarEspecie } from "./passos";
+import { escolhasVazias, magiasQueSobram, trocarAntecedente, trocarEspecie } from "./passos";
 import { sugerir } from "./sugestoes";
 
 const dados = inject("dados");
@@ -24,6 +24,18 @@ describe("Mago com Acólito", () => {
     expect(sugerido.magias).toHaveLength(6);
     expect(soDe(sugerido.magias, "clerigo")).toBeLessThanOrEqual(1);
   });
+});
+
+test("a sobra considera que uma magia de duas listas pode trocar de vaga", () => {
+  const vagas = [
+    { lista: "mago" as const, circulo: 0, quantidade: 1, talento: null },
+    { lista: "clerigo" as const, circulo: 0, quantidade: 1, talento: null },
+  ];
+  // Luz é das duas listas: cede a vaga de Mago ao Raio de Fogo.
+  expect(magiasQueSobram(catalogo, ["luz", "raio-de-fogo"], vagas)).toEqual([]);
+  expect(magiasQueSobram(catalogo, ["luz", "raio-de-fogo", "chama-sagrada"], vagas)).toEqual([
+    "chama-sagrada",
+  ]);
 });
 
 describe("trocar tira o que deixou de valer", () => {

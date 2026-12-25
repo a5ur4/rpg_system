@@ -20,6 +20,7 @@ import {
   gruposDe,
   listasDeMagia,
   magiasDaLista,
+  magiasQueSobram,
   podar,
   trocarAntecedente,
   trocarClasse,
@@ -586,6 +587,22 @@ export function PassoMagias(props: PropsDoPasso) {
       </p>
     );
   };
+  // Total certo com lista errada (troca de antecedente) também é sobra: diz de qual lista.
+  const sobra = (circulo: number, marcadas: string[]) => {
+    const sobram = magiasQueSobram(catalogo, marcadas, doCirculo(circulo));
+    const listas = new Set(doCirculo(circulo).map((v) => v.lista));
+    if (listas.size < 2) return undefined;
+    const porLista = new Map<string, number>();
+    for (const id of sobram) {
+      const nome = catalogo.magias
+        .get(id)!
+        .classes.filter((c) => listas.has(c))
+        .map((c) => NOME_DA_LISTA[c])
+        .join(" ou ");
+      porLista.set(nome, (porLista.get(nome) ?? 0) + 1);
+    }
+    return [...porLista].map(([nome, n]) => (nome ? `${n} de ${nome}` : n)).join(" e ");
+  };
   const talentos = vagas
     .filter((v) => v.talento && v.circulo === 0)
     .map((v) => catalogo.talentos.get(v.talento!)!.nome);
@@ -613,6 +630,7 @@ export function PassoMagias(props: PropsDoPasso) {
             quantidade={total(0)}
             itens={magias(truques)}
             marcados={escolhas.truques}
+            sobra={sobra(0, escolhas.truques)}
             aoMudar={(ids) => mudar({ ...escolhas, truques: ids })}
           />
         </>
@@ -634,6 +652,7 @@ export function PassoMagias(props: PropsDoPasso) {
             quantidade={total(1)}
             itens={magias(preparaveis)}
             marcados={escolhas.magias}
+            sobra={sobra(1, escolhas.magias)}
             aoMudar={(ids) => mudar({ ...escolhas, magias: ids })}
           />
         </>

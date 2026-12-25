@@ -123,6 +123,19 @@ describe("condições mudam a rolagem", () => {
     expect(within(dialogo()).queryByLabelText("O que saiu no dado")).toBeNull();
   });
 
+  test("exaustão tira 1,5 m por nível do movimento, sem passar de zero", () => {
+    const movimento = () => screen.getByText(/^Até/).textContent;
+    const exausta = (niveis: number) => com({ condicoes: Array<string>(niveis).fill("exaustao") });
+    expect(iris.derivados!.deslocamentoMetros).toBe(9);
+
+    const { rerender } = render(arvore(iris));
+    expect(movimento()).toBe("Até 9 m.");
+    rerender(arvore(exausta(2)));
+    expect(movimento()).toBe("Até 6 m. Exaustão 2: −3 m (já está na conta).");
+    rerender(arvore(exausta(7)));
+    expect(movimento()).toContain("Até 0 m.");
+  });
+
   test("exaustão desconta 2 por nível do total e do que vai para a mesa", async () => {
     const enviar = vi.fn(async () => {});
     const usuario = userEvent.setup();

@@ -2,7 +2,7 @@
  * Que perguntas a montagem faz, e em que passo. Só organiza o que está nas regras: quem
  * confere quantidades e legalidade é a rota de cálculo da API.
  */
-import type { EscolhasPersonagem, GrupoEscolha, ListaMagia } from "@/lib/api/tipos";
+import type { EscolhasPersonagem, GrupoEscolha, ListaMagia, VagaMagia } from "@/lib/api/tipos";
 import type { Catalogo } from "@/lib/ficha/catalogo";
 
 export const PASSOS = [
@@ -134,6 +134,33 @@ export function magiasDaLista(catalogo: Catalogo, listas: ListaMagia[], circulo:
   return catalogo.regras.magias.filter(
     (m) => m.circulo === circulo && m.classes.some((c) => listas.includes(c)),
   );
+}
+
+/**
+ * As magias marcadas que não cabem em nenhuma vaga da prévia: a mesma sobra que a API acusa.
+ * Uma magia de duas listas ocupa a vaga de qualquer uma (caminhos aumentantes, como lá).
+ */
+export function magiasQueSobram(
+  catalogo: Catalogo,
+  marcadas: string[],
+  vagas: VagaMagia[],
+): string[] {
+  const unidades = vagas.flatMap((v) => Array<ListaMagia>(v.quantidade).fill(v.lista));
+  const donas = new Map<number, string>();
+  function encaixar(id: string, vistas: Set<number>): boolean {
+    const listas = catalogo.magias.get(id)?.classes ?? [];
+    for (const [i, lista] of unidades.entries()) {
+      if (vistas.has(i) || !listas.includes(lista)) continue;
+      vistas.add(i);
+      const dona = donas.get(i);
+      if (dona === undefined || encaixar(dona, vistas)) {
+        donas.set(i, id);
+        return true;
+      }
+    }
+    return false;
+  }
+  return marcadas.filter((id) => !encaixar(id, new Set()));
 }
 
 /**

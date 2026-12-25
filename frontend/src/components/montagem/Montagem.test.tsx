@@ -79,6 +79,53 @@ describe("mago do zero", () => {
     expect(await screen.findByTestId("gravacao")).toHaveProperty("textContent", "✓ Salvo");
   });
 
+  test("trocar Sábio por Acólito: o contador aponta a sobra na lista de Mago", async () => {
+    // As vagas que a API devolve para o mago acólito: duas listas em cada círculo.
+    const vaga = (lista: "mago" | "clerigo", circulo: number, quantidade: number) => ({
+      lista,
+      circulo,
+      quantidade,
+      talento: lista === "clerigo" ? "iniciado-em-magia-clerigo" : null,
+    });
+    const vagasMagia = [
+      vaga("mago", 0, 3),
+      vaga("clerigo", 0, 2),
+      vaga("mago", 1, 5),
+      vaga("clerigo", 1, 1),
+    ];
+    falsaApi(({ caminho }) =>
+      caminho === "/api/personagens/previa" ? { ...semMagias, vagasMagia } : {},
+    );
+    const soDeMago = (circulo: number, quantas: number) =>
+      dados.regras.magias
+        .filter((m) => m.circulo === circulo && m.classes.includes("mago"))
+        .filter((m) => !m.classes.includes("clerigo"))
+        .slice(0, quantas)
+        .map((m) => m.id);
+    localStorage.setItem("cripta.passo.novo", "magias");
+    const usuario = userEvent.setup();
+    montar(
+      rascunho({
+        ...escolhas,
+        antecedenteId: "acolito",
+        truques: soDeMago(0, 5),
+        magias: soDeMago(1, 6),
+      }),
+    );
+
+    const truques = await screen.findByRole("group", { name: "Truques" });
+    const contador = (grupo: HTMLElement) => within(grupo).getByRole("status").textContent;
+    expect(contador(truques)).toBe("5 de 5 escolhido(s) — desmarque 2 de Mago");
+    expect(contador(screen.getByRole("group", { name: "Magias preparadas" }))).toBe(
+      "6 de 6 escolhido(s) — desmarque 1 de Mago",
+    );
+
+    for (const marcada of within(truques).getAllByRole("button", { pressed: true }).slice(0, 2)) {
+      await usuario.click(marcada);
+    }
+    expect(contador(truques)).toBe("3 de 5 escolhido(s)");
+  });
+
   test("a sugestão preenche as magias e a ficha é finalizada", async () => {
     const pedidos = falsaApi(({ caminho, corpo }) => {
       if (caminho !== "/api/personagens/previa") return {};

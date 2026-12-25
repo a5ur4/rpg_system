@@ -75,6 +75,9 @@ export function AbaAgora() {
   const caido = estado.pvAtual === 0 ? "você está com 0 PV" : null;
   const semAgir = caido ?? condicao(impedeAgir(estado.condicoes));
   const semAndar = caido ?? condicao(impedeAndar(estado.condicoes));
+  // SRD 5.2.1: cada nível de Exaustão tira 1,5 m do deslocamento.
+  const exaustao = estado.condicoes.filter((c) => c === "exaustao").length;
+  const deslocamento = Math.max(0, derivados.deslocamentoMetros - 1.5 * exaustao);
 
   const magias = magiasDe(catalogo, personagem);
   const listaDeUsos = usos(derivados, estado);
@@ -231,10 +234,11 @@ export function AbaAgora() {
         aoMarcar={emCombate ? () => marcar("movimento") : undefined}
       >
         <p>
-          Até <strong>{metros(derivados.deslocamentoMetros)}</strong>.
+          Até <strong>{metros(deslocamento)}</strong>.
           {estado.condicoes.includes("caido") &&
             " Você está caído: levantar gasta metade disso."}
-          {estado.condicoes.includes("exaustao") && " A exaustão reduz este valor."}
+          {exaustao > 0 &&
+            ` Exaustão ${exaustao}: −${metros(1.5 * exaustao)} (já está na conta).`}
         </p>
       </Secao>
 

@@ -105,7 +105,8 @@ assim, rode `desligar` para tirar o endereço da internet.
 - **Não atualize o app entre as fichas e o jogo sem esse backup.** Se precisar atualizar, use
   `scripts/docker.sh up -d --build`. Antes de construir, ele também copia `data/` para
   `backups/data-<data e hora>/` e mostra onde ficou; se a cópia falhar, nada é atualizado. Ficam
-  as 10 cópias mais novas. `docker compose up` direto **não** faz essa cópia.
+  as 10 cópias mais novas e a mais nova de cada um dos últimos 7 dias. `docker compose up`
+  direto **não** faz essa cópia.
 
 ## Problemas comuns
 

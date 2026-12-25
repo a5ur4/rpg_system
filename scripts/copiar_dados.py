@@ -3,10 +3,12 @@
 
 Chamado pelo `scripts/docker.sh`: com `--sempre` quando a imagem vai ser reconstruída e, sem
 isso, só quando o banco ainda não está na versão deste código. Sai sem fazer nada se não há
-banco. Se a cópia falhar, sai com erro, e nada deve ser atualizado. Das cópias que ele mesmo
-criou, ficam as `MANTER` mais novas.
+banco. Se a cópia falhar, sai com erro, e nada deve ser atualizado. Se nada mudou desde a
+última cópia, não cria outra. Das cópias que ele mesmo criou, ficam as `MANTER` mais novas e,
+além delas, a mais nova de cada um dos últimos `DIAS` dias em que houve cópia.
 """
 
+import filecmp
 import os
 import re
 import shutil
@@ -19,6 +21,9 @@ from pathlib import Path
 
 BANCO = "cripta.db"
 MANTER = 10
+DIAS = 7
+# Do app no ar (processo e registros do servidor): muda a cada vez e não é para voltar.
+DE_FORA = (f"{BANCO}*", "externo", "jogar.pid", "registros")
 NOME_DA_COPIA = re.compile(r"data-\d{8}-\d{6}-\d{6}")
 
 
@@ -70,11 +75,12 @@ def _copiar_arquivo(origem: str, destino: str) -> None:
 
 
 def copiar_arquivos(dados: Path, destino: Path) -> None:
-    """Tudo menos o banco e `externo/`: voltar uma cópia não pode ressuscitar um convite."""
+    """Tudo menos o banco e o que é do momento. `externo/` fica fora para voltar uma cópia não
+    ressuscitar um convite."""
     shutil.copytree(
         dados,
         destino,
-        ignore=shutil.ignore_patterns(f"{BANCO}*", "externo"),
+        ignore=shutil.ignore_patterns(*DE_FORA),
         copy_function=_copiar_arquivo,
         dirs_exist_ok=True,
     )
@@ -95,22 +101,56 @@ def copiar(dados: Path, destino: Path) -> None:
     destino.chmod(0o700)
 
 
-def apagar_antigas(pasta: Path, recem_feita: Path) -> None:
-    """Só o que este script criou (pelo nome); o resto de `backups/` não é tocado."""
-    antigas = sorted(
+def copias_guardadas(pasta: Path) -> list[Path]:
+    """Só o que este script criou (pelo nome), da mais nova para a mais antiga."""
+    return sorted(
         (
             copia
             for copia in pasta.iterdir()
-            # A recém-feita fica sempre, mesmo que o relógio do computador tenha voltado.
-            if copia != recem_feita
-            and NOME_DA_COPIA.fullmatch(copia.name)
-            and copia.is_dir()
-            and not copia.is_symlink()
+            if NOME_DA_COPIA.fullmatch(copia.name) and copia.is_dir() and not copia.is_symlink()
         ),
         reverse=True,
     )
-    for sobra in antigas[MANTER - 1 :]:
-        shutil.rmtree(sobra, ignore_errors=True)
+
+
+def _arquivos(copia: Path) -> dict[Path, Path]:
+    return {
+        arquivo.relative_to(copia): arquivo
+        for arquivo in copia.rglob("*")
+        if arquivo.is_file() and not arquivo.name.startswith(BANCO)
+    }
+
+
+def _linhas(banco: Path) -> list[str]:
+    """O conteúdo do banco, sem os logins: entrar no painel não é mudar o jogo."""
+    with closing(abrir(banco)) as conexao:
+        return [c for c in conexao.iterdump() if not c.startswith('INSERT INTO "acessos"')]
+
+
+def iguais(nova: Path, outra: Path) -> bool:
+    try:
+        arquivos, outros = _arquivos(nova), _arquivos(outra)
+        return (
+            arquivos.keys() == outros.keys()
+            and all(filecmp.cmp(arquivos[n], outros[n], shallow=False) for n in arquivos)
+            and _linhas(nova / BANCO) == _linhas(outra / BANCO)
+        )
+    except (OSError, sqlite3.Error, ValueError):
+        return False  # Na dúvida, guarda a nova.
+
+
+def apagar_antigas(pasta: Path, recem_feita: Path) -> None:
+    """O resto de `backups/`, que não foi este script que criou, não é tocado."""
+    copias = copias_guardadas(pasta)
+    # A recém-feita fica sempre, mesmo que o relógio do computador tenha voltado.
+    ficam = {recem_feita, *[c for c in copias if c != recem_feita][: MANTER - 1]}
+    do_dia: dict[str, Path] = {}
+    for copia in copias:
+        do_dia.setdefault(copia.name.split("-")[1], copia)
+    ficam.update(list(do_dia.values())[:DIAS])
+    for sobra in copias:
+        if sobra not in ficam:
+            shutil.rmtree(sobra, ignore_errors=True)
 
 
 def main(raiz: Path, sempre: bool = False) -> int:
@@ -127,7 +167,12 @@ def main(raiz: Path, sempre: bool = False) -> int:
             return 0
         pasta.mkdir(mode=0o700, exist_ok=True)
         copiar(dados, parcial)
-        parcial.rename(destino)
+        anteriores = copias_guardadas(pasta)
+        repetida = bool(anteriores) and iguais(parcial, anteriores[0])
+        if repetida:
+            destino = anteriores[0]
+        else:
+            parcial.rename(destino)
     except (OSError, shutil.Error, sqlite3.Error, ValueError) as erro:
         # `shutil.Error` traz uma lista, um item por arquivo: a primeira causa basta.
         if isinstance(erro, shutil.Error):
@@ -152,11 +197,11 @@ def main(raiz: Path, sempre: bool = False) -> int:
         shutil.rmtree(parcial, ignore_errors=True)
     if atual != nova:
         print(f"Esta versão atualiza o banco ({atual} -> {nova}).", file=sys.stderr)
-    print(
-        f"Cópia de data/ guardada em (ficam as {MANTER} mais novas):\n  {destino}",
-        file=sys.stderr,
-    )
-    apagar_antigas(pasta, destino)
+    if repetida:
+        print(f"Nada mudou em data/ desde a última cópia:\n  {destino}", file=sys.stderr)
+    else:
+        print(f"Cópia de data/ guardada em:\n  {destino}", file=sys.stderr)
+        apagar_antigas(pasta, destino)
     return 0
 
 

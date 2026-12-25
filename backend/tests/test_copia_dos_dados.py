@@ -156,6 +156,72 @@ def test_so_as_dez_copias_mais_novas_ficam(raiz, ano):
     assert ficaram - do_usuario - {nova} == set(antigas[-9:])
 
 
+def copiar_sempre(raiz: Path) -> subprocess.CompletedProcess:
+    script = [sys.executable, str(raiz / "scripts" / "copiar_dados.py"), "--sempre"]
+    resultado = subprocess.run(script, capture_output=True, text=True)
+    assert resultado.returncode == 0, resultado.stderr
+    return resultado
+
+
+def test_sem_mudanca_no_jogo_nao_ha_copia_nova(raiz):
+    """Ensaiar várias vezes não pode empurrar a cópia boa para fora."""
+    banco(raiz, "0005")
+    dados = raiz / "data"
+    with closing(sqlite3.connect(dados / "cripta.db")) as conexao, conexao:
+        conexao.execute("CREATE TABLE acessos (token TEXT)")
+    copiar_sempre(raiz)
+    (primeira,) = copias(raiz)
+
+    # Um login e o que o app no ar deixa em data/ não são mudança.
+    with closing(sqlite3.connect(dados / "cripta.db")) as conexao, conexao:
+        conexao.execute("INSERT INTO acessos VALUES ('abc')")
+    (dados / "jogar.pid").write_text("123")
+    (dados / "registros").mkdir()
+    (dados / "registros" / "servidor.log").write_text("linha")
+    repetida = copiar_sempre(raiz)
+
+    assert copias(raiz) == [primeira]
+    assert "Nada mudou" in repetida.stderr and str(primeira) in repetida.stderr
+    assert not list((raiz / "backups").glob("*.parcial"))
+
+
+@pytest.mark.parametrize("mudanca", ["ficha", "imagem nova", "imagem trocada", "imagem apagada"])
+def test_com_mudanca_no_banco_ou_nas_imagens_ha_copia_nova(raiz, mudanca):
+    banco(raiz, "0005")
+    copiar_sempre(raiz)
+    imagens = raiz / "data" / "uploads"
+    if mudanca == "ficha":
+        with closing(sqlite3.connect(raiz / "data" / "cripta.db")) as conexao, conexao:
+            conexao.execute("UPDATE fichas SET nome = 'Grusha'")
+    elif mudanca == "imagem nova":
+        (imagens / "b.webp").write_bytes(b"outra")
+    elif mudanca == "imagem trocada":
+        (imagens / "a.webp").write_bytes(b"IMAGEM")  # Mesmo tamanho.
+    else:
+        (imagens / "a.webp").unlink()
+    copiar_sempre(raiz)
+
+    assert len(copias(raiz)) == 2
+
+
+def test_fica_tambem_a_copia_mais_nova_de_cada_um_dos_ultimos_sete_dias(raiz):
+    banco(raiz, "0005")
+    pasta = raiz / "backups"
+    # Nove dias com duas cópias cada e, no último, doze ensaios.
+    antigas = [f"data-202101{d:02d}-{h}0000-000000" for d in range(1, 10) for h in (10, 20)]
+    ensaios = [f"data-20210110-12{n:02d}00-000000" for n in range(12)]
+    for nome in antigas + ensaios:
+        (pasta / nome).mkdir(parents=True)
+
+    copiar_sempre(raiz)
+
+    ficaram = {p.name for p in pasta.iterdir()}
+    (nova,) = ficaram - set(antigas) - set(ensaios)
+    # A nova é de hoje; os outros seis dias são 10, 9, 8, 7, 6 e 5 de janeiro.
+    dos_dias = {f"data-202101{dia:02d}-200000-000000" for dia in range(5, 10)}
+    assert ficaram == {nova, *ensaios[-9:], *dos_dias}
+
+
 @pytest.mark.parametrize("defeito", ["banco-estragado", "pasta-ocupada"])
 def test_se_a_copia_falhar_nao_atualiza(raiz, defeito):
     if defeito == "banco-estragado":

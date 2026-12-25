@@ -167,7 +167,8 @@ Quando o app voltar, ajuste os PV pelo painel.
 ## Voltar a uma cópia anterior
 
 Antes de subir, o `jogar.sh` copia a pasta `data/` para `backups/data-<data e hora>/` (ficam as
-10 mais novas). Para voltar a uma delas:
+10 mais novas e a mais nova de cada um dos últimos 7 dias; se nada mudou, não cria outra). Para
+voltar a uma delas:
 
 ```sh
 scripts/jogar.sh parar

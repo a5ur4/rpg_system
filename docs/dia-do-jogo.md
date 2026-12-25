@@ -26,6 +26,17 @@ Este é o roteiro do computador e dos aparelhos. O roteiro da história é o
    `scripts/jogar.sh --atualizar` (precisa de internet). Se precisar mesmo, faça o backup ZIP
    antes e outro logo depois de atualizar: um backup de antes de uma mudança no banco não
    restaura na versão nova.
+3. **Prepare a reserva sem Docker**, para o caso de o Docker não subir no dia. Precisa de uv,
+   Node e pnpm instalados (veja o [README](../README.md#sem-docker)) e de internet nesta vez.
+   Faça com a mesma versão do projeto que está no app, rodando na pasta:
+
+   ```sh
+   scripts/jogar.sh parar
+   scripts/jogar.sh --sem-docker
+   ```
+
+   Quando aparecerem o endereço e o QR code, deu certo: aperte Ctrl+C. Depois disso ela sobe
+   sem internet.
 
 ## Na véspera: ensaio de 20 minutos
 
@@ -125,15 +136,15 @@ voltarem, recarregue a página deles. Confira se a janela do `jogar.sh` continua
 
 ### O Docker não sobe
 
-Use a reserva, que roda o app direto no computador (precisa de uv, Node e pnpm instalados):
+Use a reserva, que roda o app direto no computador (preparada em **Dias antes**):
 
 ```sh
 scripts/jogar.sh parar
 scripts/jogar.sh --sem-docker
 ```
 
-São os mesmos dados. Para subir sem internet assim, rode esse comando pelo menos uma vez antes,
-com internet. Veja o item do firewall, acima.
+São os mesmos dados. Assim o jogo roda dentro dessa janela: **Ctrl+C ou fechá-la desliga o
+jogo**. Para ligar de novo, o mesmo comando, com `--sem-docker`. Veja o item do firewall, acima.
 
 ### "A porta está em uso"
 
@@ -142,8 +153,12 @@ O jogo já está no ar em outra janela. Para recomeçar: `scripts/jogar.sh parar
 
 ### O telão pede um link novo
 
-Use o link que o `jogar.sh` mostrou. No painel, **Mesa e backup → Gerar link do telão** cria
-outro e desliga os telões abertos com o anterior.
+Use o link que o `jogar.sh` mostrou. Para vê-lo de novo, feche a janela dele (Ctrl+C) e rode
+outra vez: é o mesmo link, e a TV aberta continua valendo.
+
+Evite **Mesa e backup → Gerar link do telão** no painel: ele cria outro link e desliga os telões
+abertos com o anterior, e o `jogar.sh` seguinte cria mais um, desligando o do painel. Se usar,
+abra depois na TV o link que aparecer no terminal.
 
 ### Um celular descarregou
 

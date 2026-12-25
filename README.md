@@ -178,11 +178,15 @@ Esses testes, e os do portão no backend, precisam do Docker com a imagem do por
 No notebook do mestre, abra `/mestre` (há um link na primeira página) e entre com a senha do
 mestre. Para o telão:
 
-1. No painel, em **Mesa e backup**, toque em **Gerar link do telão**.
+1. Use o link do telão que o `scripts/jogar.sh` mostra no terminal; ele é o mesmo a cada vez.
 2. Abra o link no navegador da TV, ou numa janela levada para a TV, e toque em **Tela cheia**.
 
+Sem o `jogar.sh`, gere o link no painel, em **Mesa e backup → Gerar link do telão**. Um link
+novo desliga os telões abertos com o anterior, inclusive o do terminal; o `jogar.sh` seguinte
+cria outro.
+
 O telão só mostra: quem escolhe o que aparece é o painel, que tem ao lado uma prévia do que
-está na TV. Um link novo desliga os telões abertos com o anterior.
+está na TV.
 
 Antes do jogo, envie as imagens em **Imagens** (a lista **Falta enviar** diz quais são; veja
 [docs/imagens-necessarias.md](docs/imagens-necessarias.md)). O título de cada imagem aparece

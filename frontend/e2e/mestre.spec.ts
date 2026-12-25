@@ -593,3 +593,56 @@ test("monstros e NPCs, fichas, dados e os controles menos usados do combate", as
   for (const t of [ana, tv, m]) expect(t.erros).toEqual([]);
   for (const t of [ana, tv, m]) await t.contexto.close();
 });
+
+test("a sessão começa na primeira sala, mesmo com a última aberta na preparação", async ({
+  browser,
+  baseURL,
+  mestre,
+}) => {
+  await mestre.zerar();
+  const m = await painel(browser, baseURL!);
+  const p = m.page;
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  const ana = await aparelho(browser, baseURL!, 360, 640);
+  await comPronto(ana.page, mestre, "Ana", "rhaskar");
+  await ana.page.getByRole("navigation", { name: "Partes do app" }).getByRole("button", { name: /Mesa/ }).click();
+  const tv = await telao(browser, baseURL!, p);
+
+  await aba(p, "Condução");
+  const conducao = p.getByTestId("aba-conducao");
+  const salas = p.getByRole("navigation", { name: "Salas da aventura" });
+  const botoes = salas.getByRole("button");
+  const nomeDaSala = async (botao: Locator) => (await botao.innerText()).replace(/^\d+\.\s*/, "");
+  const primeira = await nomeDaSala(botoes.first());
+  const ultima = await nomeDaSala(botoes.last());
+
+  // Preparação: o mestre relê o final e testa o cenário na TV.
+  await botoes.last().click();
+  await expect(conducao.getByRole("heading", { name: ultima, exact: true })).toBeVisible();
+  const textoDoFinal = (await p.getByTestId("texto-leitura").innerText()).slice(0, 40);
+  await p.getByRole("button", { name: "Mostrar o cenário no telão" }).click();
+  await expect(tv.page.getByTestId("cena")).toHaveAttribute("data-modo", "cenario");
+  await expect(salas).toContainText("Os jogadores ainda não veem a sala aberta aqui.");
+  await semRolagemLateral(p, "a condução em preparação");
+  await capturar(p, "painel-conducao-preparacao");
+
+  await p.getByRole("button", { name: /^▶ Começar a sessão/ }).click();
+  await expect(p.getByTestId("situacao")).toHaveText("Em andamento");
+  await expect(conducao.getByRole("heading", { name: primeira, exact: true })).toBeVisible();
+  await expect(salas).toContainText("Tocar numa sala leva todos para ela.");
+  await expect(tv.page.getByRole("heading", { name: primeira })).toBeVisible();
+  await expect(ana.page.getByRole("heading", { name: primeira })).toBeVisible();
+  await semRolagemLateral(p, "a condução em andamento");
+  await capturar(p, "painel-conducao-andamento");
+  await capturar(tv.page, "telao-comeco");
+  await capturar(ana.page, "celular-comeco");
+
+  for (const aparelhoDaMesa of [tv, ana]) {
+    const recebido = aparelhoDaMesa.recebido.join("\n");
+    expect(recebido).not.toContain(ultima);
+    expect(recebido).not.toContain(textoDoFinal);
+    expect(aparelhoDaMesa.erros).toEqual([]);
+  }
+  for (const t of [ana, tv, m]) await t.contexto.close();
+  await mestre.zerar();
+});

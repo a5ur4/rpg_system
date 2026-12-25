@@ -46,6 +46,12 @@ export function Conducao() {
             {i + 1}. {s.publico.nome}
           </BotaoDeAcao>
         ))}
+        {/* Ocupa o que sobra ao lado dos botões, em até duas linhas, sem descer a sala. */}
+        <p className="min-w-44 flex-1 self-center px-1 text-sm leading-tight text-ouro">
+          {sessao.situacao === "preparacao"
+            ? "Os jogadores ainda não veem a sala aberta aqui."
+            : "Tocar numa sala leva todos para ela."}
+        </p>
       </nav>
       {sala ? (
         <SalaAtual key={sala.id} sala={sala} />

@@ -486,6 +486,27 @@ def test_restaurar_desliga_volta_a_copia_e_guarda_os_dados_de_agora(jogo, prefix
     assert not (jogo.raiz / "data-restaurando").exists()
 
 
+@pytest.mark.parametrize("sinal", ["SIGINT", "SIGTERM", "SIGHUP"])
+def test_restaurar_interrompido_entre_os_dois_mv_nao_fica_sem_data(jogo, sinal):
+    jogo.marcar("app-fora")
+    copia = _copia(jogo)
+    _falso(
+        jogo.base,
+        "mv",
+        f"""
+        os.rename(*args)
+        if args[0] == "data":  # Os dados de agora saíram do lugar e a cópia ainda não entrou.
+            ctrl_c(signal.{sinal})
+        """,
+    )
+    feito = jogo.rodar("restaurar", copia.name, respostas="s\n", sozinho=True)
+
+    assert len(jogo.comandos("mv")) == 2, feito.stderr
+    assert (jogo.raiz / "data" / "guardado.txt").read_text() == "fichas de antes"
+    (guardada,) = jogo.raiz.glob("data-guardada-*")
+    assert (guardada / "guardado.txt").read_text() == "fichas"
+
+
 def test_restaurar_fecha_a_janela_aberta(jogo):
     copia = _copia(jogo)
     with _janela_aberta(jogo) as janela:

@@ -404,7 +404,7 @@ listar_copias() {
 
 # Só mexe em data/ depois de a cópia estar conferida e inteira ao lado.
 restaurar() { # nome da cópia, ou vazio para listar
-  local nome=${1%/} guardada nova=data-restaurando
+  local nome=${1%/} guardada="" nova=data-restaurando
   nome=${nome#backups/}
   if [[ -z $nome ]]; then
     listar_copias
@@ -432,10 +432,13 @@ restaurar() { # nome da cópia, ou vazio para listar
   if [[ -d data ]]; then
     guardada=data-guardada-$(date +%Y%m%d-%H%M%S-%N)
     chmod --reference=data "$nova"
-    mv data "$guardada"
-    passo "Os dados de antes ficaram em $guardada/"
   fi
+  # Entre os dois `mv` não há data/: um Ctrl+C (ou fechar a janela) aqui espera a troca acabar.
+  trap '' INT TERM HUP
+  [[ -z $guardada ]] || mv data "$guardada"
   mv "$nova" data
+  trap - INT TERM HUP
+  [[ -z $guardada ]] || passo "Os dados de antes ficaram em $guardada/"
   passo "Pronto. Suba o jogo: scripts/jogar.sh"
 }
 

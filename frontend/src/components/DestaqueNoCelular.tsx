@@ -11,8 +11,13 @@ export function ConteudoDoDestaque({ destaque }: { destaque: Destaque }) {
   return (
     <>
       {imagem ? (
+        // Imagem em pé não empurra o “Entendi” para fora da tela.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={urlDaImagem(imagem.url)} alt={imagem.titulo} className="w-full rounded-lg" />
+        <img
+          src={urlDaImagem(imagem.url)}
+          alt={imagem.titulo}
+          className="max-h-[50dvh] w-full shrink-0 rounded-lg object-contain"
+        />
       ) : (
         destaque.tipo !== "pista" && (
           <p
@@ -35,9 +40,12 @@ export function DestaqueNoCelular({ destaque }: { destaque: Destaque | null }) {
   return (
     <Folha titulo={destaque.nome} aoFechar={() => setFechado(destaque.id)}>
       <ConteudoDoDestaque destaque={destaque} />
-      <Botao variante="primario" onClick={() => setFechado(destaque.id)}>
-        Entendi
-      </Botao>
+      {/* Preso no pé do cartão: com texto longo, continua à vista. */}
+      <div className="sticky -bottom-6 -mb-6 bg-superficie pt-1 pb-6">
+        <Botao variante="primario" className="w-full" onClick={() => setFechado(destaque.id)}>
+          Entendi
+        </Botao>
+      </div>
     </Folha>
   );
 }

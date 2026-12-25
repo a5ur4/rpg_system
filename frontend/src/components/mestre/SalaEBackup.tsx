@@ -30,7 +30,57 @@ export function SalaEBackup({
         aoRestaurar={aoRestaurar}
         aoConcluir={() => setRestauracoes((n) => n + 1)}
       />
+      <Zerar />
     </div>
+  );
+}
+
+/** Depois do ensaio: a mesa volta ao começo sem perder o que foi preparado. */
+function Zerar() {
+  const { api } = useMestre();
+  const [confirmando, setConfirmando] = useState(false);
+  const [feito, setFeito] = useState(false);
+  const { erro, ocupado, rodar } = useAcao();
+  return (
+    <Cartao titulo="Começar do zero">
+      <p className="mb-2 text-sm text-suave">
+        Depois de um ensaio: a mesa volta ao começo. Jogadores, PINs, fichas, retratos e imagens
+        ficam.
+      </p>
+      <Botao
+        variante="perigo"
+        disabled={ocupado}
+        onClick={() => {
+          setFeito(false);
+          setConfirmando(true);
+        }}
+      >
+        Zerar a sessão
+      </Botao>
+      <Erro texto={erro} />
+      {feito && <p role="status">Sessão zerada: pronta para começar.</p>}
+      {confirmando && (
+        <Confirmacao
+          titulo="Zerar a sessão?"
+          confirmar="Zerar"
+          perigo
+          aoFechar={() => setConfirmando(false)}
+          aoConfirmar={() =>
+            void rodar(async () => {
+              await api("/api/mestre/zerar", { metodo: "POST" });
+              setFeito(true);
+            })
+          }
+        >
+          <p className="mb-2">
+            Saem a sala atual, o combate, o que foi revelado, o mapa, o cronômetro, o registro, as
+            rolagens e o desfazer. Os personagens voltam a ter PV e magias cheios, com os itens e o
+            ouro do começo. <strong>Não dá para desfazer.</strong>
+          </p>
+          <p>Na dúvida, baixe antes um backup, em “Exportar tudo (ZIP)”.</p>
+        </Confirmacao>
+      )}
+    </Cartao>
   );
 }
 
@@ -51,8 +101,9 @@ function Impressos() {
   return (
     <Cartao titulo="Material para imprimir">
       <p className="mb-2 text-sm text-suave">
-        Imprima antes do jogo: é o apoio se o app ou o Wi-Fi falhar. As fichas prontas saem pelo
-        botão “Ficha” de cada jogador, em O grupo.
+        Opcional: com impressora, imprima antes do jogo como reserva. Sem impressora, o app basta, e
+        estes documentos também abrem aqui no notebook. As fichas prontas saem pelo botão “Ficha” de
+        cada jogador, em O grupo.
       </p>
       <ul className="flex flex-wrap gap-2">
         {IMPRESSOS.map(([caminho, nome]) => (

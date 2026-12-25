@@ -25,6 +25,23 @@ export function useImagemDoAlvo() {
   };
 }
 
+/**
+ * Por que os jogadores veem uma imagem sem ela ter sido revelada (NPC conhecido ou retrato).
+ * Vazio: não veem. Vale também para uma imagem esperada que ainda vai ser enviada.
+ */
+export function useVistaSemRevelar() {
+  const { sessao, npcs } = useMestre();
+  return (imagemId: string): string => {
+    const npc = npcs.find(
+      (n) =>
+        n.publico.imagemId === imagemId && sessao.npcsRevelados.some((r) => r.npcId === n.id),
+    );
+    if (npc) return `${npc.publico.nome} já foi revelado`;
+    const heroi = sessao.grupo.find((p) => p.retratoImagemId === imagemId);
+    return heroi ? `é o retrato de ${heroi.escolhas.nome}` : "";
+  };
+}
+
 /** A miniatura do mestre; tocar abre a versão maior. Sem arquivo, diz o que a sala verá. */
 export function Mini({
   imagem,

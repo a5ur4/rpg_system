@@ -12,6 +12,7 @@ from app.realtime.acoes_personagem import (
     nome_da_condicao,
     nome_de,
 )
+from app.realtime.acoes_sessao import cenario_da_sala
 from app.realtime.mesa import SEM_PERMISSAO, Mesa, sortear
 from app.schemas import acoes as a
 from app.schemas.api import TipoAlvo
@@ -21,6 +22,7 @@ from app.schemas.sessao import (
     CombatenteMestre,
     FonteRolagem,
     ModoRolagem,
+    ModoTelao,
     TipoCombatente,
 )
 from app.servicos import regras_mesa as regras
@@ -209,6 +211,10 @@ async def iniciar_combate(mesa: Mesa, d: a.DadosIniciarCombate) -> str:
     _gravar_combate(mesa, lista)
     mesa.sala.rodada = 1
     mesa.sala.turno_combatente_id = None
+    # O telão acompanha: a lista pública do combate não mostra nada escondido.
+    mesa.sala.modo_telao = ModoTelao.COMBATE
+    mesa.sala.imagem_telao_id = None
+    mesa.sala.destaque_telao = None
     mesa.registrar("O combate começou. Rolem iniciativa!")
     return "Iniciar o combate"
 
@@ -482,5 +488,9 @@ async def encerrar_combate(mesa: Mesa, _: a.Vazio) -> str:
     mesa.sala.iniciativa = []
     mesa.sala.rodada = 0
     mesa.sala.turno_combatente_id = None
+    # O telão volta ao cenário da sala, se ainda estava na lista do combate.
+    if mesa.sala.modo_telao == ModoTelao.COMBATE:
+        mesa.sala.modo_telao = ModoTelao.CENARIO
+        mesa.sala.imagem_telao_id = await cenario_da_sala(mesa)
     mesa.registrar("O combate acabou.")
     return "Encerrar o combate"

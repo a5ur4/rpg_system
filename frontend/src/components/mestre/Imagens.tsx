@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type DragEvent } from "react"
 import { Aviso, Botao, Cartao, Confirmacao, cx, Etiqueta, Segmentos } from "@/components/ui";
 import type { Associacao, ImagemEsperada, ImagemMestre, TipoAlvo, TipoImagem } from "@/lib/api/tipos";
 import { BotaoDeAcao, Erro, useAcao, useMestre } from "./contexto";
-import { AoTelao, AosCelulares, Mini } from "./Mostrar";
+import { AoTelao, AosCelulares, Mini, useVistaSemRevelar } from "./Mostrar";
 
 export const TIPOS: { id: TipoImagem; nome: string }[] = [
   { id: "cenario", nome: "Cenário" },
@@ -45,6 +45,7 @@ let proximaChave = 0;
 
 export function Imagens({ restaurando }: { restaurando: boolean }) {
   const { imagens, api, recarregar } = useMestre();
+  const vistaSemRevelar = useVistaSemRevelar();
   const [esperadas, setEsperadas] = useState<ImagemEsperada[]>([]);
   const [fila, setFila] = useState<NaFila[]>([]);
   const [filtro, setFiltro] = useState<TipoImagem | "todas">("todas");
@@ -175,6 +176,11 @@ export function Imagens({ restaurando }: { restaurando: boolean }) {
                     Nos celulares aparece: <strong>{item.titulo || "—"}</strong>
                     {item.id && " · ocupa o lugar de uma imagem da aventura"}
                   </p>
+                  {item.id && vistaSemRevelar(item.id) && (
+                    <p className="text-sm font-bold text-ouro">
+                      ⚠ Aparece nos celulares assim que for enviada: {vistaSemRevelar(item.id)}.
+                    </p>
+                  )}
                 </div>
                 <select
                   className="campo w-40!"
@@ -212,7 +218,8 @@ export function Imagens({ restaurando }: { restaurando: boolean }) {
         </Cartao>
       )}
 
-      <details className="rounded-xl border border-borda bg-superficie p-3" open={faltam.length > 0}>
+      {/* Recolhida: aberta, empurrava a biblioteca para fora da tela. */}
+      <details className="rounded-xl border border-borda bg-superficie p-3">
         <summary className="min-h-11 cursor-pointer text-ouro">
           Falta enviar ({faltam.length} de {esperadas.length})
         </summary>
@@ -283,6 +290,7 @@ function ItemDaBiblioteca({
   const { erro, ocupado, rodar } = useAcao();
   const revelada = sessao.imagensReveladas.includes(imagem.id);
   const noTelao = sessao.imagemTelaoId === imagem.id;
+  const semRevelar = useVistaSemRevelar()(imagem.id);
 
   /** Muda pela API e relê a biblioteca. */
   const mudar = (fazer: () => Promise<unknown>) =>
@@ -369,11 +377,19 @@ function ItemDaBiblioteca({
             </select>
             {revelada ? (
               <Etiqueta tom="cura">👁 revelada</Etiqueta>
+            ) : semRevelar ? (
+              <Etiqueta tom="cura">👁 os jogadores veem</Etiqueta>
             ) : (
               <Etiqueta>🙈 escondida</Etiqueta>
             )}
             {noTelao && <Etiqueta tom="ouro">📺 no telão</Etiqueta>}
           </div>
+          {!revelada && semRevelar && (
+            <p className="text-sm text-suave">Os jogadores veem porque {semRevelar}.</p>
+          )}
+          {(revelada || semRevelar || noTelao) && (
+            <p className="text-sm text-suave">Um arquivo trocado aparece na hora.</p>
+          )}
         </div>
       </div>
       <div className="flex flex-wrap items-start gap-1">

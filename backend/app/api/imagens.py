@@ -275,9 +275,13 @@ async def mudar(imagem_id: str, corpo: MudancaImagem, quem: Mestre, db: Banco) -
 
 
 @router.delete("/{imagem_id}", status_code=204)
-async def apagar(imagem_id: str, quem: Mestre, db: Banco, config: Configuracao) -> None:
+async def apagar(
+    imagem_id: str, quem: Mestre, db: Banco, config: Configuracao, acervo: AcervoDoJogo
+) -> None:
     async with escrita(db):
         linha = await _buscar(db, imagem_id)
+        # Antes de apagar: é a associação que liga o cartão (monstro, NPC, sala) à imagem.
+        await fechar_cartao_da_imagem(db, acervo, await sala_de_jogo(db), imagem_id)
         await remover_imagem(db, linha)
         await db.commit()
     arquivos.apagar(config.data_dir / "uploads", linha.arquivo)

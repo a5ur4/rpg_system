@@ -186,7 +186,7 @@ async def executar(sessoes, acervo: Acervo, token_hash: str, acao) -> None:
             else:
                 if descricao:
                     encerrar_efeitos(mesa)
-                    empilhar(mesa, descricao, antes)
+                    empilhar(mesa, descricao, antes, getattr(acao.dados, "lote", None))
             await db.commit()
     if recusa:
         raise recusa

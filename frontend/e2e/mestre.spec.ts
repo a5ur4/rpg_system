@@ -318,7 +318,8 @@ test("a aventura inteira pelo painel, com o combate contra o wight e 4 personage
   await expect(primeiro).toContainText("Caído");
   await expect(segundo).toContainText("Caído");
   await expect(tv.page.getByRole("listitem").filter({ hasText: herois[0] })).toContainText("Caído");
-  await p.getByRole("button", { name: "limpar" }).click();
+  // Aplicado, ninguém fica marcado.
+  await expect(p.getByLabel(`Alvo: ${herois[0]}`)).not.toBeChecked();
 
   // Dano no wight: o telão só diz o estado; desfazer devolve.
   const pvDoWight = () => wight.getByTestId("pv").innerText();
@@ -332,7 +333,6 @@ test("a aventura inteira pelo painel, com o combate contra o wight e 4 personage
   await expect(doWight).not.toContainText("PV");
   await p.getByRole("button", { name: /^Desfazer:/ }).click();
   await expect.poll(pvDoWight).toBe(inteiro);
-  await p.getByRole("button", { name: "limpar" }).click();
 
   // Dreno de vida no personagem: o dano reduz o máximo.
   await p.getByLabel(`Alvo: ${herois[0]}`).check();
@@ -343,7 +343,6 @@ test("a aventura inteira pelo painel, com o combate contra o wight e 4 personage
   const max = (await mestre.fichas()).find((f) => f.escolhas.nome === herois[0])!.derivados.pvMaximo;
   // Rhaskar resiste a parte dos danos; o necrótico entra inteiro.
   await expect(primeiro.getByTestId("pv")).toHaveText(`PV ${max - 5}/${max - 5}`);
-  await p.getByRole("button", { name: "limpar" }).click();
 
   // O bloco à mão, a rolagem secreta e a troca para o cavaleiro enfraquecido.
   await wight.getByRole("button", { name: /Ver o bloco de/ }).click();
@@ -376,7 +375,9 @@ test("a aventura inteira pelo painel, com o combate contra o wight e 4 personage
   await p.getByRole("button", { name: "Encerrar combate" }).click();
   await p.getByRole("dialog").getByRole("button", { name: "Encerrar" }).click();
   await expect(p.getByRole("heading", { name: "Outro combate" })).toBeVisible();
-  await expect(tv.page.getByText("Sem combate agora")).toBeVisible();
+  // O telão volta sozinho ao cenário da sala.
+  await expect(tv.page.getByTestId("cena")).toHaveAttribute("data-modo", "cenario");
+  await expect(tv.page.getByRole("heading", { name: "A câmara do cavaleiro" })).toBeVisible();
 
   // Última sala.
   await aba(p, "Condução");

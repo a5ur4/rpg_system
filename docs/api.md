@@ -149,6 +149,7 @@ O mesmo para `/api/npcs`.
 |---|---|
 | `GET /api/mestre/sala-de-jogo` | `codigo` e `urlJogadores` (para o QR code) |
 | `POST /api/mestre/telao-link` | link novo do telão; o anterior para de valer |
+| `POST /api/mestre/zerar` | a mesa volta ao começo (`204`): saem sala atual, cartões, revelações, mapa, combate, cronômetro, registro, rolagens e desfazer, e os personagens voltam ao estado inicial. Ficam jogadores, PINs, fichas, retratos, imagens, monstros editados, código e link do telão |
 | `GET /api/mestre/aventura` | a aventura completa, com os cenários associados |
 | `GET /api/mestre/jogadores` | quem entrou e qual ficha tem |
 | `PUT /api/mestre/jogadores/{id}/pin` | `{"pin"}`: redefine o PIN e desconecta os aparelhos |
@@ -329,9 +330,9 @@ M = mestre, J = jogador (só o próprio personagem). O telão não age.
 | `combate.iniciativa` | M J | `{combatenteId, valor, modo?}` (total do dado; `null` rola, com `modo` `vantagem` ou `desvantagem` se for o caso). J só uma vez |
 | `combate.desempate` | M | `{ids}`: todos, na ordem; só empatados mudam de lugar |
 | `combate.proximo-turno` · `combate.encerrar` | M | `{}` |
-| `combate.dano` | M | `{combatenteId, danos: [{valor, tipoDano?}], critico?, reduzMaximo?}` (só em personagem) |
-| `combate.cura` · `combate.pv-temporario` | M | `{combatenteId, valor}` |
-| `combate.condicao` | M | `{combatenteId, condicaoId, ativa}` |
+| `combate.dano` | M | `{combatenteId, danos: [{valor, tipoDano?}], critico?, reduzMaximo?, lote?}` (`reduzMaximo` só em personagem; ver [Vários alvos](#vários-alvos)) |
+| `combate.cura` · `combate.pv-temporario` | M | `{combatenteId, valor, lote?}` |
+| `combate.condicao` | M | `{combatenteId, condicaoId, ativa, lote?}` |
 | `combate.editar` | M | `{combatenteId, nome?, oculto?}` |
 | `combate.trocar-bloco` | M | `{combatenteId, monstroId, mudarNome?, mudarImagem?}` (ver [Troca de bloco](#troca-de-bloco)) |
 | `combate.remover` | M | `{combatenteId}` |
@@ -364,6 +365,12 @@ Os tipos TypeScript pedem todos os campos; mande `null`, `0`, `[]` ou `false` no
   com autor. Se outra ação entrou depois de o mestre olhar, o pedido é recusado com o nome
   dela. Rolagens continuam no histórico. Se o que a ação mudou já foi alterado pela API
   REST, ela sai da lista sem desfazer.
+- <a id="vários-alvos"></a>**Vários alvos**: um toque do mestre em vários combatentes vira um
+  envio por alvo, todos com o mesmo `lote` (letras e números, até 32). Envios seguidos com o
+  mesmo `lote` contam como uma ação só no desfazer.
+- **Telão no combate**: `combate.iniciar` passa o telão para `combate`; `combate.encerrar`, se
+  ele ainda estiver lá, volta ao `cenario` da sala atual.
+- **Preparação**: com a sessão em `preparacao`, jogador e telão recebem `salaAtual` nulo.
 - **Cronômetro** (`SessaoMestre.cronometro`): pausar ou encerrar para a contagem; com
   `contandoDesde`, some `agora − contandoDesde` ao total e à sala atual.
 - **Textos**: nomes de combatente e de item perdem os espaços das pontas e precisam de ao

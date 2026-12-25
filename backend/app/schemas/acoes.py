@@ -453,7 +453,12 @@ class ItemDeDano(Esquema):
     tipo_dano: TipoDano | None = None
 
 
-class DadosDanoCombatente(AlvoCombatente):
+class AcaoEmVarios(AlvoCombatente):
+    lote: str | None = Field(default=None, pattern=r"^[a-z0-9]{1,32}$")
+    """Igual nos envios de uma mesma ação em vários alvos: o desfazer volta todos juntos."""
+
+
+class DadosDanoCombatente(AcaoEmVarios):
     danos: list[ItemDeDano] = Field(min_length=1, max_length=10)
     """Um item por tipo do mesmo acerto."""
     critico: bool = False
@@ -466,7 +471,7 @@ class DanoCombatente(_Acao):
     dados: DadosDanoCombatente
 
 
-class DadosValorCombatente(AlvoCombatente):
+class DadosValorCombatente(AcaoEmVarios):
     valor: Valor
 
 
@@ -480,7 +485,7 @@ class PvTemporarioCombatente(_Acao):
     dados: DadosValorCombatente
 
 
-class DadosCondicaoCombatente(AlvoCombatente):
+class DadosCondicaoCombatente(AcaoEmVarios):
     condicao_id: IdCondicao
     ativa: bool
 

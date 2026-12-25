@@ -890,6 +890,7 @@ export interface DadosDanoCombatente {
    * @maxItems 10
    */
   danos: ItemDeDano[];
+  lote: string | null;
   reduzMaximo: boolean;
 }
 export interface ItemDeDano {
@@ -903,6 +904,7 @@ export interface CuraCombatente {
 }
 export interface DadosValorCombatente {
   combatenteId: Id;
+  lote: string | null;
   valor: App_Schemas_Acoes__Valor;
 }
 export interface PvTemporarioCombatente {
@@ -919,6 +921,7 @@ export interface DadosCondicaoCombatente {
   ativa: boolean;
   combatenteId: Id;
   condicaoId: IdCondicao;
+  lote: string | null;
 }
 export interface EditarCombatente {
   dados: DadosEditarCombatente;

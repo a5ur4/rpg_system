@@ -71,9 +71,10 @@ def test_jogador_antigo_continua_com_a_ficha(subir):
         envelhecer(mesa, ("Bia", CORACAO))
     with subir() as mesa:
         assert ficha_de_quem_entra(mesa, CORACAO) == ficha
-        assert nomes(mesa) == ["Bia \u2764"]
+        # O desenho do emoji fica no nome; só a chave deixa de tê-lo.
+        assert nomes(mesa) == [CORACAO]
         lida = mesa.ok("GET", f"/api/personagens/{ficha}", mesa.mestre())
-        assert lida["jogador"] == "Bia \u2764"
+        assert lida["jogador"] == CORACAO
 
 
 def test_nomes_que_ficam_iguais_o_de_quem_tem_ficha_fica_com_o_nome(subir):

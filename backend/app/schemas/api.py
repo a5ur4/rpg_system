@@ -38,19 +38,40 @@ _INVISIVEIS = re.compile(
 )
 
 
+def _invisivel(c: str) -> bool:
+    return bool(_INVISIVEIS.match(c)) or (
+        not c.isspace() and unicodedata.category(c) in ("Cc", "Cf")
+    )
+
+
+def _de_emoji(c: str) -> bool:
+    """Símbolo ou tom de pele (o braille vazio também é símbolo, mas não se vê)."""
+    return len(c) == 1 and not _invisivel(c) and unicodedata.category(c) in ("So", "Sk")
+
+
 def arrumar_nome(nome):
     """Sem invisíveis, em NFC e sem espaços repetidos, ANTES do limite (o NFC pode alongar).
 
-    Os invisíveis saem para que dois jogadores não fiquem com nomes de aparência igual.
+    Os invisíveis saem para que dois jogadores não fiquem com nomes de aparência igual. Os
+    dois que montam um emoji composto (👨‍👩‍👧, ❤️) ficam quando estão junto de um emoji.
     """
     if not isinstance(nome, str):
         return nome
-    nome = "".join(
-        c
-        for c in _INVISIVEIS.sub("", nome)
-        if c.isspace() or unicodedata.category(c) not in ("Cc", "Cf")
-    )
-    return " ".join(unicodedata.normalize("NFC", nome).split())
+    letras: list[str] = []
+    for i, c in enumerate(nome):
+        if _invisivel(c):
+            desenha = c == "\ufe0f" and bool(letras) and _de_emoji(letras[-1])
+            antes = next((x for x in reversed(letras) if x != "\ufe0f"), "")
+            junta = c == "\u200d" and _de_emoji(antes) and _de_emoji(nome[i + 1 : i + 2])
+            if not (desenha or junta):
+                continue
+        letras.append(c)
+    return " ".join(unicodedata.normalize("NFC", "".join(letras)).split())
+
+
+def chave_do_nome(nome: str) -> str:
+    """Quem é quem: sem maiúsculas e sem nada invisível, nem o que monta os emojis."""
+    return "".join(c for c in nome if not _invisivel(c)).casefold()
 
 
 type NomeDeEntrada = Annotated[

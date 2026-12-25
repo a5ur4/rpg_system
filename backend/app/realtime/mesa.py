@@ -177,11 +177,12 @@ def foto_da_mesa(mesa: Mesa) -> dict:
     return foto
 
 
-def empilhar(mesa: Mesa, descricao: str, antes: dict) -> None:
+def empilhar(mesa: Mesa, descricao: str, antes: dict, lote: str | None = None) -> None:
     depois = foto_da_mesa(mesa)
     mudancas = {k: [antes.get(k), v] for k, v in depois.items() if antes.get(k) != v}
     if not mudancas:
         return
+    pilha = pilha_do_desfazer(mesa.sala)
     item = {
         "id": mesa.novo_id("a"),
         "descricao": descricao,
@@ -190,7 +191,28 @@ def empilhar(mesa: Mesa, descricao: str, antes: dict) -> None:
         "mudancas": mudancas,
         "registro": mesa.registro,
     }
-    mesa.sala.historico = [*pilha_do_desfazer(mesa.sala), item][-LIMITE_DESFAZER:]
+    if lote:
+        item |= {"lote": lote, "primeira": descricao, "alvos": 1}
+        topo = pilha[-1] if pilha else None
+        if ler_acao(topo) and topo.get("lote") == lote:
+            item = _juntar(topo, item)
+            pilha = pilha[:-1]
+    mesa.sala.historico = [*pilha, item][-LIMITE_DESFAZER:]
+
+
+def _juntar(anterior: dict, novo: dict) -> dict:
+    """O mesmo toque em mais um alvo: um passo só, do estado de antes do primeiro."""
+    mudancas = dict(anterior["mudancas"])
+    for chave, (antes, depois) in novo["mudancas"].items():
+        mudancas[chave] = [mudancas[chave][0] if chave in mudancas else antes, depois]
+    alvos = anterior["alvos"] + 1
+    return novo | {
+        "descricao": f"{anterior['primeira']} e mais {alvos - 1}",
+        "primeira": anterior["primeira"],
+        "alvos": alvos,
+        "mudancas": mudancas,
+        "registro": anterior["registro"] + novo["registro"],
+    }
 
 
 def _volta_ilegivel(chave: str, antes, atual) -> bool:

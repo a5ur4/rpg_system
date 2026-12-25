@@ -89,6 +89,22 @@ test("no combate do telão, os nomes aparecem inteiros e os retratos sem corte",
     await expect(retrato).toHaveCSS("object-fit", "contain");
   }
 
+  // Muitas condições no mesmo combatente: todas aparecem, sem reticências.
+  const [primeiro] = fichas;
+  for (const condicaoId of ["envenenado", "amedrontado", "agarrado", "enfeiticado"]) {
+    await mestre.acao("personagem.condicao", { personagemId: primeiro, condicaoId, ativa: true });
+  }
+  const carregado = cena.getByRole("listitem").filter({ hasText: "Envenenado" });
+  for (const nome of ["Envenenado", "Amedrontado", "Agarrado", "Enfeitiçado"]) {
+    await expect(carregado).toContainText(nome);
+  }
+  const condicoes = carregado.getByText(/Envenenado/);
+  expect(await condicoes.evaluate((e) => getComputedStyle(e).textOverflow)).not.toBe("ellipsis");
+  expect(await condicoes.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+  await tv.waitForTimeout(900);
+  await tv.screenshot({ path: "test-results/capturas/telao-9-condicoes.png" });
+  expect(await nomesCortados(cena)).toEqual([]);
+
   // Muito mais gente do que a aventura pede: três colunas, ainda legível.
   await mestre.acao("combate.adicionar", { monstroId: "esqueleto", quantidade: 6 });
   await expect.poll(() => itens.count()).toBeGreaterThan(17);

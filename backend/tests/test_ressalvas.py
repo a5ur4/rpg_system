@@ -74,6 +74,25 @@ def test_nome_com_invisivel_e_o_mesmo_jogador(mesa, invisivel):
     assert (outra["jogadorId"], outra["nome"]) == (ana["jogadorId"], "Ana")
 
 
+@pytest.mark.parametrize(
+    "digitado, gravado",
+    [
+        ("Ana 👨\u200d👩\u200d👧", "Ana 👨\u200d👩\u200d👧"),
+        ("Bia ❤\ufe0f", "Bia ❤\ufe0f"),
+        ("Caio 🧙🏽\u200d♂\ufe0f", "Caio 🧙🏽\u200d♂\ufe0f"),
+        ("Du\u200dda 🐉\u200d", "Duda 🐉"),
+    ],
+)
+def test_emoji_composto_fica_no_nome_e_nao_cria_outro_jogador(mesa, digitado, gravado):
+    base = {"codigo": mesa.codigo(mesa.mestre()), "pin": "1234"}
+    primeiro = mesa.ok("POST", "/api/acesso/jogador", json=base | {"nome": digitado})
+    assert primeiro["nome"] == gravado
+    # Sem o que monta o emoji (outro teclado), continua sendo a mesma pessoa.
+    cru = "".join(c for c in digitado if c not in "\u200d\ufe0f")
+    segundo = mesa.ok("POST", "/api/acesso/jogador", json=base | {"nome": cru})
+    assert segundo["jogadorId"] == primeiro["jogadorId"]
+
+
 def test_nul_e_recusado_com_422(mesa):
     mestre = mesa.mestre()
     pedidos = [

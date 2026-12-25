@@ -22,6 +22,7 @@ from app.schemas.api import (
     EntradaTelao,
     Identidade,
     Papel,
+    chave_do_nome,
 )
 from app.servicos import externo
 from app.servicos.seguranca import conferir_segredo, hash_segredo, hash_token, novo_token
@@ -108,7 +109,7 @@ async def entrar_jogador(
     tranca a conta de ninguém no Wi-Fi.
     """
     nome = corpo.nome
-    chave_nome = nome.casefold()
+    chave_nome = chave_do_nome(nome)
     data_dir = request.app.state.config.data_dir
 
     def recusar(status: int, mensagem: str, motivo: str) -> HTTPException:

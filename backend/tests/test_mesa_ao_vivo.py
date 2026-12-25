@@ -181,6 +181,7 @@ def test_sala_revelacoes_e_telao(jogo):
     mesa, mestre = jogo.mesa, jogo.token_mestre
     cenario = mesa.enviar_imagem(mestre, titulo="O salão", id="cenario-teste")
     telao = mesa.telao(mestre)
+    jogo.mestre.acao("sessao.iniciar")
     jogo.mestre.acao("sessao.sala", salaId="sala-teste")
     jogo.mestre.acao("sessao.telao", modo="cenario")
     visao = jogo.sessao(telao)

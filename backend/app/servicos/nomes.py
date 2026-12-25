@@ -8,16 +8,16 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import JogadorDB, PersonagemDB
-from app.schemas.api import MAXIMO_DO_NOME, arrumar_nome
+from app.schemas.api import MAXIMO_DO_NOME, arrumar_nome, chave_do_nome
 
 
 def _sem_repetir(nome: str, usados: set[str]) -> str:
     novo, numero = nome, 1
-    while novo.casefold() in usados:
+    while chave_do_nome(novo) in usados:
         numero += 1
         sufixo = f" ({numero})"
         novo = nome[: MAXIMO_DO_NOME - len(sufixo)].rstrip() + sufixo
-    usados.add(novo.casefold())
+    usados.add(chave_do_nome(novo))
     return novo
 
 
@@ -38,14 +38,14 @@ async def arrumar_nomes(db: AsyncSession) -> list[str]:
     mudancas = []
     for jogador in jogadores:
         nome = _sem_repetir(limpos[jogador.id], usados)
-        if (nome, nome.casefold()) != (jogador.nome, jogador.nome_chave):
+        if (nome, chave_do_nome(nome)) != (jogador.nome, jogador.nome_chave):
             mudancas.append((jogador, nome))
     # Chaves provisórias antes: o nome que um vai ganhar pode ser o que outro está largando.
     for jogador, _ in mudancas:
         jogador.nome_chave = f"~{jogador.id}"
     await db.flush()
     for jogador, nome in mudancas:
-        jogador.nome, jogador.nome_chave = nome, nome.casefold()
+        jogador.nome, jogador.nome_chave = nome, chave_do_nome(nome)
         if ficha := fichas.get(jogador.id):
             ficha.jogador = nome
     await db.flush()

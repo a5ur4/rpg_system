@@ -47,6 +47,7 @@ from app.servicos.rede import endereco_do_site
 from app.servicos.remocao import remover_ficha, remover_imagem
 from app.servicos.seguranca import hash_segredo, hash_token, novo_token
 from app.servicos.visao import destaque_dos_celulares, sala_de_jogo, sessao_publica
+from app.servicos.zerar import zerar_sessao
 
 router = APIRouter(prefix="/api/mestre", tags=["mestre"])
 telao = APIRouter(prefix="/api/telao", tags=["telão"])
@@ -55,6 +56,14 @@ SEM_ARQUIVO = "X-Imagens-Sem-Arquivo"
 """Cabeçalho do backup: ids das imagens que foram sem arquivo, separados por vírgula."""
 
 log = logging.getLogger(__name__)
+
+
+@router.post("/zerar", status_code=204)
+async def zerar(quem: Mestre, db: Banco, acervo: AcervoDoJogo) -> None:
+    """A mesa volta ao começo (`app.servicos.zerar`). Jogadores, fichas e imagens ficam."""
+    async with escrita(db):
+        await zerar_sessao(db, acervo)
+        await db.commit()
 
 
 @router.get("/aventura")

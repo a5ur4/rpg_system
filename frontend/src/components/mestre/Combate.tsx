@@ -137,23 +137,30 @@ function EmCombate() {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-start gap-2">
-        <h2 className="flex-1">
-          Rodada <span data-testid="rodada">{rodada}</span>
-          {vez && <span className="font-texto text-base text-suave"> · vez de {vez.nome}</span>}
-        </h2>
-        <BotaoDeAcao variante="primario" fazer={() => enviar("combate.proximo-turno", {})}>
-          {turnoCombatenteId ? "Próximo turno ▶" : "Começar os turnos ▶"}
-        </BotaoDeAcao>
-        <BotaoDeAcao
-          ligado={sessao.modoTelao === "combate"}
-          fazer={() => enviar("sessao.telao", { modo: "combate", imagemId: null, alvo: null })}
-        >
-          📺 Combate no telão
-        </BotaoDeAcao>
-        <Botao variante="perigo" onClick={() => setEncerrando(true)}>
-          Encerrar combate
-        </Botao>
+      {/* Presos no alto: o turno e os alvos ficam à mão com a lista rolada. */}
+      <div className="sticky -top-3 z-10 flex flex-col gap-2 bg-fundo pt-3 pb-1">
+        <div className="flex flex-wrap items-start gap-2">
+          <h2 className="flex-1">
+            Rodada <span data-testid="rodada">{rodada}</span>
+            {vez && <span className="font-texto text-base text-suave"> · vez de {vez.nome}</span>}
+          </h2>
+          <BotaoDeAcao variante="primario" fazer={() => enviar("combate.proximo-turno", {})}>
+            {turnoCombatenteId ? "Próximo turno ▶" : "Começar os turnos ▶"}
+          </BotaoDeAcao>
+          <BotaoDeAcao
+            ligado={sessao.modoTelao === "combate"}
+            fazer={() => enviar("sessao.telao", { modo: "combate", imagemId: null, alvo: null })}
+          >
+            📺 Combate no telão
+          </BotaoDeAcao>
+          <Botao variante="perigo" onClick={() => setEncerrando(true)}>
+            Encerrar combate
+          </Botao>
+        </div>
+        <Acoes
+          marcados={marcados}
+          desmarcar={(ids) => setAlvos((a) => a.filter((x) => !ids.includes(x)))}
+        />
       </div>
       <Erro texto={fim.erro} />
       {!turnoCombatenteId && (
@@ -168,10 +175,6 @@ function EmCombate() {
       {monstros.map((id) => (
         <AvisoDeImagemEscondida key={id} monstroId={id} />
       ))}
-      <Acoes
-        marcados={marcados}
-        desmarcar={(ids) => setAlvos((a) => a.filter((x) => !ids.includes(x)))}
-      />
       <div className="flex flex-col gap-3 xl:flex-row xl:items-start">
         <ol className="flex min-w-0 flex-[3] flex-col gap-1" aria-label="Ordem de iniciativa">
           {iniciativa.map((c, i) => (
@@ -226,25 +229,27 @@ function Acoes({
   const temPersonagem = marcados.some((c) => c.tipo === "personagem");
 
   /**
-   * Um envio por alvo (cada um é um passo do desfazer). Se algum for recusado, os que já
-   * receberam saem da marcação: tocar de novo não fere duas vezes.
+   * Um envio por alvo. O `lote` junta todos num passo só do desfazer. Aplicado, o alvo sai da
+   * marcação (a ação seguinte não o pega de novo); o recusado continua marcado.
    */
-  const emTodos = (preparar: () => (c: CombatenteMestre) => Promise<unknown>) =>
+  const emTodos = (preparar: () => (c: CombatenteMestre, lote: string) => Promise<unknown>) =>
     rodar(async () => {
       if (!marcados.length) throw new Error("Marque ao menos um alvo na lista.");
       const fazer = preparar();
+      // `randomUUID` não existe em http (o Wi-Fi).
+      const lote = Math.random().toString(36).slice(2, 12);
       const feitos: CombatenteMestre[] = [];
       const recusas: string[] = [];
       for (const c of marcados) {
         try {
-          await fazer(c);
+          await fazer(c, lote);
           feitos.push(c);
         } catch (e) {
           recusas.push(`${c.nome}: ${e instanceof Error ? e.message : "não deu."}`);
         }
       }
-      if (!recusas.length) return;
       desmarcar(feitos.map((c) => c.id));
+      if (!recusas.length) return;
       const ja = feitos.length ? `Já aplicado em: ${feitos.map((c) => c.nome).join(", ")}. ` : "";
       throw new Error(ja + recusas.join(" · "));
     });
@@ -252,17 +257,19 @@ function Acoes({
   async function aplicar(o: "dano" | "cura" | "temporario") {
     const ok = await emTodos(() => {
       const numero = inteiro(valor);
-      return (c) =>
+      return (c, lote) =>
         o === "dano"
           ? enviar("combate.dano", {
               combatenteId: c.id,
               danos: [{ valor: numero, tipoDano: tipoDano || null }],
               critico,
               reduzMaximo: reduz && c.tipo === "personagem",
+              lote,
             })
           : enviar(o === "cura" ? "combate.cura" : "combate.pv-temporario", {
               combatenteId: c.id,
               valor: numero,
+              lote,
             });
     });
     if (ok) {
@@ -277,7 +284,7 @@ function Acoes({
   return (
     <section
       aria-label="Ações nos alvos"
-      className="sticky top-0 z-10 flex flex-col gap-1 rounded-xl border border-ouro bg-superficie p-2"
+      className="flex flex-col gap-1 rounded-xl border border-ouro bg-superficie p-2"
     >
       <div className="flex flex-wrap items-center gap-1">
         <span className="min-w-28 text-sm">
@@ -358,8 +365,13 @@ function Acoes({
             disabled={ocupado || !condicao}
             onClick={() =>
               emTodos(
-                () => (c) =>
-                  enviar("combate.condicao", { combatenteId: c.id, condicaoId: condicao, ativa }),
+                () => (c, lote) =>
+                  enviar("combate.condicao", {
+                    combatenteId: c.id,
+                    condicaoId: condicao,
+                    ativa,
+                    lote,
+                  }),
               )
             }
           >
@@ -452,9 +464,11 @@ function Linha({
   aberto: boolean;
   abrir: () => void;
 }) {
-  const { sessao, catalogo, enviar } = useMestre();
+  const { sessao, catalogo, enviar, monstros, recarregar } = useMestre();
   const vez = c.id === sessao.turnoCombatenteId;
   const personagem = c.tipo === "personagem";
+  // A troca que a aventura prevê fica na linha dele: é um momento da história.
+  const troca = c.tipo === "monstro" ? monstros.find((m) => m.id === c.referenciaId + FRACO) : null;
   const ficha = personagem ? sessao.grupo.find((p) => p.id === c.referenciaId) : undefined;
   const empate = anterior && anterior.iniciativa === c.iniciativa;
   const subir = () => {
@@ -535,6 +549,22 @@ function Linha({
           ✕
         </BotaoDeAcao>
       </div>
+      {troca && (
+        <BotaoDeAcao
+          variante="primario"
+          fazer={async () => {
+            await enviar("combate.trocar-bloco", {
+              combatenteId: c.id,
+              monstroId: troca.id,
+              mudarNome: false,
+              mudarImagem: true,
+            });
+            await recarregar();
+          }}
+        >
+          ↓ Enfraquecer: {troca.publico.nome}
+        </BotaoDeAcao>
+      )}
       {c.condicoes.length > 0 && (
         <ul className="flex flex-wrap gap-1" aria-label={`Condições de ${c.nome}`}>
           {[...new Set(c.condicoes)].map((id) => (
@@ -545,7 +575,12 @@ function Linha({
                 titulo={catalogo.condicoes.get(id)?.resumo}
                 className="py-0 text-sm"
                 fazer={() =>
-                  enviar("combate.condicao", { combatenteId: c.id, condicaoId: id, ativa: false })
+                  enviar("combate.condicao", {
+                    combatenteId: c.id,
+                    condicaoId: id,
+                    ativa: false,
+                    lote: null,
+                  })
                 }
               >
                 ⚠ {catalogo.condicoes.get(id)?.nome ?? id}
@@ -630,7 +665,6 @@ function Bloco({ c }: { c: CombatenteMestre }) {
       ? monstros.find((m) => m.id === c.referenciaId)
       : npcs.find((n) => n.id === c.referenciaId);
   const bloco = criatura?.mestre.estatisticas;
-  const troca = monstros.find((m) => m.id === c.referenciaId + FRACO);
   const [outro, setOutro] = useState("");
   const [mudarNome, setMudarNome] = useState(false);
   const ultima = sessao.rolagens.filter((r) => r.secreta && r.motivo.startsWith(`${c.nome}:`)).at(-1);
@@ -681,13 +715,6 @@ function Bloco({ c }: { c: CombatenteMestre }) {
         </p>
       </div>
       <Mostrar alvo={{ tipo, id: c.referenciaId }} nome={c.nome} />
-      {troca && (
-        <div className="mt-2">
-          <BotaoDeAcao variante="primario" fazer={() => trocar(troca.id, false)}>
-            ↓ Enfraquecer: {troca.publico.nome}
-          </BotaoDeAcao>
-        </div>
-      )}
       <ul className="mt-2 grid grid-cols-6 gap-1 text-center text-sm">
         {ATRIBUTOS.map((a) => (
           <li key={a.id} className="rounded border border-borda">

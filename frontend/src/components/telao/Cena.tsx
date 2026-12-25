@@ -402,7 +402,13 @@ function Combate({
                         </span>
                       )}
                       {nomes.length > 0 && (
-                        <span className="min-w-0 truncate text-perigo">⚠ {nomes.join(", ")}</span>
+                        <span
+                          className="min-w-0 flex-1 text-perigo"
+                          // Muitas condições: letra menor, para caberem todas na linha.
+                          style={nomes.join().length > 45 ? { fontSize: 18 } : undefined}
+                        >
+                          ⚠ {nomes.join(", ")}
+                        </span>
                       )}
                     </span>
                   )}

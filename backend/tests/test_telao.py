@@ -364,6 +364,8 @@ def test_cenario_do_telao_e_sempre_o_da_sala_atual(duas_salas):
         return visao["salaAtual"] and visao["salaAtual"]["nome"], imagem_ and imagem_["titulo"]
 
     try:
+        # Na preparação o nome da sala não vai para as telas.
+        mestre.acao("sessao.iniciar")
         mestre.acao("sessao.sala", salaId="sala-teste")
         mestre.acao("sessao.telao", modo="cenario")
         assert na_tela() == ("Salão", "O salão")

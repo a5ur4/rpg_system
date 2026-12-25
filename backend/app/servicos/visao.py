@@ -51,6 +51,7 @@ from app.schemas.sessao import (
     SessaoJogador,
     SessaoMestre,
     SessaoTelao,
+    SituacaoSessao,
     TempoSala,
     TipoCombatente,
     TipoDestaque,
@@ -575,7 +576,11 @@ async def _comum_publico(db: AsyncSession, acervo: Acervo) -> dict:
         """Só de imagem que já é pública."""
         return imagens[imagem_id].id if imagem_id in imagens else None
 
-    atual = _sala_atual(await aventura_em_vigor(db, acervo), sala)
+    # Na preparação, a sala escolhida (num teste, ou relendo o roteiro) não sai: o nome e o
+    # texto da última entregam o final.
+    atual = None
+    if sala.situacao != SituacaoSessao.PREPARACAO:
+        atual = _sala_atual(await aventura_em_vigor(db, acervo), sala)
     sala_publica = None
     if atual:
         sala_publica = SalaPublico(

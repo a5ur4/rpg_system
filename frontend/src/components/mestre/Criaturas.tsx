@@ -190,8 +190,10 @@ function Formulario({
   criatura: Monstro | Npc | null;
   aoFechar: () => void;
 }) {
-  const { monstros, npcs, imagens, api, recarregar } = useMestre();
+  const { monstros, npcs, imagens, sessao, api, recarregar } = useMestre();
   const npc = tipo === "npc" ? (criatura as Npc | null) : null;
+  // NPC que os jogadores já conhecem: a imagem dele aparece para eles na hora.
+  const conhecido = !!npc && sessao.npcsRevelados.some((r) => r.npcId === npc.id);
   const inicial = criatura?.mestre.estatisticas ?? null;
   const [nome, setNome] = useState(criatura?.publico.nome ?? "");
   const [aparencia, setAparencia] = useState(criatura?.publico.aparencia ?? "");
@@ -386,6 +388,11 @@ function Formulario({
             onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
           />
         </label>
+        {conhecido && (
+          <p className="text-sm font-bold text-ouro">
+            ⚠ Os jogadores já conhecem este NPC: a imagem escolhida aparece nos celulares ao salvar.
+          </p>
+        )}
         {tipo === "npc" && (
           <>
             {texto("voz", "Voz", true)}

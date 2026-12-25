@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import type { BrowserContext, Page } from "@playwright/test";
-import { API, expect, semRolagemLateral, test } from "../e2e/apoio";
+import { API, comPronto, entrar, expect, semRolagemLateral, test } from "../e2e/apoio";
 import { png } from "../e2e/imagens";
 import { acesso, ligarPortao, ORIGEM, RAIZ, temDocker } from "./funnel";
 
@@ -262,7 +262,19 @@ test("rede lenta e queda no meio de um salvamento: nada se perde", async ({ brow
   await contexto.close();
 });
 
-test("o painel mostra o link e o encerra na hora", async ({ browser }) => {
+test("o painel mostra o link e o encerra na hora", async ({ browser, mestre }) => {
+  // Na mesa, pelo Wi-Fi: um com a ficha pronta e outro ainda no rascunho.
+  const emCasa = await browser.newContext();
+  const celular = await emCasa.newPage();
+  await comPronto(celular, mestre, "Gil", "rhaskar");
+  const token = await entrar(celular, mestre, "Hugo");
+  const rascunho = await celular.request.post(`${API}/api/personagens`, {
+    headers: { Authorization: `Bearer ${token}` },
+    data: { prontoId: "iris" },
+  });
+  expect(rascunho.status()).toBe(201);
+  await emCasa.close();
+
   const fora = await browser.newContext({ viewport: { width: 360, height: 640 } });
   const deFora = await abrirLink(fora, []);
   await entrarNaMesa(deFora, "Fabi", "4444");
@@ -283,11 +295,14 @@ test("o painel mostra o link e o encerra na hora", async ({ browser }) => {
   // Quem falta em destaque, e quem já terminou.
   const falta = cartao.getByTestId("falta-terminar");
   await expect(falta).toContainText("Falta terminar (2)");
-  await expect(falta).toContainText("Caio: ficha em rascunho");
-  await expect(falta).toContainText("Fabi: ainda sem ficha · entrou pelo link");
+  await expect(falta.getByRole("listitem")).toHaveText([
+    /^Fabi: ainda sem ficha · entrou pelo link/,
+    /^Hugo: ficha em rascunho.* · não entrou pelo link$/,
+  ]);
   const prontos = cartao.getByTestId("ficha-pronta");
-  await expect(prontos).toContainText("Ana (Rhaskar de Casa)");
-  await expect(prontos).toContainText("Bia (Mirtes de Casa)");
+  await expect(prontos.getByRole("listitem")).toHaveText([/^Gil \(.+\) · não entrou pelo link$/]);
+  // Os jogadores dos testes anteriores foram removidos: não aparecem mais.
+  await expect(cartao).not.toContainText(/Ana|Bia|Caio/);
   await cartao.scrollIntoViewIfNeeded();
   await painel.screenshot({ path: `${CAPTURAS}/3-painel.png` });
 

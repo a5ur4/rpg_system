@@ -50,6 +50,12 @@ async function aparelho(
     if (!ws.url().endsWith("/ws")) return;
     ws.on("framereceived", ({ payload }) => tela.recebido.push(String(payload)));
   });
+  // O jogo é todo local: nada pode sair para a internet.
+  const local = new URL(baseURL).hostname;
+  page.on("request", (r) => {
+    const { hostname } = new URL(r.url());
+    if (hostname && hostname !== local) anotar(`pedido para fora: ${r.url()}`);
+  });
   page.on("pageerror", (e) => anotar(e.message));
   page.on("console", (m) => {
     if (m.type() === "error") anotar(`${m.text()} ${m.location().url}`);
@@ -278,6 +284,13 @@ test("ensaio: a sessão inteira com mestre, telão e 4 jogadores", async ({
   const fundo = cena.locator("img").first();
   await expect.poll(() => fundo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1600);
   await capturar(tv, "telao-cenario");
+  // Trocar o arquivo de uma imagem que está na TV troca o que se vê, na hora.
+  await aba(p, "Imagens");
+  await p
+    .getByLabel(/^Trocar o arquivo de .*sal[aã]o/i)
+    .setInputFiles(arquivo("cenario-novo.png", 1280, 720, [40, 80, 70]));
+  await expect.poll(() => fundo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1280);
+  await aba(p, "Condução");
   await p.getByRole("button", { name: "Iniciar combate: Os goblins assustados" }).click();
   await expect(cena).toHaveAttribute("data-modo", "combate");
   await aba(p, /Combate/);

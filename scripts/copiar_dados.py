@@ -40,7 +40,8 @@ def versao_do_banco(banco: Path) -> str | None:
 def copiar(dados: Path, destino: Path) -> None:
     destino.parent.mkdir(mode=0o700, exist_ok=True)
     # O banco vai pela API de backup do SQLite: a cópia sai inteira mesmo com o app no ar.
-    shutil.copytree(dados, destino, ignore=shutil.ignore_patterns(f"{BANCO}*"))
+    # `externo/` fica de fora: voltar uma cópia não pode ressuscitar um convite.
+    shutil.copytree(dados, destino, ignore=shutil.ignore_patterns(f"{BANCO}*", "externo"))
     destino.chmod(0o700)
     with closing(abrir(dados / BANCO)) as origem, closing(sqlite3.connect(destino / BANCO)) as c:
         origem.backup(c)

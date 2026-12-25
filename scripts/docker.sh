@@ -18,5 +18,10 @@ case " $* " in
     ;;
 esac
 
+# `down` leva junto o portão do link externo (perfil `externo`), se estiver no ar.
+case " $* " in
+  *" down "*) set -- --profile externo "$@" ;;
+esac
+
 echo "Nos celulares: http://${ENDERECO_LAN:-IP-DO-COMPUTADOR}:${PORTA_WEB:-3000}" >&2
 exec docker compose "$@"

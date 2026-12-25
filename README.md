@@ -13,9 +13,11 @@ scripts/jogar.sh
 ```
 
 Copia os dados, sobe o app com Docker, mostra o endereço, o QR code, a senha do mestre e o link
-do telão, e impede o computador de suspender. Sem Docker: `scripts/jogar.sh --sem-docker`.
-Para zerar a sessão mantendo fichas e imagens: `scripts/jogar.sh zerar`. Para desligar:
-`scripts/jogar.sh parar`. Véspera, hora do jogo e problemas: [docs/dia-do-jogo.md](docs/dia-do-jogo.md).
+do telão, e impede o computador de suspender. Ele sobe o app que já está construído: depois de
+baixar uma versão nova do projeto, use `scripts/jogar.sh --atualizar`. Sem Docker:
+`scripts/jogar.sh --sem-docker`. Para zerar a sessão mantendo fichas e imagens:
+`scripts/jogar.sh zerar`. Para desligar: `scripts/jogar.sh parar`. Véspera, hora do jogo e
+problemas: [docs/dia-do-jogo.md](docs/dia-do-jogo.md).
 
 ## Instalação do zero
 

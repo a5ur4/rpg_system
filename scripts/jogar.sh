@@ -2,11 +2,14 @@
 # O dia do jogo num comando. Guia: docs/dia-do-jogo.md.
 #
 #   scripts/jogar.sh                sobe o jogo (Docker) e mostra endereço, QR code, senha e telão
+#   scripts/jogar.sh --atualizar    antes de subir, constrói o app de novo com o código da pasta
 #   scripts/jogar.sh --sem-docker   a reserva, se o Docker não subir (precisa de uv, Node e pnpm)
 #   scripts/jogar.sh zerar          a mesa volta ao começo; fichas, jogadores e imagens ficam
 #   scripts/jogar.sh parar          desliga o jogo e libera a suspensão do computador
 #
-# Antes de subir, copia data/ para backups/. Portas: PORTA_API (8000) e PORTA_WEB (3000).
+# Com Docker, sobe o app que já está construído: atualizar, só com --atualizar (ou na primeira
+# vez, quando não há o que subir). Antes de subir, copia data/ para backups/.
+# Portas: PORTA_API (8000) e PORTA_WEB (3000).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -18,6 +21,7 @@ ENERGIA=${CRIPTA_ENERGIA:-/sys/class/power_supply}
 ARQUIVO_PID=data/jogar.pid
 REGISTROS=data/registros
 INIBIDOR=""
+SUSPENSAO=nao
 SERVIDORES=()
 
 passo() { echo "• $*" >&2; }
@@ -116,20 +120,29 @@ inibir() { # o que impedir
   return 1
 }
 
+# Liga cedo, antes de qualquer passo demorado ou que possa falhar; o resultado é dito no fim,
+# por `avisar_suspensao`, para não sumir no meio das mensagens.
 impedir_suspensao() {
-  if command -v systemd-inhibit >/dev/null; then
-    if inibir idle:sleep:handle-lid-switch; then
-      passo "Suspensão do computador impedida enquanto esta janela estiver aberta."
-      return
-    fi
-    if inibir idle:sleep; then
+  command -v systemd-inhibit >/dev/null || return 0
+  if inibir idle:sleep:handle-lid-switch; then
+    SUSPENSAO=sim
+  elif inibir idle:sleep; then
+    SUSPENSAO=tampa
+  fi
+}
+
+avisar_suspensao() {
+  case $SUSPENSAO in
+    sim) passo "Suspensão do computador impedida enquanto esta janela estiver aberta." ;;
+    tampa)
       destaque "A suspensão por inatividade está impedida, mas FECHAR A TAMPA ainda suspende." \
         "Deixe o notebook ABERTO o jogo inteiro."
-      return
-    fi
-  fi
-  destaque "NÃO consegui impedir o computador de suspender." \
-    "Deixe a tampa aberta e, nas configurações de energia, desligue a suspensão automática."
+      ;;
+    *)
+      destaque "NÃO consegui impedir o computador de suspender." \
+        "Deixe a tampa aberta e, nas configurações de energia, desligue a suspensão automática."
+      ;;
+  esac
 }
 
 # --- os servidores -----------------------------------------------------------------------
@@ -147,20 +160,30 @@ esperar_resposta() { # url
 
 porta_ocupada() { [[ -n $(ss -ltnH "sport = :$1" 2>/dev/null) ]]; }
 
-subir_com_docker() {
+copiar_os_dados() {
+  passo "Copiando os dados"
+  python3 scripts/copiar_dados.py --sempre || falhar "Sem a cópia, nada foi mudado."
+}
+
+subir_com_docker() { # 1 para atualizar o app
   command -v docker >/dev/null || falhar "Não achei o Docker. Use a reserva: scripts/jogar.sh --sem-docker"
   docker info >/dev/null 2>&1 ||
     falhar "O Docker não respondeu. Tente 'sudo systemctl start docker' ou a reserva: scripts/jogar.sh --sem-docker"
-  passo "Copiando os dados e construindo o app (na primeira vez demora alguns minutos)"
-  if ! scripts/docker.sh build; then
-    # Sem internet o Docker pode não conseguir construir; com as imagens prontas, dá para jogar.
-    local imagens
-    imagens=$(scripts/docker.sh config --images 2>/dev/null)
-    # shellcheck disable=SC2086
-    docker image inspect $imagens >/dev/null 2>&1 ||
-      falhar "Não deu para construir o app (leia o erro acima). Na primeira vez é preciso internet."
-    destaque "Não deu para reconstruir o app (o motivo está acima; sem internet?)." \
-      "Vou usar o que já estava construído, que pode ser de antes da última atualização."
+  local imagens pronto=1
+  imagens=$(scripts/docker.sh config --images 2>/dev/null)
+  # shellcheck disable=SC2086
+  docker image inspect $imagens >/dev/null 2>&1 || pronto=0
+  copiar_os_dados
+  if (($1 || !pronto)); then
+    passo "Construindo o app (precisa de internet e demora alguns minutos)"
+    if ! scripts/docker.sh build; then
+      ((pronto)) ||
+        falhar "Não deu para construir o app (leia o erro acima). Na primeira vez é preciso internet."
+      destaque "Não deu para atualizar o app (o motivo está acima; sem internet?)." \
+        "Vou usar o que já estava construído, da versão anterior."
+    fi
+  else
+    passo "Usando o app já construído. Para atualizar (com internet): scripts/jogar.sh --atualizar"
   fi
   passo "Subindo o jogo"
   if ! scripts/docker.sh up -d --no-build --wait; then
@@ -180,8 +203,7 @@ subir_sem_docker() {
     ! porta_ocupada "$porta" ||
       falhar "A porta $porta está em uso (o jogo já está no ar?). Rode: scripts/jogar.sh parar"
   done
-  passo "Copiando os dados"
-  python3 scripts/copiar_dados.py --sempre || falhar "Sem a cópia, nada foi mudado."
+  copiar_os_dados
   passo "Preparando o servidor"
   (cd backend && uv sync --frozen --quiet && uv run --no-sync alembic upgrade head) ||
     falhar "O servidor não ficou pronto (veja o erro acima)."
@@ -219,6 +241,19 @@ encerrar() {
   [[ $(cat "$ARQUIVO_PID" 2>/dev/null) != "$$" ]] || rm -f "$ARQUIVO_PID"
 }
 
+comando_de_subir() { # docker|local
+  [[ $1 == docker ]] && echo "scripts/jogar.sh" || echo "scripts/jogar.sh --sem-docker"
+}
+
+# O número do processo de outro `jogar.sh` aberto, se houver.
+outra_janela() {
+  local pid
+  pid=$(cat "$ARQUIVO_PID" 2>/dev/null) || return 1
+  [[ $pid =~ ^[0-9]+$ && $pid != "$$" ]] || return 1
+  # Só vale o que ainda é este script: o número pode ter sido reaproveitado.
+  grep -q jogar.sh "/proc/$pid/cmdline" 2>/dev/null && echo "$pid"
+}
+
 # Fica de olho até o Ctrl+C: é este processo que segura a suspensão.
 vigiar() { # docker|local
   local voltas=0 bateria=0 fora=0 grupo
@@ -241,26 +276,29 @@ vigiar() { # docker|local
       ((!fora)) || passo "O app voltou a responder."
       fora=0
     else
-      ((fora)) || destaque "O app parou de responder. Se não voltar em um minuto, rode de novo:" \
-        "scripts/jogar.sh"
+      ((fora)) || destaque "O app parou de responder. Se não voltar em um minuto, feche esta" \
+        "janela (Ctrl+C) e rode de novo: $(comando_de_subir "$1")"
       fora=1
     fi
   done
 }
 
-jogar() { # docker|local
+jogar() { # docker|local, 1 para atualizar o app
   local endereco
+  ! outra_janela >/dev/null ||
+    falhar "O jogo já está aberto em outra janela. Use aquela, ou rode antes: scripts/jogar.sh parar"
   endereco=$(scripts/endereco-lan.sh)
   [[ -n $endereco ]] ||
     falhar "Este computador não está em nenhuma rede. Conecte no Wi-Fi da mesa e rode de novo."
   export ENDERECO_LAN=$endereco
   mkdir -p data
-  conferir_link_externo
 
   trap encerrar EXIT
   trap 'exit 130' INT TERM HUP
-  if [[ $1 == docker ]]; then subir_com_docker; else subir_sem_docker; fi
   echo "$$" >"$ARQUIVO_PID"
+  impedir_suspensao
+  conferir_link_externo
+  if [[ $1 == docker ]]; then subir_com_docker "${2:-0}"; else subir_sem_docker; fi
 
   esperar_resposta "http://127.0.0.1:$PORTA_API/api/health" ||
     falhar "O servidor não respondeu. Veja: scripts/docker.sh logs backend (sem Docker: $REGISTROS/)"
@@ -270,14 +308,24 @@ jogar() { # docker|local
   responde "http://$endereco:$PORTA_WEB" && responde "http://$endereco:$PORTA_API/api/health" ||
     destaque "O app não respondeu em $endereco: veja o firewall em docs/dia-do-jogo.md."
 
-  na_mesa "$1" mostrar || falhar "O app subiu, mas não consegui ler os dados de entrada."
+  # O jogo já está no ar: se a mensagem de entrada falhar, a janela continua.
+  na_mesa "$1" mostrar ||
+    destaque "O jogo subiu, mas não consegui mostrar o QR code, a senha e o link do telão." \
+      "Se o app construído é de uma versão antiga, feche esta janela (Ctrl+C) e rode," \
+      "com internet: scripts/jogar.sh --atualizar" \
+      "Painel: http://localhost:$PORTA_WEB/mestre (senha em data/senha-mestre.txt)." \
+      "Celulares: http://$endereco:$PORTA_WEB"
   [[ $1 == docker ]] || avisar_firewall "$endereco"
-  impedir_suspensao
+  avisar_suspensao
   ! na_bateria || avisar_bateria
   echo
-  echo "Deixe esta janela ABERTA durante o jogo. Ctrl+C fecha e libera a suspensão."
-  [[ $1 == docker ]] &&
+  if [[ $1 == docker ]]; then
+    echo "Deixe esta janela ABERTA durante o jogo. Ctrl+C fecha e libera a suspensão."
     echo "O jogo continua no ar depois do Ctrl+C; para desligar: scripts/jogar.sh parar"
+  else
+    echo "Deixe esta janela ABERTA: sem Docker, o jogo roda dentro dela. Ctrl+C DESLIGA o jogo"
+    echo "e libera a suspensão. Para ligar de novo: scripts/jogar.sh --sem-docker"
+  fi
   vigiar "$1"
 }
 
@@ -285,19 +333,18 @@ zerar() {
   local onde=local
   no_docker && onde=docker
   responde "http://127.0.0.1:$PORTA_API/api/health" ||
-    falhar "O jogo precisa estar no ar para zerar: rode scripts/jogar.sh em outra janela."
+    falhar "O jogo precisa estar no ar para zerar: rode scripts/jogar.sh (ou --sem-docker) em outra janela."
   echo "Saem o combate, o que foi revelado, a sala atual, o cronômetro e o registro; os" >&2
   echo "personagens voltam a ter PV e magias cheios. Fichas, jogadores e imagens ficam." >&2
   confirmar "Zerar a sessão? [s/N]" n || falhar "Nada foi mudado."
   python3 scripts/copiar_dados.py --sempre || falhar "Sem a cópia, nada foi mudado."
-  na_mesa "$onde" zerar
+  na_mesa "$onde" zerar ||
+    falhar "Não consegui zerar. Se o app construído é antigo: scripts/jogar.sh --atualizar"
 }
 
 parar() {
   local pid
-  pid=$(cat "$ARQUIVO_PID" 2>/dev/null || true)
-  # Só mata o que ainda é este script: o número pode ter sido reaproveitado.
-  if [[ $pid =~ ^[0-9]+$ ]] && grep -q jogar.sh "/proc/$pid/cmdline" 2>/dev/null; then
+  if pid=$(outra_janela); then
     passo "Fechando a janela do jogo (suspensão liberada)"
     kill "$pid" 2>/dev/null || true
   fi
@@ -311,8 +358,9 @@ parar() {
 
 case "${1:-}" in
   "") jogar docker ;;
+  --atualizar) jogar docker 1 ;;
   --sem-docker) jogar local ;;
   zerar) zerar ;;
   parar) parar ;;
-  *) falhar "Uso: scripts/jogar.sh [--sem-docker | zerar | parar]" ;;
+  *) falhar "Uso: scripts/jogar.sh [--atualizar | --sem-docker | zerar | parar]" ;;
 esac

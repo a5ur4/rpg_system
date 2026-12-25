@@ -21,7 +21,9 @@ Este é o roteiro do computador e dos aparelhos. O roteiro da história é o
    [fichas-antes-da-sessao.md](fichas-antes-da-sessao.md). Quando todos terminarem, faça um
    backup: painel, **Mesa e backup → Exportar tudo (ZIP)**, e guarde o arquivo fora do
    notebook.
-2. **Entre as fichas e o jogo, não atualize o app.** Se precisar mesmo, faça o backup ZIP
+2. **Entre as fichas e o jogo, não atualize o app.** O `jogar.sh` não atualiza sozinho: ele sobe
+   o app que já está construído, mesmo que a pasta do projeto tenha mudado. Atualizar é só com
+   `scripts/jogar.sh --atualizar` (precisa de internet). Se precisar mesmo, faça o backup ZIP
    antes e outro logo depois de atualizar: um backup de antes de uma mudança no banco não
    restaura na versão nova.
 
@@ -35,7 +37,9 @@ Faça na mesa onde vão jogar, com a TV e pelo menos um celular.
    scripts/jogar.sh
    ```
 
-   Na primeira vez ele demora, porque constrói o app.
+   Na primeira vez ele demora, porque constrói o app. Depois disso, sobe o que já está
+   construído. Se você baixou uma versão nova do projeto e ainda não há fichas feitas, rode
+   `scripts/jogar.sh --atualizar`.
 2. Abra o painel (`http://localhost:3000/mestre`), a TV (o link do telão que apareceu no
    terminal) e um celular (o QR code). Entre com um nome de teste e escolha um herói pronto.
 3. Envie as imagens em **Imagens** (a lista **Falta enviar** diz quais são; veja
@@ -44,8 +48,8 @@ Faça na mesa onde vão jogar, com a TV e pelo menos um celular.
 4. Comece a sessão, mostre um cenário no telão, inicie um combate, aplique um dano. Confira se
    a TV e o celular mudam sozinhos.
 5. **Teste sem internet:** tire o cabo de internet do roteador (o Wi-Fi continua ligado),
-   aperte Ctrl+C na janela do `jogar.sh` e rode `scripts/jogar.sh` de novo. Ele avisa que não
-   conseguiu reconstruir e usa o que já está pronto. O celular tem de continuar abrindo.
+   aperte Ctrl+C na janela do `jogar.sh` e rode `scripts/jogar.sh` de novo, sem `--atualizar`.
+   Ele sobe o app já construído, sem baixar nada. O celular tem de continuar abrindo.
 6. **Teste de suspensão:** com o celular aberto na ficha, suspenda o notebook pelo menu, espere
    um minuto e acorde. Em menos de um minuto o celular e a TV têm de voltar sozinhos.
 7. Volte a mesa ao começo: painel, **Mesa e backup → Zerar a sessão** (ou, no terminal,
@@ -61,8 +65,8 @@ Faça na mesa onde vão jogar, com a TV e pelo menos um celular.
 3. Rode `scripts/jogar.sh`. Ele:
    - oferece desligar o link das fichas, se ainda estiver ligado;
    - copia os dados para `backups/`;
-   - sobe o app e mostra o **endereço**, o **QR code**, a **senha do mestre** e o **link do
-     telão**;
+   - sobe o app que já está construído (não atualiza) e mostra o **endereço**, o **QR code**, a
+     **senha do mestre** e o **link do telão**;
    - impede o computador de suspender. **Deixe essa janela aberta até o fim.**
 4. Abra o painel em `http://localhost:3000/mestre` e entre com a senha.
 5. Abra o link do telão, leve a janela para a TV e toque em **Tela cheia**.
@@ -106,8 +110,13 @@ notebook, não no celular.
 
 ### O servidor caiu ou o computador reiniciou
 
-Rode `scripts/jogar.sh` de novo. Nada se perde: a sessão continua de onde estava, e celulares e
-telão voltam sozinhos.
+Se a janela do `jogar.sh` ainda está aberta, feche-a (Ctrl+C). Rode `scripts/jogar.sh` de novo.
+Nada se perde: a sessão continua de onde estava, e celulares e telão voltam sozinhos.
+
+### "O jogo já está aberto em outra janela"
+
+Só uma janela do `jogar.sh` por vez. Use a que já está aberta, ou rode `scripts/jogar.sh parar`
+antes de abrir outra.
 
 ### O notebook suspendeu
 

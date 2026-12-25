@@ -9,6 +9,7 @@ import subprocess
 import textwrap
 import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -41,6 +42,8 @@ FALSOS = {
         elif "ps" in args and tem("no-ar"):
             print("abc123")
         elif "exec" in args:
+            if tem("imagem-antiga"):
+                sys.exit("No module named app.mesa_no_terminal")
             print("DADOS DE ENTRADA" if args[-1] == "mostrar" else "Sessão zerada")
     """,
     "curl": "sys.exit(7 if tem('app-fora') else 0)",
@@ -143,17 +146,21 @@ def jogo(tmp_path):
     return Jogo(raiz, base)
 
 
-def test_com_docker_copia_constroi_sobe_e_segura_a_suspensao(jogo):
+def _compose(jogo) -> list[str]:
+    return [c for c in jogo.comandos("docker compose") if " ps " not in c and " config " not in c]
+
+
+UP = "docker compose up -d --no-build --wait"
+MOSTRAR = "docker compose exec -T backend python -m app.mesa_no_terminal mostrar"
+
+
+def test_com_o_app_construido_sobe_sem_construir_e_copia_antes(jogo):
     jogo.na_tomada(True)
     feito = jogo.rodar()
 
     assert feito.returncode == 0, feito.stderr
-    compose = [c for c in jogo.comandos("docker compose") if " ps " not in c]
-    assert compose == [
-        "docker compose build",
-        "docker compose up -d --no-build --wait",
-        "docker compose exec -T backend python -m app.mesa_no_terminal mostrar",
-    ]
+    assert _compose(jogo) == [UP, MOSTRAR]
+    assert "--atualizar" in feito.stderr
     assert "DADOS DE ENTRADA" in feito.stdout and "Deixe esta janela ABERTA" in feito.stdout
     (copia,) = jogo.copias()
     assert (copia / "guardado.txt").read_text() == "fichas"
@@ -163,12 +170,22 @@ def test_com_docker_copia_constroi_sobe_e_segura_a_suspensao(jogo):
     assert not (jogo.raiz / "data" / "jogar.pid").exists()
 
 
-def test_sem_internet_usa_o_que_ja_foi_construido_e_avisa(jogo):
-    jogo.marcar("build-falha")
-    feito = jogo.rodar()
+@pytest.mark.parametrize("args, marcas", [([], ["sem-imagens"]), (["--atualizar"], [])])
+def test_constroi_na_primeira_vez_ou_quando_pedem(jogo, args, marcas):
+    jogo.marcar(*marcas)
+    feito = jogo.rodar(*args)
 
     assert feito.returncode == 0, feito.stderr
-    assert "Não deu para reconstruir" in feito.stderr
+    assert _compose(jogo) == ["docker compose build", UP, MOSTRAR]
+    assert len(jogo.copias()) == 1
+
+
+def test_atualizar_sem_internet_usa_o_que_ja_foi_construido_e_avisa(jogo):
+    jogo.marcar("build-falha")
+    feito = jogo.rodar("--atualizar")
+
+    assert feito.returncode == 0, feito.stderr
+    assert "Não deu para atualizar" in feito.stderr
     assert jogo.comandos("docker compose up")
 
 
@@ -178,6 +195,35 @@ def test_sem_construir_e_sem_imagens_para_com_erro(jogo):
 
     assert feito.returncode != 0 and "é preciso internet" in feito.stderr
     assert not jogo.comandos("docker compose up")
+
+
+@pytest.mark.parametrize("args", [[], ["--atualizar"], ["--sem-docker"]])
+def test_se_a_copia_falhar_nada_e_construido_nem_sobe(jogo, args):
+    (jogo.raiz / "backups").write_text("um arquivo no lugar da pasta")
+    feito = jogo.rodar(*args)
+
+    assert feito.returncode != 0 and "nada foi mudado" in feito.stderr
+    assert not _compose(jogo) and not jogo.comandos("uv")
+
+
+def test_com_um_app_antigo_a_janela_fica_e_segura_a_suspensao(jogo):
+    jogo.marcar("imagem-antiga")
+    feito = jogo.rodar()
+
+    assert feito.returncode == 0, feito.stderr
+    assert "scripts/jogar.sh --atualizar" in feito.stderr
+    assert "data/senha-mestre.txt" in feito.stderr and "http://192.168.0.50:3000" in feito.stderr
+    assert "Suspensão do computador impedida" in feito.stderr
+    assert "Deixe esta janela ABERTA" in feito.stdout
+    assert jogo.comandos("systemd-inhibit")
+
+
+def test_sem_docker_avisa_que_ctrl_c_desliga_o_jogo(jogo):
+    feito = jogo.rodar("--sem-docker")
+
+    assert "Ctrl+C DESLIGA o jogo" in feito.stdout
+    assert "scripts/jogar.sh --sem-docker" in feito.stdout
+    assert "O jogo continua no ar" not in feito.stdout
 
 
 def test_docker_parado_indica_a_reserva(jogo):
@@ -295,7 +341,9 @@ def test_parar_desliga_os_conteineres_e_nao_mata_processo_alheio(jogo):
         alheio.wait()
 
 
-def test_parar_fecha_a_janela_do_jogo_e_libera_a_suspensao(jogo):
+@contextmanager
+def _janela_aberta(jogo):
+    """Um `jogar.sh` que fica vigiando, como no dia do jogo."""
     ambiente = os.environ | {
         "PATH": f"{jogo.base / 'bin'}:{os.environ['PATH']}",
         "ENDERECO_LAN": "",
@@ -315,6 +363,26 @@ def test_parar_fecha_a_janela_do_jogo_e_libera_a_suspensao(jogo):
         for linha in janela.stdout:
             if "O jogo continua no ar" in linha:
                 break
+        yield janela
+    finally:
+        jogo.rodar("parar")
+        janela.kill()
+        janela.wait()
+
+
+def test_uma_segunda_janela_e_recusada_e_a_primeira_continua(jogo):
+    with _janela_aberta(jogo) as janela:
+        for args in ([], ["--atualizar"], ["--sem-docker"]):
+            segunda = jogo.rodar(*args)
+            assert segunda.returncode != 0 and "outra janela" in segunda.stderr, args
+        assert janela.poll() is None
+        assert (jogo.raiz / "data" / "jogar.pid").read_text() == f"{janela.pid}\n"
+        assert len(jogo.comandos("systemd-inhibit")) == 1
+        assert len(jogo.comandos("docker compose up")) == 1
+
+
+def test_parar_fecha_a_janela_do_jogo_e_libera_a_suspensao(jogo):
+    with _janela_aberta(jogo) as janela:
         (inibidor,) = [
             int(p.name)
             for p in Path("/proc").iterdir()
@@ -324,9 +392,6 @@ def test_parar_fecha_a_janela_do_jogo_e_libera_a_suspensao(jogo):
         janela.wait(10)
         assert not Path(f"/proc/{inibidor}").exists() or _estado(inibidor) == "Z"
         assert not (jogo.raiz / "data" / "jogar.pid").exists()
-    finally:
-        janela.kill()
-        janela.wait()
 
 
 def _campos(pid: int | str) -> list[str]:

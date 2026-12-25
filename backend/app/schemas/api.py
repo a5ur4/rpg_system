@@ -169,6 +169,23 @@ class EntradaTelao(Esquema):
     chave: Annotated[str, Field(min_length=1, max_length=200)]
 
 
+class EntradaConvite(Esquema):
+    convite: Annotated[str, Field(min_length=1, max_length=200)]
+    """O segredo do link externo."""
+
+
+class AcessoExterno(Esquema):
+    """O link temporário para montar a ficha de casa."""
+
+    ligado: bool = False
+    expira_em: AwareDatetime | None = None
+    endereco: str | None = None
+    encerrado: str | None = None
+    """Por que o último link deixou de valer: `mesa-comecou`, `mestre` ou `desligado`."""
+    entraram: list[str] = []
+    """Nomes dos jogadores que entraram por fora."""
+
+
 class Identidade(Esquema):
     papel: Papel
     jogador_id: Id | None = None

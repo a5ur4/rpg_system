@@ -17,10 +17,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.background import BackgroundTask
 
 from app.api.deps import AcervoDoJogo, Banco, Configuracao, Mestre, MestreOuTelao
+from app.api.portao import encerrar_de_fora
 from app.config import Config
 from app.db.escrita import escrita
 from app.models import AcessoDB, ImagemDB, JogadorDB, PersonagemDB
 from app.schemas.api import (
+    AcessoExterno,
     Identidade,
     Jogador,
     LinkTelao,
@@ -32,7 +34,7 @@ from app.schemas.api import (
 )
 from app.schemas.aventura import Aventura
 from app.schemas.sessao import Destaque, SessaoTelao
-from app.servicos import backup
+from app.servicos import backup, externo
 from app.servicos import imagens as arquivos
 from app.servicos.acervo import aventura_em_vigor
 from app.servicos.nomes import arrumar_nomes
@@ -127,6 +129,12 @@ async def _jogador(db: AsyncSession, id_: str) -> JogadorDB:
     return jogador
 
 
+def _liberar(request: Request, jogador: JogadorDB) -> None:
+    """Desfaz o bloqueio por PIN errado, no Wi-Fi e pelo link externo."""
+    for chave in (f"pin:{jogador.nome_chave}", f"fora-nome:{jogador.nome_chave}"):
+        request.app.state.limitador.liberar(chave)
+
+
 @router.put("/jogadores/{jogador_id}/pin", status_code=204)
 async def redefinir_pin(
     jogador_id: str, corpo: NovoPin, quem: Mestre, request: Request, db: Banco
@@ -138,7 +146,7 @@ async def redefinir_pin(
         jogador.pin_hash = pin_hash
         await db.execute(delete(AcessoDB).where(AcessoDB.jogador_id == jogador_id))
         await db.commit()
-    request.app.state.limitador.liberar(f"pin:{jogador.nome_chave}")
+    _liberar(request, jogador)
 
 
 @router.delete("/jogadores/{jogador_id}", status_code=204)
@@ -173,7 +181,30 @@ async def remover_jogador(
         await db.commit()
     for arquivo in sobras:
         arquivos.apagar(config.data_dir / "uploads", arquivo)
-    request.app.state.limitador.liberar(f"pin:{jogador.nome_chave}")
+    _liberar(request, jogador)
+
+
+@router.get("/externo")
+async def acesso_externo(quem: Mestre, config: Configuracao) -> AcessoExterno:
+    """Se o link para montar a ficha de casa está valendo, e quem entrou por ele."""
+    convite = externo.ler_convite(config.data_dir)
+    if convite is None:
+        return AcessoExterno()
+    entraram = [e["nome"] for e in externo.entradas(config.data_dir) if e.get("jogadorId")]
+    return AcessoExterno(
+        ligado=convite.ativo,
+        expira_em=convite.expira_em,
+        endereco=convite.origem,
+        encerrado=convite.encerrado,
+        entraram=list(dict.fromkeys(entraram)),
+    )
+
+
+@router.delete("/externo", status_code=204)
+async def encerrar_acesso_externo(quem: Mestre, request: Request) -> None:
+    """O link para de valer na hora, e quem está por ele é desconectado. Para tirar o
+    endereço da internet, ainda é preciso `scripts/acesso-externo.sh desligar`."""
+    await encerrar_de_fora(request.app, "mestre")
 
 
 def _temporario() -> Path:

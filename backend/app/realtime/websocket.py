@@ -17,10 +17,12 @@ from pydantic import TypeAdapter, ValidationError
 
 from app.api.deps import identificar
 from app.api.limites import NUL, tem_nul
+from app.api.portao import de_fora, situacao_do_convite
 from app.db.escrita import escrita
 from app.realtime.acoes import SemAcesso, executar
 from app.realtime.recibos import DESCARTADA
 from app.realtime.transmissao import (
+    FORA_ENCERRADO,
     SEM_ACESSO,
     Conexao,
     Transmissor,
@@ -29,25 +31,41 @@ from app.realtime.transmissao import (
 )
 from app.schemas import eventos as ev
 from app.schemas.acoes import Autenticar, Conferir, EventoCliente, Ping
+from app.schemas.api import Papel
+from app.servicos import externo
+from app.servicos.externo import COOKIE_CONVITE, Acesso
 from app.servicos.regras_mesa import Recusa
 from app.servicos.seguranca import hash_token
-from app.servicos.visao import visoes
+from app.servicos.visao import visao_de_fora, visoes
 
 router = APIRouter()
 log = logging.getLogger(__name__)
 CLIENTE = TypeAdapter(EventoCliente)
+MAIOR_MENSAGEM_DE_FORA = 4096
+SO_NO_DIA = "Por este link só dá para montar a ficha. O jogo é no dia, pelo Wi-Fi."
 
 
 @router.websocket("/ws")
 async def conectar(socket: WebSocket) -> None:
     # O middleware de CORS não vale para WebSocket; a origem é conferida aqui.
     origem = socket.headers.get("origin")
-    if origem and not re.fullmatch(socket.app.state.config.cors_origin_regex, origem):
+    fora = de_fora(socket)
+    segredo = socket.cookies.get(COOKIE_CONVITE, "") if fora else ""
+    if fora:
+        # Só o endereço exato do link.
+        convite = externo.ler_convite(socket.app.state.config.data_dir)
+        aceita = convite is not None and origem == convite.origem
+    else:
+        aceita = not origem or re.fullmatch(socket.app.state.config.cors_origin_regex, origem)
+    if not aceita:
         await socket.close(code=status.WS_1008_POLICY_VIOLATION)
         return
     await socket.accept()
+    if fora and await situacao_do_convite(socket.app, segredo) != Acesso.LIBERADO:
+        await socket.close(FORA_ENCERRADO)
+        return
     transmissor: Transmissor = socket.app.state.transmissor
-    conexao = Conexao(socket)
+    conexao = Conexao(socket, fora=fora is not None, convite=segredo)
     transmissor.conexoes.add(conexao)
     transmissor.enviar(
         conexao,
@@ -109,6 +127,9 @@ def _recusar_mensagem(app, conexao: Conexao, texto: str, erro: ValidationError) 
 
 async def _tratar(app, conexao: Conexao, texto: str) -> None:
     transmissor: Transmissor = app.state.transmissor
+    if conexao.fora and len(texto) > MAIOR_MENSAGEM_DE_FORA:
+        _erro(app, conexao, "Mensagem grande demais.")
+        return
     try:
         acao = CLIENTE.validate_json(texto)
     except ValidationError as erro:
@@ -117,8 +138,16 @@ async def _tratar(app, conexao: Conexao, texto: str) -> None:
     if tem_nul(acao.model_dump()):
         _erro(app, conexao, NUL, acao.ref if acao.ref and acao.ref.isprintable() else None)
         return
+    # O convite pode ter vencido ou sido trocado com a conexão aberta: o ping confere.
+    if conexao.fora and isinstance(acao, Ping | Autenticar):
+        if await situacao_do_convite(app, conexao.convite) != Acesso.LIBERADO:
+            conexao.despedir(FORA_ENCERRADO)
+            return
     if isinstance(acao, Ping):
         transmissor.enviar(conexao, ev.Pong())
+        return
+    if conexao.fora and not isinstance(acao, Autenticar | Conferir):
+        _erro(app, conexao, SO_NO_DIA, acao.ref)
         return
     recibo = None
     try:
@@ -175,12 +204,15 @@ async def _autenticar(app, conexao: Conexao, token: str, ref: str | None) -> boo
         # Com a trava, nenhuma mudança escapa entre montar o estado e passar a receber.
         async with escrita(db):
             quem = await identificar(db, token)
-            if quem is None:
+            if quem is None or (conexao.fora and quem.papel != Papel.JOGADOR):
                 conexao.token_hash = None
                 _erro(app, conexao, "Entre de novo.", ref)
                 conexao.despedir(SEM_ACESSO)
                 return False
-            [visao] = await visoes(db, acervo_do_app(app), [quem])
+            if conexao.fora:
+                visao = await visao_de_fora(db, acervo_do_app(app), quem)
+            else:
+                [visao] = await visoes(db, acervo_do_app(app), [quem])
             conexao.quem, conexao.token_hash, conexao.visao = quem, hash_token(token), visao
             transmissor.enviar(conexao, estado_completo(visao))
     return True

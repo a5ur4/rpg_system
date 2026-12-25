@@ -20,13 +20,15 @@ from app.schemas import eventos as ev
 from app.schemas.api import Identidade
 from app.schemas.sessao import SessaoJogador, SessaoMestre, SessaoTelao
 from app.servicos.acervo import acervo_do_app
-from app.servicos.visao import visoes
+from app.servicos.visao import visao_de_fora, visoes
 
 LIMITE_DA_FILA = 256
 PRAZO_DE_ENVIO = 10
 # Códigos de fechamento do WebSocket.
 SEM_ACESSO = 4401
 SOBRECARGA = 1013
+FORA_ENCERRADO = 4403
+"""O acesso externo acabou: o site recarrega, e o portão diz o motivo."""
 
 log = logging.getLogger(__name__)
 
@@ -36,8 +38,11 @@ _COMBATE = {"rodada", "turno_combatente_id", "iniciativa"}
 
 
 class Conexao:
-    def __init__(self, socket: WebSocket) -> None:
+    def __init__(self, socket: WebSocket, fora: bool = False, convite: str = "") -> None:
         self.socket = socket
+        self.fora = fora
+        """Veio pelo portão: recebe só a própria ficha e não age na mesa."""
+        self.convite = convite
         self.fila: asyncio.Queue[str | None] = asyncio.Queue(LIMITE_DA_FILA)
         self.quem: Identidade | None = None
         self.token_hash: str | None = None
@@ -81,6 +86,10 @@ class Transmissor:
         # Começa no relógio para continuar crescendo depois de reiniciar o servidor.
         self._seq = itertools.count(time.time_ns() // 1_000_000)
 
+    def despedir_de_fora(self, codigo: int) -> None:
+        for conexao in [c for c in self.conexoes if c.fora]:
+            conexao.despedir(codigo)
+
     def enviar(self, conexao: Conexao, evento) -> None:
         evento.seq = next(self._seq)
         conexao.enviar(evento.model_dump_json())
@@ -105,14 +114,22 @@ class Transmissor:
                 # PIN redefinido, jogador removido, link novo do telão ou saída.
                 conexao.despedir(SEM_ACESSO)
                 conectados.remove(conexao)
-            quens = {(c.quem.papel, c.quem.jogador_id): c.quem for c in conectados}
-            novas = await visoes(db, acervo_do_app(self.app), list(quens.values()))
+            acervo = acervo_do_app(self.app)
+            quens = {(c.quem.papel, c.quem.jogador_id): c.quem for c in conectados if not c.fora}
+            novas = await visoes(db, acervo, list(quens.values()))
+            de_fora = {
+                quem.jogador_id: await visao_de_fora(db, acervo, quem)
+                for quem in {c.quem.jogador_id: c.quem for c in conectados if c.fora}.values()
+            }
         por_chave = dict(zip(quens, novas, strict=True))
         for conexao in conectados:
             # Uma conexão pode ter caído enquanto as visões eram montadas.
             if conexao.quem is None:
                 continue
-            nova = por_chave[conexao.quem.papel, conexao.quem.jogador_id]
+            if conexao.fora:
+                nova = de_fora[conexao.quem.jogador_id]
+            else:
+                nova = por_chave[conexao.quem.papel, conexao.quem.jogador_id]
             for evento in diferencas(conexao.visao, nova):
                 self.enviar(conexao, evento)
             conexao.visao = nova

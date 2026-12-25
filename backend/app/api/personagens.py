@@ -9,8 +9,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import AcervoDoJogo, Banco, Configuracao, Mestre, MestreOuJogador, Qualquer
 from app.api.imagens import receber_arquivo
+from app.api.portao import Fora
 from app.db.escrita import escrita
 from app.ficha.calculo import calcular
+from app.ficha.estado import estado_inicial
 from app.models import ImagemDB, JogadorDB, PersonagemDB
 from app.schemas.api import (
     FichaRecusada,
@@ -31,11 +33,13 @@ from app.schemas.personagem import (
 )
 from app.schemas.sessao import SituacaoSessao
 from app.servicos import imagens as arquivos
+from app.servicos.acervo import Acervo
 from app.servicos.regras_mesa import definir_reducao
 from app.servicos.remocao import remover_ficha, remover_retrato_enviado
 from app.servicos.visao import (
     ids_publicos,
     montar_personagem,
+    personagem_de_fora,
     personagens,
     resumir,
     sala_de_jogo,
@@ -64,10 +68,15 @@ def _guardar(linha: PersonagemDB, escolhas: EscolhasPersonagem, previa: Previa) 
     linha.derivados = previa.derivados.model_dump(mode="json") if previa.derivados else None
 
 
-def _salva(linha: PersonagemDB, previa: Previa) -> FichaSalva:
-    return FichaSalva(
-        personagem=montar_personagem(linha), erros=previa.erros, pendencias=previa.pendencias
-    )
+async def _mostrar(
+    db: AsyncSession, acervo: Acervo, fora: Fora, quem: Identidade, linha: PersonagemDB
+) -> Personagem:
+    ficha = montar_personagem(linha)
+    return await personagem_de_fora(db, acervo, ficha, quem.jogador_id) if fora else ficha
+
+
+def _salva(ficha: Personagem, previa: Previa) -> FichaSalva:
+    return FichaSalva(personagem=ficha, erros=previa.erros, pendencias=previa.pendencias)
 
 
 @router.get("")
@@ -84,9 +93,11 @@ async def listar(quem: MestreOuJogador, db: Banco) -> list[Personagem]:
 
 
 @router.get("/prontos")
-async def prontos(quem: MestreOuJogador, acervo: AcervoDoJogo) -> list[Personagem]:
+async def prontos(quem: MestreOuJogador, acervo: AcervoDoJogo, fora: Fora) -> list[Personagem]:
     """Personagens de `content/characters`, para copiar."""
-    return list(acervo.prontos.values())
+    lista = list(acervo.prontos.values())
+    # Por fora, nenhuma imagem que não seja do próprio jogador.
+    return [p.model_copy(update={"retrato_imagem_id": None}) for p in lista] if fora else lista
 
 
 @router.get("/grupo")
@@ -103,7 +114,7 @@ async def previa(corpo: PedidoPrevia, quem: MestreOuJogador, acervo: AcervoDoJog
 
 @router.post("", status_code=201)
 async def criar(
-    corpo: NovoPersonagem, quem: MestreOuJogador, db: Banco, acervo: AcervoDoJogo
+    corpo: NovoPersonagem, quem: MestreOuJogador, db: Banco, acervo: AcervoDoJogo, fora: Fora
 ) -> FichaSalva:
     if quem.papel == Papel.JOGADOR:
         if corpo.jogador_id not in (None, quem.jogador_id):
@@ -136,7 +147,7 @@ async def criar(
         _guardar(linha, escolhas, resultado)
         db.add(linha)
         await db.commit()
-    return _salva(linha, resultado)
+    return _salva(await _mostrar(db, acervo, fora, quem, linha), resultado)
 
 
 @router.get("/{personagem_id}")
@@ -151,6 +162,7 @@ async def salvar(
     quem: MestreOuJogador,
     db: Banco,
     acervo: AcervoDoJogo,
+    fora: Fora,
 ) -> FichaSalva:
     """Guarda o rascunho, mesmo incompleto, e diz o que falta ou está errado."""
     resultado = calcular(corpo.escolhas, acervo.catalogo)
@@ -159,19 +171,7 @@ async def salvar(
         _so_rascunho(linha)
         _guardar(linha, corpo.escolhas, resultado)
         await db.commit()
-    return _salva(linha, resultado)
-
-
-def _estado_inicial(
-    escolhas: EscolhasPersonagem, derivados: Derivados, previa: Previa
-) -> EstadoSessao:
-    return EstadoSessao(
-        pv_atual=derivados.pv_maximo,
-        inventario=previa.inventario,
-        pecas_de_ouro=previa.pecas_de_ouro,
-        # Engenhoso: o humano começa o dia com Inspiração Heroica.
-        inspiracao=escolhas.especie_id == "humano",
-    )
+    return _salva(await _mostrar(db, acervo, fora, quem, linha), resultado)
 
 
 def _manter_estado(antigo: EstadoSessao, derivados: Derivados) -> EstadoSessao:
@@ -190,7 +190,7 @@ def _manter_estado(antigo: EstadoSessao, derivados: Derivados) -> EstadoSessao:
 
 @router.post("/{personagem_id}/finalizar")
 async def finalizar(
-    personagem_id: str, quem: MestreOuJogador, db: Banco, acervo: AcervoDoJogo
+    personagem_id: str, quem: MestreOuJogador, db: Banco, acervo: AcervoDoJogo, fora: Fora
 ) -> Personagem:
     async with escrita(db):
         linha = await _ficha(db, personagem_id, quem)
@@ -208,12 +208,12 @@ async def finalizar(
         if linha.estado and sala.situacao != SituacaoSessao.PREPARACAO:
             estado = _manter_estado(EstadoSessao.model_validate(linha.estado), resultado.derivados)
         else:
-            estado = _estado_inicial(escolhas, resultado.derivados, resultado)
+            estado = estado_inicial(escolhas, resultado.derivados, resultado)
         _guardar(linha, escolhas, resultado)
         linha.estado = estado.model_dump(mode="json")
         linha.finalizado = True
         await db.commit()
-    return montar_personagem(linha)
+    return await _mostrar(db, acervo, fora, quem, linha)
 
 
 @router.post("/{personagem_id}/reabrir")
@@ -247,6 +247,8 @@ async def enviar_retrato(
     db: Banco,
     config: Configuracao,
     arquivo: Annotated[UploadFile, File()],
+    acervo: AcervoDoJogo,
+    fora: Fora,
 ) -> Personagem:
     # A permissão vem antes de gastar tempo com a imagem, processada fora da trava.
     await _ficha(db, personagem_id, quem)
@@ -271,7 +273,7 @@ async def enviar_retrato(
         raise
     if antigo:
         arquivos.apagar(config.data_dir / "uploads", antigo)
-    return montar_personagem(linha)
+    return await _mostrar(db, acervo, fora, quem, linha)
 
 
 @router.delete("/{personagem_id}/retrato")

@@ -7,7 +7,9 @@ import json
 
 from app.schemas.api import (
     Acesso,
+    AcessoExterno,
     Associacao,
+    EntradaConvite,
     EntradaJogador,
     EntradaMestre,
     EntradaTelao,
@@ -84,6 +86,8 @@ class Contratos(Esquema):
     # API REST
     acesso: Acesso
     associacao: Associacao
+    acesso_externo: AcessoExterno
+    entrada_convite: EntradaConvite
     entrada_jogador: EntradaJogador
     entrada_mestre: EntradaMestre
     entrada_telao: EntradaTelao

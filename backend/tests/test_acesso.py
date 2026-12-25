@@ -18,6 +18,9 @@ ABERTAS = {
     ("POST", "/api/acesso/mestre"),
     ("POST", "/api/acesso/jogador"),
     ("POST", "/api/acesso/telao"),
+    # Sem token: só respondem a quem vem pelo portão (ver `test_externo.py`).
+    ("GET", "/api/externo/conferir"),
+    ("POST", "/api/externo/convite"),
 }
 # Toda rota com acesso precisa estar aqui: rota nova sem linha faz o teste falhar.
 PERMISSOES = {
@@ -70,6 +73,8 @@ PERMISSOES = {
     ("GET", "/api/mestre/telao"): {M},
     ("GET", "/api/mestre/celulares"): {M},
     ("GET", "/api/mestre/roteiro"): {M},
+    ("GET", "/api/mestre/externo"): {M},
+    ("DELETE", "/api/mestre/externo"): {M},
     ("GET", "/api/telao/entrada"): {M, T},
 }
 

@@ -48,16 +48,17 @@ class Limitador:
         self.janela = janela_segundos
         self._tentativas: dict[str, list[float]] = {}
 
-    def tentar(self, chave: str, maximo: int = 5) -> float:
+    def tentar(self, chave: str, maximo: int = 5, janela: float | None = None) -> float:
         """Conta a tentativa antes de conferir (pedidos em paralelo não escapam).
 
         Devolve 0 se pode seguir, ou quantos segundos faltam para tentar de novo.
         """
+        janela = janela or self.janela
         agora = time.monotonic()
-        recentes = [t for t in self._tentativas.get(chave, []) if agora - t < self.janela]
+        recentes = [t for t in self._tentativas.get(chave, []) if agora - t < janela]
         self._tentativas[chave] = recentes
         if len(recentes) >= maximo:
-            return self.janela - (agora - recentes[0])
+            return janela - (agora - recentes[0])
         recentes.append(agora)
         return 0
 

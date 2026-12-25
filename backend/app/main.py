@@ -1,6 +1,7 @@
 """O app FastAPI. Um único processo: o limite de tentativas e o tempo real vivem nele."""
 
 import asyncio
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Request
@@ -10,8 +11,9 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from app.api import acesso, criaturas, imagens, jogo, mestre, personagens, saude
+from app.api import acesso, criaturas, externo, imagens, jogo, mestre, personagens, saude
 from app.api.limites import BACKUP, LimiteDeCorpo, erro_de_validacao, recusar_nul
+from app.api.portao import MOTIVO, Portao, encerrar_se_a_mesa_comecou
 from app.config import Config, obter_config
 from app.db.escrita import escrita, info_das_sessoes
 from app.db.session import criar_engine
@@ -26,6 +28,17 @@ from app.servicos.recalculo import recalcular_fichas
 from app.servicos.rede import endereco_do_site
 from app.servicos.seguranca import Limitador, preparar_senha
 from app.servicos.visao import sala_de_jogo
+
+log = logging.getLogger(__name__)
+
+
+async def _depois_de_gravar(app: FastAPI) -> None:
+    try:
+        # Antes de transmitir: quem está por fora não vê a sessão começar.
+        await encerrar_se_a_mesa_comecou(app)
+    except Exception:
+        log.exception("Falha ao encerrar o acesso externo")
+    await app.state.transmissor.sincronizar()
 
 
 async def _gravacao_recusada(request: Request, erro: EstadoInvalido) -> JSONResponse:
@@ -64,7 +77,7 @@ def criar_app(config: Config | None = None) -> FastAPI:
         app.state.engine,
         expire_on_commit=False,
         info=info_das_sessoes(
-            avisar=app.state.transmissor.sincronizar,
+            avisar=lambda: _depois_de_gravar(app),
             conferir=lambda db: conferir(db, acervo_do_app(app)),
         ),
     )
@@ -84,9 +97,11 @@ def criar_app(config: Config | None = None) -> FastAPI:
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
-        expose_headers=["Content-Disposition", "Retry-After", mestre.SEM_ARQUIVO],
+        expose_headers=["Content-Disposition", "Retry-After", mestre.SEM_ARQUIVO, MOTIVO],
     )
-    for modulo in (saude, acesso, personagens, imagens, criaturas, jogo, mestre):
+    # Por fora de todos: o que vem do portão e não está liberado nem chega ao resto.
+    app.add_middleware(Portao, dono=app)
+    for modulo in (saude, acesso, personagens, imagens, criaturas, jogo, mestre, externo):
         app.include_router(modulo.router, dependencies=[Depends(recusar_nul)])
     app.include_router(mestre.telao, dependencies=[Depends(recusar_nul)])
     app.include_router(websocket.router)

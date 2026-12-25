@@ -6,6 +6,7 @@ from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.portao import de_fora
 from app.config import Config
 from app.db.session import obter_sessao
 from app.models import AcessoDB, JogadorDB
@@ -52,13 +53,15 @@ def exigir(*papeis: Papel):
     """Dependência de rota: só os `papeis` passam. Só vale o cabeçalho (nunca o cookie)."""
 
     async def conferir(
+        request: Request,
         db: Banco,
         credenciais: Annotated[HTTPAuthorizationCredentials | None, Depends(portador)],
     ) -> Identidade:
         quem = await identificar(db, credenciais.credentials) if credenciais else None
         if quem is None:
             raise nao_autenticado()
-        if quem.papel not in papeis:
+        # Pelo link externo, token de mestre ou de telão não vale.
+        if quem.papel not in papeis or (de_fora(request) and quem.papel != Papel.JOGADOR):
             raise HTTPException(403, "Você não tem permissão para isso.")
         return quem
 
@@ -82,6 +85,8 @@ async def quem_abre_arquivo(
     else:
         tokens = [t for p in Papel if (t := request.cookies.get(COOKIE.format(papel=p.value)))]
     identidades = [quem for token in tokens if (quem := await identificar(db, token))]
+    if de_fora(request):
+        identidades = [quem for quem in identidades if quem.papel == Papel.JOGADOR]
     if not identidades:
         raise nao_autenticado()
     return identidades

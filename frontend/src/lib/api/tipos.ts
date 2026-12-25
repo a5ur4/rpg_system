@@ -182,6 +182,7 @@ export type CategoriaTalento = "origem" | "geral" | "estilo-de-luta" | "dadiva-e
  */
 export interface Contratos {
   acesso: Acesso;
+  acessoExterno: AcessoExterno;
   antecedente: Antecedente;
   arma: Arma;
   armadura: Armadura;
@@ -189,6 +190,7 @@ export interface Contratos {
   aventura: Aventura;
   classe: Classe;
   condicao: Condicao;
+  entradaConvite: EntradaConvite;
   entradaJogador: EntradaJogador;
   entradaMestre: EntradaMestre;
   entradaTelao: EntradaTelao;
@@ -233,6 +235,16 @@ export interface Acesso {
   nome: string | null;
   papel: Papel;
   token: Texto;
+}
+/**
+ * O link temporário para montar a ficha de casa.
+ */
+export interface AcessoExterno {
+  encerrado: string | null;
+  endereco: string | null;
+  entraram: string[];
+  expiraEm: string | null;
+  ligado: boolean;
 }
 export interface Antecedente {
   /**
@@ -464,6 +476,9 @@ export interface Condicao {
   nomeOriginal: Texto;
   paginaSrd: PaginaSrd;
   resumo: Texto;
+}
+export interface EntradaConvite {
+  convite: string;
 }
 export interface EntradaJogador {
   codigo: string;

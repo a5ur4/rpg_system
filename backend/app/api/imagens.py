@@ -18,6 +18,7 @@ from app.api.deps import (
     Qualquer,
     quem_abre_arquivo,
 )
+from app.api.portao import Fora
 from app.db.escrita import escrita
 from app.models import AssociacaoDB, CriaturaDB, ImagemDB, PersonagemDB
 from app.schemas.api import (
@@ -163,6 +164,7 @@ async def abrir(
     acervo: AcervoDoJogo,
     config: Configuracao,
     identidades: Annotated[list[Identidade], Depends(quem_abre_arquivo)],
+    fora: Fora,
     versao: arquivos.Versao = arquivos.Versao.OTIMIZADA,
 ) -> Response:
     mestre = any(quem.papel == Papel.MESTRE for quem in identidades)
@@ -170,6 +172,9 @@ async def abrir(
     linha = await db.get(ImagemDB, imagem_id) or await db.scalar(
         select(ImagemDB).where(ImagemDB.id_publico == imagem_id)
     )
+    # Por fora, só o que o próprio jogador enviou.
+    if fora and linha and linha.enviado_por not in {quem.jogador_id for quem in identidades}:
+        linha = None
     # Imagem escondida responde como se não existisse.
     if linha is None or not (mestre or linha.id in await ids_visiveis(db, acervo)):
         raise HTTPException(404, "Imagem não encontrada.")

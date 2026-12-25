@@ -21,6 +21,8 @@ from pydantic import BaseModel, ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ficha.calculo import calcular
+from app.ficha.estado import estado_inicial
 from app.models import EventoDB, ImagemDB, PersonagemDB, SessaoDB
 from app.schemas.api import Identidade, Papel, TipoAlvo
 from app.schemas.aventura import Aventura, SalaPublico
@@ -694,6 +696,60 @@ async def visoes(
             comum = comum or await _comum_publico(db, acervo)
             resultado.append(await _para(db, comum, quem))
     return resultado
+
+
+async def personagem_de_fora(
+    db: AsyncSession, acervo: Acervo, ficha: Personagem, jogador_id: str
+) -> Personagem:
+    """A própria ficha como sai pelo link externo: como no primeiro dia.
+
+    Sem o que a mesa fez com ela (dano, condições, itens dados em teste) e só com o retrato
+    que o próprio jogador enviou: as outras imagens são do mestre.
+    """
+    estado = None
+    if ficha.finalizado and ficha.derivados:
+        previa = calcular(ficha.escolhas, acervo.catalogo)
+        estado = estado_inicial(ficha.escolhas, ficha.derivados, previa)
+    retrato = None
+    if ficha.retrato_imagem_id:
+        imagem = await db.get(ImagemDB, ficha.retrato_imagem_id)
+        if imagem and imagem.enviado_por == jogador_id:
+            retrato = imagem.id
+    return Personagem(
+        id=ficha.id,
+        jogador=ficha.jogador,
+        retrato_imagem_id=retrato,
+        finalizado=ficha.finalizado,
+        escolhas=ficha.escolhas,
+        derivados=ficha.derivados,
+        estado=estado,
+    )
+
+
+async def visao_de_fora(db: AsyncSession, acervo: Acervo, quem: Identidade) -> SessaoJogador:
+    """A sessão de quem monta a ficha de casa. Montada do zero: o que não está aqui não vai,
+    nem o que o mestre já revelou ou rolou em testes."""
+    sala = await sala_de_jogo(db)
+    linha = await db.scalar(select(PersonagemDB).where(PersonagemDB.jogador_id == quem.jogador_id))
+    meu = ler_personagem(linha) if linha else None
+    return SessaoJogador(
+        id=sala.id,
+        rodada=0,
+        turno_combatente_id=None,
+        iniciativa=[],
+        # Do grupo, só quem é quem: para não repetirem a mesma classe.
+        grupo=[
+            PersonagemResumo(
+                id=p.id,
+                nome=p.escolhas.nome,
+                jogador=p.jogador,
+                especie_id=p.escolhas.especie_id,
+                classe_id=p.escolhas.classe_id,
+            )
+            for p in await personagens(db)
+        ],
+        personagem=await personagem_de_fora(db, acervo, meu, quem.jogador_id) if meu else None,
+    )
 
 
 async def sessao_publica(

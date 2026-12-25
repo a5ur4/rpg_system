@@ -92,10 +92,14 @@ Faça na mesa onde vão jogar, com a TV e pelo menos um celular.
 5. Abra o link do telão, leve a janela para a TV e toque em **Tela cheia**.
 6. Cada jogador aponta a câmera para o QR code (do terminal ou da TV) e entra com o mesmo nome
    e PIN de antes. Quem é novo escolhe um nome e um PIN de 4 números.
-7. Todos com a ficha pronta? Toque em **Começar a sessão**.
+7. Todos com a ficha pronta? Toque em **Começar a sessão**. Ela começa sempre na primeira
+   sala, mesmo que você tenha aberto outra para reler o roteiro.
 
 ### Para lembrar durante o jogo
 
+- **Tocar numa sala leva todos para ela.** Para ler adiante sem levar os jogadores, use o guia
+  do mestre em PDF (`data/impressos/guia-do-mestre.pdf`, que o `scripts/imprimir.sh` cria) ou o
+  [aventura.md](aventura.md).
 - **Desfazer** (no alto do painel) volta a última ação. Um dano em vários alvos volta de uma vez.
 - O telão vai para o combate sozinho quando a luta começa e volta ao cenário quando acaba.
 - **Enfraquecer o cavaleiro:** na luta final, se o grupo estiver sofrendo ou usar o medalhão,

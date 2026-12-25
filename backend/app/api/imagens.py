@@ -34,7 +34,7 @@ from app.schemas.base import Id
 from app.schemas.imagem import ImagemPublica, TipoImagem, TituloImagem
 from app.servicos import imagens as arquivos
 from app.servicos.acervo import Acervo
-from app.servicos.remocao import fechar_cartao_da_imagem, remover_imagem
+from app.servicos.remocao import cobrir_mapa, fechar_cartao_da_imagem, remover_imagem
 from app.servicos.visao import (
     areas_do_mapa,
     endereco_da_imagem,
@@ -212,6 +212,8 @@ async def trocar(
             antigo = linha.arquivo
             linha.arquivo = novo
             linha.enviado_por = None
+            # O desenho é outro: o que estava revelado no mapa antigo volta a ficar coberto.
+            cobrir_mapa(await sala_de_jogo(db), imagem_id)
             await db.commit()
     except BaseException:
         arquivos.apagar(config.data_dir / "uploads", novo)

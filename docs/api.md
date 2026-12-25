@@ -105,7 +105,7 @@ inventário, vale essa lista.
 | `GET /api/imagens/visiveis` | M J T | as públicas (`id`, `tipo`, `titulo`, `url`) |
 | `GET /api/imagens/{id}/arquivo` | M; J T só se pública | `?versao=otimizada` (padrão), `miniatura` ou `original` (só M) |
 | `PATCH /api/imagens/{id}` | M | `{"titulo"?, "tipo"?}` |
-| `PUT /api/imagens/{id}/arquivo` | M | troca o arquivo, mantendo o id |
+| `PUT /api/imagens/{id}/arquivo` | M | troca o arquivo, mantendo o id; num mapa, as áreas reveladas voltam a ficar cobertas |
 | `DELETE /api/imagens/{id}` | M | apaga arquivos, associações e referências |
 | `PUT /api/imagens/{id}/revelada` | M | `{"revelada": true}` |
 | `PUT /api/imagens/{id}/associacao` | M | `{"alvoTipo": "sala" \| "monstro" \| "npc" \| "personagem", "alvoId"}` |

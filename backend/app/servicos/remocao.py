@@ -23,13 +23,18 @@ async def fechar_cartao_da_imagem(
         sala.destaque_celulares = None
 
 
+def cobrir_mapa(sala: SessaoDB, imagem_id: str) -> None:
+    """Esquece as áreas reveladas de uma imagem: o mapa volta a ficar todo coberto."""
+    if isinstance(sala.areas_mapa, dict) and imagem_id in sala.areas_mapa:
+        sala.areas_mapa = {k: v for k, v in sala.areas_mapa.items() if k != imagem_id}
+
+
 async def remover_imagem(db: AsyncSession, linha: ImagemDB) -> None:
     sala = await sala_de_jogo(db)
     sala.imagens_reveladas = [i for i in imagens_reveladas(sala) if i != linha.id]
     if sala.imagem_telao_id == linha.id:
         sala.imagem_telao_id = None
-    if isinstance(sala.areas_mapa, dict) and linha.id in sala.areas_mapa:
-        sala.areas_mapa = {k: v for k, v in sala.areas_mapa.items() if k != linha.id}
+    cobrir_mapa(sala, linha.id)
     await db.execute(
         update(PersonagemDB)
         .where(PersonagemDB.retrato_imagem_id == linha.id)

@@ -268,6 +268,26 @@ def test_mapa_so_mostra_as_areas_reveladas(jogo, telao):
     assert jogo.sessao(telao)["imagemTelao"]["url"] == antes
 
 
+def test_trocar_o_arquivo_do_mapa_cobre_as_areas_de_novo(jogo, telao):
+    mapa = _enviar(jogo, tipo="mapa", titulo="Mapa", dados=imagem(tamanho=(400, 200)))
+    outro = _enviar(jogo, tipo="mapa", titulo="Outro", dados=imagem(tamanho=(400, 200)))
+    jogo.mestre.acao("sessao.telao", modo="mapa", imagemId=mapa["id"])
+    tudo = {"x": 0, "y": 0, "largura": 1, "altura": 1}
+    for id_ in (mapa["id"], outro["id"]):
+        jogo.mestre.acao("sessao.mapa", imagemId=id_, areas=[tudo])
+
+    jogo.mesa.ok(
+        "PUT",
+        f"/api/imagens/{mapa['id']}/arquivo",
+        jogo.token_mestre,
+        files={"arquivo": ("novo.png", imagem(tamanho=(400, 200)), "image/png")},
+    )
+    # O desenho é outro: o que estava à vista pode cair em cima de um segredo dele.
+    assert jogo.sessao()["areasMapa"] == {outro["id"]: [tudo]}
+    url = jogo.sessao(telao)["imagemTelao"]["url"]
+    assert not _vermelho(_cor(jogo, url, telao, (200, 100)))
+
+
 def test_areas_so_valem_para_mapa_e_saem_com_a_imagem(jogo):
     cena = _enviar(jogo, tipo="cenario")
     area = {"x": 0, "y": 0, "largura": 1, "altura": 1}

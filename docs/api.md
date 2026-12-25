@@ -209,7 +209,8 @@ muda. De fora:
   `POST /api/personagens/{id}/retrato`, `GET /api/imagens/{id}/arquivo` e `/ws`;
 - cookie `cripta_convite` válido e sessão em `preparacao`, senão `401` ou `403` com o
   cabeçalho `X-Cripta-Fora` (`sem-convite` ou `mesa-comecou`);
-- `Origin` exatamente igual ao endereço do link (exceto em `GET`);
+- `Origin`, quando vem, exatamente igual ao endereço do link, em qualquer método (senão
+  `403`); para gravar, ele é obrigatório;
 - só token de **jogador** (mestre e telão: `403`), cookies `Secure`;
 - fichas vão como no primeiro dia (sem o que a mesa fez) e só com o retrato que o próprio
   jogador enviou; o arquivo de imagem, só o que ele enviou;
@@ -221,7 +222,7 @@ muda. De fora:
 |---|---|---|
 | `POST /api/externo/convite` | de fora, sem token | `{"convite"}` → cookie `cripta_convite` (`204`) |
 | `GET /api/externo/conferir` | o portão | o convite do cookie vale? `204`, `401` ou `403` |
-| `GET /api/mestre/externo` | M | `{ligado, expiraEm, endereco, encerrado, entraram}` |
+| `GET /api/mestre/externo` | M | `{ligado, expiraEm, endereco, encerrado, jogadores}`; `jogadores`: `{nome, ficha, heroi, ultimaEntrada}` de toda a mesa, `ficha` = `pronta`, `rascunho` ou `sem-ficha` (vazio se o link nunca foi ligado) |
 | `DELETE /api/mestre/externo` | M | encerra o convite e desconecta quem está por fora |
 
 No Wi-Fi as duas rotas `/api/externo/*` respondem `404`.

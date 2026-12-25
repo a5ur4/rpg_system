@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { renderSVG } from "uqr";
 import { Aviso, Botao, Cartao, Confirmacao } from "@/components/ui";
 import { ErroApi, pedir, SEM_REDE, urlDaApi } from "@/lib/api/cliente";
-import type { AcessoExterno, LinkTelao, ResumoBackup } from "@/lib/api/tipos";
+import type { AcessoExterno, JogadorDeCasa, LinkTelao, ResumoBackup } from "@/lib/api/tipos";
 import { BotaoDeAcao, Erro, useAcao, useMestre } from "./contexto";
 
 export function SalaEBackup({
@@ -167,6 +167,43 @@ const quando = (data: string) =>
     minute: "2-digit",
   });
 
+const FALTA = { "sem-ficha": "ainda sem ficha", rascunho: "ficha em rascunho", pronta: "" };
+
+/** Primeiro quem falta: é a quem o mestre precisa cobrar. */
+function QuemTerminou({ jogadores }: { jogadores: JogadorDeCasa[] }) {
+  const faltam = jogadores.filter((j) => j.ficha !== "pronta");
+  const prontos = jogadores.filter((j) => j.ficha === "pronta");
+  const linha = (j: JogadorDeCasa) => (
+    <li key={j.nome} className="break-words">
+      <strong>{j.nome}</strong>
+      {FALTA[j.ficha] && `: ${FALTA[j.ficha]}`}
+      {j.heroi && ` (${j.heroi})`}
+      <span className="text-suave">
+        {" · "}
+        {j.ultimaEntrada ? `entrou pelo link ${quando(j.ultimaEntrada)}` : "não entrou pelo link"}
+      </span>
+    </li>
+  );
+  return (
+    <>
+      {faltam.length ? (
+        <div className="rounded-lg border border-ouro p-2" data-testid="falta-terminar">
+          <p className="font-bold text-ouro">⚠ Falta terminar ({faltam.length})</p>
+          <ul className="text-sm">{faltam.map(linha)}</ul>
+        </div>
+      ) : (
+        <p className="font-bold">✓ Todos terminaram a ficha.</p>
+      )}
+      {!!prontos.length && (
+        <div data-testid="ficha-pronta">
+          <p className="font-bold">✓ Ficha pronta ({prontos.length})</p>
+          <ul className="text-sm">{prontos.map(linha)}</ul>
+        </div>
+      )}
+    </>
+  );
+}
+
 /** O link temporário para os jogadores montarem a ficha de casa. Liga-se pelo terminal. */
 function FichasDeCasa() {
   const { token, sessao } = useMestre();
@@ -220,9 +257,7 @@ function FichasDeCasa() {
             </p>
           </>
         )}
-        {!!acesso?.entraram.length && (
-          <p className="text-sm">Entraram por ele: {acesso.entraram.join(", ")}.</p>
-        )}
+        {!!acesso?.jogadores.length && <QuemTerminou jogadores={acesso.jogadores} />}
       </div>
     </Cartao>
   );

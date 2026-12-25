@@ -304,7 +304,8 @@ def test_cookie_do_jogador_e_secure_so_por_fora(link):
 
 def test_so_a_origem_exata_do_link(link):
     token = link.jogador("Ana")
-    outras = [None, "http://192.168.0.50:3000", ORIGEM.replace("https", "http"), ORIGEM + ".mal"]
+    outras = [None, "http://192.168.0.50:3000", "http://localhost:3000", "null"]
+    outras += [ORIGEM.replace("https", "http"), ORIGEM + ".mal"]
     for origem in outras:
         assert (
             link.pedir("POST", "/api/personagens", token, json={}, origem=origem).status_code == 403
@@ -312,6 +313,22 @@ def test_so_a_origem_exata_do_link(link):
         with pytest.raises(WebSocketDisconnect):
             with link.ws(origem=origem):
                 pass
+        if origem is None:
+            continue
+        # Também para ler: nenhuma outra origem recebe os cabeçalhos de CORS.
+        for metodo, caminho in [
+            ("GET", "/api/regras"),
+            ("GET", "/api/acesso"),
+            ("GET", "/api/personagens/prontos"),
+            ("GET", "/api/externo/conferir"),
+            ("HEAD", "/api/regras"),
+        ]:
+            resposta = link.pedir(metodo, caminho, token, origem=origem)
+            assert resposta.status_code in (403, 404), (metodo, caminho, origem)
+            assert "access-control-allow-origin" not in resposta.headers
+    # Sem `Origin` (como o navegador faz num GET da própria página) e com a do link, passa.
+    for origem in (None, ORIGEM):
+        assert link.pedir("GET", "/api/regras", token, origem=origem).status_code == 200
     # Pelas portas do Wi-Fi, a origem do link não é aceita.
     preflight = link.mesa.pedir(
         "OPTIONS",
@@ -373,7 +390,8 @@ def test_o_mestre_ve_o_link_e_o_encerra_na_hora(link):
     mestre = mesa.mestre()
     token = link.jogador("Ana")
     estado = mesa.ok("GET", "/api/mestre/externo", mestre)
-    assert estado["ligado"] is True and estado["entraram"] == ["Ana"]
+    assert estado["ligado"] is True
+    assert [j["nome"] for j in estado["jogadores"]] == ["Ana"]
     assert estado["endereco"] == ORIGEM and estado["expiraEm"]
     with link.ws() as socket:
         autenticar(socket, token)
@@ -382,6 +400,37 @@ def test_o_mestre_ve_o_link_e_o_encerra_na_hora(link):
     assert link.pedir("GET", "/api/regras", token).status_code == 401
     assert mesa.ok("GET", "/api/mestre/externo", mestre)["encerrado"] == "mestre"
     assert mesa.pedir("GET", "/api/regras", token).status_code == 200
+
+
+def test_o_mestre_ve_quem_terminou_e_quem_falta(link):
+    mesa = link.mesa
+    mestre = mesa.mestre()
+    pronta(link, link.jogador("Ana"))
+    rascunho = link.jogador("bia")
+    link.ok("POST", "/api/personagens", rascunho, json={"escolhas": {"nome": "  Zumbi  "}})
+    link.jogador("Caio")
+    link.jogador("Beto")
+    # Quem só entrou pelo Wi-Fi também falta: é um lugar na mesa sem ficha pronta.
+    mesa.jogador("Duda")
+    # Um erro de PIN não conta como entrada.
+    assert link.entrar("Duda", pin="0000").status_code == 401
+    ids = {j["nome"]: j["id"] for j in mesa.ok("GET", "/api/mestre/jogadores", mestre)}
+    mesa.ok("DELETE", f"/api/mestre/jogadores/{ids['Beto']}", mestre)
+
+    jogadores = mesa.ok("GET", "/api/mestre/externo", mestre)["jogadores"]
+    assert [(j["nome"], j["ficha"], j["heroi"]) for j in jogadores] == [
+        ("Ana", "pronta", FICHAS["barbaro"]["nome"]),
+        ("bia", "rascunho", "Zumbi"),
+        ("Caio", "sem-ficha", None),
+        ("Duda", "sem-ficha", None),
+    ]
+    assert [bool(j["ultimaEntrada"]) for j in jogadores] == [True, True, True, False]
+    # A lista continua depois de o link acabar: é quando o mestre cobra quem faltou.
+    mesa.ok("DELETE", "/api/mestre/externo", mestre)
+    assert len(mesa.ok("GET", "/api/mestre/externo", mestre)["jogadores"]) == 4
+    # Sem nunca ter ligado, o painel não muda em nada no Wi-Fi.
+    (link.data_dir / "externo" / "convite.json").unlink()
+    assert mesa.ok("GET", "/api/mestre/externo", mestre)["jogadores"] == []
 
 
 def test_o_ping_derruba_quem_ficou_com_o_convite_antigo(link):

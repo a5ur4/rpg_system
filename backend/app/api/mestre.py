@@ -25,6 +25,7 @@ from app.schemas.api import (
     AcessoExterno,
     Identidade,
     Jogador,
+    JogadorDeCasa,
     LinkTelao,
     MaterialImpresso,
     NovoPin,
@@ -32,6 +33,7 @@ from app.schemas.api import (
     ResumoBackup,
     Roteiro,
     SalaDeJogo,
+    SituacaoDaFicha,
     TipoAlvo,
 )
 from app.schemas.aventura import Aventura
@@ -195,19 +197,44 @@ async def remover_jogador(
     _liberar(request, jogador)
 
 
+async def _fichas_de_casa(db: AsyncSession, data_dir: Path) -> list[JogadorDeCasa]:
+    """Quem terminou a ficha e quem falta, entre os jogadores que estão na mesa."""
+    ultimas = externo.ultimas_entradas(data_dir)
+    consulta = (
+        select(JogadorDB.id, JogadorDB.nome, PersonagemDB.finalizado, PersonagemDB.escolhas)
+        .outerjoin(PersonagemDB, PersonagemDB.jogador_id == JogadorDB.id)
+        .order_by(JogadorDB.nome_chave)
+    )
+    jogadores = []
+    for id_, nome, finalizado, escolhas in await db.execute(consulta):
+        heroi = escolhas.get("nome") if isinstance(escolhas, dict) else None
+        if finalizado is None:
+            ficha = SituacaoDaFicha.SEM_FICHA
+        else:
+            ficha = SituacaoDaFicha.PRONTA if finalizado else SituacaoDaFicha.RASCUNHO
+        jogadores.append(
+            JogadorDeCasa(
+                nome=nome,
+                ficha=ficha,
+                heroi=(heroi.strip() or None) if isinstance(heroi, str) else None,
+                ultima_entrada=ultimas.get(id_),
+            )
+        )
+    return jogadores
+
+
 @router.get("/externo")
-async def acesso_externo(quem: Mestre, config: Configuracao) -> AcessoExterno:
-    """Se o link para montar a ficha de casa está valendo, e quem entrou por ele."""
+async def acesso_externo(quem: Mestre, db: Banco, config: Configuracao) -> AcessoExterno:
+    """Se o link para montar a ficha de casa está valendo, e quem já terminou a ficha."""
     convite = externo.ler_convite(config.data_dir)
     if convite is None:
         return AcessoExterno()
-    entraram = [e["nome"] for e in externo.entradas(config.data_dir) if e.get("jogadorId")]
     return AcessoExterno(
         ligado=convite.ativo,
         expira_em=convite.expira_em,
         endereco=convite.origem,
         encerrado=convite.encerrado,
-        entraram=list(dict.fromkeys(entraram)),
+        jogadores=await _fichas_de_casa(db, config.data_dir),
     )
 
 

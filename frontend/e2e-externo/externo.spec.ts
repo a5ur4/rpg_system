@@ -280,7 +280,14 @@ test("o painel mostra o link e o encerra na hora", async ({ browser }) => {
   const cartao = painel.getByTestId("fichas-de-casa");
   await expect(cartao).toContainText("Link externo ligado até");
   await expect(cartao).toContainText(ORIGEM);
-  await expect(cartao).toContainText("Fabi");
+  // Quem falta em destaque, e quem já terminou.
+  const falta = cartao.getByTestId("falta-terminar");
+  await expect(falta).toContainText("Falta terminar (2)");
+  await expect(falta).toContainText("Caio: ficha em rascunho");
+  await expect(falta).toContainText("Fabi: ainda sem ficha · entrou pelo link");
+  const prontos = cartao.getByTestId("ficha-pronta");
+  await expect(prontos).toContainText("Ana (Rhaskar de Casa)");
+  await expect(prontos).toContainText("Bia (Mirtes de Casa)");
   await cartao.scrollIntoViewIfNeeded();
   await painel.screenshot({ path: `${CAPTURAS}/3-painel.png` });
 

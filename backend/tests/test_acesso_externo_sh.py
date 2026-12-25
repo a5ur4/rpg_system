@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Config
 from app.main import criar_app
+from fichas import FICHAS
 from mesa import SENHA, Mesa, migrar
 
 REPOSITORIO = Path(__file__).resolve().parents[2]
@@ -210,7 +211,7 @@ def test_ligar_estado_e_desligar(script):
     script.mesa.ok("POST", "/api/acesso/jogador", json=jogador, headers=cabecalhos)
     estado = script.rodar("estado")
     assert "Convite: valendo até" in estado.stdout
-    assert "Ana: ainda sem ficha" in estado.stdout
+    assert "FALTA TERMINAR (1):\n  Ana: ainda sem ficha, entrou pelo link" in estado.stdout
     assert "publicado na porta 8443" in estado.stdout and "Portão: no ar" in estado.stdout
     assert "4321" not in estado.stdout
     # Um nome de herói com sequência de terminal sai sem os caracteres de controle.
@@ -230,6 +231,30 @@ def test_ligar_estado_e_desligar(script):
     assert script.aceita(feito.stdout) == 401
     assert "desligado por este script" in script.rodar("estado").stdout
     assert not any("reset" in c for c in script.comandos())
+
+
+def test_estado_e_painel_mostram_quem_terminou_e_quem_falta(script):
+    assert script.rodar("ligar").returncode == 0
+    mesa = script.mesa
+    mestre = mesa.mestre()
+    assert "Ninguém na mesa ainda" in script.rodar("estado").stdout
+    ana = mesa.jogador("Ana")
+    salva = mesa.ok("POST", "/api/personagens", ana, json={"escolhas": FICHAS["barbaro"]})
+    mesa.ok("POST", f"/api/personagens/{salva['personagem']['id']}/finalizar", ana)
+    mesa.jogador("bia")
+    mesa.jogador("Beto")
+    ids = {j["nome"]: j["id"] for j in mesa.ok("GET", "/api/mestre/jogadores", mestre)}
+    mesa.ok("DELETE", f"/api/mestre/jogadores/{ids['Beto']}", mestre)
+
+    saida = script.rodar("estado").stdout
+    heroi = FICHAS["barbaro"]["nome"]
+    assert (
+        "FALTA TERMINAR (1):\n  bia: ainda sem ficha, não entrou pelo link\n"
+        f"Ficha pronta (1):\n  Ana: ({heroi}), não entrou pelo link\n"
+    ) in saida
+    assert "Beto" not in saida
+    painel = mesa.ok("GET", "/api/mestre/externo", mestre)["jogadores"]
+    assert [(j["nome"], j["ficha"]) for j in painel] == [("Ana", "pronta"), ("bia", "sem-ficha")]
 
 
 def test_ligar_de_novo_troca_o_convite(script):

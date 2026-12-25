@@ -112,6 +112,9 @@ http {
             proxy_method GET;
             proxy_pass_request_body off;
             proxy_set_header Content-Length "";
+            # Aqui só se pergunta pelo convite. A origem é conferida no pedido em si, para a
+            # recusa dela não sair como "a mesa começou".
+            proxy_set_header Origin "";
             proxy_pass http://api/api/externo/conferir;
         }
 

@@ -174,6 +174,22 @@ class EntradaConvite(Esquema):
     """O segredo do link externo."""
 
 
+class SituacaoDaFicha(StrEnum):
+    PRONTA = "pronta"
+    RASCUNHO = "rascunho"
+    SEM_FICHA = "sem-ficha"
+
+
+class JogadorDeCasa(Esquema):
+    """Um lugar na mesa e o que falta para a ficha dele."""
+
+    nome: str
+    ficha: SituacaoDaFicha
+    heroi: str | None = None
+    ultima_entrada: AwareDatetime | None = None
+    """Última vez que entrou pelo link; nulo se nunca entrou por ele."""
+
+
 class AcessoExterno(Esquema):
     """O link temporário para montar a ficha de casa."""
 
@@ -182,8 +198,8 @@ class AcessoExterno(Esquema):
     endereco: str | None = None
     encerrado: str | None = None
     """Por que o último link deixou de valer: `mesa-comecou`, `mestre` ou `desligado`."""
-    entraram: list[str] = []
-    """Nomes dos jogadores que entraram por fora."""
+    jogadores: list[JogadorDeCasa] = []
+    """Todos os jogadores da mesa, por nome. Vazio se o link nunca foi ligado."""
 
 
 class Identidade(Esquema):

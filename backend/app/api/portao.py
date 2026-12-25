@@ -141,9 +141,13 @@ class Portao:
         if not do_convite and not _na_lista(LIBERADAS, metodo, caminho):
             return await self._recusar(scope, receive, send, 404)
         convite = externo.ler_convite(self.dono.state.config.data_dir)
-        if metodo not in ("GET", "HEAD") and (
-            convite is None or conexao.headers.get("origin") != convite.origem
-        ):
+        # Só a origem exata do link, para ler ou gravar. O navegador não manda `Origin` num GET
+        # da própria página; para gravar, ele é obrigatório.
+        origem = conexao.headers.get("origin")
+        estranha = convite is None or origem != convite.origem
+        le = metodo in ("GET", "HEAD")
+        # Sem convite nenhum, a leitura segue e é recusada logo abaixo, com o motivo.
+        if estranha and (not le or (origem is not None and convite is not None)):
             return await self._recusar(scope, receive, send, 403)
         if not do_convite:
             segredo = conexao.cookies.get(externo.COOKIE_CONVITE, "")

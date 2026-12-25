@@ -135,6 +135,19 @@ def entradas(data_dir: Path) -> list[dict]:
     return lidas
 
 
+def ultimas_entradas(data_dir: Path) -> dict[str, datetime]:
+    """Quando cada jogador entrou por fora pela última vez (o registro está em ordem)."""
+    ultimas = {}
+    for entrada in entradas(data_dir):
+        try:
+            quando = datetime.fromisoformat(entrada["quando"])
+            if quando.tzinfo:
+                ultimas[str(entrada["jogadorId"])] = quando
+        except KeyError, TypeError, ValueError:
+            continue
+    return ultimas
+
+
 def criados_por_fora(data_dir: Path) -> set[str]:
     """Ids dos jogadores que nasceram por fora, inclusive os já removidos."""
     return {e["jogadorId"] for e in entradas(data_dir) if e.get("resultado") == "novo"}

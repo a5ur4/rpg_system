@@ -3,6 +3,7 @@
 export type Id = string;
 export type Papel = "mestre" | "jogador" | "telao";
 export type Texto = string;
+export type SituacaoDaFicha = "pronta" | "rascunho" | "sem-ficha";
 export type Atributo = "forca" | "destreza" | "constituicao" | "inteligencia" | "sabedoria" | "carisma";
 export type IdEquipamento = string;
 export type IdMagia = string;
@@ -243,9 +244,18 @@ export interface Acesso {
 export interface AcessoExterno {
   encerrado: string | null;
   endereco: string | null;
-  entraram: string[];
   expiraEm: string | null;
+  jogadores: JogadorDeCasa[];
   ligado: boolean;
+}
+/**
+ * Um lugar na mesa e o que falta para a ficha dele.
+ */
+export interface JogadorDeCasa {
+  ficha: SituacaoDaFicha;
+  heroi: string | null;
+  nome: string;
+  ultimaEntrada: string | null;
 }
 export interface Antecedente {
   /**

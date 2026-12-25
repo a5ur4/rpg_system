@@ -165,22 +165,32 @@ def estado(dados: Path, banco: Path) -> str:
         jogadores = _consultar(
             banco,
             "SELECT j.id, j.nome, p.finalizado, p.escolhas FROM jogadores j "
-            "LEFT JOIN personagens p ON p.jogador_id = j.id ORDER BY j.nome",
+            "LEFT JOIN personagens p ON p.jogador_id = j.id ORDER BY j.nome_chave",
         )
     except (Falha, sqlite3.Error) as erro:
         return "\n".join([*linhas, f"Não deu para ler as fichas: {erro}"])
-    linhas.append("Quem entrou pelo link:")
-    de_fora = [j for j in jogadores if j[0] in quando]
-    for id_, nome, finalizado, escolhas in de_fora:
-        if escolhas is None:
-            ficha = "ainda sem ficha"
-        else:
-            heroi = _legivel(json.loads(escolhas).get("nome") or "") or "sem nome"
-            ficha = f"ficha {'PRONTA' if finalizado else 'em rascunho'} ({heroi})"
-        ultima = datetime.fromisoformat(quando[id_]).astimezone().strftime("%d/%m %H:%M")
-        linhas.append(f"  {_legivel(nome)}: {ficha}, última entrada em {ultima}")
-    if not de_fora:
-        linhas.append("  ninguém ainda.")
+    # O mesmo que o cartão "Fichas de casa" do painel: primeiro quem falta.
+    faltam, prontos = [], []
+    for id_, nome, finalizado, escolhas in jogadores:
+        lido = json.loads(escolhas) if escolhas else None
+        heroi = lido.get("nome") if isinstance(lido, dict) else None
+        heroi = _legivel(heroi).strip() if isinstance(heroi, str) else ""
+        ficha = "" if finalizado else "ficha em rascunho" if escolhas else "ainda sem ficha"
+        descricao = " ".join(filter(None, [ficha, f"({heroi})" if heroi else ""]))
+        entrada = "não entrou pelo link"
+        if id_ in quando:
+            ultima = datetime.fromisoformat(quando[id_]).astimezone().strftime("%d/%m %H:%M")
+            entrada = f"entrou pelo link {ultima}"
+        linha = f"  {_legivel(nome)}: " + ", ".join(filter(None, [descricao, entrada]))
+        (prontos if finalizado else faltam).append(linha)
+    if not jogadores:
+        linhas.append("Ninguém na mesa ainda.")
+    elif faltam:
+        linhas += [f"FALTA TERMINAR ({len(faltam)}):", *faltam]
+    else:
+        linhas.append("Todos terminaram a ficha.")
+    if prontos:
+        linhas += [f"Ficha pronta ({len(prontos)}):", *prontos]
     if recusas:
         linhas.append(f"Tentativas recusadas: {recusas} (ver data/externo/entradas.jsonl).")
     return "\n".join(linhas)

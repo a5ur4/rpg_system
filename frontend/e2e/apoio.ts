@@ -2,7 +2,10 @@ import { expect, test as base, type Page } from "@playwright/test";
 
 const PORTA_API = process.env.E2E_PORTA_API || "8717";
 export const API = `http://127.0.0.1:${PORTA_API}`;
-export const CONTROLE = `http://127.0.0.1:${process.env.E2E_PORTA_CONTROLE || "8718"}`;
+// A mesma conta do `api.mjs`: a porta de controle é a seguinte à da API.
+export const CONTROLE = `http://127.0.0.1:${
+  process.env.E2E_PORTA_CONTROLE || Number(process.env.E2E_PORTA_API || "8717") + 1
+}`;
 
 async function json<T>(caminho: string, token?: string, corpo?: unknown, metodo?: string): Promise<T> {
   const resposta = await fetch(API + caminho, {

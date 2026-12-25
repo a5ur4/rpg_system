@@ -8,12 +8,10 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PORTA = process.env.E2E_PORTA_API || "8717";
-const CONTROLE = process.env.E2E_PORTA_CONTROLE || "8718";
+// A de controle acompanha a da API: duas suítes em portas diferentes não se esbarram.
+const CONTROLE = process.env.E2E_PORTA_CONTROLE || String(Number(PORTA) + 1);
 const backend = fileURLToPath(new URL("../../backend", import.meta.url));
 const pasta = join(tmpdir(), `cripta-e2e-${PORTA}`);
-
-rmSync(pasta, { recursive: true, force: true });
-mkdirSync(pasta, { recursive: true });
 
 const env = {
   ...process.env,
@@ -25,19 +23,21 @@ const env = {
   PORTA_WEB: process.env.E2E_PORTA_WEB || "3717",
 };
 
-execFileSync("uv", ["run", "alembic", "upgrade", "head"], { cwd: backend, env, stdio: "inherit" });
-
 let processo = null;
 
 function iniciar() {
   if (processo) return;
   // Grupo próprio: encerrar leva junto o uvicorn que o `uv run` abriu.
-  processo = spawn("uv", ["run", "uvicorn", "app.main:app", "--port", PORTA], {
+  const novo = spawn("uv", ["run", "uvicorn", "app.main:app", "--port", PORTA], {
     cwd: backend,
     env,
     stdio: "inherit",
     detached: true,
   });
+  novo.once("exit", () => {
+    if (processo === novo) processo = null;
+  });
+  processo = novo;
 }
 
 function parar() {
@@ -50,14 +50,28 @@ function parar() {
   });
 }
 
-iniciar();
-
-createServer(async (pedido, resposta) => {
+const controle = createServer(async (pedido, resposta) => {
   if (pedido.url === "/parar") await parar();
   if (pedido.url === "/iniciar") iniciar();
   resposta.end("ok");
-}).listen(Number(CONTROLE), "127.0.0.1");
+});
 
-for (const sinal of ["SIGINT", "SIGTERM"]) {
+// A porta de controle vem antes de tudo: ocupada, nada é apagado nem iniciado.
+controle.on("error", (erro) => {
+  console.error(`Porta de controle ${CONTROLE} indisponível: ${erro.message}`);
+  process.exit(1);
+});
+controle.listen(Number(CONTROLE), "127.0.0.1", () => {
+  rmSync(pasta, { recursive: true, force: true });
+  mkdirSync(pasta, { recursive: true });
+  execFileSync("uv", ["run", "alembic", "upgrade", "head"], { cwd: backend, env, stdio: "inherit" });
+  iniciar();
+});
+
+for (const sinal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
   process.on(sinal, () => parar().then(() => process.exit(0)));
 }
+// Qualquer outra saída (um erro não tratado) ainda leva o uvicorn junto.
+process.on("exit", () => {
+  if (processo) process.kill(-processo.pid, "SIGKILL");
+});

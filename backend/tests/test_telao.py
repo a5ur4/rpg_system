@@ -3,14 +3,17 @@
 import asyncio
 import io
 import json
+import shutil
 
 import pytest
 import test_mesa_ao_vivo as ao_vivo
+from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from mesa import imagem
+from app.main import criar_app
+from mesa import Mesa, imagem
 
 jogo = ao_vivo.jogo
 
@@ -230,3 +233,51 @@ def ao_vivo_sql(url: str, comando: str) -> None:
         await engine.dispose()
 
     asyncio.run(rodar())
+
+
+# --- Cenário e sala ---
+
+
+@pytest.fixture
+def duas_salas(configuracao, tmp_path):
+    """A aventura de teste com uma segunda sala, sem imagem, depois do salão."""
+    pasta = tmp_path / "duas-salas"
+    shutil.copytree(configuracao.content_dir, pasta)
+    arquivo = pasta / "adventure" / "aventura.json"
+    aventura = json.loads(arquivo.read_text(encoding="utf-8"))
+    publico = {"nome": "Ossuário", "textoLeitura": "Ossos.", "cenarioImagemId": None}
+    mestre = {"descricao": "Fria.", "tempoMinutos": 5}
+    aventura["salas"].append({"id": "sala-dois", "publico": publico, "mestre": mestre})
+    arquivo.write_text(json.dumps(aventura), encoding="utf-8")
+    configuracao.content_dir = pasta
+    with TestClient(criar_app(configuracao)) as cliente:
+        yield Mesa(cliente, configuracao)
+
+
+def test_cenario_do_telao_e_sempre_o_da_sala_atual(duas_salas):
+    mesa = duas_salas
+    token = mesa.mestre()
+    telao = mesa.telao(token)
+    mesa.enviar_imagem(token, id="cenario-teste", titulo="O salão")
+    mestre = ao_vivo.Aparelho(mesa, token)
+
+    def na_tela():
+        visao = mesa.ok("GET", "/api/sessao", telao)
+        imagem_ = visao["imagemTelao"]
+        return visao["salaAtual"] and visao["salaAtual"]["nome"], imagem_ and imagem_["titulo"]
+
+    try:
+        mestre.acao("sessao.sala", salaId="sala-teste")
+        mestre.acao("sessao.telao", modo="cenario")
+        assert na_tela() == ("Salão", "O salão")
+        mestre.acao("sessao.sala", salaId="sala-dois")
+        assert na_tela() == ("Ossuário", None)
+        mestre.acao("sessao.sala", salaId="sala-teste")
+        assert na_tela() == ("Salão", "O salão")
+        mestre.acao("sessao.sala", salaId=None)
+        assert na_tela() == (None, None)
+        desfazer = mesa.ok("GET", "/api/sessao", token)["desfazer"][0]
+        mestre.acao("sessao.desfazer", acaoId=desfazer["id"])
+        assert na_tela() == ("Salão", "O salão")
+    finally:
+        mestre.fechar()

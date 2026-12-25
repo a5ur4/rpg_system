@@ -65,11 +65,25 @@ async def encerrar_sessao(mesa: Mesa, _: a.Vazio) -> str:
     return "Encerrar a sessão"
 
 
+async def _cenario_da_sala(mesa: Mesa) -> str | None:
+    """A imagem de cenário da sala atual, se o mestre já a enviou."""
+    aventura = await aventura_em_vigor(mesa.db, mesa.acervo)
+    salas = aventura.salas if aventura else []
+    cenario = next(
+        (s.publico.cenario_imagem_id for s in salas if s.id == mesa.sala.sala_atual_id), None
+    )
+    # Sem a imagem enviada, o telão mostra o cenário só com o texto.
+    return cenario if cenario and await mesa.db.get(ImagemDB, cenario) else None
+
+
 async def mudar_sala(mesa: Mesa, dados: a.DadosMudarSala) -> str:
     if dados.sala_id is not None and dados.sala_id not in mesa.acervo.salas:
         raise Recusa("Não há essa sala na aventura.")
     _acumular(mesa.sala)
     mesa.sala.sala_atual_id = dados.sala_id
+    # O telão escreve o nome da sala sobre o cenário: a imagem tem de ser da mesma sala.
+    if mesa.sala.modo_telao == ModoTelao.CENARIO:
+        mesa.sala.imagem_telao_id = await _cenario_da_sala(mesa)
     if dados.sala_id is None:
         return "Sair da sala"
     nome = next(s.publico.nome for s in mesa.acervo.aventura.salas if s.id == dados.sala_id)
@@ -103,14 +117,7 @@ async def mudar_telao(mesa: Mesa, dados: a.DadosMudarTelao) -> str:
     if dados.modo in (ModoTelao.CENARIO, ModoTelao.IMAGEM, ModoTelao.MAPA):
         imagem_id = dados.imagem_id
         if imagem_id is None and dados.modo == ModoTelao.CENARIO:
-            aventura = await aventura_em_vigor(mesa.db, mesa.acervo)
-            salas = aventura.salas if aventura else []
-            cenario = next(
-                (s.publico.cenario_imagem_id for s in salas if s.id == mesa.sala.sala_atual_id),
-                None,
-            )
-            # Sem a imagem enviada, o telão mostra o cenário só com o texto.
-            imagem_id = cenario if cenario and await mesa.db.get(ImagemDB, cenario) else None
+            imagem_id = await _cenario_da_sala(mesa)
         elif imagem_id is None and dados.modo == ModoTelao.IMAGEM:
             raise Recusa("Escolha a imagem que o telão vai mostrar.")
         elif imagem_id is not None and await mesa.db.get(ImagemDB, imagem_id) is None:

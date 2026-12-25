@@ -60,6 +60,9 @@ o chefe vai das 3:05 às 4:00 e o fim fica em **4h15**. O limite é 4h30.
 - 0 PV: no começo do turno, d20 (10+ sucesso). 20 natural volta com 1 PV; 1 vale duas falhas.
   Três sucessos estabilizam, três falhas matam. Estabilizar: Ajudar + Medicina CD 10.
 - Poção de cura: ação bônus para beber ou dar, 2d4+2.
+- **Empate na iniciativa:** os jogadores decidem entre os heróis; você decide entre monstros e
+  entre monstro e herói (na dúvida, o herói primeiro). (p. 13)
+- CA e PV dos monstros: no bloco de cada um (**Monstros**) e na folha de controle.
 - Descanso curto (1 hora no jogo): gastar Dados de Vida para recuperar PV.
 - **Caído:** desvantagem nos próprios ataques. Quem ataca o caído a até 1,5 m tem vantagem; de mais
   longe, desvantagem. Só dá para rastejar ou levantar (custa metade do deslocamento). (p. 186)
@@ -129,6 +132,8 @@ Etapa 1: combate tutorial ou conversa. Dois goblins guerreiros e dois lacaios (u
 Antes de começar, diga: “Agora o tempo anda em turnos.” Peça **iniciativa** (d20 + Destreza).
 Role uma vez pelos guerreiros e uma pelos lacaios (+2). Se um goblin vencer a iniciativa, no
 primeiro turno ele só grita e encosta numa coluna, ainda à vista: assim um jogador ataca primeiro.
+Empatou? Os jogadores escolhem a ordem entre os heróis; entre monstros, ou monstro e herói, é
+você quem decide (na dúvida, o herói primeiro). (p. 13)
 
 | Momento | O que explicar | Exemplo para dizer |
 |---|---|---|
@@ -153,8 +158,8 @@ Os goblins têm medo dos mortos lá fora e fome. Querem comida e uma saída segu
 
 Guerreiros atiram, voltam para trás das colunas e tentam se esconder; lacaios avançam com facas e usam Escape Ágil. 150 XP: dificuldade baixa.
 
-- Goblin guerreiro: CA 15, PV 10, iniciativa +2, Cimitarra +4, 1d6+2; Arco curto +4, 1d6+2
-- Goblin lacaio: CA 12, PV 7, iniciativa +2, Adaga +4, 1d4+2
+- Goblin guerreiro: iniciativa +2, Cimitarra +4, 1d6+2; Arco curto +4, 1d6+2
+- Goblin lacaio: iniciativa +2, Adaga +4, 1d4+2
 
 *Sem combate:* Oferecer comida ou escolta para fora (sem teste), convencer ou ameaçar (CD 15), ou assustá-los fingindo ser um morto (Atuação CD 13).
 
@@ -248,7 +253,7 @@ Etapa 3: armadilha e revés. Fosso de 3 m de fundo com lajes que viram. Tobias, 
 
 **Notas**
 
-Armadilha: o primeiro que pisar no meio faz as lajes virarem. Salvaguarda de Destreza CD 12; falha: cai 3 m, 1d6 contundente e fica Caído (quem vinha a menos de 1,5 m também testa). A grade da entrada desce: é o revés. Sair do fosso não pede teste (parede irregular, custa o dobro do deslocamento) e dá para subir já do outro lado. A alavanca do outro lado abre as duas grades. A mochila é achada sem teste: entregue 1 poção a cada jogador agora. O medalhão é sempre encontrado; nunca o esconda atrás de um dado. Quando o medalhão sair do pescoço de Rufo, os ossos começam a tremer (esqueletos opcionais). Eles não sobem a parede do fosso: quem está em cima pode atirar de lá, e eles atiram de volta. Ao sair, o grupo pode fazer um descanso curto na capela.
+Armadilha: o primeiro que pisar no meio faz as lajes virarem. Salvaguarda de Destreza CD 12; falha: cai 3 m, 1d6 contundente e fica Caído (quem vinha a menos de 1,5 m também testa). A grade da entrada desce: é o revés. As lajes ficam abertas até o amanhecer (ninguém testa de novo): para atravessar depois, vá pela beirada ou desça e suba do outro lado. Sair do fosso não pede teste (parede irregular, custa o dobro do deslocamento) e dá para subir já do outro lado. A alavanca do outro lado abre as duas grades. A mochila é achada sem teste: entregue 1 poção a cada jogador agora. O medalhão é sempre encontrado; nunca o esconda atrás de um dado. Quando o medalhão sair do pescoço de Rufo, os ossos começam a tremer (esqueletos opcionais). Eles não sobem a parede do fosso: quem está em cima pode atirar de lá, e eles atiram de volta. Ao sair, o grupo pode fazer um descanso curto na capela.
 
 Se perguntarem por que a grade estava aberta: ela se rearma sozinha ao amanhecer; Tobias ficou por
 causa da perna e da porta da capela fechada.
@@ -299,9 +304,12 @@ morno subindo do fosso.
 
 Quatro esqueletos se montam no fundo do fosso; levam uma rodada para ficar de pé. Armas contundentes causam o dobro de dano. 200 XP: dificuldade baixa. Só use se o grupo estiver no horário e com PV.
 
-- Esqueleto: CA 14, PV 13, iniciativa +3, Espada curta +5, 1d6+3; Arco curto +5, 1d6+3
+Role a iniciativa quando os ossos tremerem. Na 1ª rodada eles só se montam: não agem, mas já
+podem ser atacados normalmente; a partir da 2ª, agem na iniciativa deles.
 
-*Sem combate:* Dizer o nome de Aldemar e pedir licença (sem teste) os faz deitar. Também dá para sair do fosso antes que fiquem de pé e ir embora.
+- Esqueleto: iniciativa +3, Espada curta +5, 1d6+3; Arco curto +5, 1d6+3
+
+*Sem combate:* Dizer o nome de Aldemar e pedir licença (sem teste) os faz deitar, mesmo depois da iniciativa: é só uma frase no turno de um personagem, sem gastar ação (p. 13), e o combate acaba. Também dá para sair do fosso antes que fiquem de pé e ir embora.
 
 **Testes**
 
@@ -364,7 +372,7 @@ As 420 PO bastam para pagar a dívida de Pedravau (400 PO): abrem o final “A s
 
 Dois esqueletos na água. 100 XP: dificuldade baixa.
 
-- Esqueleto: CA 14, PV 13, iniciativa +3, Espada curta +5, 1d6+3; Arco curto +5, 1d6+3
+- Esqueleto: iniciativa +3, Espada curta +5, 1d6+3; Arco curto +5, 1d6+3
 
 *Sem combate:* Dizer que o ouro vai para a vila (sem teste): eles entregam a chave e voltam a baixar a cabeça.
 
@@ -410,9 +418,9 @@ Etapa 4: chefe. Sir Aldemar, erguido como wight, fica entre a porta e o sarcófa
 | Recita o juramento | 1 ação, qualquer personagem | Ele perde o próximo turno (uma vez por luta) |
 | Devolve o medalhão | 1 ação a até 1,5 m do sarcófago, ou nas mãos dele | Ele enfraquece: troque o bloco |
 | **Medalhão + juramento** (qualquer ordem) | as duas ações acima | **A luta acaba.** Ele volta a dormir |
-| Diz “Sir Aldemar” pela primeira vez | de graça | Sem Dreno de Vida no próximo turno dele |
+| Diz “Sir Aldemar” pela primeira vez **depois da iniciativa** (o que foi dito antes, aqui ou em outra sala, não conta) | de graça | Sem Dreno de Vida no próximo turno dele |
 | Fala com ele | 1 ação, Persuasão CD 13 (uma tentativa por luta) | Ele perde o próximo turno |
-| Derruba o lustre | 1 ação: Atletismo CD 12 ou ataque à corrente (CA 10) | Destreza CD 12 ou 2d6 contundente e Caído (uma vez) |
+| Derruba o lustre (a corrente desce presa a uma coluna) | 1 ação: Atletismo CD 12 ou ataque à corrente (CA 10) a até 1,5 m dessa coluna; flecha, arremesso ou magia que acerte objetos, de qualquer ponto da sala | Ele sempre conta como embaixo: Destreza CD 12 ou 2d6 contundente e Caído (uma vez) |
 | Usa água benta | no lugar de um ataque, até 6 m | Destreza CD 8 + Des + proficiência ou 2d8 radiante |
 | Usa as colunas | posição | +2 de CA contra o arco |
 | Aceitou sussurros antes da luta | já aconteceu | Ele começa com 5 PV temporários (um aceite) ou 10 (dois). É um valor só |
@@ -464,7 +472,7 @@ amanhecer, e Triz (ou Tobias) encaixou o medalhão. Siga para o amanhecer.
 
 Um wight. 700 XP: acima do orçamento moderado (600), abaixo do alto (800) para 4 personagens de nível 2.
 
-- Wight (cavaleiro erguido): CA 14, PV 82, iniciativa +4, Espada Necrótica +4, 1d8+2 mais 1d8; Arco Necrótico +4, 1d8+2 mais 1d8
+- Wight (cavaleiro erguido): iniciativa +4, Espada Necrótica +4, 1d8+2 mais 1d8; Arco Necrótico +4, 1d8+2 mais 1d8
 
 *Sem combate:* Recitar o juramento e devolver o medalhão encerra o encontro, sem teste.
 
@@ -472,7 +480,7 @@ Um wight. 700 XP: acima do orçamento moderado (600), abaixo do alto (800) para 
 
 Substitui o encontro acima quando só o medalhão volta, ou para aliviar a luta. Os PV atuais passam a ser o menor entre os atuais e 45.
 
-- Wight enfraquecido: CA 14, PV 45, iniciativa +4, Espada Necrótica +4, 1d8+2 mais 1d4; Arco Necrótico +4, 1d8+2 mais 1d4
+- Wight enfraquecido: iniciativa +4, Espada Necrótica +4, 1d8+2 mais 1d4; Arco Necrótico +4, 1d8+2 mais 1d4
 
 *Sem combate:* Recitar o juramento com o medalhão no lugar encerra a luta.
 

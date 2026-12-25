@@ -30,6 +30,8 @@ def raiz(tmp_path) -> Path:
     (pasta / "data" / "uploads").mkdir(parents=True)
     (pasta / "data" / "uploads" / "a.webp").write_bytes(b"imagem")
     (pasta / "data" / "senha-mestre.txt").write_text("segredo")
+    (pasta / "data" / "externo").mkdir()
+    (pasta / "data" / "externo" / "convite.json").write_text("{}")
     return pasta
 
 
@@ -70,6 +72,14 @@ def test_banco_antigo_e_copiado_antes_de_atualizar(raiz):
     with sqlite3.connect(copia / "cripta.db") as conexao:
         assert conexao.execute("SELECT nome FROM fichas").fetchall() == [("Thalia",)]
     assert copia.stat().st_mode & 0o077 == 0
+    # O convite do link externo não vai: voltar a cópia não o ressuscita.
+    assert not (copia / "externo").exists()
+
+
+def test_down_leva_o_portao_junto(raiz):
+    resultado, chamadas = docker_sh(raiz, "down")
+    assert resultado.returncode == 0, resultado.stderr
+    assert chamadas == "compose --profile externo down\n"
 
 
 @pytest.mark.parametrize(

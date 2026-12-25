@@ -24,7 +24,31 @@ const vezes = <T,>(n: number, f: (i: number) => T): T[] => Array.from({ length: 
  * por campo. Depois disso, quem tem magia ganha uma terceira página, só das magias.
  */
 const CORTES_DA_HISTORIA = [600, 300, 150];
-const MAXIMO_DA_MOCHILA = 600;
+/** Na primeira página, o que o jogador pode esticar: [por linha de "No seu turno", mochila]. */
+const CORTES_DA_FRENTE = [
+  [300, 600],
+  [140, 250],
+];
+
+/**
+ * O texto de regra só com o que vale na mesa: a aventura vai até o nível 2, então não entram
+ * espaços de círculo maior nem o que muda nos níveis 3, 5 e além.
+ */
+const ACIMA_DA_MESA = /círculo maior|de 3º círculo|nos níveis (3|5)\b|^Nível (3|5):/i;
+export const naMesa = (descricao: string) =>
+  descricao
+    .split(/(?<=\.)\s+/)
+    .filter((frase) => !ACIMA_DA_MESA.test(frase))
+    .join(" ");
+
+/**
+ * O que já está nos números da ficha, nas magias ou nos quadros de usos (e o que ainda não
+ * vale no nível 2): no papel basta o resumo.
+ */
+const BASTA_O_RESUMO =
+  /(-conjuracao|-ordem-divina|-estilo-de-luta|-especializacao-em-pericias|-estudioso|-explorador-habil|-maestria-em-arma|-robustez|-voo|-forma-grande|-linhagem-elfica|-linhagem-gnomica|-legado-infero|-sentidos-agucados|-habilidoso|-versatil)$|^habilidoso$|^iniciado-em-magia-/;
+const regra = ({ id, resumo, descricao }: { id: string; resumo: string; descricao: string }) =>
+  BASTA_O_RESUMO.test(id) ? resumo : naMesa(descricao);
 
 /** Corta num fim de palavra e marca com "…". */
 export function cortar(texto: string, maximo: number): string {
@@ -35,11 +59,11 @@ export function cortar(texto: string, maximo: number): string {
 }
 
 /** A mochila numa frase; o que passar do limite fica contado, não sumido. */
-function mochila(itens: string[]): string {
+function mochila(itens: string[], maximo: number): string {
   let texto = "";
   for (const [i, item] of itens.entries()) {
     const junto = texto ? `${texto} · ${item}` : item;
-    if (junto.length > MAXIMO_DA_MOCHILA) {
+    if (junto.length > maximo) {
       return `${texto}… e mais ${itens.length - i} itens (lista completa no app)`;
     }
     texto = junto;
@@ -100,6 +124,8 @@ export function FichaImpressa({
   personagem: Personagem | null;
 }) {
   const [tentativa, setTentativa] = useState(0);
+  const [frente, setFrente] = useState(0);
+  const [maximoDoTurno, maximoDaMochila] = CORTES_DA_FRENTE[frente];
   const derivados = personagem?.derivados ?? null;
   const estado = personagem?.estado ?? null;
   const escolhas = personagem?.escolhas;
@@ -154,7 +180,7 @@ export function FichaImpressa({
 
   return (
     <article data-testid="ficha-impressa">
-      <Folha>
+      <Folha aoNaoCaber={() => setFrente(CORTES_DA_FRENTE.length - 1)}>
         {titulo(1)}
         <div className="grade grade-6">
           {ATRIBUTOS.map((a) => (
@@ -319,7 +345,7 @@ export function FichaImpressa({
               <Bloco titulo="No seu turno, normalmente você...">
                 <ol>
                   {escolhas?.detalhes.noSeuTurno.slice(0, 5).map((t, i) => (
-                    <li key={i}>{cortar(t, 300)}</li>
+                    <li key={i}>{cortar(t, maximoDoTurno)}</li>
                   ))}
                 </ol>
                 {!personagem && <Linhas n={3} />}
@@ -335,6 +361,7 @@ export function FichaImpressa({
                         (i) =>
                           `${i.quantidade > 1 ? `${i.quantidade}× ` : ""}${cortar(i.nome || nomeDeItem(catalogo, i.itemId ?? ""), 60)}${i.equipado ? " (equipado)" : ""}`,
                       ),
+                    maximoDaMochila,
                   )}
                   <br />
                   <strong>Peças de ouro:</strong> {estado.pecasDeOuro} <strong>+</strong> ______
@@ -440,7 +467,7 @@ function Magias({ catalogo, personagem }: { catalogo: Catalogo; personagem: Pers
                       <span className="miudo">
                         ({[m.tempoConjuracao, m.alcance, m.duracao].join(" · ")})
                       </span>{" "}
-                      {m.descricao}
+                      {naMesa(m.descricao)}
                     </p>
                   );
                 })}
@@ -454,6 +481,8 @@ function Magias({ catalogo, personagem }: { catalogo: Catalogo; personagem: Pers
 
 /** Escolhas que só repetem um talento, uma perícia ou um atributo: basta o nome. */
 const SO_O_NOME = /-(atributo|pericia|especializacao)$/;
+/** Escolhas de criação cujo efeito já está nos números: basta o resumo. */
+const JA_NA_FICHA = /-(ordem-divina|estilo-de-luta)$/;
 
 function Habilidades({ catalogo, personagem }: { catalogo: Catalogo; personagem: Personagem }) {
   const h = habilidadesDe(catalogo, personagem);
@@ -478,7 +507,7 @@ function Habilidades({ catalogo, personagem }: { catalogo: Catalogo; personagem:
       {[...h.daClasse, ...(h.especie?.tracos ?? [])].map((c) => (
         <Fragment key={c.id}>
           <p className="junto">
-            <strong>{c.nome}.</strong> {c.descricao}
+            <strong>{c.nome}.</strong> {regra(c)}
             {conta(c.id)}
             {c.escolhas.flatMap((grupo) =>
               h.escolhidas([grupo]).map((o) => (
@@ -486,7 +515,9 @@ function Habilidades({ catalogo, personagem }: { catalogo: Catalogo; personagem:
                   {" "}
                   <em>
                     Sua escolha: {o.nome}.
-                    {!SO_O_NOME.test(grupo.id) && !catalogo.talentos.has(o.id) && ` ${o.descricao}`}
+                    {!SO_O_NOME.test(grupo.id) &&
+                      !catalogo.talentos.has(o.id) &&
+                      ` ${JA_NA_FICHA.test(c.id) ? o.resumo : naMesa(o.descricao)}`}
                   </em>
                   {conta(o.id)}
                 </span>
@@ -508,7 +539,7 @@ function Habilidades({ catalogo, personagem }: { catalogo: Catalogo; personagem:
       {h.talentos.map((id) => (
         <p key={id} className="junto">
           <strong>Talento: {catalogo.talentos.get(id)!.nome}.</strong>{" "}
-          {catalogo.talentos.get(id)!.descricao}
+          {regra(catalogo.talentos.get(id)!)}
         </p>
       ))}
     </div>

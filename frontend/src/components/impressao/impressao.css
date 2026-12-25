@@ -172,9 +172,17 @@ html:has(.impresso) body {
 .folha :is(small, .miudo) {
   font-size: max(8.5pt, 0.8em);
 }
-/* Texto digitado pelo jogador sem espaços não pode sair da folha. */
+/* Texto digitado pelo jogador sem espaços não pode sair da folha. `break-word`, e não
+   `anywhere`: este encolheria as colunas das tabelas até partir "Ataque" no meio. */
 .folha {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+.folha :is(.pilha, .ficha-titulo > div) {
+  min-width: 0;
+}
+.ficha-titulo > p {
+  flex: none;
+  max-width: 35%;
 }
 .colunas {
   columns: 2;

@@ -174,10 +174,17 @@ para quem usa Docker) e, na primeira vez, de internet para baixar o Chromium.
 | `recortes.pdf` | mestre | cartas do enigma, bilhetes do medalhão e marcadores de poção |
 | `cartoes.pdf` | mesa | cartões de monstros e NPCs, sem segredos |
 | `resumo-de-regras.pdf` | cada jogador | uma página |
-| `ficha-pronta-*.pdf` | jogadores | os seis heróis prontos, duas páginas cada |
-| `ficha-<nome>-*.pdf` | jogadores | cada ficha finalizada no app |
+| `ficha-pronta-*.pdf` | jogadores | os seis heróis prontos, duas páginas cada (frente e verso) |
+| `ficha-<nome>-*.pdf` | jogadores | cada ficha finalizada no app; quem tem muita magia ganha uma terceira página, só das magias |
 | `ficha-em-branco.pdf` | reserva | para preencher a lápis |
 | `guia-do-jogador.pdf` | opcional | o guia completo |
+
+Cada PDF só substitui o anterior se sair certo. Se algum falhar, os outros são gerados, o antigo
+dele fica na pasta e o comando lista o que faltou e termina com erro.
+
+Na ficha, a história muito longa sai cortada com "…" (o texto completo fica no app); números,
+ataques, magias e habilidades nunca são cortados. Nos cartões de mesmo nome (as duas versões do
+cavaleiro), dobre a aba de baixo para trás: ela diz ao mestre qual é qual.
 
 Imprima em **A4, escala 100%**; os mapas saem deitados. Depois de mudar fichas, monstros ou o
 roteiro, gere de novo. No app, o jogador tem **Imprimir a ficha** na aba Ficha; o mestre, o

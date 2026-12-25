@@ -201,9 +201,7 @@ export function GuiaDoMestre({ dados }: { dados: DadosDoMestre }) {
         ))}
         <h2>Regras do mestre</h2>
         <Texto>{semTitulo(material.regrasDoMestre)}</Texto>
-        <div className="quebra-antes">
-          <Controle dados={dados} />
-        </div>
+        <Controle dados={dados} />
         <h2>Licença</h2>
         <Atribuicao />
       </div>
@@ -213,8 +211,11 @@ export function GuiaDoMestre({ dados }: { dados: DadosDoMestre }) {
 
 const vezes = (n: number) => Array.from({ length: n }, (_, i) => i);
 
-/** Folha de iniciativa e PV: os monstros já vêm preenchidos; o resto é a lápis. */
-export function Controle({ dados }: { dados: DadosDoMestre }) {
+/**
+ * Folha de iniciativa e PV: os monstros já vêm preenchidos; o resto é a lápis. `avulsa`: a
+ * folha impressa sozinha, dividida em duas páginas.
+ */
+export function Controle({ dados, avulsa }: { dados: DadosDoMestre; avulsa?: boolean }) {
   const { aventura, monstros, personagens, catalogo } = dados;
   const herois = personagens.filter((p) => p.finalizado && p.derivados);
   const salas = aventura.salas.filter((s) => s.mestre.encontros.some((e) => e.monstros.length));
@@ -235,8 +236,9 @@ export function Controle({ dados }: { dados: DadosDoMestre }) {
         </thead>
         <tbody>
           {herois.map((p) => (
-            <tr key={p.id} style={{ height: "2.7em" }}>
-              <td>
+            <tr key={p.id} style={{ height: "3.2em" }}>
+              {/* Um nome sem espaços não pode empurrar a tabela para fora da folha. */}
+              <td style={{ overflowWrap: "anywhere" }}>
                 <strong>{p.escolhas.nome || "Sem nome"}</strong>
                 {p.jogador && ` (${p.jogador})`}
                 <br />
@@ -251,7 +253,7 @@ export function Controle({ dados }: { dados: DadosDoMestre }) {
             </tr>
           ))}
           {vezes(Math.max(1, 5 - herois.length)).map((i) => (
-            <tr key={i} style={{ height: "2.7em" }}>
+            <tr key={i} style={{ height: "3.2em" }}>
               {vezes(7).map((c) => (
                 <td key={c} />
               ))}
@@ -261,7 +263,7 @@ export function Controle({ dados }: { dados: DadosDoMestre }) {
       </table>
       {salas.map((sala, indice) => (
         // A primeira página leva os heróis e um combate; a segunda, os outros.
-        <div key={sala.id} className={indice === 1 ? "junto quebra-antes" : "junto"}>
+        <div key={sala.id} className={avulsa && indice === 1 ? "junto quebra-antes" : "junto"}>
           <h3>{sala.publico.nome}</h3>
           <p>Rodada: 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · 11 · 12</p>
           <table>
@@ -282,7 +284,7 @@ export function Controle({ dados }: { dados: DadosDoMestre }) {
                   if (!monstro) return [];
                   const b = monstro.mestre.estatisticas;
                   return vezes(quantidade).map((i) => (
-                    <tr key={`${encontro.id}-${monstroId}-${i}`} style={{ height: "2.3em" }}>
+                    <tr key={`${encontro.id}-${monstroId}-${i}`} style={{ height: "2.6em" }}>
                       <td />
                       <td>
                         {nomeDoMonstro(monstro, monstros)}
@@ -298,7 +300,7 @@ export function Controle({ dados }: { dados: DadosDoMestre }) {
                 }),
               )}
               {vezes(4).map((i) => (
-                <tr key={i} style={{ height: "2.3em" }}>
+                <tr key={i} style={{ height: "2.6em" }}>
                   <td />
                   <td style={{ color: "#555" }}>herói:</td>
                   <td />

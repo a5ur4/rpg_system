@@ -201,7 +201,8 @@ async function main() {
     await gerar("resumo-de-regras", "resumo", 1);
     await gerar("guia-do-jogador", "guia-do-jogador");
 
-    const fichas = new Set();
+    // A ficha em branco também começa com "ficha-" e não é de ninguém: nunca sai na limpeza.
+    const fichas = new Set(["ficha-em-branco.pdf"]);
     const nomeDaFicha = (p) => `ficha-${apelido(p.escolhas.nome)}-${p.id.slice(-4)}`;
     for (const p of daMesa) {
       fichas.add(`${nomeDaFicha(p)}.pdf`);

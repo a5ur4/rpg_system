@@ -5,7 +5,7 @@ import { afterEach, expect, inject, test, vi } from "vitest";
 import type { Personagem } from "@/lib/api/tipos";
 import { montarCatalogo } from "@/lib/ficha/catalogo";
 import { sinal } from "@/lib/ficha/formato";
-import { cortar, FichaImpressa } from "./FichaImpressa";
+import { cortar, FichaImpressa, naMesa } from "./FichaImpressa";
 import { Sobreposicao } from "./Folha";
 
 const dados = inject("dados");
@@ -62,7 +62,12 @@ test("cada magia diz o que se rola e a regra inteira, sem precisar do app", () =
   expect(magia(dora, "comando")).toContain("Salvaguarda de Sabedoria CD 13");
   expect(magia(dora, "raio-guiador")).toContain("Ataque mágico à distância +5");
   expect(magia(dora, "chama-sagrada")).toContain("Salvaguarda de Destreza CD 13");
-  expect(magia(dora, "comando")).toContain(catalogo.magias.get("comando")!.descricao);
+  expect(magia(dora, "comando")).toContain("fica Caído e encerra o turno");
+  // O que só vale em círculos ou níveis que a aventura não alcança fica fora do papel.
+  expect(dora.container.textContent).not.toMatch(/círculo maior|nos níveis 5/);
+  expect(naMesa("Cura 1d8. Nível 3: Fogo das Fadas. Vale nos níveis 1 e 2.")).toBe(
+    "Cura 1d8. Vale nos níveis 1 e 2.",
+  );
   expect(dora.container.textContent).toContain("Centelha 1d8+3; CD 13.");
   cleanup();
   const iris = imprimir(pronta("iris"));

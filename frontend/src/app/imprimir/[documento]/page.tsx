@@ -42,7 +42,7 @@ const DO_MESTRE: Record<string, (dados: DadosDoMestre, versao: string | null) =>
   guia: (dados) => <GuiaDoMestre dados={dados} />,
   controle: (dados) => (
     <div className="fluxo">
-      <Controle dados={dados} />
+      <Controle dados={dados} avulsa />
     </div>
   ),
   cartoes: (dados) => <Cartoes dados={dados} />,

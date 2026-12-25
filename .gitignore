@@ -1,6 +1,8 @@
 # A pasta vai no git (vazia) para o Docker não a criar como root.
 /data/*
 !/data/.gitkeep
+# Cópias de data/ feitas antes de atualizar o banco.
+/backups/
 .env
 .env.*
 !.env.example

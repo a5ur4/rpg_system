@@ -11,5 +11,12 @@ CRIPTA_GID=$(id -g)
 export ENDERECO_LAN CRIPTA_UID CRIPTA_GID
 mkdir -p data
 
+# Antes de subir o backend com uma migração nova, guarda uma cópia de data/ em backups/.
+case " $* " in
+  *" up "* | *" run "* | *" create "* | *" start "* | *" restart "*)
+    python3 scripts/copiar_dados.py
+    ;;
+esac
+
 echo "Nos celulares: http://${ENDERECO_LAN:-IP-DO-COMPUTADOR}:${PORTA_WEB:-3000}" >&2
 exec docker compose "$@"

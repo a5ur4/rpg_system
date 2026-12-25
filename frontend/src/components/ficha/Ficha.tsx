@@ -53,6 +53,11 @@ export function Ficha(props: Props) {
   const avisar = useCallback((texto: string) => setAviso({ texto }), []);
   const [gastos, marcar] = useGastos(personagem.id, sessao);
 
+  // Vindo da montagem, a página ainda está rolada até o botão de terminar.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   useEffect(() => {
     if (!aviso) return;
     const relogio = setTimeout(() => setAviso(null), 8000);
@@ -253,7 +258,13 @@ export function Ficha(props: Props) {
         )}
       </main>
 
-      <div className="pointer-events-none fixed inset-x-2 bottom-18 z-50 mx-auto flex max-w-xl flex-col gap-1">
+      {/* Sem conexão, a faixa de baixo é do AvisoDeConexao: os avisos sobem. */}
+      <div
+        className={cx(
+          "pointer-events-none fixed inset-x-2 z-50 mx-auto flex max-w-xl flex-col gap-1",
+          situacao === "reconectando" ? "top-2" : "bottom-18",
+        )}
+      >
         {ocupado && (
           <p role="status" className="aviso-de-envio rounded-lg border border-ouro bg-superficie p-2">
             {situacao === "conectado"

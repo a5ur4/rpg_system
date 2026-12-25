@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Termo, useCatalogo } from "@/components/Explicacao";
+import { ComTermos, Termo, useCatalogo } from "@/components/Explicacao";
 import { Aviso, Botao, Cartao, Etiqueta, cx } from "@/components/ui";
 import { CUSTOS, custoDaMagia, impedeAgir, impedeAndar, type Custo } from "@/lib/ficha/custos";
 import { metros, sinal } from "@/lib/ficha/formato";
@@ -251,7 +251,7 @@ export function AbaAgora() {
           <ol className="list-decimal pl-5">
             {personagem.escolhas.detalhes.noSeuTurno.map((dica) => (
               <li key={dica} className="mb-1">
-                {dica}
+                <ComTermos texto={dica} />
               </li>
             ))}
           </ol>

@@ -137,6 +137,7 @@ export function FolhaDeRolagem({ pedido, virtualLiberado, registrar, aoFechar }:
             aoMudar={(novo) => {
               setModo(novo);
               setResposta(null);
+              setErro("");
             }}
             opcoes={[
               { id: "normal", nome: "Normal" },
@@ -158,6 +159,7 @@ export function FolhaDeRolagem({ pedido, virtualLiberado, registrar, aoFechar }:
             onChange={(e) => {
               setCritico(e.target.checked);
               setResposta(null);
+              setErro("");
             }}
           />
           Acerto crítico (tirei 20 no ataque): dobrar os dados

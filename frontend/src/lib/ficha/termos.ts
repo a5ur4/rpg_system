@@ -43,6 +43,10 @@ export const TERMOS: Record<string, [titulo: string, texto: string]> = {
   ],
   critico: ["Acerto crítico", "Role os dados de dano duas vezes e some o modificador uma vez só."],
   cd: ["CD (Classe de Dificuldade)", "O número a alcançar: 10 é fácil, 15 é média, 20 é difícil."],
+  cone: [
+    "Cone",
+    "Área em leque que sai de você na direção escolhida e se alarga: quanto mais longe, mais larga.",
+  ],
   vantagem: ["Vantagem", "Role dois d20 e use o maior."],
   desvantagem: ["Desvantagem", "Role dois d20 e use o menor. Com vantagem junto, uma anula a outra."],
   inspiracao: [

@@ -196,6 +196,13 @@ export function ContadorDeUsos({ id }: { id: string }) {
           Devolver
         </Botao>
       </div>
+      {/* O uso só é contado aqui; o espaço volta pelos espaços de magia. */}
+      {id === "mago-recuperacao-arcana" && (
+        <p className="w-full text-sm">
+          “Usar” só marca o uso. Depois, em Ficha → Magias, toque em “Devolver” para recuperar o
+          espaço de 1º círculo.
+        </p>
+      )}
     </div>
   );
 }

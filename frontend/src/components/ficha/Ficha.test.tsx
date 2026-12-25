@@ -63,6 +63,28 @@ test("gasto de magia: manda a ação e mostra o que sobrou", async () => {
   expect(screen.getByRole("button", { name: "Gastar espaço de magia (restam 2)" })).toBeTruthy();
 });
 
+test("dicas com termos tocáveis, e o erro do dado some ao trocar o modo", async () => {
+  const usuario = userEvent.setup();
+  render(ficha(iris, vi.fn(async () => {}) as Enviar));
+
+  for (const [termo, titulo] of [
+    ["cone", "Cone"],
+    ["salvaguarda", "Salvaguarda"],
+    ["CD", "CD (Classe de Dificuldade)"],
+    ["reação", "Reação"],
+  ]) {
+    await usuario.click(screen.getByRole("button", { name: termo }));
+    expect(screen.getByRole("dialog", { name: titulo })).toBeTruthy();
+    await usuario.click(screen.getByRole("button", { name: "Fechar" }));
+  }
+
+  await usuario.click(screen.getAllByRole("button", { name: /^Atacar com / })[0]);
+  await usuario.click(screen.getByRole("button", { name: "Registrar na mesa" }));
+  expect(screen.getByText(/Digite o número que saiu/)).toBeTruthy();
+  await usuario.click(screen.getByText("Vantagem"));
+  expect(screen.queryByText(/Digite o número que saiu/)).toBeNull();
+});
+
 test("recusa do servidor vira um aviso, e nada é dado como feito", async () => {
   const enviar = vi.fn(async () => {
     throw new Error("Não há espaço de magia sobrando.");

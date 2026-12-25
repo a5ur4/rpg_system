@@ -148,7 +148,7 @@ export function AbaMochila() {
             onChange={(e) => setNovo(e.target.value)}
           />
           <Botao muda onClick={adicionar}>
-            Guardar item
+            Adicionar item
           </Botao>
         </div>
       </Cartao>

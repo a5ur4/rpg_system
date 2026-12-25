@@ -47,6 +47,26 @@ export function useExplicar(): (ref: string) => void {
   return useContexto().abrir;
 }
 
+const TERMOS_NO_TEXTO = /([Ss]alvaguarda|\bCD\b|\bcone\b|reação)/;
+
+/** Texto corrido (as dicas das fichas) com os termos do jogo tocáveis. */
+export function ComTermos({ texto }: { texto: string }) {
+  return texto.split(TERMOS_NO_TEXTO).map((parte, i) =>
+    // O split com grupo põe os termos nas posições ímpares.
+    i % 2 ? (
+      <Termo
+        key={i}
+        id={`termo:${parte.toLowerCase().replace("ção", "cao")}`}
+        className="justify-center"
+      >
+        {parte}
+      </Termo>
+    ) : (
+      parte
+    ),
+  );
+}
+
 /** Um termo do jogo: tocar mostra a explicação. */
 export function Termo({
   id,

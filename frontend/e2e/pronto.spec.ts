@@ -35,6 +35,8 @@ test("herói pronto: entrar pelo link, personalizar, jogar e voltar de outro apa
 
   await expect(page.getByTestId("pv")).toHaveText("20/20");
   await expect(page.getByTestId("ca")).toHaveText("17");
+  // A ficha abre no topo, e não onde estava o botão de terminar.
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   const ficha = await mestre.ficha("Bruno");
   expect(ficha.escolhas.nome).toBe("Rhaskar, o Paciente");
   expect(ficha.retratoImagemId).toBeTruthy();

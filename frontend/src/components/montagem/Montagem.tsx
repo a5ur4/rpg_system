@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Termo, useCatalogo } from "@/components/Explicacao";
+import { ComTermos, Termo, useCatalogo } from "@/components/Explicacao";
 import { Aviso, Botao, Carregando, Cartao, Confirmacao, Etiqueta, Folha } from "@/components/ui";
 import { ErroApi, pedir } from "@/lib/api/cliente";
 import type { Dificuldade, FichaSalva, Personagem } from "@/lib/api/tipos";
@@ -171,7 +171,9 @@ function Prontos({
           <h3>No seu turno, normalmente você…</h3>
           <ol className="list-decimal pl-5">
             {vendo.escolhas.detalhes.noSeuTurno.map((d) => (
-              <li key={d}>{d}</li>
+              <li key={d}>
+                <ComTermos texto={d} />
+              </li>
             ))}
           </ol>
           <Botao variante="primario" disabled={criando} onClick={() => aoEscolher(vendo.id)}>

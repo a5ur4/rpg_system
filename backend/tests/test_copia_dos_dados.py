@@ -195,6 +195,42 @@ def test_sem_espaco_nada_e_atualizado_nem_apagado(raiz, onde):
     assert all((raiz / "backups" / nome / "cripta.db").exists() for nome in antigas)
 
 
+def test_arquivo_so_de_leitura_em_data_e_copiado(raiz):
+    """Um PDF ou uma imagem que o usuário ponha em `data/` pode não dar para sobrescrever."""
+    banco(raiz, "0005")
+    impressos = raiz / "data" / "impressos"
+    impressos.mkdir()
+    (impressos / "guia.pdf").write_bytes(b"pdf")
+    (impressos / "guia.pdf").chmod(0o444)
+    impressos.chmod(0o555)
+    try:
+        resultado, chamadas = docker_sh(raiz, "up", "-d", "--build")
+
+        assert resultado.returncode == 0, resultado.stderr
+        assert chamadas == "compose up -d --build\n"
+        (copia,) = copias(raiz)
+        assert (copia / "impressos" / "guia.pdf").read_bytes() == b"pdf"
+        # A cópia tem de poder ser apagada depois, pela limpeza das antigas.
+        shutil.rmtree(copia)
+    finally:
+        impressos.chmod(0o755)
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="o root lê qualquer arquivo")
+def test_arquivo_ilegivel_aborta_dizendo_qual(raiz):
+    banco(raiz, "0005")
+    trancado = raiz / "data" / "uploads" / "trancado.webp"
+    trancado.write_bytes(b"imagem")
+    trancado.chmod(0)
+
+    resultado, chamadas = docker_sh(raiz, "up", "-d", "--build")
+
+    assert resultado.returncode != 0 and chamadas == ""
+    assert str(trancado) in resultado.stderr and "Permission denied" in resultado.stderr
+    assert "Falta espaço" not in resultado.stderr
+    assert list((raiz / "backups").iterdir()) == []
+
+
 def test_copia_com_o_app_gravando(raiz):
     """Fichas e imagens entrando e saindo durante a cópia: o que o banco copiado cita está lá."""
     banco(raiz, "0005")

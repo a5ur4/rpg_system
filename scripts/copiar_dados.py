@@ -11,6 +11,7 @@ import os
 import re
 import shutil
 import sqlite3
+import stat
 import sys
 from contextlib import closing
 from datetime import datetime
@@ -43,8 +44,24 @@ def versao_do_banco(banco: Path) -> str | None:
         return linha[0] if linha else None
 
 
+def _liberar(pasta: str) -> None:
+    """Deixa o dono gravar numa pasta da cópia (a original pode ser só de leitura)."""
+    os.chmod(pasta, os.stat(pasta).st_mode | stat.S_IRWXU)
+
+
+def liberar_pastas(raiz: Path) -> None:
+    """A cópia tem de poder ser apagada depois (pela limpeza das antigas)."""
+    if raiz.is_dir():
+        for pasta, _, _ in os.walk(raiz):
+            _liberar(pasta)
+
+
 def _copiar_arquivo(origem: str, destino: str) -> None:
     try:
+        # A segunda passada encontra o que a primeira copiou, inclusive só de leitura.
+        _liberar(os.path.dirname(destino))
+        if os.path.lexists(destino):
+            os.unlink(destino)
         shutil.copy2(origem, destino)
     except FileNotFoundError:
         # Com o app no ar, um arquivo apagado no meio da cópia não é uma falha.
@@ -74,6 +91,7 @@ def copiar(dados: Path, destino: Path) -> None:
         if c.execute("PRAGMA integrity_check").fetchone() != ("ok",):
             raise sqlite3.DatabaseError("a cópia do banco não passou na verificação")
     copiar_arquivos(dados, destino)
+    liberar_pastas(destino)
     destino.chmod(0o700)
 
 
@@ -112,15 +130,25 @@ def main(raiz: Path, sempre: bool = False) -> int:
         parcial.rename(destino)
     except (OSError, shutil.Error, sqlite3.Error, ValueError) as erro:
         # `shutil.Error` traz uma lista, um item por arquivo: a primeira causa basta.
-        causa = erro.args[0][0][2] if isinstance(erro, shutil.Error) else erro
+        if isinstance(erro, shutil.Error):
+            origem, _, causa = erro.args[0][0]
+            causa = f"{origem}: {causa}"
+        else:
+            causa = str(erro)
+        dica = (
+            "Falta espaço em disco: libere e tente de novo."
+            if "No space left" in causa or "File too large" in causa
+            else "Confira o arquivo citado (ele pode ser lido?) e o espaço em disco."
+        )
         print(
-            f"Não consegui copiar {dados} antes de atualizar: {causa}\n"
-            "Confira o espaço em disco e tente de novo.\nNADA foi atualizado.",
+            f"Não consegui copiar {dados} antes de atualizar.\n{causa}\n{dica}\n"
+            "NADA foi atualizado.",
             file=sys.stderr,
         )
         return 1
     finally:
         # Cópia pela metade (falha ou Ctrl-C) não fica: não conta como cópia nem ocupa disco.
+        liberar_pastas(parcial)
         shutil.rmtree(parcial, ignore_errors=True)
     if atual != nova:
         print(f"Esta versão atualiza o banco ({atual} -> {nova}).", file=sys.stderr)

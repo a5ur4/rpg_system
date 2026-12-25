@@ -290,6 +290,47 @@ class AcaoDesfazivel(Esquema):
     criado_em: AwareDatetime
 
 
+class TipoDestaque(StrEnum):
+    CENARIO = "cenario"
+    MONSTRO = "monstro"
+    NPC = "npc"
+    PERSONAGEM = "personagem"
+    PISTA = "pista"
+    IMAGEM = "imagem"
+
+
+class Alvo(Esquema):
+    """Só do mestre: o que ele mandou mostrar. `id` é o da sala, monstro, NPC, personagem,
+    pista ou imagem, conforme o `tipo`."""
+
+    tipo: TipoDestaque
+    id: Id
+
+
+class Destaque(Esquema):
+    """O cartão que o mestre põe na tela, com ou sem imagem."""
+
+    id: Id
+    """Muda a cada vez que o mestre manda mostrar. Não diz o que é."""
+    tipo: TipoDestaque
+    nome: Texto
+    texto: str = ""
+    """Aparência da criatura ou texto da pista."""
+    imagem: ImagemPublica | None = None
+
+
+type Fracao = Annotated[float, Field(ge=0, le=1)]
+
+
+class AreaMapa(Esquema):
+    """Retângulo revelado do mapa, em frações da largura e da altura da imagem."""
+
+    x: Fracao
+    y: Fracao
+    largura: Annotated[float, Field(gt=0, le=1)]
+    altura: Annotated[float, Field(gt=0, le=1)]
+
+
 class SessaoMestre(CombateMestre):
     id: Id
     situacao: SituacaoSessao = SituacaoSessao.PREPARACAO
@@ -297,6 +338,10 @@ class SessaoMestre(CombateMestre):
     sala_atual: Sala | None = None
     modo_telao: ModoTelao = ModoTelao.ESPERA
     imagem_telao_id: IdImagem | None = None
+    destaque_telao: Alvo | None = None
+    destaque_celulares: Alvo | None = None
+    areas_mapa: dict[Id, list[AreaMapa]] = {}
+    """Id da imagem de mapa -> o que jogador e telão veem dela."""
     imagens_reveladas: list[IdImagem] = []
     pistas_reveladas: list[PistaRevelada] = []
     npcs_revelados: list[NpcRevelado] = []
@@ -316,6 +361,8 @@ class _SessaoPublica(CombatePublico):
     situacao: SituacaoSessao = SituacaoSessao.PREPARACAO
     sala_atual: SalaPublico | None = None
     imagem_telao: ImagemPublica | None = None
+    destaque: Destaque | None = None
+    """No telão, o que ele mostra no modo `imagem`; no celular, o que o mestre mandou ver."""
     imagens_reveladas: list[ImagemPublica] = []
     pistas: list[PistaPublica] = []
     npcs: list[NpcPublico] = []

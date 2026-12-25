@@ -24,6 +24,8 @@ services:
     volumes:
       - ./data:/app/data
       - ./content:/app/content:ro
+      # O painel do mestre mostra o roteiro (docs/aventura.md).
+      - ./docs:/app/docs:ro
 
   frontend:
     image: cripta-frontend

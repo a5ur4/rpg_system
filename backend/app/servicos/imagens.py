@@ -89,6 +89,26 @@ def gravar(pasta: Path, dados: bytes) -> str:
     return arquivo
 
 
+def cobrir(caminho: Path, areas: list[tuple[float, float, float, float]]) -> bytes:
+    """O mapa com tudo coberto, menos as `areas` (x, y, largura e altura, em frações)."""
+    with Image.open(caminho) as imagem:
+        original = imagem.convert("RGB")
+    largura, altura = original.size
+    coberto = Image.new("RGB", original.size, (20, 16, 13))
+    for x, y, w, h in areas:
+        caixa = (
+            round(x * largura),
+            round(y * altura),
+            round(min(1.0, x + w) * largura),
+            round(min(1.0, y + h) * altura),
+        )
+        if caixa[2] > caixa[0] and caixa[3] > caixa[1]:
+            coberto.paste(original.crop(caixa), caixa)
+    saida = io.BytesIO()
+    coberto.save(saida, "WEBP", quality=82)
+    return saida.getvalue()
+
+
 def apagar(pasta: Path, arquivo: str) -> None:
     for versao in Versao:
         (pasta / nome_da_versao(arquivo, versao)).unlink(missing_ok=True)

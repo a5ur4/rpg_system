@@ -127,6 +127,11 @@ gera o nome, guarda o original e cria a versão otimizada (até 1920 px) e a min
 é aplicada; se o EXIF estiver ilegível, a imagem entra sem girar. As `url` são relativas à
 API e mudam quando o arquivo é trocado.
 
+**Mapa** (`tipo: "mapa"`): jogador e telão só recebem as áreas que o mestre revelou
+(`sessao.mapa`); o resto vem coberto pelo servidor. Sem área nenhuma, tudo coberto. A `url`
+pública leva `&m=…`, que muda com as áreas e cobre o mapa mesmo para quem também tem o cookie
+do mestre (telão aberto no notebook dele). O mestre, pela `url` de `ImagemMestre`, vê inteiro.
+
 ### Monstros e NPCs (só o mestre)
 
 | Rota | O que faz |
@@ -148,6 +153,9 @@ O mesmo para `/api/npcs`.
 | `GET /api/mestre/jogadores` | quem entrou e qual ficha tem |
 | `PUT /api/mestre/jogadores/{id}/pin` | `{"pin"}`: redefine o PIN e desconecta os aparelhos |
 | `DELETE /api/mestre/jogadores/{id}` | remove o jogador (ex.: nome digitado errado), desconecta os aparelhos e libera a vaga. Se ele tiver ficha, `409`; com `?apagarFicha=true`, apaga também a ficha, o retrato que ele enviou e as referências |
+| `GET /api/mestre/telao` | o que o telão recebe agora (`SessaoTelao`), para a prévia do painel |
+| `GET /api/mestre/roteiro` | `{"texto"}`: `docs/aventura.md` em Markdown (404 se o arquivo não está no computador) |
+| `GET /api/telao/entrada` | **mestre e telão**: `codigo` e `urlJogadores`, para o QR code da tela de espera |
 | `GET /api/mestre/backup` | baixa o ZIP com o banco (JSON) e as imagens |
 | `POST /api/mestre/backup` | restaura: o corpo é o próprio ZIP. **Substitui tudo** |
 
@@ -247,7 +255,9 @@ M = mestre, J = jogador (só o próprio personagem). O telão não age.
 |---|---|---|
 | `sessao.iniciar` · `sessao.pausar` · `sessao.encerrar` | M | `{}` |
 | `sessao.sala` | M | `{salaId}` (ou `null`) |
-| `sessao.telao` | M | `{modo, imagemId?}`; `cenario` sem `imagemId` usa o da sala |
+| `sessao.telao` | M | `{modo, imagemId?, alvo?}`; `cenario` sem `imagemId` usa o da sala; `imagem` pede `imagemId` ou `alvo` (ver [Cartões](#cartões)); `mapa` sem imagem mostra um substituto |
+| `sessao.celulares` | M | `{alvo}` abre um cartão nos celulares; `{alvo: null}` fecha |
+| `sessao.mapa` | M | `{imagemId, areas: [{x, y, largura, altura}]}`, frações de 0 a 1; a lista substitui a anterior |
 | `sessao.dados-virtuais` | M | `{liberado, personagemId?}`; sem personagem vale para todos e apaga as exceções; `liberado: null` tira a exceção |
 | `sessao.desfazer` | M | `{acaoId}`: o primeiro de `desfazer` |
 | `revelar.pista` · `revelar.npc` · `revelar.imagem` | M | `{pistaId, revelada}`, `{npcId, revelado}`, `{imagemId, revelada}` |
@@ -310,6 +320,21 @@ Os tipos TypeScript pedem todos os campos; mande `null`, `0`, `[]` ou `false` no
 - **Textos**: nomes de combatente e de item perdem os espaços das pontas e precisam de ao
   menos um caractere visível (só espaços ou invisíveis: `sistema.erro`). Ficha com nome em
   branco, no combate, mantém o nome anterior.
+
+### Cartões
+
+`alvo` é `{"tipo", "id"}`: `cenario` (id da sala), `monstro`, `npc`, `personagem`, `pista` ou
+`imagem`. A tela mostra o cartão mesmo sem imagem: a sessão funciona sem nenhuma.
+
+- Jogador e telão recebem `destaque`: `{id, tipo, nome, texto, imagem}`, só com dados
+  públicos (nome e aparência da criatura, texto da pista, título da imagem). O `id` é opaco e
+  muda a cada vez que o mestre manda mostrar.
+- No **telão** (`sessao.telao` com `modo: "imagem"`), a imagem do alvo é pública só enquanto
+  o cartão está lá.
+- Nos **celulares** (`sessao.celulares`), o que o cartão mostra fica revelado: a imagem vai
+  para a galeria, o NPC para "quem vocês conheceram", a pista para as pistas. Esconder a pista
+  ou o NPC fecha o cartão. É um passo só no desfazer.
+- O mestre vê o que mandou em `destaqueTelao` e `destaqueCelulares`.
 
 ### Redução do máximo de PV
 

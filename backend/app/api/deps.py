@@ -67,6 +67,7 @@ def exigir(*papeis: Papel):
 
 Mestre = Annotated[Identidade, exigir(Papel.MESTRE)]
 MestreOuJogador = Annotated[Identidade, exigir(Papel.MESTRE, Papel.JOGADOR)]
+MestreOuTelao = Annotated[Identidade, exigir(Papel.MESTRE, Papel.TELAO)]
 Qualquer = Annotated[Identidade, exigir(*Papel)]
 
 

@@ -6,13 +6,21 @@ from app.models import ImagemDB, SessaoDB
 from app.realtime.mesa import Mesa
 from app.schemas import acoes as a
 from app.schemas.api import TipoAlvo
+from app.schemas.imagem import TipoImagem
 from app.schemas.sessao import (
+    Alvo,
     ModoTelao,
     SituacaoSessao,
+    TipoDestaque,
 )
 from app.servicos.acervo import aventura_em_vigor, criaturas
 from app.servicos.regras_mesa import Recusa
-from app.servicos.visao import imagens_reveladas, tempo_das_salas
+from app.servicos.visao import (
+    areas_do_mapa,
+    descrever_alvo,
+    imagens_reveladas,
+    tempo_das_salas,
+)
 
 
 def _acumular(sala: SessaoDB) -> None:
@@ -70,8 +78,28 @@ async def mudar_sala(mesa: Mesa, dados: a.DadosMudarSala) -> str:
     return f"Mudar para a sala {nome}"
 
 
+async def _nome_do_alvo(mesa: Mesa, alvo: Alvo) -> str:
+    descricao = await descrever_alvo(mesa.db, mesa.acervo, alvo)
+    if descricao is None:
+        raise Recusa("Isso não existe mais: não dá para mostrar.")
+    return descricao[0]
+
+
+def _cartao(mesa: Mesa, alvo: Alvo) -> dict:
+    """O que fica gravado. A `chave` vai para as telas no lugar do id, que conta a história."""
+    return {**alvo.model_dump(mode="json"), "chave": mesa.novo_id("h")}
+
+
 async def mudar_telao(mesa: Mesa, dados: a.DadosMudarTelao) -> str:
     imagem_id = None
+    if dados.alvo is not None:
+        if dados.modo != ModoTelao.IMAGEM or dados.imagem_id is not None:
+            raise Recusa("Um cartão vai no modo imagem, sem `imagemId`.")
+        nome = await _nome_do_alvo(mesa, dados.alvo)
+        mesa.sala.modo_telao = dados.modo
+        mesa.sala.imagem_telao_id = None
+        mesa.sala.destaque_telao = _cartao(mesa, dados.alvo)
+        return f"Telão: {nome}"
     if dados.modo in (ModoTelao.CENARIO, ModoTelao.IMAGEM, ModoTelao.MAPA):
         imagem_id = dados.imagem_id
         if imagem_id is None and dados.modo == ModoTelao.CENARIO:
@@ -83,13 +111,47 @@ async def mudar_telao(mesa: Mesa, dados: a.DadosMudarTelao) -> str:
             )
             # Sem a imagem enviada, o telão mostra o cenário só com o texto.
             imagem_id = cenario if cenario and await mesa.db.get(ImagemDB, cenario) else None
-        elif imagem_id is None:
+        elif imagem_id is None and dados.modo == ModoTelao.IMAGEM:
             raise Recusa("Escolha a imagem que o telão vai mostrar.")
-        elif await mesa.db.get(ImagemDB, imagem_id) is None:
+        elif imagem_id is not None and await mesa.db.get(ImagemDB, imagem_id) is None:
             raise Recusa("Envie a imagem antes de mostrá-la.")
     mesa.sala.modo_telao = dados.modo
     mesa.sala.imagem_telao_id = imagem_id
+    mesa.sala.destaque_telao = None
     return f"Telão: {dados.modo.value}"
+
+
+async def mostrar_celulares(mesa: Mesa, dados: a.DadosMostrarCelulares) -> str:
+    alvo = dados.alvo
+    if alvo is None:
+        mesa.sala.destaque_celulares = None
+        return "Fechar o cartão dos celulares"
+    nome = await _nome_do_alvo(mesa, alvo)
+    if alvo.tipo == TipoDestaque.PISTA:
+        await revelar_pista(mesa, a.DadosRevelarPista(pista_id=alvo.id))
+    elif alvo.tipo == TipoDestaque.NPC:
+        await revelar_npc(mesa, a.DadosRevelarNpc(npc_id=alvo.id))
+    else:
+        # A imagem (se houver) entra na galeria dos jogadores.
+        _, _, imagem_id = await descrever_alvo(mesa.db, mesa.acervo, alvo)
+        if imagem_id and await mesa.db.get(ImagemDB, imagem_id):
+            await revelar_imagem(mesa, a.DadosRevelarImagem(imagem_id=imagem_id))
+    mesa.sala.destaque_celulares = _cartao(mesa, alvo)
+    return f"Mostrar nos celulares: {nome}"
+
+
+async def mudar_mapa(mesa: Mesa, dados: a.DadosMapa) -> str:
+    imagem = await mesa.db.get(ImagemDB, dados.imagem_id)
+    if imagem is None or imagem.tipo != TipoImagem.MAPA:
+        raise Recusa("Escolha uma imagem do tipo mapa.")
+    atuais = {
+        k: [x.model_dump(mode="json") for x in v] for k, v in areas_do_mapa(mesa.sala).items()
+    }
+    mesa.sala.areas_mapa = {
+        **atuais,
+        dados.imagem_id: [x.model_dump(mode="json") for x in dados.areas],
+    }
+    return "Mapa: áreas reveladas"
 
 
 async def liberar_dados(mesa: Mesa, dados: a.DadosLiberarDados) -> str:

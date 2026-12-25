@@ -117,8 +117,9 @@ três papéis. O que muda de um papel para outro:
 - **Revelados**: o `id` público é o que o mestre gravou em `pistasReveladas` e
   `npcsRevelados`. Use um opaco ("p-1", "n-1"), nunca o id da pista ou do NPC.
 - **Telão**: `modo` é `espera` (o padrão), `cenario`, `imagem`, `mapa` ou `combate`.
-  `imagemTelao` é a imagem exibida em `cenario`, `imagem` e `mapa`. As áreas reveladas do
-  mapa ainda não têm contrato.
+  `imagemTelao` é a imagem exibida em `cenario`, `imagem` e `mapa`. O que o telão mostra
+  sem imagem vem em `destaque`. As áreas reveladas do mapa ficam em `SessaoMestre.areasMapa`,
+  e o servidor cobre o resto da imagem antes de enviar (ver `docs/api.md`).
 
 Esses campos chegam em `sessao.estado`; não há evento próprio para cada um. O mestre ainda
 tem `cronometro`, `desfazer` e `avisos` (o que está gravado e não pôde ser lido).

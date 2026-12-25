@@ -50,6 +50,8 @@ export type EventoCliente =
   | SessaoEncerrar
   | MudarSala
   | MudarTelao
+  | MostrarCelulares
+  | MudarMapa
   | LiberarDados
   | Desfazer
   | RevelarPista
@@ -85,7 +87,9 @@ export type EventoCliente =
   | RemoverCombatente
   | EncerrarCombate
   | Rolar;
+export type TipoDestaque = "cenario" | "monstro" | "npc" | "personagem" | "pista" | "imagem";
 export type ModoTelao = "espera" | "cenario" | "imagem" | "mapa" | "combate";
+export type Fracao = number;
 export type IdPista = string;
 export type App_Schemas_Acoes__Valor = number;
 /**
@@ -539,8 +543,49 @@ export interface MudarTelao {
   tipo: "sessao.telao";
 }
 export interface DadosMudarTelao {
+  alvo: Alvo | null;
   imagemId: IdImagem | null;
   modo: ModoTelao;
+}
+/**
+ * Só do mestre: o que ele mandou mostrar. `id` é o da sala, monstro, NPC, personagem,
+ * pista ou imagem, conforme o `tipo`.
+ */
+export interface Alvo {
+  id: Id;
+  tipo: TipoDestaque;
+}
+/**
+ * Abre um cartão nos celulares e revela o que ele mostra (imagem, NPC ou pista).
+ */
+export interface MostrarCelulares {
+  dados: DadosMostrarCelulares;
+  ref: string | null;
+  tipo: "sessao.celulares";
+}
+export interface DadosMostrarCelulares {
+  alvo: Alvo | null;
+}
+export interface MudarMapa {
+  dados: DadosMapa;
+  ref: string | null;
+  tipo: "sessao.mapa";
+}
+export interface DadosMapa {
+  /**
+   * @maxItems 40
+   */
+  areas: AreaMapa[];
+  imagemId: IdImagem;
+}
+/**
+ * Retângulo revelado do mapa, em frações da largura e da altura da imagem.
+ */
+export interface AreaMapa {
+  altura: number;
+  largura: number;
+  x: Fracao;
+  y: Fracao;
 }
 export interface LiberarDados {
   dados: DadosLiberarDados;
@@ -975,6 +1020,7 @@ export interface EstadoJogador {
 }
 export interface SessaoJogador {
   dadosVirtuais: boolean;
+  destaque: Destaque | null;
   grupo: PersonagemResumo[];
   id: Id;
   imagemTelao: ImagemPublica | null;
@@ -989,6 +1035,16 @@ export interface SessaoJogador {
   salaAtual: SalaPublico | null;
   situacao: SituacaoSessao;
   turnoCombatenteId: Id | null;
+}
+/**
+ * O cartão que o mestre põe na tela, com ou sem imagem.
+ */
+export interface Destaque {
+  id: Id;
+  imagem: ImagemPublica | null;
+  nome: Texto;
+  texto: string;
+  tipo: TipoDestaque;
 }
 /**
  * O que os outros jogadores e o telão veem de um personagem.
@@ -1265,10 +1321,15 @@ export interface EstadoMestre {
   tipo: "sessao.estado";
 }
 export interface SessaoMestre {
+  areasMapa: {
+    [k: string]: AreaMapa[];
+  };
   avisos: Texto[];
   cronometro: Cronometro;
   dadosVirtuais: DadosVirtuais;
   desfazer: AcaoDesfazivel[];
+  destaqueCelulares: Alvo | null;
+  destaqueTelao: Alvo | null;
   grupo: Personagem[];
   id: Id;
   imagemTelaoId: IdImagem | null;
@@ -1408,6 +1469,7 @@ export interface EstadoTelao {
   tipo: "sessao.estado";
 }
 export interface SessaoTelao {
+  destaque: Destaque | null;
   grupo: PersonagemResumo[];
   id: Id;
   imagemTelao: ImagemPublica | null;

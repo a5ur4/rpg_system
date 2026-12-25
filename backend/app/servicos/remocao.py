@@ -17,6 +17,8 @@ async def remover_imagem(db: AsyncSession, linha: ImagemDB) -> None:
     sala.imagens_reveladas = [i for i in imagens_reveladas(sala) if i != linha.id]
     if sala.imagem_telao_id == linha.id:
         sala.imagem_telao_id = None
+    if isinstance(sala.areas_mapa, dict) and linha.id in sala.areas_mapa:
+        sala.areas_mapa = {k: v for k, v in sala.areas_mapa.items() if k != linha.id}
     await db.execute(
         update(PersonagemDB)
         .where(PersonagemDB.retrato_imagem_id == linha.id)

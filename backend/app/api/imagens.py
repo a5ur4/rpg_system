@@ -5,7 +5,7 @@ import secrets
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -36,6 +36,7 @@ from app.servicos import imagens as arquivos
 from app.servicos.acervo import Acervo
 from app.servicos.remocao import remover_imagem
 from app.servicos.visao import (
+    areas_do_mapa,
     endereco_da_imagem,
     ids_visiveis,
     imagens_publicas,
@@ -156,13 +157,14 @@ async def enviar(
 
 @router.get("/{imagem_id}/arquivo", response_class=FileResponse)
 async def abrir(
+    request: Request,
     imagem_id: str,
     db: Banco,
     acervo: AcervoDoJogo,
     config: Configuracao,
     identidades: Annotated[list[Identidade], Depends(quem_abre_arquivo)],
     versao: arquivos.Versao = arquivos.Versao.OTIMIZADA,
-) -> FileResponse:
+) -> Response:
     mestre = any(quem.papel == Papel.MESTRE for quem in identidades)
     # Jogador e telão usam o id público; o interno também vale (retrato da própria ficha).
     linha = await db.get(ImagemDB, imagem_id) or await db.scalar(
@@ -176,10 +178,21 @@ async def abrir(
     caminho = config.data_dir / "uploads" / arquivos.nome_da_versao(linha.arquivo, versao)
     if not caminho.is_file():
         raise HTTPException(404, "Arquivo da imagem não encontrado.")
-    return FileResponse(
-        caminho,
-        headers={"Cache-Control": "private, no-cache", "X-Content-Type-Options": "nosniff"},
-    )
+    cabecalhos = {"Cache-Control": "private, no-cache", "X-Content-Type-Options": "nosniff"}
+    # Mapa: jogador e telão só recebem as áreas reveladas. O `m` das URLs públicas cobre
+    # também quando o telão roda no navegador do mestre (os dois cookies vão juntos).
+    if linha.tipo == TipoImagem.MAPA and (not mestre or "m" in request.query_params):
+        if versao == arquivos.Versao.ORIGINAL:
+            raise HTTPException(403, "O arquivo original é só do mestre.")
+        areas = areas_do_mapa(await sala_de_jogo(db)).get(linha.id, [])
+        # Libera a conexão antes do trabalho pesado.
+        await db.close()
+        async with request.app.state.processando:
+            dados = await asyncio.to_thread(
+                arquivos.cobrir, caminho, [(a.x, a.y, a.largura, a.altura) for a in areas]
+            )
+        return Response(dados, media_type="image/webp", headers=cabecalhos)
+    return FileResponse(caminho, headers=cabecalhos)
 
 
 @router.put("/{imagem_id}/arquivo")

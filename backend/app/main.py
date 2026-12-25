@@ -83,6 +83,7 @@ def criar_app(config: Config | None = None) -> FastAPI:
     )
     for modulo in (saude, acesso, personagens, imagens, criaturas, jogo, mestre):
         app.include_router(modulo.router, dependencies=[Depends(recusar_nul)])
+    app.include_router(mestre.telao, dependencies=[Depends(recusar_nul)])
     app.include_router(websocket.router)
     return app
 

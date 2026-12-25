@@ -83,6 +83,11 @@ class SessaoDB(Base):
     sala_atual_id: Mapped[str | None] = mapped_column(String(80))
     modo_telao: Mapped[str] = mapped_column(String(20), default="espera")
     imagem_telao_id: Mapped[str | None] = mapped_column(String(80))
+    destaque_telao: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    destaque_celulares: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    areas_mapa: Mapped[dict[str, Any]] = mapped_column(
+        JSON, default=dict, server_default=text("'{}'")
+    )
     imagens_reveladas: Mapped[list[str]] = mapped_column(JSON, default=list)
     pistas_reveladas: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
     npcs_revelados: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)

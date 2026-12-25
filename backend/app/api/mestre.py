@@ -16,11 +16,22 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.background import BackgroundTask
 
-from app.api.deps import AcervoDoJogo, Banco, Configuracao, Mestre
+from app.api.deps import AcervoDoJogo, Banco, Configuracao, Mestre, MestreOuTelao
+from app.config import Config
 from app.db.escrita import escrita
 from app.models import AcessoDB, ImagemDB, JogadorDB, PersonagemDB
-from app.schemas.api import Jogador, LinkTelao, NovoPin, Papel, ResumoBackup, SalaDeJogo
+from app.schemas.api import (
+    Identidade,
+    Jogador,
+    LinkTelao,
+    NovoPin,
+    Papel,
+    ResumoBackup,
+    Roteiro,
+    SalaDeJogo,
+)
 from app.schemas.aventura import Aventura
+from app.schemas.sessao import SessaoTelao
 from app.servicos import backup
 from app.servicos import imagens as arquivos
 from app.servicos.acervo import aventura_em_vigor
@@ -28,9 +39,10 @@ from app.servicos.recalculo import recalcular_fichas
 from app.servicos.rede import endereco_do_site
 from app.servicos.remocao import remover_ficha, remover_imagem
 from app.servicos.seguranca import hash_segredo, hash_token, novo_token
-from app.servicos.visao import sala_de_jogo
+from app.servicos.visao import sala_de_jogo, sessao_publica
 
 router = APIRouter(prefix="/api/mestre", tags=["mestre"])
+telao = APIRouter(prefix="/api/telao", tags=["telão"])
 
 SEM_ARQUIVO = "X-Imagens-Sem-Arquivo"
 """Cabeçalho do backup: ids das imagens que foram sem arquivo, separados por vírgula."""
@@ -46,11 +58,36 @@ async def aventura(quem: Mestre, db: Banco, acervo: AcervoDoJogo) -> Aventura:
     return atual
 
 
-@router.get("/sala-de-jogo")
-async def sala(quem: Mestre, db: Banco, config: Configuracao) -> SalaDeJogo:
+async def _entrada(db: AsyncSession, config: Config) -> SalaDeJogo:
     codigo = (await sala_de_jogo(db)).codigo
     url = f"{endereco_do_site(config)}/entrar?{urlencode({'codigo': codigo})}"
     return SalaDeJogo(codigo=codigo, url_jogadores=url)
+
+
+@router.get("/sala-de-jogo")
+async def sala(quem: Mestre, db: Banco, config: Configuracao) -> SalaDeJogo:
+    return await _entrada(db, config)
+
+
+@telao.get("/entrada")
+async def entrada(quem: MestreOuTelao, db: Banco, config: Configuracao) -> SalaDeJogo:
+    """Código e endereço da tela de espera (o QR code)."""
+    return await _entrada(db, config)
+
+
+@router.get("/telao")
+async def previa_do_telao(quem: Mestre, db: Banco, acervo: AcervoDoJogo) -> SessaoTelao:
+    """O que o telão recebe agora, para a prévia do painel."""
+    return await sessao_publica(db, acervo, Identidade(papel=Papel.TELAO))
+
+
+@router.get("/roteiro")
+async def roteiro(quem: Mestre, config: Configuracao) -> Roteiro:
+    """O roteiro do mestre (`docs/aventura.md`), com os finais, falas e cartas."""
+    caminho = config.content_dir.parent / "docs" / "aventura.md"
+    if not caminho.is_file():
+        raise HTTPException(404, "O roteiro (docs/aventura.md) não está neste computador.")
+    return Roteiro(texto=caminho.read_text(encoding="utf-8"))
 
 
 @router.post("/telao-link")

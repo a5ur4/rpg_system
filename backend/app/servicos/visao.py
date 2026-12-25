@@ -11,6 +11,7 @@ As visões não usam a hora atual: a mesma sessão dá sempre o mesmo resultado,
 real só transmite o que mudou.
 """
 
+import hashlib
 import json
 import re
 from math import inf
@@ -24,14 +25,17 @@ from app.models import EventoDB, ImagemDB, PersonagemDB, SessaoDB
 from app.schemas.api import Identidade, Papel, TipoAlvo
 from app.schemas.aventura import Aventura, SalaPublico
 from app.schemas.base import tem_texto
-from app.schemas.imagem import ImagemPublica
+from app.schemas.imagem import ImagemPublica, TipoImagem
 from app.schemas.personagem import Personagem, PersonagemResumo
 from app.schemas.sessao import (
     AcaoDesfazivel,
+    Alvo,
+    AreaMapa,
     CombatenteMestre,
     CombatentePublico,
     Cronometro,
     DadosVirtuais,
+    Destaque,
     EstadoCriatura,
     ModoTelao,
     NpcPublico,
@@ -47,6 +51,7 @@ from app.schemas.sessao import (
     SessaoTelao,
     TempoSala,
     TipoCombatente,
+    TipoDestaque,
     Visibilidade,
 )
 from app.servicos.acervo import Acervo, aventura_em_vigor, criaturas
@@ -118,6 +123,102 @@ def imagens_reveladas(sala: SessaoDB, avisos: Avisos | None = None) -> list[str]
         aviso = "A lista de imagens reveladas tem dados ilegíveis, que foram ignorados."
         _avisar(avisos, "imagens-reveladas", bruto, aviso)
     return bons
+
+
+def areas_do_mapa(sala: SessaoDB, avisos: Avisos | None = None) -> dict[str, list[AreaMapa]]:
+    """Áreas reveladas por imagem. O que não der para ler continua coberto."""
+    bruto = sala.areas_mapa
+    bons = {}
+    if isinstance(bruto, dict):
+        for imagem_id, areas in bruto.items():
+            lidas = [ler(AreaMapa, a) for a in _lista(areas)]
+            if _ID.fullmatch(imagem_id) and isinstance(areas, list) and all(lidas):
+                bons[imagem_id] = lidas
+    if len(bons) != len(bruto if isinstance(bruto, dict) else [bruto]):
+        aviso = "As áreas do mapa têm dados ilegíveis; essa parte ficou coberta."
+        _avisar(avisos, "areas-mapa", bruto, aviso)
+    return bons
+
+
+def alvo_gravado(bruto, avisos: Avisos | None = None) -> Alvo | None:
+    if not isinstance(bruto, dict):
+        if bruto is not None:
+            _avisar(avisos, "destaque", bruto, "O cartão em exibição está ilegível.")
+        return None
+    alvo = ler(Alvo, {"tipo": bruto.get("tipo"), "id": bruto.get("id")})
+    if alvo is None:
+        _avisar(avisos, "destaque", bruto, "O cartão em exibição está ilegível.")
+    return alvo
+
+
+async def descrever_alvo(
+    db: AsyncSession, acervo: Acervo, alvo: Alvo
+) -> tuple[str, str, str | None] | None:
+    """Nome, texto e imagem do alvo, só com o que é público. None se ele não existe."""
+    if alvo.tipo in (TipoDestaque.MONSTRO, TipoDestaque.NPC):
+        criatura = (await criaturas(db, acervo, TipoAlvo(alvo.tipo.value))).get(alvo.id)
+        if criatura is None:
+            return None
+        publico = criatura.publico
+        return publico.nome, publico.aparencia, publico.imagem_id
+    if alvo.tipo == TipoDestaque.CENARIO:
+        aventura = await aventura_em_vigor(db, acervo)
+        sala = next((s for s in (aventura.salas if aventura else []) if s.id == alvo.id), None)
+        return (sala.publico.nome, "", sala.publico.cenario_imagem_id) if sala else None
+    if alvo.tipo == TipoDestaque.PERSONAGEM:
+        linha = await db.get(PersonagemDB, alvo.id)
+        ficha = ler_personagem(linha) if linha else None
+        if ficha is None:
+            return None
+        aparencia = ficha.escolhas.detalhes.aparencia
+        return nome_visivel(ficha.escolhas.nome, "Sem nome"), aparencia, ficha.retrato_imagem_id
+    if alvo.tipo == TipoDestaque.PISTA:
+        pista = acervo.pistas.get(alvo.id)
+        return ("Pista", pista.texto, None) if pista else None
+    imagem = await db.get(ImagemDB, alvo.id)
+    return (imagem.titulo, "", imagem.id) if imagem else None
+
+
+async def _destaque(
+    db: AsyncSession,
+    acervo: Acervo,
+    bruto,
+    imagens: dict[str, ImagemPublica],
+) -> Destaque | None:
+    """O cartão público de um alvo gravado; a imagem só vai se já for pública."""
+    alvo = alvo_gravado(bruto)
+    if alvo is None or (descricao := await descrever_alvo(db, acervo, alvo)) is None:
+        return None
+    nome, texto, imagem_id = descricao
+    chave = bruto.get("chave")
+    try:
+        return Destaque(
+            id=chave,
+            tipo=alvo.tipo,
+            nome=nome,
+            texto=texto,
+            imagem=imagens.get(imagem_id),
+        )
+    except ValueError:
+        return None
+
+
+async def _destaque_dos_celulares(
+    db: AsyncSession, acervo: Acervo, sala: SessaoDB, imagens: dict[str, ImagemPublica]
+) -> Destaque | None:
+    """Pista ou NPC escondidos de novo tiram o cartão junto."""
+    alvo = alvo_gravado(sala.destaque_celulares)
+    if alvo is None:
+        return None
+    if alvo.tipo == TipoDestaque.PISTA:
+        reveladas = _ler_itens(PistaRevelada, sala.pistas_reveladas, None, "", "")
+        if all(r.pista_id != alvo.id for r in reveladas):
+            return None
+    if alvo.tipo == TipoDestaque.NPC:
+        revelados = _ler_itens(NpcRevelado, sala.npcs_revelados, None, "", "")
+        if all(r.npc_id != alvo.id for r in revelados):
+            return None
+    return await _destaque(db, acervo, sala.destaque_celulares, imagens)
 
 
 def tempo_das_salas(sala: SessaoDB, avisos: Avisos | None = None) -> dict[str, float]:
@@ -226,11 +327,19 @@ def endereco_da_imagem(linha: ImagemDB, versao: str | None = None, id_: str | No
     return f"/api/imagens/{id_ or linha.id}/arquivo?v={Path(linha.arquivo).stem[:8]}{extra}"
 
 
-def imagem_publica(linha: ImagemDB) -> ImagemPublica:
+def marca_das_areas(areas: list[AreaMapa]) -> str:
+    """Muda quando as áreas mudam, para o telão buscar o mapa de novo."""
+    texto = json.dumps([a.model_dump() for a in areas], sort_keys=True)
+    return hashlib.sha256(texto.encode()).hexdigest()[:8]
+
+
+def imagem_publica(linha: ImagemDB, areas: dict[str, list[AreaMapa]]) -> ImagemPublica:
     id_ = linha.id_publico or linha.id
-    return ImagemPublica(
-        id=id_, tipo=linha.tipo, titulo=linha.titulo, url=endereco_da_imagem(linha, id_=id_)
-    )
+    url = endereco_da_imagem(linha, id_=id_)
+    # O `m` manda a rota cobrir o que não foi revelado, mesmo para quem tem cookie de mestre.
+    if linha.tipo == TipoImagem.MAPA:
+        url += f"&m={marca_das_areas(areas.get(linha.id, []))}"
+    return ImagemPublica(id=id_, tipo=linha.tipo, titulo=linha.titulo, url=url)
 
 
 async def ids_visiveis(db: AsyncSession, acervo: Acervo) -> set[str]:
@@ -239,6 +348,10 @@ async def ids_visiveis(db: AsyncSession, acervo: Acervo) -> set[str]:
     ids = set(imagens_reveladas(sala))
     if sala.modo_telao in MODOS_COM_IMAGEM and sala.imagem_telao_id:
         ids.add(sala.imagem_telao_id)
+    if sala.modo_telao == ModoTelao.IMAGEM and (alvo := alvo_gravado(sala.destaque_telao)):
+        descricao = await descrever_alvo(db, acervo, alvo)
+        if descricao and descricao[2]:
+            ids.add(descricao[2])
     retratos = await db.scalars(select(PersonagemDB.retrato_imagem_id))
     ids |= {r for r in retratos if r}
     npcs = await criaturas(db, acervo, TipoAlvo.NPC)
@@ -254,9 +367,10 @@ async def imagens_publicas(db: AsyncSession, acervo: Acervo) -> dict[str, Imagem
     """Id interno -> a imagem como jogador e telão a veem (com o id público)."""
     ids = await ids_visiveis(db, acervo)
     publicas = {}
+    areas = areas_do_mapa(await sala_de_jogo(db))
     for linha in await db.scalars(select(ImagemDB).where(ImagemDB.id.in_(ids))):
         try:
-            publicas[linha.id] = imagem_publica(linha)
+            publicas[linha.id] = imagem_publica(linha, areas)
         except ValueError:
             continue
     return publicas
@@ -395,6 +509,9 @@ async def sessao_mestre(
         "sala_atual": _sala_atual(aventura, sala),
         "modo_telao": sala.modo_telao,
         "imagem_telao_id": sala.imagem_telao_id,
+        "destaque_telao": alvo_gravado(sala.destaque_telao, avisos),
+        "destaque_celulares": alvo_gravado(sala.destaque_celulares, avisos),
+        "areas_mapa": areas_do_mapa(sala, avisos),
         "imagens_reveladas": imagens_reveladas(sala, avisos),
         "pistas_reveladas": _ler_itens(
             PistaRevelada,
@@ -522,13 +639,22 @@ async def _comum_publico(db: AsyncSession, acervo: Acervo) -> dict:
         "rodada": sala.rodada,
         "turno_combatente_id": turno if any(c.id == turno for c in iniciativa) else None,
         "iniciativa": iniciativa,
+        # Um por papel: `_para` escolhe qual vai como `destaque`.
+        "destaque_telao": await _destaque(db, acervo, sala.destaque_telao, imagens)
+        if sala.modo_telao == ModoTelao.IMAGEM
+        else None,
+        "destaque_celulares": await _destaque_dos_celulares(db, acervo, sala, imagens),
     }
 
 
 async def _para(db: AsyncSession, comum: dict, quem: Identidade) -> SessaoJogador | SessaoTelao:
     sala = await sala_de_jogo(db)
+    comum = dict(comum)
+    do_telao, dos_celulares = comum.pop("destaque_telao"), comum.pop("destaque_celulares")
     if quem.papel == Papel.TELAO:
-        return _montar(SessaoTelao, {**comum, "modo": sala.modo_telao}, None)
+        telao = {**comum, "modo": sala.modo_telao, "destaque": do_telao}
+        return _montar(SessaoTelao, telao, None)
+    comum["destaque"] = dos_celulares
     linha = await db.scalar(select(PersonagemDB).where(PersonagemDB.jogador_id == quem.jogador_id))
     meu = ler_personagem(linha) if linha else None
     if meu and meu.retrato_imagem_id:

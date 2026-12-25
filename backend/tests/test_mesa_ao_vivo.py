@@ -200,7 +200,7 @@ def test_sala_revelacoes_e_telao(jogo):
     jogo.mestre.acao("revelar.npc", npcId="velho-teste", revelado=False)
     visao = jogo.sessao(telao)
     assert visao["pistas"] == visao["npcs"] == []
-    assert jogo.mestre.recusa("sessao.telao", modo="mapa")
+    assert jogo.mestre.recusa("sessao.telao", modo="imagem")
     assert jogo.mestre.recusa("sessao.sala", salaId="outra")
 
 

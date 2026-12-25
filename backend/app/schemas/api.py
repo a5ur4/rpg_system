@@ -180,6 +180,11 @@ class Acesso(Identidade):
     """Envie em `Authorization: Bearer <token>`."""
 
 
+class Roteiro(Esquema):
+    texto: str
+    """Markdown."""
+
+
 class SalaDeJogo(Esquema):
     codigo: Texto
     url_jogadores: Texto

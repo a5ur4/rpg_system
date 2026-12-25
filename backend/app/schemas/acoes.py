@@ -24,7 +24,7 @@ from app.schemas.base import (
     tem_texto,
 )
 from app.schemas.personagem import EfeitoCA
-from app.schemas.sessao import ModoRolagem, ModoTelao, NovaRolagem
+from app.schemas.sessao import Alvo, AreaMapa, ModoRolagem, ModoTelao, NovaRolagem
 
 type Valor = Annotated[int, Field(ge=0, le=9999)]
 type Delta = Annotated[int, Field(ge=-9999, le=9999)]
@@ -106,12 +106,38 @@ class MudarSala(_Acao):
 class DadosMudarTelao(Esquema):
     modo: ModoTelao
     imagem_id: IdImagem | None = None
-    """Obrigatório em `imagem` e `mapa`. Em `cenario`, o padrão é o da sala atual."""
+    """Em `imagem`, informe `imagemId` ou `alvo`. Em `cenario`, o padrão é o da sala atual.
+    Sem imagem, o telão mostra um cartão com o nome."""
+    alvo: Alvo | None = None
+    """Só em `imagem`: cartão de sala, monstro, NPC, personagem ou pista."""
 
 
 class MudarTelao(_Acao):
     tipo: Literal["sessao.telao"] = "sessao.telao"
     dados: DadosMudarTelao
+
+
+class DadosMostrarCelulares(Esquema):
+    alvo: Alvo | None
+    """Nulo: tira o cartão dos celulares."""
+
+
+class MostrarCelulares(_Acao):
+    """Abre um cartão nos celulares e revela o que ele mostra (imagem, NPC ou pista)."""
+
+    tipo: Literal["sessao.celulares"] = "sessao.celulares"
+    dados: DadosMostrarCelulares
+
+
+class DadosMapa(Esquema):
+    imagem_id: IdImagem
+    areas: list[AreaMapa] = Field(max_length=40)
+    """Todas as áreas reveladas (lista vazia cobre o mapa inteiro)."""
+
+
+class MudarMapa(_Acao):
+    tipo: Literal["sessao.mapa"] = "sessao.mapa"
+    dados: DadosMapa
 
 
 class DadosLiberarDados(Esquema):
@@ -513,6 +539,8 @@ type EventoCliente = Annotated[
     | SessaoEncerrar
     | MudarSala
     | MudarTelao
+    | MostrarCelulares
+    | MudarMapa
     | LiberarDados
     | Desfazer
     | RevelarPista

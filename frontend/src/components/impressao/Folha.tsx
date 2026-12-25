@@ -7,41 +7,53 @@ import { Botao, cx } from "@/components/ui";
 /** Largura da folha (190 mm) em pixels de CSS. */
 const LARGURA_DA_FOLHA = 718;
 
+/** Menor letra do papel: abaixo disso não se lê à mesa. */
+const LETRA_MINIMA = 8.5;
+
 /**
- * Uma página A4 inteira. A letra diminui, a partir de `maximo`, até o conteúdo caber: assim
- * nada é cortado nem passa para uma página quase vazia.
+ * Uma página A4 inteira. A letra diminui, a partir de `maximo`, até o conteúdo caber. Se nem
+ * com a letra mínima couber, avisa em `aoNaoCaber`; sem quem resolva, a folha cresce para
+ * outra página (nada é cortado).
  */
 export function Folha({
   children,
   className,
   maximo = 10.5,
-  minimo = 6.5,
+  aoNaoCaber,
 }: {
   children: ReactNode;
   className?: string;
   maximo?: number;
-  minimo?: number;
+  aoNaoCaber?: () => void;
 }) {
   const folha = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = folha.current!;
     const sobra = () => el.scrollHeight > el.clientHeight + 1;
+    let velho = false;
     const ajustar = () => {
+      if (velho) return;
       el.classList.remove("transborda");
       // Folga: a impressora quebra as linhas um pouco diferente da tela.
       el.style.paddingBottom = "4mm";
       let pt = maximo;
       el.style.fontSize = `${pt}pt`;
-      while (pt > minimo && sobra()) {
+      while (pt > LETRA_MINIMA && sobra()) {
         pt -= 0.25;
         el.style.fontSize = `${pt}pt`;
       }
-      el.classList.toggle("transborda", sobra());
+      const naoCoube = sobra();
+      el.classList.toggle("transborda", naoCoube);
       el.style.paddingBottom = "";
+      // Só com as fontes certas: com a provisória a medida engana.
+      if (naoCoube && document.fonts?.status !== "loading") aoNaoCaber?.();
     };
     ajustar();
     // As fontes podem chegar depois do primeiro desenho.
     void document.fonts?.ready.then(ajustar);
+    return () => {
+      velho = true;
+    };
   });
   return (
     <section className="moldura">

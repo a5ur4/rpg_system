@@ -235,7 +235,7 @@ export function Controle({ dados }: { dados: DadosDoMestre }) {
         </thead>
         <tbody>
           {herois.map((p) => (
-            <tr key={p.id} style={{ height: "2.4em" }}>
+            <tr key={p.id} style={{ height: "2.7em" }}>
               <td>
                 <strong>{p.escolhas.nome || "Sem nome"}</strong>
                 {p.jogador && ` (${p.jogador})`}
@@ -251,7 +251,7 @@ export function Controle({ dados }: { dados: DadosDoMestre }) {
             </tr>
           ))}
           {vezes(Math.max(1, 5 - herois.length)).map((i) => (
-            <tr key={i} style={{ height: "2.4em" }}>
+            <tr key={i} style={{ height: "2.7em" }}>
               {vezes(7).map((c) => (
                 <td key={c} />
               ))}
@@ -259,8 +259,9 @@ export function Controle({ dados }: { dados: DadosDoMestre }) {
           ))}
         </tbody>
       </table>
-      {salas.map((sala) => (
-        <div key={sala.id} className="junto">
+      {salas.map((sala, indice) => (
+        // A primeira página leva os heróis e um combate; a segunda, os outros.
+        <div key={sala.id} className={indice === 1 ? "junto quebra-antes" : "junto"}>
           <h3>{sala.publico.nome}</h3>
           <p>Rodada: 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · 11 · 12</p>
           <table>
@@ -281,7 +282,7 @@ export function Controle({ dados }: { dados: DadosDoMestre }) {
                   if (!monstro) return [];
                   const b = monstro.mestre.estatisticas;
                   return vezes(quantidade).map((i) => (
-                    <tr key={`${encontro.id}-${monstroId}-${i}`} style={{ height: "1.9em" }}>
+                    <tr key={`${encontro.id}-${monstroId}-${i}`} style={{ height: "2.3em" }}>
                       <td />
                       <td>
                         {nomeDoMonstro(monstro, monstros)}
@@ -297,7 +298,7 @@ export function Controle({ dados }: { dados: DadosDoMestre }) {
                 }),
               )}
               {vezes(4).map((i) => (
-                <tr key={i} style={{ height: "1.9em" }}>
+                <tr key={i} style={{ height: "2.3em" }}>
                   <td />
                   <td style={{ color: "#555" }}>herói:</td>
                   <td />
@@ -314,11 +315,29 @@ export function Controle({ dados }: { dados: DadosDoMestre }) {
   );
 }
 
+/**
+ * Que versão é cada monstro de nome repetido: o que o id tem a mais que o do irmão
+ * ("wight-enfraquecido" é o "enfraquecido" do "wight"). Só o mestre lê.
+ */
+function versaoDoMonstro(monstro: Monstro, todos: Monstro[]): string | null {
+  const irmaos = todos.filter((m) => m.id !== monstro.id && m.publico.nome === monstro.publico.nome);
+  if (!irmaos.length) return null;
+  const base = irmaos.find((m) => monstro.id.startsWith(`${m.id}-`));
+  if (base) return monstro.id.slice(base.id.length + 1).replaceAll("-", " ");
+  return irmaos.some((m) => m.id.startsWith(`${monstro.id}-`))
+    ? "normal"
+    : monstro.id.replaceAll("-", " ");
+}
+
 /** Cartões para mostrar à mesa: só a parte pública de cada criatura. */
 export function Cartoes({ dados }: { dados: DadosDoMestre }) {
   const criaturas = [
-    ...dados.monstros.map((m) => ({ id: `m-${m.id}`, ...m.publico })),
-    ...dados.npcs.map((n) => ({ id: `n-${n.id}`, ...n.publico })),
+    ...dados.monstros.map((m) => ({
+      id: `m-${m.id}`,
+      versao: versaoDoMonstro(m, dados.monstros),
+      ...m.publico,
+    })),
+    ...dados.npcs.map((n) => ({ id: `n-${n.id}`, versao: null, ...n.publico })),
   ];
   const paginas = vezes(Math.ceil(criaturas.length / 6)).map((i) =>
     criaturas.slice(i * 6, i * 6 + 6),
@@ -341,6 +360,11 @@ export function Cartoes({ dados }: { dados: DadosDoMestre }) {
                 )}
                 <h2>{c.nome}</h2>
                 <p>{c.aparencia}</p>
+                {c.versao && (
+                  <div className="aba-do-mestre">
+                    dobre para trás · só o mestre: versão <strong>{c.versao.toUpperCase()}</strong>
+                  </div>
+                )}
               </div>
             );
           })}

@@ -2,9 +2,18 @@
 //
 // Sobe uma API e um site só para isto (portas livres, só nesta máquina) sobre uma CÓPIA de
 // data/, abre cada página de /imprimir no Chromium e salva o PDF. O app do jogo não é tocado.
+// Cada PDF é gerado à parte e só substitui o antigo se sair certo; o que falhar é listado.
 import { execFileSync, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+} from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -143,22 +152,38 @@ async function main() {
     await pagina.emulateMedia({ media: "print" });
 
     mkdirSync(saida, { recursive: true });
-    // Fichas de uma geração anterior (de um personagem apagado, por exemplo) saem daqui.
-    for (const arquivo of readdirSync(saida)) {
-      if (/^ficha-.*\.pdf$/.test(arquivo)) rmSync(join(saida, arquivo));
-    }
+    const falhas = [];
+    const feitos = [];
+    const falhou = (arquivo, erro) => {
+      const motivo = (erro instanceof Error ? erro.message : String(erro)).split("\n")[0];
+      falhas.push(`${arquivo}.pdf: ${motivo}`);
+      console.error(`  FALHOU ${arquivo}.pdf: ${motivo}`);
+    };
 
+    /** `maximo`: páginas permitidas; sem ele, o documento corre quantas precisar. */
     const gerar = async (arquivo, caminho, maximo) => {
-      await pagina.goto(`${site}/imprimir/${caminho}`, { timeout: 120_000 });
-      const erro = pagina.getByTestId("erro-de-impressao");
-      await pagina.locator("html[data-pronto]").or(erro).first().waitFor({ timeout: 120_000 });
-      if (await erro.count()) throw new Error(`${arquivo}: ${await erro.innerText()}`);
-      const destino = join(saida, `${arquivo}.pdf`);
-      await pagina.pdf({ path: destino, preferCSSPageSize: true, printBackground: true });
-      const paginas = paginasDe(destino);
-      console.log(`  ${arquivo}.pdf (${paginas} pág.)`);
-      if (maximo && paginas > maximo) {
-        throw new Error(`${arquivo}.pdf saiu com ${paginas} páginas; o limite é ${maximo}.`);
+      try {
+        await pagina.goto(`${site}/imprimir/${caminho}`, { timeout: 120_000 });
+        const erro = pagina.getByTestId("erro-de-impressao");
+        await pagina.locator("html[data-pronto]").or(erro).first().waitFor({ timeout: 120_000 });
+        if (await erro.count()) throw new Error(await erro.innerText());
+        const rascunho = join(temporaria, `${arquivo}.pdf`);
+        await pagina.pdf({ path: rascunho, preferCSSPageSize: true, printBackground: true });
+        const paginas = paginasDe(rascunho);
+        // A ficha diz quantas folhas tem (3 só para quem tem muita magia): nenhuma estoura.
+        const folhas = await pagina.locator(".folha").count();
+        const limite = maximo === "folhas" ? Math.min(folhas, 3) : maximo;
+        if (limite && paginas > limite) {
+          throw new Error(`saiu com ${paginas} páginas; o limite é ${limite}.`);
+        }
+        const destino = join(saida, `${arquivo}.pdf`);
+        // Copia ao lado e renomeia: quem estiver lendo nunca pega um PDF pela metade.
+        copyFileSync(rascunho, `${destino}.parte`);
+        renameSync(`${destino}.parte`, destino);
+        feitos.push(`${arquivo}.pdf`);
+        console.log(`  ${arquivo}.pdf (${paginas} pág.)`);
+      } catch (erro) {
+        falhou(arquivo, erro);
       }
     };
 
@@ -176,26 +201,49 @@ async function main() {
     await gerar("resumo-de-regras", "resumo", 1);
     await gerar("guia-do-jogador", "guia-do-jogador");
 
+    const fichas = new Set();
+    const nomeDaFicha = (p) => `ficha-${apelido(p.escolhas.nome)}-${p.id.slice(-4)}`;
     for (const p of daMesa) {
-      await gerar(`ficha-${apelido(p.escolhas.nome)}-${p.id.slice(-4)}`, `ficha?id=${p.id}`, 2);
+      fichas.add(`${nomeDaFicha(p)}.pdf`);
+      await gerar(nomeDaFicha(p), `ficha?id=${p.id}`, "folhas");
     }
     // As prontas, montadas pelo app como quando um jogador as escolhe (só na cópia).
     for (const pronta of await chamar("/api/personagens/prontos", { headers: cabecalhos })) {
-      const { personagem } = await chamar("/api/personagens", {
-        method: "POST",
-        headers: cabecalhos,
-        data: { prontoId: pronta.id },
-      });
-      await chamar(`/api/personagens/${personagem.id}/finalizar`, {
-        method: "POST",
-        headers: cabecalhos,
-      });
-      await gerar(`ficha-pronta-${pronta.id}`, `ficha?id=${personagem.id}`, 2);
+      const arquivo = `ficha-pronta-${pronta.id}`;
+      fichas.add(`${arquivo}.pdf`);
+      try {
+        const { personagem } = await chamar("/api/personagens", {
+          method: "POST",
+          headers: cabecalhos,
+          data: { prontoId: pronta.id },
+        });
+        await chamar(`/api/personagens/${personagem.id}/finalizar`, {
+          method: "POST",
+          headers: cabecalhos,
+        });
+        await gerar(arquivo, `ficha?id=${personagem.id}`, "folhas");
+      } catch (erro) {
+        falhou(arquivo, erro);
+      }
+    }
+
+    // Fichas de quem já não existe (ou mudou de nome) saem da pasta. Se a nova de alguém
+    // falhou, a antiga dele fica.
+    const semNova = [...fichas].filter((f) => !feitos.includes(f)).map((f) => f.slice(-9));
+    for (const arquivo of readdirSync(saida)) {
+      if (!/^ficha-.*\.pdf$/.test(arquivo) || fichas.has(arquivo)) continue;
+      if (!semNova.includes(arquivo.slice(-9))) rmSync(join(saida, arquivo));
+    }
+
+    console.log(`Pronto: ${feitos.length} PDFs em ${saida}`);
+    if (falhas.length) {
+      throw new Error(
+        `Não saíram (o PDF antigo de cada um, se havia, continua lá):\n  ${falhas.join("\n  ")}`,
+      );
     }
   } finally {
     await navegador.close();
   }
-  console.log(`Pronto: ${saida}`);
 }
 
 try {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import type { Magia, Personagem } from "@/lib/api/tipos";
 import type { Catalogo } from "@/lib/ficha/catalogo";
 import { nomeDeItem } from "@/lib/ficha/catalogo";
@@ -12,12 +12,40 @@ import {
   nomeDoDano,
   sinal,
 } from "@/lib/ficha/formato";
-import { habilidadesDe } from "@/lib/ficha/habilidades";
-import { dadosDaMagia } from "@/lib/ficha/magia";
+import { contaDaHabilidade, habilidadesDe } from "@/lib/ficha/habilidades";
+import { dadosDaMagia, testeDaMagia } from "@/lib/ficha/magia";
 import { ataquesDe, espacos, magiasDe, usos } from "@/lib/ficha/sessao";
 import { Folha } from "./Folha";
 
 const vezes = <T,>(n: number, f: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => f(i));
+
+/**
+ * Tentativas de caber em duas páginas: a história cede primeiro, com esse máximo de letras
+ * por campo. Depois disso, quem tem magia ganha uma terceira página, só das magias.
+ */
+const CORTES_DA_HISTORIA = [600, 300, 150];
+const MAXIMO_DA_MOCHILA = 600;
+
+/** Corta num fim de palavra e marca com "…". */
+export function cortar(texto: string, maximo: number): string {
+  if (texto.length <= maximo) return texto;
+  const corte = texto.slice(0, maximo);
+  const espaco = corte.lastIndexOf(" ");
+  return `${(espaco > maximo * 0.6 ? corte.slice(0, espaco) : corte).trimEnd()}…`;
+}
+
+/** A mochila numa frase; o que passar do limite fica contado, não sumido. */
+function mochila(itens: string[]): string {
+  let texto = "";
+  for (const [i, item] of itens.entries()) {
+    const junto = texto ? `${texto} · ${item}` : item;
+    if (junto.length > MAXIMO_DA_MOCHILA) {
+      return `${texto}… e mais ${itens.length - i} itens (lista completa no app)`;
+    }
+    texto = junto;
+  }
+  return texto || "Vazia.";
+}
 
 /** Quadradinhos para marcar: os já gastos no app saem preenchidos. */
 function Marcas({ total, cheias = 0, redondo }: { total: number; cheias?: number; redondo?: boolean }) {
@@ -61,8 +89,8 @@ function Bloco({ titulo, children, className = "" }: { titulo: string; children:
 }
 
 /**
- * A ficha em duas páginas, com os mesmos números do app: o que está gasto sai marcado.
- * Sem `personagem`, é a ficha em branco.
+ * A ficha em duas páginas (três para quem tem magia demais), com os mesmos números do app:
+ * o que está gasto sai marcado. Sem `personagem`, é a ficha em branco.
  */
 export function FichaImpressa({
   catalogo,
@@ -71,6 +99,7 @@ export function FichaImpressa({
   catalogo: Catalogo;
   personagem: Personagem | null;
 }) {
+  const [tentativa, setTentativa] = useState(0);
   const derivados = personagem?.derivados ?? null;
   const estado = personagem?.estado ?? null;
   const escolhas = personagem?.escolhas;
@@ -85,6 +114,13 @@ export function FichaImpressa({
   const pericias = [...catalogo.pericias.values()].sort((a, b) =>
     a.nome.localeCompare(b.nome, "pt-BR"),
   );
+  const temMagia =
+    !!personagem && Object.values(magiasDe(catalogo, personagem)).some((l) => l.length);
+  const comTerceira = temMagia && tentativa >= CORTES_DA_HISTORIA.length;
+  const corte = CORTES_DA_HISTORIA[tentativa % CORTES_DA_HISTORIA.length];
+  const ultima = CORTES_DA_HISTORIA.length * (temMagia ? 2 : 1) - 1;
+  const apertar = () => setTentativa(Math.min(tentativa + 1, ultima));
+  const totalDePaginas = comTerceira ? 3 : 2;
   const titulo = (pagina: number) => (
     <header className="ficha-titulo">
       <div>
@@ -111,7 +147,7 @@ export function FichaImpressa({
       <p style={{ margin: 0, textAlign: "right" }}>
         Jogador(a): {personagem?.jogador || "______________"}
         <br />
-        Página {pagina} de 2
+        Página {pagina} de {totalDePaginas}
       </p>
     </header>
   );
@@ -137,7 +173,7 @@ export function FichaImpressa({
         <div className="grade grade-6">
           <Valor
             rotulo="Classe de Armadura"
-            nota={estado?.ajustesCa.map((a) => a.nome).join(", ") || undefined}
+            nota={cortar(estado?.ajustesCa.map((a) => a.nome).join(", ") ?? "", 60) || undefined}
           >
             {ca}
           </Valor>
@@ -164,9 +200,12 @@ export function FichaImpressa({
               Dados de Vida {h?.classe?.dadoDeVida ?? "d__"}:{" "}
               <Marcas total={escolhas?.nivel ?? 2} cheias={estado?.dadosVidaGastos ?? 0} />
             </div>
-            <div>
-              Contra a morte: sucessos{" "}
-              <Marcas total={3} cheias={estado?.testesContraMorte.sucessos} redondo /> falhas{" "}
+            <div className="whitespace-nowrap">
+              Contra a morte, sucessos:{" "}
+              <Marcas total={3} cheias={estado?.testesContraMorte.sucessos} redondo />
+            </div>
+            <div className="whitespace-nowrap">
+              Contra a morte, falhas:{" "}
               <Marcas total={3} cheias={estado?.testesContraMorte.falhas} redondo />
             </div>
             <div>
@@ -234,7 +273,7 @@ export function FichaImpressa({
                         <td>
                           <strong>{ataque.nome}</strong>
                           {ataque.observacao && (
-                            <div style={{ fontSize: "0.85em" }}>{ataque.observacao}</div>
+                            <div className="miudo">{ataque.observacao}</div>
                           )}
                         </td>
                         <td>{sinal(ataque.bonus)}</td>
@@ -279,7 +318,9 @@ export function FichaImpressa({
             {(!personagem || !!escolhas?.detalhes.noSeuTurno.length) && (
               <Bloco titulo="No seu turno, normalmente você...">
                 <ol>
-                  {escolhas?.detalhes.noSeuTurno.map((t) => <li key={t}>{t}</li>)}
+                  {escolhas?.detalhes.noSeuTurno.slice(0, 5).map((t, i) => (
+                    <li key={i}>{cortar(t, 300)}</li>
+                  ))}
                 </ol>
                 {!personagem && <Linhas n={3} />}
               </Bloco>
@@ -287,13 +328,14 @@ export function FichaImpressa({
             <Bloco titulo="Mochila">
               {estado ? (
                 <p>
-                  {estado.inventario
-                    .filter((i) => i.quantidade)
-                    .map(
-                      (i) =>
-                        `${i.quantidade > 1 ? `${i.quantidade}× ` : ""}${i.nome || nomeDeItem(catalogo, i.itemId ?? "")}${i.equipado ? " (equipado)" : ""}`,
-                    )
-                    .join(" · ") || "Vazia."}
+                  {mochila(
+                    estado.inventario
+                      .filter((i) => i.quantidade)
+                      .map(
+                        (i) =>
+                          `${i.quantidade > 1 ? `${i.quantidade}× ` : ""}${cortar(i.nome || nomeDeItem(catalogo, i.itemId ?? ""), 60)}${i.equipado ? " (equipado)" : ""}`,
+                      ),
+                  )}
                   <br />
                   <strong>Peças de ouro:</strong> {estado.pecasDeOuro} <strong>+</strong> ______
                 </p>
@@ -316,72 +358,34 @@ export function FichaImpressa({
           </div>
         </div>
       </Folha>
-      <Folha>
+      <Folha aoNaoCaber={personagem ? apertar : undefined}>
         {titulo(2)}
-        {personagem ? <Magias catalogo={catalogo} personagem={personagem} /> : <MagiasEmBranco />}
+        {!personagem && <MagiasEmBranco />}
+        {temMagia && !comTerceira && <Magias catalogo={catalogo} personagem={personagem} />}
         <Bloco titulo="Habilidades e talentos">
-          {h ? (
-            <div style={{ columns: 2, columnGap: "1.2em" }}>
-              {[...h.daClasse, ...(h.especie?.tracos ?? [])].map((c) => (
-                <p key={c.id} className="junto">
-                  <strong>{c.nome}.</strong> {c.resumo}
-                  {h.escolhidas(c.escolhas).map((o) => (
-                    <span key={o.id}>
-                      {" "}
-                      <em>
-                        Sua escolha: {o.nome}. {o.resumo}
-                      </em>
-                    </span>
-                  ))}
-                </p>
-              ))}
-              {h.talentos.map((id) => (
-                <p key={id} className="junto">
-                  <strong>Talento: {catalogo.talentos.get(id)!.nome}.</strong>{" "}
-                  {catalogo.talentos.get(id)!.resumo}
-                </p>
-              ))}
-            </div>
+          {personagem ? (
+            <Habilidades catalogo={catalogo} personagem={personagem} />
           ) : (
             <Linhas n={7} />
           )}
         </Bloco>
-        <Bloco titulo="História">
-          {personagem ? (
-            <div style={{ columns: 2, columnGap: "1.2em" }}>
-              {(
-                [
-                  ["Conceito", escolhas!.detalhes.conceito],
-                  ["Papel no grupo", escolhas!.detalhes.papel],
-                  ["Aparência", escolhas!.detalhes.aparencia],
-                  ["Personalidade", escolhas!.detalhes.tracos.join(" ")],
-                  ["Por que entrou", escolhas!.detalhes.motivacao],
-                  ["Vínculo", escolhas!.detalhes.vinculo],
-                ] as const
-              ).map(
-                ([rotulo, texto]) =>
-                  texto && (
-                    <p key={rotulo}>
-                      <strong>{rotulo}:</strong> {texto}
-                    </p>
-                  ),
-              )}
-              {!Object.values(escolhas!.detalhes).some((v) => v && v.length) && (
-                <p>Conte ao grupo quem é o seu personagem.</p>
-              )}
-            </div>
-          ) : (
-            ["Conceito", "Aparência", "Personalidade", "Por que entrou", "Vínculo"].map((r) => (
-              <div key={r} className="linha-escrita">
-                {r}:
-              </div>
-            ))
-          )}
-        </Bloco>
-        <Bloco titulo="Anotações" className="preenche">
-          <div className="pautado" />
-        </Bloco>
+        <Historia personagem={personagem} corte={corte} />
+        {/* Apertada, a página abre mão do espaço livre: a primeira já tem onde anotar. */}
+        {(tentativa === 0 || comTerceira) && (
+          <Bloco titulo="Anotações" className="preenche">
+            <div className="pautado" />
+          </Bloco>
+        )}
       </Folha>
+      {comTerceira && (
+        <Folha>
+          {titulo(3)}
+          <Magias catalogo={catalogo} personagem={personagem} />
+          <Bloco titulo="Anotações" className="preenche">
+            <div className="pautado" />
+          </Bloco>
+        </Folha>
+      )}
     </article>
   );
 }
@@ -398,50 +402,157 @@ function efeito(magia: Magia, personagem: Personagem): string {
 function Magias({ catalogo, personagem }: { catalogo: Catalogo; personagem: Personagem }) {
   const derivados = personagem.derivados!;
   const { truques, preparadas, grimorio } = magiasDe(catalogo, personagem);
-  if (!truques.length && !preparadas.length && !grimorio.length) return null;
   const grupos = [
     ["Truques (à vontade)", truques],
     ["Magias preparadas (gastam um espaço)", preparadas],
-    ["Só no grimório (apenas como ritual, se tiver)", grimorio],
+    ["Só no grimório (sem preparar: apenas como ritual, se for ritual)", grimorio],
   ] as const;
-  const conjuracoes = [derivados.conjuracao, ...derivados.outrasConjuracoes].filter((c) => !!c);
+  const principal = derivados.conjuracao!;
+  const [outra] = derivados.outrasConjuracoes;
   return (
     <Bloco titulo="Magias">
-      {conjuracoes.map((c) => (
-        <p key={c.atributo}>
-          Com {nomeDoAtributo(c.atributo)}: ataque mágico <strong>{sinal(c.bonusAtaque)}</strong>,
-          CD <strong>{c.cd}</strong>.
+      <p>
+        Com {nomeDoAtributo(principal.atributo)}: ataque mágico{" "}
+        <strong>{sinal(principal.bonusAtaque)}</strong>, CD <strong>{principal.cd}</strong>.
+        {outra && (
+          <>
+            {" "}
+            Se a magia veio da espécie ou de um talento, com {nomeDoAtributo(outra.atributo)}:
+            ataque <strong>{sinal(outra.bonusAtaque)}</strong>, CD <strong>{outra.cd}</strong>.
+          </>
+        )}
+      </p>
+      <div className="colunas">
+        {grupos.map(
+          ([rotulo, ids]) =>
+            ids.length > 0 && (
+              <Fragment key={rotulo}>
+                <h3>{rotulo}</h3>
+                {ids.map((id) => {
+                  const m = catalogo.magias.get(id)!;
+                  const teste = testeDaMagia(m, principal);
+                  const dados = efeito(m, personagem);
+                  return (
+                    <p key={id} className="junto" data-magia={id}>
+                      <strong>{m.nome}.</strong>{" "}
+                      {teste && <strong className="teste">{teste}. </strong>}
+                      {dados && <strong>{dados}. </strong>}
+                      <span className="miudo">
+                        ({[m.tempoConjuracao, m.alcance, m.duracao].join(" · ")})
+                      </span>{" "}
+                      {m.descricao}
+                    </p>
+                  );
+                })}
+              </Fragment>
+            ),
+        )}
+      </div>
+    </Bloco>
+  );
+}
+
+/** Escolhas que só repetem um talento, uma perícia ou um atributo: basta o nome. */
+const SO_O_NOME = /-(atributo|pericia|especializacao)$/;
+
+function Habilidades({ catalogo, personagem }: { catalogo: Catalogo; personagem: Personagem }) {
+  const h = habilidadesDe(catalogo, personagem);
+  const { escolhas, derivados } = personagem;
+  const conta = (id: string) => {
+    const texto = contaDaHabilidade(id, personagem);
+    return texto && <strong> Para você: {texto}</strong>;
+  };
+  /** As maestrias das armas escolhidas, com a regra inteira. */
+  const maestrias = escolhas.maestriasArma.flatMap((id) => {
+    const arma = catalogo.armas.get(id);
+    const maestria = arma && catalogo.maestrias.get(arma.maestriaId);
+    if (!arma || !maestria) return [];
+    const ataque = [...(derivados?.ataques ?? []), ...(derivados?.ataquesOutrasArmas ?? [])].find(
+      (a) => a.nome === arma.nome,
+    );
+    const cd = maestria.id === "derrubar" && ataque ? ` CD ${8 + ataque.bonus}.` : "";
+    return [{ arma, maestria, cd }];
+  });
+  return (
+    <div className="colunas">
+      {[...h.daClasse, ...(h.especie?.tracos ?? [])].map((c) => (
+        <Fragment key={c.id}>
+          <p className="junto">
+            <strong>{c.nome}.</strong> {c.descricao}
+            {conta(c.id)}
+            {c.escolhas.flatMap((grupo) =>
+              h.escolhidas([grupo]).map((o) => (
+                <span key={o.id}>
+                  {" "}
+                  <em>
+                    Sua escolha: {o.nome}.
+                    {!SO_O_NOME.test(grupo.id) && !catalogo.talentos.has(o.id) && ` ${o.descricao}`}
+                  </em>
+                  {conta(o.id)}
+                </span>
+              )),
+            )}
+          </p>
+          {c.id.endsWith("maestria-em-arma") &&
+            maestrias.map(({ arma, maestria, cd }) => (
+              <p key={arma.id} className="junto">
+                <strong>
+                  {arma.nome}: {maestria.nome}.
+                </strong>{" "}
+                {maestria.descricao}
+                {cd && <strong>{cd}</strong>}
+              </p>
+            ))}
+        </Fragment>
+      ))}
+      {h.talentos.map((id) => (
+        <p key={id} className="junto">
+          <strong>Talento: {catalogo.talentos.get(id)!.nome}.</strong>{" "}
+          {catalogo.talentos.get(id)!.descricao}
         </p>
       ))}
-      <table>
-        <tbody>
-          {grupos.map(
-            ([rotulo, ids]) =>
-              ids.length > 0 && (
-                <Fragment key={rotulo}>
-                  <tr>
-                    <th>{rotulo}</th>
-                  </tr>
-                  {ids.map((id) => {
-                    const m = catalogo.magias.get(id)!;
-                    const dados = efeito(m, personagem);
-                    return (
-                      <tr key={id}>
-                        <td>
-                          <strong>{m.nome}.</strong> {m.resumo}
-                          {dados && <strong> {dados}.</strong>}{" "}
-                          <span style={{ fontSize: "0.88em" }}>
-                            ({[m.tempoConjuracao, m.alcance, m.duracao].join(" · ")})
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </Fragment>
-              ),
-          )}
-        </tbody>
-      </table>
+    </div>
+  );
+}
+
+function Historia({ personagem, corte }: { personagem: Personagem | null; corte: number }) {
+  if (!personagem) {
+    return (
+      <Bloco titulo="História">
+        {["Conceito", "Aparência", "Personalidade", "Por que entrou", "Vínculo"].map((r) => (
+          <div key={r} className="linha-escrita">
+            {r}:
+          </div>
+        ))}
+      </Bloco>
+    );
+  }
+  const { detalhes } = personagem.escolhas;
+  const campos = (
+    [
+      ["Conceito", detalhes.conceito],
+      ["Papel no grupo", detalhes.papel],
+      ["Aparência", detalhes.aparencia],
+      ["Personalidade", detalhes.tracos.join(" ")],
+      ["Por que entrou", detalhes.motivacao],
+      ["Vínculo", detalhes.vinculo],
+    ] as const
+  ).filter(([, texto]) => texto);
+  return (
+    <Bloco titulo="História">
+      <div className="colunas">
+        {campos.map(([rotulo, texto]) => (
+          <p key={rotulo}>
+            <strong>{rotulo}:</strong> {cortar(texto, corte)}
+          </p>
+        ))}
+        {!campos.length && <p>Conte ao grupo quem é o seu personagem.</p>}
+      </div>
+      {campos.some(([, texto]) => texto.length > corte) && (
+        <p>
+          <em>Texto cortado (…): o texto completo está no app.</em>
+        </p>
+      )}
     </Bloco>
   );
 }

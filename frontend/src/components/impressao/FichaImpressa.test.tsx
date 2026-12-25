@@ -5,7 +5,7 @@ import { afterEach, expect, inject, test, vi } from "vitest";
 import type { Personagem } from "@/lib/api/tipos";
 import { montarCatalogo } from "@/lib/ficha/catalogo";
 import { sinal } from "@/lib/ficha/formato";
-import { FichaImpressa } from "./FichaImpressa";
+import { cortar, FichaImpressa } from "./FichaImpressa";
 import { Sobreposicao } from "./Folha";
 
 const dados = inject("dados");
@@ -51,6 +51,85 @@ test("o que está gasto no app sai marcado, e o PV atual diferente aparece", () 
   expect(screen.getByText("no app: 3")).toBeTruthy();
   const espacos = screen.getByText("Espaços de 1º círculo").closest("p")!;
   expect(within(espacos).getByLabelText("2 de 3 marcados")).toBeTruthy();
+});
+
+const pronta = (id: string) => dados.prontos.find((p) => p.id === id)!;
+const magia = (tela: ReturnType<typeof imprimir>, id: string) =>
+  tela.container.querySelector(`[data-magia="${id}"]`)!.textContent;
+
+test("cada magia diz o que se rola e a regra inteira, sem precisar do app", () => {
+  const dora = imprimir(pronta("dora"));
+  expect(magia(dora, "comando")).toContain("Salvaguarda de Sabedoria CD 13");
+  expect(magia(dora, "raio-guiador")).toContain("Ataque mágico à distância +5");
+  expect(magia(dora, "chama-sagrada")).toContain("Salvaguarda de Destreza CD 13");
+  expect(magia(dora, "comando")).toContain(catalogo.magias.get("comando")!.descricao);
+  expect(dora.container.textContent).toContain("Centelha 1d8+3; CD 13.");
+  cleanup();
+  const iris = imprimir(pronta("iris"));
+  expect(magia(iris, "raio-de-gelo")).toContain("Ataque mágico à distância +5");
+  expect(magia(iris, "graxa")).toContain("Salvaguarda de Destreza CD 13");
+  expect(magia(iris, "onda-trovejante")).toContain("Salvaguarda de Constituição CD 13");
+});
+
+test("habilidades saem com a regra inteira e a condição de uso", () => {
+  const texto = (id: string) => imprimir(pronta(id)).container.textContent;
+  expect(texto("nico")).toContain("se você tiver vantagem, ou se um aliado");
+  expect(texto("grusha")).toContain("se não estiver de armadura pesada");
+  expect(texto("rhaskar")).toContain("Para você: CD 12.");
+});
+
+test("sucessos e falhas contra a morte ficam cada um na sua linha", () => {
+  imprimir(null);
+  for (const rotulo of ["Contra a morte, sucessos:", "Contra a morte, falhas:"]) {
+    const linha = screen.getByText(rotulo, { exact: false });
+    expect(linha.querySelectorAll(".marcador")).toHaveLength(3);
+  }
+});
+
+/** A ficha com os textos do jogador no limite da tela de montagem. */
+function prolixa(id: string): Personagem {
+  const base = pronta(id);
+  const longo = "palavra ".repeat(250);
+  return {
+    ...base,
+    escolhas: {
+      ...base.escolhas,
+      detalhes: {
+        ...base.escolhas.detalhes,
+        aparencia: longo,
+        tracos: [longo],
+        motivacao: longo,
+        vinculo: longo,
+      },
+    },
+  };
+}
+
+test("história comprida é cortada no papel, com aviso", () => {
+  const tela = imprimir(prolixa("iris"));
+  expect(tela.container.textContent).not.toContain("palavra ".repeat(100));
+  expect(screen.getByText(/o texto completo está no app/)).toBeTruthy();
+  expect(cortar("um dois três", 8)).toBe("um dois…");
+  expect(cortar("curto", 8)).toBe("curto");
+});
+
+test("sem caber: a história encolhe e só quem tem magia ganha a terceira folha", () => {
+  // O jsdom não mede nada: aqui toda folha "não cabe".
+  const altura = vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(2000);
+  for (const [id, folhas] of [
+    ["iris", 3],
+    ["grusha", 2],
+  ] as const) {
+    const tela = imprimir(prolixa(id));
+    expect(tela.container.querySelectorAll(".folha")).toHaveLength(folhas);
+    expect(tela.container.textContent).toContain(`Página ${folhas} de ${folhas}`);
+    // Nenhuma magia nem habilidade fica para trás.
+    for (const m of pronta(id).escolhas.truques) {
+      expect(tela.container.querySelectorAll(`[data-magia="${m}"]`)).toHaveLength(1);
+    }
+    cleanup();
+  }
+  altura.mockRestore();
 });
 
 test("a ficha em branco não traz número de ninguém", () => {

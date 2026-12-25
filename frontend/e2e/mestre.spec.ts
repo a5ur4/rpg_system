@@ -103,6 +103,8 @@ test.afterEach(async ({ mestre }) => {
   await mestre.acao("combate.encerrar", {}).catch(() => {});
   await mestre.acao("sessao.celulares", { alvo: null });
   await mestre.acao("sessao.telao", { modo: "espera", imagemId: null, alvo: null });
+  await mestre.acao("sessao.dados-virtuais", { liberado: false, personagemId: null });
+  await mestre.acao("sessao.iniciar", {}).catch(() => {});
   await mestre.apagarImagens();
 });
 
@@ -464,4 +466,128 @@ test("avisos de dado ilegível, ficha que não abre, jogador removido e backup",
   }
   expect(m.erros).toEqual([]);
   await m.contexto.close();
+});
+
+test("monstros e NPCs, fichas, dados e os controles menos usados do combate", async ({
+  browser,
+  baseURL,
+  mestre,
+}) => {
+  const m = await painel(browser, baseURL!);
+  const p = m.page;
+  const ana = await aparelho(browser, baseURL!, 360, 640);
+  await comPronto(ana.page, mestre, "Ana", "rhaskar");
+  const tv = await telao(browser, baseURL!, p);
+
+  // Monstro novo, a partir de um bloco, com imagem; depois editado.
+  await aba(p, "Monstros e NPCs");
+  await p.getByRole("button", { name: "➕ Criar monstro" }).click();
+  const folha = p.getByRole("dialog");
+  await folha.getByLabel("Nome que todos veem").fill("Rato de Teste");
+  await folha.getByLabel("Aparência (os jogadores podem ler)").fill("Um rato do tamanho de um cão.");
+  await folha.getByLabel("Ou enviar uma imagem nova").setInputFiles(arquivo("rato.png", 600, 800, [90, 60, 60]));
+  await folha.getByLabel("Começar do bloco de").selectOption("goblin-lacaio");
+  await folha.getByLabel("PV", { exact: true }).fill("11");
+  await folha.getByRole("button", { name: "Salvar" }).click();
+  await expect(folha).toHaveCount(0);
+  const rato = p.getByTestId("criatura-rato-de-teste");
+  await expect(rato.getByRole("button", { name: "Ampliar: Rato de Teste" })).toBeVisible();
+  await rato.getByRole("button", { name: "Editar Rato de Teste (rato-de-teste)" }).click();
+  await expect(folha.getByLabel("PV", { exact: true })).toHaveValue("11");
+  await folha.getByLabel("Aparência (os jogadores podem ler)").fill("Um rato cinzento.");
+  await folha.getByRole("button", { name: "Salvar" }).click();
+  await expect(rato).toContainText("Um rato cinzento.");
+
+  // NPC sem estatísticas e sem imagem.
+  await p.getByRole("button", { name: "➕ Criar NPC" }).click();
+  await folha.getByLabel("Nome que todos veem").fill("Vendedora de Teste");
+  await folha.getByLabel("Aparência (os jogadores podem ler)").fill("Avental remendado.");
+  await folha.getByLabel("Voz").fill("rouca");
+  await folha.getByLabel("Objetivo").fill("vender velas");
+  await folha.getByLabel("Segredo").fill("guarda uma chave");
+  await folha.getByRole("button", { name: "Salvar" }).click();
+  await expect(folha).toHaveCount(0);
+  const vendedora = p.getByTestId("criatura-vendedora-de-teste");
+  await vendedora.getByRole("button", { name: /Mostrar no telão/ }).click();
+  await expect(tv.page.getByRole("heading", { name: "Vendedora de Teste" })).toBeVisible();
+  expect(tv.recebido.join()).not.toContain("guarda uma chave");
+
+  // Ficha do jogador: ver, dar inspiração, mostrar o personagem e reabrir.
+  await aba(p, "Grupo");
+  await p.getByRole("button", { name: "Ver a ficha de Rhaskar" }).click();
+  await expect(folha).toContainText("Percepção passiva");
+  await folha.getByRole("button", { name: "Fechar" }).click();
+  await p.getByText("Mais", { exact: true }).click();
+  await p.getByRole("button", { name: "✦ Dar inspiração" }).click();
+  await expect(p.getByText("✦ inspiração", { exact: true })).toBeVisible();
+  await p.getByLabel("Quantos PV em Rhaskar").fill("4");
+  await p.getByTestId("aba-grupo").getByRole("button", { name: "− Dano" }).click();
+  await expect(p.getByTestId("resumo-Rhaskar")).toContainText("PV 16/20");
+  await expect(ana.page.getByTestId("pv")).toHaveText("16/20");
+  await p.getByRole("button", { name: /^🎲 Dados virtuais para todos: desligados/ }).click();
+  await expect(p.getByRole("button", { name: /^🎲 Dados virtuais para todos: ligados/ })).toBeVisible();
+  await p.getByRole("button", { name: "Dados virtuais de Rhaskar: ligados" }).click();
+  await expect(p.getByRole("button", { name: "Dados virtuais de Rhaskar: desligados" })).toBeVisible();
+
+  // Rolagem secreta: fica no painel e não chega ao telão nem ao celular.
+  await aba(p, "Diário e regras");
+  await p.getByRole("button", { name: "Dados", exact: true }).click();
+  await p.getByLabel("Para quê").fill("armadilha escondida");
+  await p.getByRole("button", { name: "🎲 Rolar virtual" }).click();
+  await expect(p.getByTestId("aba-diario").getByRole("listitem").first()).toContainText("armadilha escondida");
+  expect(tv.recebido.join() + ana.recebido.join()).not.toContain("armadilha escondida");
+
+  // Combate montado à mão: entra o monstro novo no meio, oculto, e depois aparece.
+  await aba(p, /Combate/);
+  await p.getByRole("button", { name: "Iniciar", exact: true }).click();
+  await expect(p.getByTestId("rodada")).toHaveText("1");
+  await p.getByRole("button", { name: "📺 Combate no telão" }).click();
+  await p.getByText("➕ Alguém entra no combate").click();
+  await p.getByLabel("Quem entra").selectOption("monstro:rato-de-teste");
+  await p.getByLabel("Oculto das telas").check();
+  await p.getByRole("button", { name: "Adicionar ao combate" }).click();
+  const linha = p.getByTestId("combatente-Rato de Teste");
+  await expect(linha).toBeVisible();
+  await expect(tv.page.getByRole("listitem")).toHaveCount(1);
+  expect(tv.recebido.join()).not.toContain('"Rato de Teste"');
+  await p.getByRole("button", { name: "Mostrar Rato de Teste" }).click();
+  await expect(tv.page.getByRole("listitem")).toHaveCount(2);
+  // A imagem do monstro novo ainda está escondida: o painel avisa e revela ali mesmo.
+  await p.getByRole("button", { name: "Revelar a imagem de Rato de Teste" }).click();
+  await carregada(tv.page.getByRole("listitem").filter({ hasText: "Rato de Teste" }).locator("img"));
+  await p.getByRole("button", { name: "Tirar Rato de Teste do combate" }).click();
+  await expect(linha).toHaveCount(0);
+  await p.getByRole("button", { name: "Encerrar combate" }).click();
+  await folha.getByRole("button", { name: "Encerrar" }).click();
+
+  // Reabrir a ficha e acompanhar quem está montando.
+  await aba(p, "Grupo");
+  await p.getByRole("button", { name: "Reabrir a ficha de Ana" }).click();
+  await folha.getByRole("button", { name: "Reabrir" }).click();
+  await expect(p.getByText("montando: Rhaskar")).toBeVisible();
+  await expect(p.getByRole("heading", { name: "O grupo · 0 ficha(s) pronta(s)" })).toBeVisible();
+
+  // Pausar aparece no telão; encerrar para o relógio.
+  const comecar = p.getByRole("button", { name: /Começar a sessão|Retomar/ });
+  if (await comecar.count()) await comecar.click();
+  await p.getByRole("button", { name: "⏸ Pausar" }).click();
+  await expect(tv.page.getByText("⏸ Pausa")).toBeVisible();
+  await p.getByRole("button", { name: "⏹ Encerrar" }).click();
+  await folha.getByRole("button", { name: "Encerrar" }).click();
+  await expect(p.getByTestId("situacao")).toHaveText("Encerrada");
+
+  // Apaga o que o teste criou.
+  await aba(p, "Monstros e NPCs");
+  for (const [id, nome] of [
+    ["rato-de-teste", "Rato de Teste"],
+    ["vendedora-de-teste", "Vendedora de Teste"],
+  ]) {
+    await p.getByRole("button", { name: `Editar ${nome} (${id})` }).click();
+    await folha.getByRole("button", { name: "Apagar mudanças" }).click();
+    await p.getByRole("dialog", { name: `Apagar ${nome}?` }).getByRole("button", { name: "Apagar" }).click();
+    await expect(p.getByTestId(`criatura-${id}`)).toHaveCount(0);
+  }
+  semSegredos(ana.recebido, "jogador");
+  for (const t of [ana, tv, m]) expect(t.erros).toEqual([]);
+  for (const t of [ana, tv, m]) await t.contexto.close();
 });

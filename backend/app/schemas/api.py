@@ -231,6 +231,8 @@ class MaterialImpresso(Esquema):
     cartas: list[CartaDoJuramento] = []
     """Sem a ordem certa: são recortadas e entregues aos jogadores."""
     sussurros: list[str] = []
+    folha_de_controle: str = ""
+    """`docs/folha-de-controle.md`: os campos da folha de controle que são desta aventura."""
     mapa_mestre: str | None = None
     """SVG com os segredos."""
     mapa_jogadores: str | None = None

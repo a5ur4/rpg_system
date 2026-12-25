@@ -1618,6 +1618,7 @@ export interface Magia {
  */
 export interface MaterialImpresso {
   cartas: CartaDoJuramento[];
+  folhaDeControle: string;
   iniciativas: {
     [k: string]: number;
   };

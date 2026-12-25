@@ -232,53 +232,59 @@ const vezes = (n: number) => Array.from({ length: n }, (_, i) => i);
  * folha impressa sozinha, dividida em duas páginas.
  */
 export function Controle({ dados, avulsa }: { dados: DadosDoMestre; avulsa?: boolean }) {
-  const { aventura, monstros, personagens, catalogo } = dados;
+  const { aventura, monstros, personagens, catalogo, material } = dados;
   const herois = personagens.filter((p) => p.finalizado && p.derivados);
   const salas = aventura.salas.filter((s) => s.mestre.encontros.some((e) => e.monstros.length));
   return (
     <>
-      <h2 className={avulsa ? "com-selo" : undefined}>
-        Controle de iniciativa e PV {avulsa && <SoParaOMestre />}
-      </h2>
-      <table>
-        <thead>
-          <tr>
-            <th style={{ width: "24%" }}>Herói (jogador)</th>
-            <th>CA</th>
-            <th>PV máx.</th>
-            <th>Percep.</th>
-            <th>Inic.</th>
-            <th style={{ width: "28%" }}>PV atual</th>
-            <th style={{ width: "22%" }}>Condições, espaços, poção</th>
-          </tr>
-        </thead>
-        <tbody>
-          {herois.map((p) => (
-            <tr key={p.id} style={{ height: "3.2em" }}>
-              {/* Um nome sem espaços não pode empurrar a tabela para fora da folha. */}
-              <td style={{ overflowWrap: "anywhere" }}>
-                <strong>{p.escolhas.nome || "Sem nome"}</strong>
-                {p.jogador && ` (${p.jogador})`}
-                <br />
-                {catalogo.classes.get(p.escolhas.classeId ?? "")?.nome}
-              </td>
-              <td>{p.caEmVigor}</td>
-              <td>{p.pvMaximoEmVigor}</td>
-              <td>{p.derivados!.percepcaoPassiva}</td>
-              <td>{sinal(p.derivados!.iniciativa)}</td>
-              <td />
-              <td />
+      {/* O título, os heróis e as anotações não se partem entre páginas. */}
+      <div className="junto">
+        <h2 className={avulsa ? "com-selo" : undefined}>
+          Controle de iniciativa e PV {avulsa && <SoParaOMestre />}
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th style={{ width: "22%" }}>Herói (jogador)</th>
+              <th>CA</th>
+              <th>PV máx.</th>
+              <th style={{ width: "11%" }}>PV máx. reduzido</th>
+              <th>Percep.</th>
+              <th>Inic.</th>
+              <th style={{ width: "22%" }}>PV atual</th>
+              <th style={{ width: "21%" }}>Condições, espaços, poção</th>
             </tr>
-          ))}
-          {vezes(Math.max(1, 5 - herois.length)).map((i) => (
-            <tr key={i} style={{ height: "3.2em" }}>
-              {vezes(7).map((c) => (
-                <td key={c} />
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {herois.map((p) => (
+              <tr key={p.id} style={{ height: "3.2em" }}>
+                {/* Um nome sem espaços não pode empurrar a tabela para fora da folha. */}
+                <td style={{ overflowWrap: "anywhere" }}>
+                  <strong>{p.escolhas.nome || "Sem nome"}</strong>
+                  {p.jogador && ` (${p.jogador})`}
+                  <br />
+                  {catalogo.classes.get(p.escolhas.classeId ?? "")?.nome}
+                </td>
+                <td>{p.caEmVigor}</td>
+                <td>{p.pvMaximoEmVigor}</td>
+                <td />
+                <td>{p.derivados!.percepcaoPassiva}</td>
+                <td>{sinal(p.derivados!.iniciativa)}</td>
+                <td />
+                <td />
+              </tr>
+            ))}
+            {vezes(Math.max(1, 5 - herois.length)).map((i) => (
+              <tr key={i} style={{ height: "3.2em" }}>
+                {vezes(8).map((c) => (
+                  <td key={c} />
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <Texto>{material.folhaDeControle}</Texto>
+      </div>
       {salas.map((sala, indice) => (
         // A primeira página leva os heróis e um combate; a segunda, os outros.
         <div key={sala.id} className={avulsa && indice === 1 ? "junto quebra-antes" : "junto"}>

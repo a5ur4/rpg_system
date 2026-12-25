@@ -1,10 +1,17 @@
 // @vitest-environment jsdom
 // Quem pega uma folha impressa sabe, pela primeira página, se ela pode ir para a mesa.
 import { cleanup, render, screen } from "@testing-library/react";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
-import { Cartoes, Controle, PaginaDoMapa, Recortes, type DadosDoMestre } from "./Mestre";
+import {
+  Cartoes,
+  Controle,
+  GuiaDoMestre,
+  PaginaDoMapa,
+  Recortes,
+  type DadosDoMestre,
+} from "./Mestre";
 
 afterEach(cleanup);
 
@@ -59,4 +66,64 @@ test("cada folha de cartões diz que vai para a mesa, fora da área de recorte",
   // A primeira folha tem abas do mestre (nomes repetidos): a mesa não pode vê-las abertas.
   expect(avisos[0].parentElement!.textContent).toContain("dobre para trás as abas");
   expect(avisos[1].parentElement!.textContent).not.toContain("abas");
+});
+
+const doRepositorio = (...partes: string[]) =>
+  readFileSync(join(process.cwd(), "..", ...partes), "utf8");
+
+/** Os blocos de `content/`, com as listas vazias que o servidor completa. */
+const monstrosDoApp = () =>
+  readdirSync(join(process.cwd(), "..", "content", "monsters")).map((arquivo) => {
+    const m = JSON.parse(doRepositorio("content", "monsters", arquivo));
+    const vazias = Object.fromEntries(
+      [
+        "sentidos",
+        "vulnerabilidades",
+        "resistencias",
+        "imunidades",
+        "imunidadesCondicao",
+        "tracos",
+        "acoes",
+        "acoesBonus",
+        "reacoes",
+      ].map((campo) => [campo, []]),
+    );
+    m.mestre.estatisticas = { ...vazias, pericias: {}, ...m.mestre.estatisticas };
+    return m;
+  });
+
+test("monstro editado: a linha do encontro no roteiro não fica com PV ou CA velhos", () => {
+  const monstros = monstrosDoApp();
+  for (const m of monstros) Object.assign(m.mestre.estatisticas, { ca: 19, pv: 117 });
+  const guia = render(
+    <GuiaDoMestre
+      dados={
+        {
+          ...dados(),
+          aventura: { nome: "A Cripta", salas: [] },
+          monstros,
+          npcs: [],
+          roteiro: doRepositorio("docs", "aventura.md"),
+          catalogo: { pericias: new Map(), condicoes: new Map(), classes: new Map() },
+          material: { iniciativas: {}, regrasDoMestre: "", folhaDeControle: "", mapaMestre: null },
+        } as unknown as DadosDoMestre
+      }
+    />,
+  );
+  const linhas = [...guia.container.querySelectorAll("li")]
+    .map((li) => li.textContent!)
+    .filter((texto) => /^(Goblin|Esqueleto|Wight)[^:]*: /.test(texto));
+  expect(linhas).toHaveLength(6);
+  for (const linha of linhas) expect(linha).not.toMatch(/\b(CA|PV) \d/);
+  // Os números continuam no guia, nos blocos, com o que o mestre editou.
+  const blocos = [...guia.container.querySelectorAll(".bloco")];
+  expect(blocos).toHaveLength(monstros.length);
+  for (const bloco of blocos) expect(bloco.textContent).toMatch(/CA 19 · PV 117 /);
+});
+
+test("a folha de controle leva os campos da aventura que vêm do servidor", () => {
+  const folha = "| Companheiro | PV atual |\n|---|---|\n| Triz | |";
+  render(<Controle dados={{ ...dados(), material: { folhaDeControle: folha } } as never} />);
+  expect(screen.getByText("PV máx. reduzido")).toBeTruthy();
+  expect(screen.getByText("Triz").closest("table")).toBeTruthy();
 });

@@ -37,6 +37,7 @@ def material(content_dir: Path, monstros: dict[str, Monstro]) -> MaterialImpress
         regras_do_mestre=_ler(docs / "regras-do-mestre.md") or "",
         cartas=[CartaDoJuramento(cena=c[1], frase=c[2]) for c in cartas if len(c) >= 3],
         sussurros=[s[1] for s in sussurros if len(s) >= 2],
+        folha_de_controle=_ler(docs / "folha-de-controle.md") or "",
         mapa_mestre=_ler(content_dir / "mapas" / "cripta-mestre.svg"),
         mapa_jogadores=_ler(content_dir / "mapas" / "cripta-jogadores.svg"),
         iniciativas={

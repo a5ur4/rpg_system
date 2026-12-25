@@ -47,6 +47,7 @@ def test_cartas_vao_sem_a_ordem_certa():
     assert not dados.cartas[0].frase.startswith("“Juro")
     assert all("ª" not in c.cena + c.frase for c in dados.cartas)
     assert "Condições" in dados.regras_do_mestre
+    assert "Triz" in dados.folha_de_controle and "Tobias" in dados.folha_de_controle
 
 
 def test_so_o_mestre_le_o_material(tmp_path):

@@ -34,6 +34,8 @@ class Mestre {
   /** Uma ação pelo mesmo WebSocket que a tela do mestre vai usar. */
   async acao(tipo: string, dados: unknown): Promise<void> {
     const socket = new WebSocket(`${API.replace("http", "ws")}/ws`);
+    let enviada = false;
+    // Fecha também quando é recusada: aberto, repetiria a ação a cada estado novo.
     await new Promise<void>((resolver, recusar) => {
       socket.onerror = () => recusar(new Error("sem WebSocket"));
       socket.onmessage = ({ data }) => {
@@ -45,14 +47,14 @@ class Mestre {
           const autenticar = { tipo: "sistema.autenticar", dados: { token: this.token } };
           socket.send(JSON.stringify(autenticar));
         }
-        if (mensagem.tipo === "sessao.estado") {
+        if (mensagem.tipo === "sessao.estado" && !enviada) {
+          enviada = true;
           socket.send(JSON.stringify({ tipo, dados, ref: "a" }));
         }
         if (mensagem.tipo === "sistema.erro") recusar(new Error(mensagem.dados.mensagem));
         if (mensagem.tipo === "acao.confirmada" && mensagem.dados.ref === "a") resolver();
       };
-    });
-    socket.close();
+    }).finally(() => socket.close());
   }
 
   async fichas() {
@@ -77,6 +79,14 @@ class Mestre {
     const ficha = (await this.fichas()).find((f) => f.jogador === jogador);
     if (!ficha) throw new Error(`sem ficha de ${jogador}`);
     return ficha;
+  }
+
+  /** As imagens ficam no banco dos testes: cada teste tira as suas. */
+  async apagarImagens(): Promise<void> {
+    const imagens = await json<{ id: string }[]>("/api/imagens", this.token);
+    for (const i of imagens) {
+      await json(`/api/imagens/${i.id}`, this.token, undefined, "DELETE");
+    }
   }
 
   /** A sala só tem 12 vagas: cada teste libera as suas. */

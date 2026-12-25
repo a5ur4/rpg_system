@@ -17,26 +17,35 @@ Este é o roteiro do computador e dos aparelhos. O roteiro da história é o
 
 ## Dias antes
 
-1. Se os jogadores forem montar a ficha de casa, siga
-   [fichas-antes-da-sessao.md](fichas-antes-da-sessao.md). Quando todos terminarem, faça um
-   backup: painel, **Mesa e backup → Exportar tudo (ZIP)**, e guarde o arquivo fora do
-   notebook.
-2. **Entre as fichas e o jogo, não atualize o app.** O `jogar.sh` não atualiza sozinho: ele sobe
-   o app que já está construído, mesmo que a pasta do projeto tenha mudado. Atualizar é só com
-   `scripts/jogar.sh --atualizar` (precisa de internet). Se precisar mesmo, faça o backup ZIP
-   antes e outro logo depois de atualizar: um backup de antes de uma mudança no banco não
-   restaura na versão nova.
-3. **Prepare a reserva sem Docker**, para o caso de o Docker não subir no dia. Precisa de uv,
-   Node e pnpm instalados (veja o [README](../README.md#sem-docker)) e de internet nesta vez.
-   Faça com a mesma versão do projeto que está no app, rodando na pasta:
+1. **Prepare a reserva sem Docker**, para o caso de o Docker não subir no dia. Faça isto
+   **antes de ligar o link das fichas** (ou com ele desligado): o preparo tira o jogo do ar, e
+   com o link ligado os jogadores ficariam sem acesso. Se o link já foi mandado, deixe para
+   depois que todos terminarem e você o desligar.
+
+   Precisa de uv, Node e pnpm instalados (veja o [README](../README.md#sem-docker)) e de
+   internet nesta vez. Faça com a mesma versão do projeto que está no app, rodando na pasta:
 
    ```sh
    scripts/jogar.sh parar
    scripts/jogar.sh --sem-docker
    ```
 
-   Quando aparecerem o endereço e o QR code, deu certo: aperte Ctrl+C. Depois disso ela sobe
-   sem internet.
+   Quando aparecerem o endereço e o QR code, deu certo: aperte Ctrl+C, o que desliga a reserva.
+   Depois disso ela sobe sem internet. **Ligue o jogo normal de novo** e confira que o painel
+   (`http://localhost:3000/mestre`) abre:
+
+   ```sh
+   scripts/jogar.sh
+   ```
+2. Se os jogadores forem montar a ficha de casa, siga
+   [fichas-antes-da-sessao.md](fichas-antes-da-sessao.md). Quando todos terminarem, faça um
+   backup: painel, **Mesa e backup → Exportar tudo (ZIP)**, e guarde o arquivo fora do
+   notebook.
+3. **Entre as fichas e o jogo, não atualize o app.** O `jogar.sh` não atualiza sozinho: ele sobe
+   o app que já está construído, mesmo que a pasta do projeto tenha mudado. Atualizar é só com
+   `scripts/jogar.sh --atualizar` (precisa de internet). Se precisar mesmo, faça o backup ZIP
+   antes e outro logo depois de atualizar: um backup de antes de uma mudança no banco não
+   restaura na versão nova.
 
 ## Na véspera: ensaio de 20 minutos
 

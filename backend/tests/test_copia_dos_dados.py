@@ -317,8 +317,9 @@ def test_copia_com_o_app_gravando(raiz):
                     with conexao:
                         conexao.execute("INSERT INTO imagens VALUES (?)", (f"{n}.webp",))
                     gravadas.append(n)
-                    # E só apaga o arquivo depois de tirar a linha.
-                    if (velha := n - 40) >= 0:
+                    # E só apaga o arquivo depois de tirar a linha. A imagem vive bem mais que o
+                    # tempo de uma cópia: uma que nasça e morra no meio dela não cabe nas passadas.
+                    if (velha := n - 200) >= 0:
                         with conexao:
                             apagar = "DELETE FROM imagens WHERE arquivo = ?"
                             conexao.execute(apagar, (f"{velha}.webp",))

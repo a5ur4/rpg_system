@@ -42,6 +42,13 @@ pergunta se deve impedir o notebook de suspender.
 **Com o notebook desligado, suspenso ou sem internet, o link não abre.** Deixe-o na tomada e
 com a tampa aberta enquanto o pessoal preenche.
 
+Se você aceitar impedir a suspensão:
+
+- **Não guarde o notebook fechado na mochila.** Ele pode continuar ligado lá dentro, esquentando
+  e gastando a bateria.
+- **Só `scripts/acesso-externo.sh desligar` libera a suspensão** (ou o prazo do link acabar, ou
+  reiniciar o computador). Encerrar o link pelo painel ou começar a sessão **não** libera.
+
 ## Mensagem para mandar no grupo
 
 Troque `LINK` pelo link que o script mostrou:
@@ -62,9 +69,12 @@ Troque `LINK` pelo link que o script mostrou:
 scripts/acesso-externo.sh estado
 ```
 
-Mostra até quando o link vale, se está publicado, quem entrou e se a ficha está pronta. No
-painel do mestre, em **Mesa e backup → Fichas de casa**, aparece o mesmo resumo e o botão
-**Encerrar o link agora**, que faz o convite parar de valer na hora.
+Mostra até quando o link vale, se está publicado e, de cada jogador da mesa, **quem falta
+terminar** (sem ficha ou em rascunho), quem já terminou e quando entrou pelo link. No painel do
+mestre, em **Mesa e backup → Fichas de casa**, aparece o mesmo resumo e o botão **Encerrar o
+link agora**, que faz o convite parar de valer na hora.
+
+Quem ainda nem abriu o link não aparece na lista: compare com os nomes do seu grupo.
 
 Para conferir as fichas, abra o painel, aba **Grupo**. Para mudar uma ficha terminada, o mestre
 a reabre, e o jogador edita pelo link (enquanto valer) ou pelo Wi-Fi.
@@ -76,7 +86,9 @@ scripts/acesso-externo.sh desligar
 ```
 
 Encerra o convite, tira **só** a porta 8443 da internet (pede `sudo` de novo), para o portão e
-libera a suspensão. Funciona mesmo com o app parado.
+libera a suspensão. Funciona mesmo com o app parado. Ele só termina com **"Desligado"** se a 8443
+tiver saído da internet; se disser **"Ainda NÃO está tudo desligado"**, faça o que a mensagem
+pede e rode de novo.
 
 Desligue quando todos terminarem. Se esquecer: o convite vence sozinho no prazo, e **iniciar a
 sessão encerra o link na hora** (quem estiver por fora vê "a mesa começou, use o Wi-Fi"). Mesmo
@@ -90,7 +102,9 @@ assim, rode `desligar` para tirar o endereço da internet.
 - **Faça um backup**: painel, **Mesa e backup → Exportar tudo (ZIP)**. As fichas feitas de casa
   estão no seu computador, em `data/`.
 - **Não atualize o app entre as fichas e o jogo sem esse backup.** Se precisar atualizar, use
-  `scripts/docker.sh up -d --build`, que também guarda uma cópia de `data/`.
+  `scripts/docker.sh up -d --build`. Antes de construir, ele também copia `data/` para
+  `backups/data-<data e hora>/` e mostra onde ficou; se a cópia falhar, nada é atualizado. Ficam
+  as 10 cópias mais novas. `docker compose up` direto **não** faz essa cópia.
 
 ## Problemas comuns
 
@@ -106,7 +120,9 @@ assim, rode `desligar` para tirar o endereço da internet.
 | Alguém esqueceu o PIN | Painel, aba **Grupo**: redefina o PIN do jogador. |
 | "O app no ar é de antes do link externo" | Atualize: `scripts/docker.sh up -d --build`. |
 | "A porta 8443 do Tailscale já serve outra coisa" | Veja `tailscale serve status`. O script não mexe no que não é dele. |
-| "A porta 8480 desta máquina está em uso" | `PORTA_PORTAO=8481 scripts/acesso-externo.sh ligar` (e use o mesmo no `desligar`). |
+| "A porta 8480 desta máquina está em uso" | `PORTA_PORTAO=8481 scripts/acesso-externo.sh ligar`. A porta fica anotada: `estado` e `desligar` a usam sozinhos. |
+| "A 8443 ainda aponta para o portão na porta …" | Rode `desligar` antes de ligar com outra porta. |
+| "Ainda NÃO está tudo desligado" | Confira com `tailscale funnel status`. Se a 8443 ainda estiver lá e for o link das fichas: `sudo tailscale funnel --https=8443 off`. |
 | O computador reiniciou | O link volta sozinho e continua o mesmo, mas a suspensão deixa de ser impedida: ajuste a energia do notebook ou rode `ligar` de novo (link novo). |
 
 Para saber se funciona de fora de verdade, abra o link num celular **com o Wi-Fi desligado**.

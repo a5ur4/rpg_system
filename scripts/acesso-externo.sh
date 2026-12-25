@@ -7,7 +7,7 @@
 #   scripts/acesso-externo.sh desligar
 #
 # `--simular` mostra os comandos sem executar nada. Portas: PORTA_API (8000), PORTA_WEB
-# (3000) e PORTA_PORTAO (8480, só nesta máquina).
+# (3000) e PORTA_PORTAO (8480, só nesta máquina; `ligar` guarda a usada para os outros).
 #
 # Só a porta 8443 é tocada. Nunca use `tailscale funnel reset` nem `tailscale serve reset`:
 # apagariam tudo o que você publica, inclusive na 443.
@@ -16,12 +16,12 @@ cd "$(dirname "$0")/.."
 
 PORTA_API=${PORTA_API:-8000}
 PORTA_WEB=${PORTA_WEB:-3000}
-PORTA_PORTAO=${PORTA_PORTAO:-8480}
-ALVO="http://127.0.0.1:$PORTA_PORTAO"
 CRIPTA_UID=$(id -u)
 CRIPTA_GID=$(id -g)
-export PORTA_API PORTA_WEB PORTA_PORTAO CRIPTA_UID CRIPTA_GID
+export PORTA_API PORTA_WEB CRIPTA_UID CRIPTA_GID
 INIBIDOR=data/externo/inibidor.pid
+# A porta do portão que o último `ligar` usou: é para ela que a 8443 aponta.
+PORTA_GRAVADA=data/externo/porta
 SIMULAR=0
 
 passo() { echo "• $*" >&2; }
@@ -39,6 +39,18 @@ rodar() {
 
 dados() { rodar python3 scripts/acesso_externo.py --dados data "$@"; }
 portao() { rodar docker compose --profile externo "$@"; }
+
+porta_gravada() { # vazio se não há
+  local porta=""
+  [[ ! -f $PORTA_GRAVADA ]] || porta=$(<"$PORTA_GRAVADA")
+  [[ ! $porta =~ ^[0-9]{1,5}$ ]] || echo "$porta"
+}
+
+usar_porta() {
+  PORTA_PORTAO=$1
+  ALVO="http://127.0.0.1:$1"
+  export PORTA_PORTAO
+}
 
 confirmar() { # pergunta, resposta se só der Enter
   local resposta
@@ -58,6 +70,15 @@ porta_443() {
     echo "{}"
   else
     tailscale serve status --json | dados porta443
+  fi
+}
+
+# Para onde a 8443 está publicada na internet; vazio se não está.
+internet_8443() {
+  if ((SIMULAR)); then
+    mostrar "tailscale serve status --json  # a 8443 está na internet?"
+  else
+    tailscale serve status --json | dados internet8443
   fi
 }
 
@@ -108,7 +129,8 @@ oferecer_inibidor() { # segundos
   echo $! >"$INIBIDOR"
   sleep 1
   if kill -0 $! 2>/dev/null; then
-    passo "Suspensão impedida até o link vencer ou você rodar 'desligar'."
+    passo "Suspensão impedida até o link vencer ou você rodar 'desligar' (encerrar pelo painel"
+    passo "ou começar a sessão não libera). Não guarde o notebook fechado na mochila assim."
   else
     rm -f "$INIBIDOR"
     aviso "Não consegui impedir a suspensão: desative-a nas configurações de energia."
@@ -227,6 +249,12 @@ ligar() { # dias, vagas
   fi
   antes=$(porta_443)
   porta=$(porta_8443 livre)
+  local anterior
+  anterior=$(porta_gravada)
+  if [[ $porta == ocupada && -n $anterior && $anterior != "$PORTA_PORTAO" ]] &&
+    [[ $(ALVO="http://127.0.0.1:$anterior" porta_8443 livre) == @(publicada|nossa) ]]; then
+    falhar "A 8443 ainda aponta para o portão na porta $anterior. Para trocar de porta, rode antes: $0 desligar"
+  fi
   [[ $porta != ocupada ]] ||
     falhar "A porta 8443 do Tailscale já serve outra coisa. Veja: tailscale serve status"
   if ! ((SIMULAR)) && [[ -z $(portao ps -q portao) && -n $(ss -ltnH "sport = :$PORTA_PORTAO") ]]; then
@@ -241,6 +269,12 @@ ligar() { # dias, vagas
   else
     segredo=$(dados convidar --origem "$origem" --dias "$1" --vagas "$2")
     trap desfazer EXIT
+  fi
+  # Antes de subir o portão: `desligar` e `estado` precisam saber a porta, aconteça o que for.
+  if ((SIMULAR)); then
+    mostrar "echo $PORTA_PORTAO > $PORTA_GRAVADA"
+  else
+    echo "$PORTA_PORTAO" >"$PORTA_GRAVADA"
   fi
 
   passo "Subindo o portão"
@@ -277,11 +311,11 @@ ligar() { # dias, vagas
 }
 
 desligar() {
-  local antes porta
+  local antes porta falta="" publicado
   antes=$(porta_443) || antes=""
   # O convite morre primeiro: vale mesmo com o app, o Docker ou o Tailscale fora do ar.
   passo "Encerrando o convite"
-  dados encerrar >&2
+  dados encerrar >&2 || falta="não consegui encerrar o convite"
 
   porta=$(porta_8443 publicada) || porta=desconhecida
   if [[ $porta == publicada || $porta == nossa ]]; then
@@ -294,23 +328,43 @@ desligar() {
       rodar sudo tailscale funnel --https=8443 off || aviso "O comando falhou."
       porta=$(porta_8443 livre) || porta=desconhecida
     fi
-  elif [[ $porta == ocupada ]]; then
-    aviso "A porta 8443 serve outra coisa, que não é o portão: não mexo nela."
   fi
 
   if [[ $porta == publicada || $porta == nossa ]]; then
     aviso "A porta 8443 continua ligada ao portão, que fica no ar só com a página neutra."
     aviso "Rode 'desligar' de novo ou: sudo tailscale funnel --https=8443 off"
+    falta="a porta 8443 continua ligada ao portão"
   else
     passo "Parando o portão"
     portao rm -sf portao >&2 || aviso "Não consegui parar o portão (o Docker está no ar?)."
-    if [[ $porta == desconhecida ]]; then
-      aviso "Não consegui consultar o Tailscale. Quando ele voltar, confira com"
-      aviso "'tailscale funnel status' e, se a 8443 estiver lá: sudo tailscale funnel --https=8443 off"
-    fi
+    case $porta in
+      desconhecida)
+        aviso "Não consegui consultar o Tailscale. Quando ele voltar, confira com"
+        aviso "'tailscale funnel status' e, se a 8443 estiver lá: sudo tailscale funnel --https=8443 off"
+        falta="não sei se a porta 8443 saiu da internet"
+        ;;
+      ocupada)
+        aviso "A porta 8443 serve outra coisa, que não é o portão: não mexo nela."
+        publicado=$(internet_8443) || publicado="?"
+        if [[ -n $publicado ]]; then
+          aviso "Ela está NA INTERNET, para: $publicado"
+          aviso "Se for sobra deste script: sudo tailscale funnel --https=8443 off"
+          falta="a porta 8443 continua na internet"
+        fi
+        ;;
+      *) rodar rm -f "$PORTA_GRAVADA" ;;
+    esac
   fi
   parar_inibidor
   [[ -z $antes ]] || conferir_443 "$antes"
+  if [[ -n $falta ]]; then
+    falhar "Ainda NÃO está tudo desligado: $falta."
+  fi
+  if ((SIMULAR)); then
+    passo "Simulação: nada foi mudado."
+  else
+    passo "Desligado: o convite não vale mais e a 8443 não está na internet."
+  fi
 }
 
 estado() {
@@ -319,13 +373,16 @@ estado() {
   else
     dados estado
   fi
-  local porta
+  local porta publicado
   porta=$(porta_8443 livre) || porta=desconhecida
   case $porta in
     publicada) echo "Internet: publicado na porta 8443." ;;
     nossa) echo "Internet: não publicado (a 8443 só atende a sua rede Tailscale)." ;;
     livre) echo "Internet: não publicado." ;;
-    ocupada) echo "Internet: a porta 8443 serve outra coisa, que não é o portão." ;;
+    ocupada)
+      publicado=$(internet_8443) || publicado="?"
+      echo "Internet: a porta 8443 serve outra coisa, que não é o portão${publicado:+, e está publicada para: $publicado}."
+      ;;
     *) echo "Internet: não consegui consultar o Tailscale." ;;
   esac
   if ((SIMULAR)); then
@@ -361,9 +418,16 @@ done
 ((dias >= 1 && dias <= 30)) || falhar "--dias vai de 1 a 30."
 ((vagas <= 11)) || falhar "--vagas vai de 0 a 11 (a mesa tem 12 lugares)."
 
+# `ligar` aceita uma porta nova na variável; `desligar` e `estado` valem-se da que foi usada.
+gravada=$(porta_gravada)
 case $comando in
-  ligar) ligar "$dias" "$vagas" ;;
-  desligar) desligar ;;
-  estado) estado ;;
+  ligar)
+    usar_porta "${PORTA_PORTAO:-${gravada:-8480}}"
+    ligar "$dias" "$vagas"
+    ;;
+  desligar | estado)
+    usar_porta "${gravada:-${PORTA_PORTAO:-8480}}"
+    "$comando"
+    ;;
   *) uso ;;
 esac

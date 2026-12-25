@@ -47,6 +47,8 @@ FALSOS = {
     "tailscale": """
         args = sys.argv[1:]
         estado = base / "serve.json"
+        if (base / "tailscale-fora").exists():
+            sys.exit(1)
         config = json.loads(estado.read_text())
         if args == ["status", "--json"]:
             print((base / "status.json").read_text())
@@ -54,9 +56,10 @@ FALSOS = {
             print(json.dumps(config))
         elif args[0] == "funnel":
             chave = "NOME:8443"
-            if args[1:] == ["--bg", "--https=8443", "ALVO"]:
+            alvo = args[-1]
+            if args[1:-1] == ["--bg", "--https=8443"] and alvo.startswith("http://127.0.0.1:"):
                 config["TCP"]["8443"] = {"HTTPS": True}
-                config["Web"][chave] = {"Handlers": {"/": {"Proxy": "ALVO"}}}
+                config["Web"][chave] = {"Handlers": {"/": {"Proxy": alvo}}}
                 config.setdefault("AllowFunnel", {})[chave] = True
             elif args[1:] == ["--https=8443", "off"]:
                 del config["TCP"]["8443"], config["Web"][chave], config["AllowFunnel"][chave]
@@ -109,12 +112,17 @@ class Script:
     def __init__(self, raiz: Path, base: Path, mesa: Mesa) -> None:
         self.raiz, self.base, self.mesa = raiz, base, mesa
 
-    def rodar(self, *args: str, respostas: str = "s\nn\n") -> subprocess.CompletedProcess:
+    def rodar(
+        self, *args: str, respostas: str = "s\nn\n", porta: str | None = None
+    ) -> subprocess.CompletedProcess:
         ambiente = os.environ | {
             "PATH": f"{self.base / 'bin'}:{os.environ['PATH']}",
             "CRIPTA_TENTATIVAS": "1",
             "CRIPTA_ESPERA": "0",
         }
+        ambiente.pop("PORTA_PORTAO", None)
+        if porta:
+            ambiente["PORTA_PORTAO"] = porta
         return subprocess.run(
             ["bash", str(self.raiz / "scripts" / "acesso-externo.sh"), *args],
             input=respostas,
@@ -133,6 +141,10 @@ class Script:
 
     def serve(self) -> dict:
         return json.loads((self.base / "serve.json").read_text())
+
+    def alvo_publicado(self) -> str | None:
+        web = self.serve()["Web"].get(f"{NOME}:8443")
+        return web and web["Handlers"]["/"]["Proxy"]
 
     def aceita(self, saida: str) -> int:
         """Abre o link que o script mostrou, como o portão faria, contra o servidor."""
@@ -325,7 +337,8 @@ def test_desligar_com_o_app_fora_do_ar_e_sem_confirmar(script):
     link = script.rodar("ligar").stdout
     (script.base / "app-fora").touch()
     adiado = script.rodar("desligar", respostas="n\n")
-    assert adiado.returncode == 0, adiado.stderr
+    assert adiado.returncode != 0
+    assert "Ainda NÃO está tudo desligado" in adiado.stderr
     # O convite já morreu; o portão fica para a porta publicada não ficar vaga.
     assert script.aceita(link) == 401
     assert (script.base / "portao-no-ar").exists()
@@ -333,6 +346,70 @@ def test_desligar_com_o_app_fora_do_ar_e_sem_confirmar(script):
     assert script.rodar("desligar", respostas="s\n").returncode == 0
     assert "8443" not in script.serve()["TCP"]
     assert not (script.base / "portao-no-ar").exists()
+
+
+@pytest.mark.parametrize("na_hora", [None, "8480", "9999"])
+def test_a_porta_usada_ao_ligar_e_lembrada(script, na_hora):
+    """`desligar` e `estado` acham o portão sem a variável, ou com outra."""
+    feito = script.rodar("ligar", porta="8481")
+    assert feito.returncode == 0, feito.stderr
+    assert script.alvo_publicado() == "http://127.0.0.1:8481"
+    assert (script.raiz / "data" / "externo" / "porta").read_text() == "8481\n"
+    assert "Internet: publicado na porta 8443" in script.rodar("estado", porta=na_hora).stdout
+
+    desligado = script.rodar("desligar", respostas="s\n", porta=na_hora)
+    assert desligado.returncode == 0, desligado.stderr
+    assert "Desligado:" in desligado.stderr
+    assert script.alvo_publicado() is None
+    assert not (script.base / "portao-no-ar").exists()
+    assert not (script.raiz / "data" / "externo" / "porta").exists()
+    assert script.serve()["Web"] == DA_443["Web"]
+
+
+def test_ligar_de_novo_mantem_a_porta_e_nao_troca_com_ela_publicada(script):
+    assert script.rodar("ligar", porta="8481").returncode == 0
+    de_novo = script.rodar("ligar", respostas="n\n")
+    assert de_novo.returncode == 0, de_novo.stderr
+    assert script.alvo_publicado() == "http://127.0.0.1:8481"
+    antes = script.serve()
+    outra = script.rodar("ligar", porta="8482")
+    assert outra.returncode != 0 and "ainda aponta para o portão na porta 8481" in outra.stderr
+    assert script.serve() == antes
+    assert script.aceita(de_novo.stdout) == 204
+
+
+@pytest.mark.parametrize(
+    ("situacao", "mensagem"),
+    [
+        ("sem-anotacao", "NA INTERNET, para: http://127.0.0.1:8481"),
+        ("tailscale-fora", "não sei se a porta 8443 saiu da internet"),
+        ("recusado", "a porta 8443 continua ligada ao portão"),
+    ],
+)
+def test_desligar_nao_diz_que_esta_tudo_certo_com_a_8443_publicada(script, situacao, mensagem):
+    link = script.rodar("ligar", porta="8481").stdout
+    if situacao == "sem-anotacao":
+        # Como depois de voltar uma cópia de data/, que não leva `externo/`.
+        (script.raiz / "data" / "externo" / "porta").unlink()
+    elif situacao == "tailscale-fora":
+        (script.base / "tailscale-fora").touch()
+    desligado = script.rodar("desligar", respostas="n\n" if situacao == "recusado" else "s\n")
+    assert desligado.returncode != 0
+    assert mensagem in desligado.stderr
+    assert "Desligado:" not in desligado.stderr
+    assert script.aceita(link) == 401
+    assert script.alvo_publicado() == "http://127.0.0.1:8481"
+
+
+def test_o_que_o_usuario_publica_so_na_rede_dele_na_8443_nao_e_tocado(script):
+    config = script.serve()
+    config["TCP"]["8443"] = {"HTTPS": True}
+    config["Web"][f"{NOME}:8443"] = {"Handlers": {"/": {"Proxy": "http://127.0.0.1:5000"}}}
+    (script.base / "serve.json").write_text(json.dumps(config))
+    desligado = script.rodar("desligar")
+    assert desligado.returncode == 0, desligado.stderr
+    assert "não mexo nela" in desligado.stderr
+    assert script.serve() == config and script.comandos("sudo") == []
 
 
 def test_mudanca_na_443_e_avisada(script):

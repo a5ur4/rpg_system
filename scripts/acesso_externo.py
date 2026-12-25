@@ -234,6 +234,21 @@ def porta_8443(config: dict, alvo: str) -> str:
     return "publicada" if any(funil.values()) else "nossa"
 
 
+def internet_8443(config: dict) -> str:
+    """Para onde a 8443 está publicada na internet, ou vazio. Para as mensagens."""
+    destinos = []
+    for parte in [config, *(config.get("Foreground") or {}).values()]:
+        if not any(_da_porta(parte.get("AllowFunnel"), PORTA).values()):
+            continue
+        achados = [
+            pagina.get("Proxy") or pagina.get("Path") or "um texto fixo"
+            for web in _da_porta(parte.get("Web"), PORTA).values()
+            for pagina in (web.get("Handlers") or {}).values()
+        ]
+        destinos += achados or ["um encaminhamento de porta"]
+    return ", ".join(destinos)
+
+
 def nome_no_tailscale(status: dict) -> str:
     if status.get("BackendState") != "Running":
         raise Falha("O Tailscale não está conectado. Abra-o e tente de novo.")
@@ -265,7 +280,7 @@ def main(argumentos: list[str]) -> int:
     analise = argparse.ArgumentParser(description=__doc__)
     analise.add_argument("--dados", type=Path, default=Path(__file__).parents[1] / "data")
     comandos = analise.add_subparsers(dest="comando", required=True)
-    for nome in ("preparar", "mesa", "estado", "porta443", "nome", "ip-publico"):
+    for nome in ("preparar", "mesa", "estado", "porta443", "internet8443", "nome", "ip-publico"):
         comandos.add_parser(nome)
     convidar = comandos.add_parser("convidar")
     convidar.add_argument("--origem", required=True)
@@ -304,6 +319,8 @@ def main(argumentos: list[str]) -> int:
                 print(porta_443(json.load(sys.stdin) or {}))
             case "porta8443":
                 print(porta_8443(json.load(sys.stdin) or {}, pedido.alvo))
+            case "internet8443":
+                print(internet_8443(json.load(sys.stdin) or {}))
             case "nome":
                 print(nome_no_tailscale(json.load(sys.stdin)))
             case "ip-publico":

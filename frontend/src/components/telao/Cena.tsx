@@ -301,7 +301,8 @@ function Combate({
   const colunas = iniciativa.length > 7 ? 2 : 1;
   const porColuna = Math.ceil(iniciativa.length / colunas) || 1;
   const linha = Math.min(132, Math.floor((900 - (porColuna - 1) * 12) / porColuna));
-  const retrato = (c: CombatentePublico) => (c.imagemId ? urlDoRetrato(c.imagemId) : null);
+  const retrato = (c: CombatentePublico, miniatura = true) =>
+    c.imagemId ? urlDoRetrato(c.imagemId, miniatura) : null;
   const nomesDe = (c: CombatentePublico) => {
     const pv = grupo.find((p) => p.id === c.personagemId);
     const caido = pv?.pvAtual === 0 ? ["0 PV"] : [];
@@ -364,7 +365,7 @@ function Combate({
         {vez ? (
           <>
             <p className="text-5xl text-suave">É a vez de</p>
-            <Medalha url={retrato(vez)} nome={vez.nome} tamanho={520} />
+            <Medalha url={retrato(vez, false)} nome={vez.nome} tamanho={520} />
             <p className="font-titulo text-7xl leading-tight text-ouro" data-testid="vez">
               {vez.nome}
             </p>

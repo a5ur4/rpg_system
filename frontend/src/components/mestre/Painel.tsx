@@ -47,14 +47,19 @@ export function Painel({ token, aoSair }: { token: string; aoSair: () => void })
   const [regras, setRegras] = useState<Regras | null>(null);
   const [acervo, setAcervo] = useState<Acervo | null>(null);
   const catalogo = useMemo(() => regras && montarCatalogo(regras), [regras]);
+  const [envios, setEnvios] = useState(0);
 
   const api = useCallback(
     async <T,>(caminho: string, opcoes: Parameters<typeof pedir>[1] = {}): Promise<T> => {
+      const envio = opcoes.formulario ? 1 : 0;
+      setEnvios((n) => n + envio);
       try {
         return await pedir<T>(caminho, { ...opcoes, token });
       } catch (e) {
         if (e instanceof ErroApi && e.status === 401) aoSair();
         throw e;
+      } finally {
+        setEnvios((n) => n - envio);
       }
     },
     [token, aoSair],
@@ -117,21 +122,39 @@ export function Painel({ token, aoSair }: { token: string; aoSair: () => void })
         recarregar,
       }}
       aoSair={aoSair}
+      enviandoImagens={envios > 0}
     />
   );
+}
+
+/** Soltar um arquivo fora da área de envio não pode trocar o painel pela imagem. */
+function useSemSoltarFora() {
+  useEffect(() => {
+    const ignorar = (e: globalThis.DragEvent) => {
+      if (e.dataTransfer?.types.includes("Files")) e.preventDefault();
+    };
+    window.addEventListener("dragover", ignorar);
+    window.addEventListener("drop", ignorar);
+    return () => {
+      window.removeEventListener("dragover", ignorar);
+      window.removeEventListener("drop", ignorar);
+    };
+  }, []);
 }
 
 function Telas({
   contexto,
   aoSair,
+  enviandoImagens,
 }: {
   contexto: Omit<Contexto, "irPara">;
   aoSair: () => void;
+  enviandoImagens: boolean;
 }) {
+  useSemSoltarFora();
   const [aba, setAba] = useState<AbaDoMestre>("conducao");
   // Uma aba visitada continua montada: o que foi digitado (e os envios) não se perde.
   const [visitadas, setVisitadas] = useState<AbaDoMestre[]>(["conducao"]);
-  const [enviandoImagens, setEnviandoImagens] = useState(false);
   const [restaurando, setRestaurando] = useState(false);
   const irPara = useCallback((nova: AbaDoMestre) => {
     setAba(nova);
@@ -143,7 +166,7 @@ function Telas({
     conducao: <Conducao />,
     combate: <Combate />,
     grupo: <Grupo />,
-    imagens: <Imagens restaurando={restaurando} aoEnviando={setEnviandoImagens} />,
+    imagens: <Imagens restaurando={restaurando} />,
     criaturas: <Criaturas />,
     mesa: (
       <SalaEBackup
@@ -158,7 +181,8 @@ function Telas({
   return (
     <ContextoDoMestre.Provider value={{ ...contexto, irPara }}>
       <AvisoDeConexao situacao={situacao} />
-      <div className="flex h-dvh flex-col overflow-hidden">
+      {/* Nada se envia nem se muda por cima de uma restauração. */}
+      <div className="flex h-dvh flex-col overflow-hidden" inert={restaurando}>
         <Cabecalho aoSair={aoSair} />
         <Avisos />
         <div className="flex min-h-0 flex-1">
@@ -199,6 +223,13 @@ function Telas({
           </aside>
         </div>
       </div>
+      {restaurando && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <p role="status" className="rounded-xl border border-ouro bg-superficie p-6 text-xl">
+            Restaurando o backup… Não feche esta página.
+          </p>
+        </div>
+      )}
     </ContextoDoMestre.Provider>
   );
 }

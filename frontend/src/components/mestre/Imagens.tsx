@@ -43,13 +43,7 @@ export function daFila(nome: string, esperadas: ImagemEsperada[]) {
 
 let proximaChave = 0;
 
-export function Imagens({
-  restaurando,
-  aoEnviando,
-}: {
-  restaurando: boolean;
-  aoEnviando: (enviando: boolean) => void;
-}) {
+export function Imagens({ restaurando }: { restaurando: boolean }) {
   const { imagens, api, recarregar } = useMestre();
   const [esperadas, setEsperadas] = useState<ImagemEsperada[]>([]);
   const [fila, setFila] = useState<NaFila[]>([]);
@@ -89,7 +83,6 @@ export function Imagens({
 
   async function enviar() {
     setEnviando(true);
-    aoEnviando(true);
     // Um de cada vez; o que falhar fica na fila, com o motivo.
     for (const item of fila) {
       const formulario = new FormData();
@@ -106,7 +99,6 @@ export function Imagens({
     }
     await recarregar().catch(() => {});
     setEnviando(false);
-    aoEnviando(false);
   }
 
   function soltar(e: DragEvent) {

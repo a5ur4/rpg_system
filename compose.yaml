@@ -95,6 +95,9 @@ services:
 
   testes-postgres:
     image: cripta-backend-dev
+    # A verificação de saúde da imagem é a do servidor, que aqui não roda.
+    healthcheck:
+      disable: true
     build:
       context: ./backend
       target: dev

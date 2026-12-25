@@ -54,6 +54,12 @@ FALSOS = {
     """,
     "uv": """
         if "uvicorn" in args:
+            def sair(*_):
+                time.sleep(5)  # Um servidor de verdade leva um instante para fechar.
+                (base / "servidor-saiu").touch()
+                sys.exit(0)
+
+            signal.signal(signal.SIGTERM, sair)
             time.sleep(30)
         if args[-1:] == ["mostrar"]:
             print("DADOS DE ENTRADA")
@@ -134,7 +140,7 @@ def jogo(tmp_path):
         arquivo = base / "bin" / nome
         arquivo.write_text(
             "#!/usr/bin/env python3\n"
-            "import sys, time\n"
+            "import signal, sys, time\n"
             "from pathlib import Path\n"
             f"base = Path({str(base)!r})\n"
             "args = sys.argv[1:]\n"
@@ -421,6 +427,13 @@ def test_restaurar_fecha_a_janela_aberta(jogo):
         assert (jogo.raiz / "data" / "guardado.txt").read_text() == "fichas de antes"
 
 
+def test_parar_sem_docker_so_volta_depois_de_os_servidores_sairem(jogo):
+    with _janela_aberta(jogo, "--sem-docker") as janela:
+        assert jogo.rodar("parar").returncode == 0
+        assert (jogo.base / "servidor-saiu").exists()
+        assert janela.wait(10) is not None
+
+
 def test_os_dados_postos_de_lado_nao_vao_para_o_git():
     ignorados = (REPOSITORIO / ".gitignore").read_text().splitlines()
     assert {"/data-guardada*", "/data-restaurando/", "/backups/"} <= set(ignorados)
@@ -441,7 +454,7 @@ def test_parar_desliga_os_conteineres_e_nao_mata_processo_alheio(jogo):
 
 
 @contextmanager
-def _janela_aberta(jogo):
+def _janela_aberta(jogo, *args):
     """Um `jogar.sh` que fica vigiando, como no dia do jogo."""
     ambiente = os.environ | {
         "PATH": f"{jogo.base / 'bin'}:{os.environ['PATH']}",
@@ -451,7 +464,7 @@ def _janela_aberta(jogo):
         "CRIPTA_ENERGIA": str(jogo.base / "energia"),
     }
     janela = subprocess.Popen(
-        ["bash", str(jogo.raiz / "scripts" / "jogar.sh")],
+        ["bash", str(jogo.raiz / "scripts" / "jogar.sh"), *args],
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
@@ -460,8 +473,10 @@ def _janela_aberta(jogo):
     )
     try:
         for linha in janela.stdout:
-            if "O jogo continua no ar" in linha:
+            if "libera a suspensão" in linha:
                 break
+        # Como o terminal de verdade, recolhe a janela assim que ela termina.
+        threading.Thread(target=janela.wait, daemon=True).start()
         yield janela
     finally:
         jogo.rodar("parar")

@@ -234,10 +234,17 @@ avisar_firewall() { # endereço na rede
 }
 
 encerrar() {
-  local grupo
+  local grupo tentativa
   [[ -z $INIBIDOR ]] || kill "$INIBIDOR" 2>/dev/null || true
   for grupo in "${SERVIDORES[@]}"; do
     kill -- "-$grupo" 2>/dev/null || kill "$grupo" 2>/dev/null || true
+  done
+  # Só sai depois deles: quem vem em seguida (restaurar, ligar de novo) conta com isso.
+  for grupo in "${SERVIDORES[@]}"; do
+    for ((tentativa = 0; tentativa < 100; tentativa++)); do
+      kill -0 -- "-$grupo" 2>/dev/null || break
+      sleep 0.1
+    done
   done
   [[ $(cat "$ARQUIVO_PID" 2>/dev/null) != "$$" ]] || rm -f "$ARQUIVO_PID"
 }
@@ -350,7 +357,7 @@ parar() {
     kill "$pid" 2>/dev/null || true
     # Sem Docker, é ela que desliga os servidores: espera terminar.
     local tentativa
-    for ((tentativa = 0; tentativa < 100; tentativa++)); do
+    for ((tentativa = 0; tentativa < 250; tentativa++)); do
       kill -0 "$pid" 2>/dev/null || break
       sleep 0.1
     done

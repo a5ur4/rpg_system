@@ -34,7 +34,7 @@ escapou antes de a grade descer). Rufo morreu com o medalhão.
 | 1:00 | 2. Capela (enigma) | 30 min | Aos 1:20, as velas se acendem sozinhas |
 | 1:30 | 3. Ossuário (armadilha) | 35 min | Aos 2:00, sem esqueletos |
 | 2:05 | **Pausa** | 15 min | Decida aqui se roda o extra |
-| 2:20 | 4. Chefe | 55 min | Aos 3:05, ele cai de joelhos no próximo golpe |
+| 2:20 | 4. Chefe | 55 min | 45 min depois de começar a luta, ele cai de joelhos no próximo golpe |
 | 3:15 | 5. Amanhecer | 15 min | Uma fala por jogador |
 | 3:30 | Fim | | |
 
@@ -307,6 +307,13 @@ Quatro esqueletos se montam no fundo do fosso; levam uma rodada para ficar de p�
 Role a iniciativa quando os ossos tremerem. Na 1ª rodada eles só se montam: não agem, mas já
 podem ser atacados normalmente; a partir da 2ª, agem na iniciativa deles.
 
+**Expulsar Mortos-Vivos** (clérigo; gasta a ação e 1 uso de Canalizar Divindade): cada esqueleto
+escolhido a até 9 m faz salvaguarda de Sabedoria contra a CD de magia do clérigo (Dora: 13). Quem
+falhar fica Amedrontado e Incapacitado por 1 minuto e só se afasta. O primeiro dano nele encerra o
+efeito, que também acaba se o clérigo ficar Incapacitado (a 0 PV, por exemplo) ou morrer. No fosso,
+os que falharem se amontoam no canto mais longe: o grupo pode seguir sem bater neles. Se todos
+falharem e o grupo os deixar em paz, o combate acabou: conte como vitória.
+
 - Esqueleto: iniciativa +3, Espada curta +5, 1d6+3; Arco curto +5, 1d6+3
 
 *Sem combate:* Dizer o nome de Aldemar com respeito, por exemplo pedindo licença (sem teste), os faz deitar, mesmo depois da iniciativa: é só uma frase no turno de um personagem, sem gastar ação (p. 13), e o combate acaba. Também dá para sair do fosso antes que fiquem de pé e ir embora.
@@ -366,7 +373,7 @@ EXTRA OPCIONAL, até 45 minutos. Só use se, na pausa, o grupo estiver dentro do
 
 **Notas**
 
-As 420 PO bastam para pagar a dívida de Pedravau (400 PO): abrem o final “A segunda chance” sem sacrifício. Os guardiões só se levantam se alguém abrir o baú ou pegar a chave sem dizer para que quer o ouro, ou se o arrombamento falhar. Fora do extra, ignore esta sala.
+As 420 PO bastam para pagar a dívida de Pedravau (400 PO): abrem o final “A segunda chance” sem sacrifício. Os guardiões só se levantam se alguém abrir o baú ou pegar a chave sem explicar que o ouro é para salvar a vila, ou se o arrombamento falhar. Fora do extra, ignore esta sala.
 
 **Encontro: Os guardiões das oferendas** (opcional) — 2× Esqueleto
 
@@ -374,7 +381,7 @@ Dois esqueletos na água. 100 XP: dificuldade baixa.
 
 - Esqueleto: iniciativa +3, Espada curta +5, 1d6+3; Arco curto +5, 1d6+3
 
-*Sem combate:* Dizer que o ouro vai para a vila (sem teste): eles entregam a chave e voltam a baixar a cabeça.
+*Sem combate:* Explicar que o ouro é para salvar a vila (sem teste): eles entregam a chave e voltam a baixar a cabeça.
 
 **Testes**
 
@@ -383,7 +390,7 @@ Dois esqueletos na água. 100 XP: dificuldade baixa.
 | Saltar de bloco em bloco | Acrobacia CD 10 | Atravessa seco e rápido. | Cai na água: nada acontece além do banho e do terreno difícil. |
 | Abrir a fechadura com ferramentas de ladrão | Destreza CD 15 | O baú abre (sem a explicação, os guardiões se levantam). | A fechadura não cede; há a chave no guardião. |
 | Arrombar o baú | Atletismo CD 13 | A tampa estala e abre. | O barulho acorda os guardiões. |
-| Entender o que os guardiões esperam | Religião CD 12 | Eles guardam as oferendas para a vila: diga para que é o ouro. | Não se sabe; a postura de quem espera resposta é a única dica. |
+| Entender o que os guardiões esperam | Religião CD 12 | Eles guardam as oferendas para a vila: explique que o ouro é para salvá-la. | Não se sabe; a postura de quem espera resposta é a única dica. |
 
 **Pistas**
 
@@ -410,7 +417,7 @@ Dois esqueletos na água. 100 XP: dificuldade baixa.
 
 Etapa 4: chefe. Sir Aldemar, erguido como wight, fica entre a porta e o sarcófago (9 m da porta). Quatro colunas dão meia cobertura (+2). O lustre pende sobre o meio da sala.
 
-**Regras da luta** (tenha isto aberto)
+### Regras da luta (tenha isto aberto)
 
 | O que o grupo faz | Como | Efeito |
 |---|---|---|
@@ -422,6 +429,7 @@ Etapa 4: chefe. Sir Aldemar, erguido como wight, fica entre a porta e o sarcófa
 | Fala com ele | 1 ação, Persuasão CD 13 (uma tentativa por luta) | Ele perde o próximo turno |
 | Derruba o lustre (a corrente passa pelas quatro colunas) | 1 ação: Atletismo CD 12 ou ataque à corrente (CA 10) a até 1,5 m de qualquer uma delas; flecha, arremesso ou magia que acerte objetos, de qualquer ponto da sala | Ele sempre conta como embaixo: Destreza CD 12 ou 2d6 contundente e Caído (uma vez) |
 | Usa água benta | no lugar de um ataque, até 6 m | Destreza CD 8 + Des + proficiência ou 2d8 radiante |
+| Expulsa mortos-vivos (clérigo) | ação e 1 uso, até 9 m; Sabedoria CD de magia do clérigo (Dora: 13) | Falhou: não age e se afasta até sofrer dano (veja **Se ele for expulso**) |
 | Usa as colunas | posição | +2 de CA contra o arco |
 | Aceitou sussurros antes da luta | já aconteceu | Ele começa com 5 PV temporários (um aceite) ou 10 (dois). É um valor só |
 | Aceita um sussurro durante a luta | antes de rolar o d20 | Vantagem; o personagem perde uma lembrança (ele não ganha PV) |
@@ -429,6 +437,10 @@ Etapa 4: chefe. Sir Aldemar, erguido como wight, fica entre a porta e o sarcófa
 
 Antes de começar, confirme: **cada jogador tem 1 poção de cura** (ação bônus para beber ou dar:
 2d4+2). Se alguém não pegou, Tobias ou Triz entrega agora.
+
+**Triz e Tobias na câmara:** nenhum dos dois luta. Triz, se veio, fica junto à porta. Tobias está
+com a perna quebrada e não entra: apoiado num herói, ou se arrastando, vai até a grade entre o
+ossuário e a câmara e ajuda sentado ali, gritando o que fazer e jogando a poção a quem não tem.
 
 Antes da iniciativa, também:
 
@@ -439,6 +451,15 @@ Antes da iniciativa, também:
 - **Companheiros:** se o grupo ganhou a ajuda, avise: “Vocês não estão sozinhos. Uma vez, quando um
   golpe dele for acertar, chamem por eles.” Não vale contra o Dreno de Vida. Se ganharem durante a
   luta, avise na hora.
+
+**Se ele for expulso** (Amedrontado e Incapacitado por 1 minuto): não age nem fala, e no turno dele
+só se afasta do clérigo. Narre-o recuando até a parede, o braço diante dos olhos, e diga à mesa:
+“Deu certo: ele não consegue lutar. Se alguém o ferir, ele desperta.” É uma trégua para devolver o
+medalhão, recitar o juramento, levantar quem está a 0 PV ou tomar posição. O primeiro dano (golpe,
+magia, lustre ou água benta) encerra o efeito e a luta segue; ele também acaba se o clérigo ficar
+Incapacitado (a 0 PV, por exemplo) ou morrer. Se o grupo juntar medalhão e juramento na trégua, é
+vitória: não invente imunidade. Se ele passar na salvaguarda, descreva-o hesitando diante do
+símbolo; o uso foi gasto.
 
 **Falas de Sir Aldemar** (curtas; não mudam as regras)
 
@@ -455,18 +476,18 @@ Antes da iniciativa, também:
 
 Se ele receber o medalhão e descansar no mesmo instante, diga as quatro na ordem da tabela.
 
-**Se dois personagens caírem**, faça nesta ordem, sem anunciar:
+**Se dois personagens caírem a 0 PV**, faça nesta ordem, sem anunciar:
 
 1. O wight passa a fazer **um** ataque por turno e não usa mais Dreno de Vida.
-2. Ele ignora quem está caído.
+2. Ele ignora quem está a 0 PV.
 3. Se ainda estiver duro, troque pelo bloco enfraquecido (PV = menor entre os atuais e 45).
 4. O medalhão pulsa e Triz ou Tobias grita o que fazer (ou recita a primeira frase).
 
 Se a luta acabar cedo ou nem começar, não force o combate: use o tempo na conversa com Aldemar
 e no amanhecer.
 
-**Se todos caírem:** ninguém morre. Ele volta a se ajoelhar; o grupo acorda com 1 PV ao
-amanhecer, e Triz (ou Tobias) encaixou o medalhão. Siga para o amanhecer.
+**Se todos caírem a 0 PV:** ninguém morre. Ele volta a se ajoelhar; o grupo acorda com 1 PV ao
+amanhecer, e Triz (ou Tobias, arrastando-se até lá) encaixou o medalhão. Siga para o amanhecer.
 
 **Encontro: O cavaleiro erguido** — 1× Wight (cavaleiro erguido)
 
@@ -556,16 +577,15 @@ gancho.
 **A espora** (criação nossa, não é do SRD): brilha em azul quando há mortos-vivos a até 18 m.
 Sem bônus. Gancho opcional: numa próxima aventura, ela se acende numa noite qualquer, longe do
 morro.
-**O preço:** Mirela perde o cargo e o respeito da vila que alimentou; se a dívida ficar sem
-pagar, o moinho vai para o mercador.
+**O preço:** Mirela perde o cargo e o respeito da vila que alimentou, com o moinho salvo ou não.
 **Leia:**
 
 > Na praça, Mirela conta tudo sem levantar os olhos. Ninguém grita. Bento é o primeiro a dizer o
 > nome: “Aldemar.” Depois outro, e outro. Naquela noite, nenhuma porta é arranhada. A vila terá
 > anos magros e uma nova alcaidessa, mas voltou a cumprir a sua parte.
 
-Se o grupo trouxe o ouro das oferendas, ou doar a recompensa (a vila completa o resto), o moinho
-é salvo. Senão, o mercador fica com ele.
+**O moinho** é salvo se o grupo trouxe o ouro das oferendas, ou se convencer a vila a dividir a
+dívida (Persuasão CD 13; sem teste se o grupo doar a recompensa). Senão, o mercador fica com ele.
 
 ### 2. A segunda chance
 
@@ -711,7 +731,7 @@ e termine pedindo a cada um uma frase sobre o que seu personagem faz depois.
 - **Arco Necrótico** (ação): Ataque à distância: +4, alcance 45/180 m. Acerto: 6 (1d8+2) perfurante mais 4 (1d8) necrótico.
 - **Dreno de Vida** (ação): Salvaguarda de Constituição CD 13, uma criatura a até 1,5 m. Falha: 6 (1d8+2) necrótico, e o máximo de PV do alvo diminui no mesmo valor. Um humanoide morto por este ataque se ergue 24 horas depois como zumbi sob controle do wight, a menos que volte à vida ou o corpo seja destruído (no máximo 12 zumbis).
 
-*Tática:* Ataca quem está entre ele e o sarcófago. Use Dreno de Vida só a partir da segunda rodada e no máximo uma vez a cada duas. Não ataca quem está caído. Fala enquanto luta. *Iniciativa +4. Equipamento: armadura de couro cravejado. A redução do máximo de PV acaba no descanso longo. Os zumbis do Dreno de Vida não importam numa one-shot.*
+*Tática:* Ataca quem está entre ele e o sarcófago. Use Dreno de Vida só a partir da segunda rodada e no máximo uma vez a cada duas. Não ataca quem está a 0 PV. Fala enquanto luta. *Iniciativa +4. Equipamento: armadura de couro cravejado. A redução do máximo de PV acaba no descanso longo. Os zumbis do Dreno de Vida não importam numa one-shot.*
 
 ### Wight enfraquecido — adaptação nossa do SRD p. 341
 
@@ -728,6 +748,6 @@ e termine pedindo a cada um uma frase sobre o que seu personagem faz depois.
 - **Espada Necrótica** (ação): Ataque corpo a corpo: +4, alcance 1,5 m. Acerto: 6 (1d8+2) cortante mais 2 (1d4) necrótico.
 - **Arco Necrótico** (ação): Ataque à distância: +4, alcance 45/180 m. Acerto: 6 (1d8+2) perfurante mais 2 (1d4) necrótico.
 
-*Tática:* Um ataque por turno. Não ataca quem está caído. Hesita quando ouve o próprio nome. *Iniciativa +4. Ao trocar de bloco no meio da luta, mantenha a iniciativa; os PV atuais passam a ser o menor entre os atuais e 45.*
+*Tática:* Um ataque por turno. Não ataca quem está a 0 PV. Hesita quando ouve o próprio nome. *Iniciativa +4. Ao trocar de bloco no meio da luta, mantenha a iniciativa; os PV atuais passam a ser o menor entre os atuais e 45.*
 
 **Adaptação nossa do Wight (não é um bloco do SRD). Mudanças: PV 45 em vez de 82; um só ataque por turno (sem Ataques Múltiplos); sem Dreno de Vida; sem resistência a necrótico; dano necrótico extra de 1d4 em vez de 1d8. ND e XP são estimativa nossa.**

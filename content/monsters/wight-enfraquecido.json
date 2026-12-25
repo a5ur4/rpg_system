@@ -8,7 +8,7 @@
   "mestre": {
     "paginaSrd": 341,
     "adaptacao": "Adaptação nossa do Wight (não é um bloco do SRD). Mudanças: PV 45 em vez de 82; um só ataque por turno (sem Ataques Múltiplos); sem Dreno de Vida; sem resistência a necrótico; dano necrótico extra de 1d4 em vez de 1d8. ND e XP são estimativa nossa.",
-    "tatica": "Um ataque por turno. Não ataca quem está caído. Hesita quando ouve o próprio nome.",
+    "tatica": "Um ataque por turno. Não ataca quem está a 0 PV. Hesita quando ouve o próprio nome.",
     "notas": "Iniciativa +4. Ao trocar de bloco no meio da luta, mantenha a iniciativa; os PV atuais passam a ser o menor entre os atuais e 45.",
     "estatisticas": {
       "tamanho": "medio",

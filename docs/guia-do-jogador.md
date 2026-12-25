@@ -143,6 +143,9 @@ que você vê sai do seu alcance andando, você pode dar um golpe corpo a corpo 
 - **Ritual:** quem pode conjurar uma magia como ritual leva 10 minutos a mais e não gasta
   espaço.
 
+**Expulsar Mortos-Vivos** (clérigo; ação e 1 uso de Canalizar Divindade): mortos-vivos a até
+9 m que falharem na salvaguarda fogem sem agir, por 1 minuto ou até sofrer dano.
+
 ## 8. Condições
 
 São estados que atrapalham: **Caído** (no chão: gaste metade do deslocamento para

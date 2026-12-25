@@ -160,6 +160,10 @@ html:has(.impresso) body {
   font-size: 1.1em;
   margin: 0.7em 0 0.2em;
 }
+/* Tabela logo abaixo do título (as regras da luta): o mestre a quer numa página só. */
+.fluxo h3 + table {
+  break-inside: avoid;
+}
 
 /* Ficha. */
 .ficha-titulo {

@@ -8,7 +8,7 @@
   },
   "mestre": {
     "paginaSrd": 341,
-    "tatica": "Ataca quem está entre ele e o sarcófago. Use Dreno de Vida só a partir da segunda rodada e no máximo uma vez a cada duas. Não ataca quem está caído. Fala enquanto luta.",
+    "tatica": "Ataca quem está entre ele e o sarcófago. Use Dreno de Vida só a partir da segunda rodada e no máximo uma vez a cada duas. Não ataca quem está a 0 PV. Fala enquanto luta.",
     "notas": "Iniciativa +4. Equipamento: armadura de couro cravejado. A redução do máximo de PV acaba no descanso longo. Os zumbis do Dreno de Vida não importam numa one-shot.",
     "estatisticas": {
       "tamanho": "medio",

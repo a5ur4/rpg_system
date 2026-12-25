@@ -156,6 +156,8 @@ O mesmo para `/api/npcs`.
 | `GET /api/mestre/telao` | o que o telão recebe agora (`SessaoTelao`), para a prévia do painel |
 | `GET /api/mestre/celulares` | o cartão aberto nos celulares (`Destaque` ou `null`), para a prévia |
 | `GET /api/mestre/roteiro` | `{"texto"}`: `docs/aventura.md` em Markdown (404 se o arquivo não está no computador) |
+| `GET /api/mestre/impressos` | o que o material impresso do mestre usa além das rotas acima: regras do mestre, cartas do enigma, sussurros, os dois mapas em SVG e a iniciativa dos monstros |
+| `POST /api/imagens/mapa-do-app` | cria a imagem `mapa-da-cripta` com o mapa dos jogadores que vem com o app (`409` se ela já existe) |
 | `GET /api/telao/entrada` | **mestre e telão**: `codigo` e `urlJogadores`, para o QR code da tela de espera |
 | `GET /api/mestre/backup` | baixa o ZIP com o banco (JSON) e as imagens |
 | `POST /api/mestre/backup` | restaura: o corpo é o próprio ZIP. **Substitui tudo** |

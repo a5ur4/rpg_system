@@ -153,6 +153,39 @@ Antes do jogo, envie as imagens em **Imagens** (a lista **Falta enviar** diz qua
 [docs/imagens-necessarias.md](docs/imagens-necessarias.md)). O título de cada imagem aparece
 para os jogadores. Sem imagem, as telas mostram o nome no lugar: a sessão funciona sem nenhuma.
 
+## Material para imprimir
+
+```sh
+scripts/imprimir.sh
+```
+
+Gera todos os PDFs (A4) em `data/impressos/`, com os números que estão no app. Pode rodar com o
+app no ar, com ou sem Docker: trabalha numa cópia de `data/` e sobe uma API e um site próprios,
+em portas livres e só nesta máquina. Precisa de `uv`, Node e `pnpm` neste computador (também
+para quem usa Docker) e, na primeira vez, de internet para baixar o Chromium.
+
+| Arquivo | Para quem | O que é |
+|---|---|---|
+| `guia-do-mestre.pdf` | mestre | mapa com segredos, roteiro, salas, NPCs, monstros, regras e a folha de controle |
+| `controle-de-combate.pdf` | mestre | só a folha de iniciativa e PV (imprima cópias) |
+| `mapa-mestre.pdf` · `mapa-jogadores.pdf` | mestre · mesa | o mapa da cripta, com e sem segredos |
+| `recortes.pdf` | mestre | cartas do enigma, bilhetes do medalhão e marcadores de poção |
+| `cartoes.pdf` | mesa | cartões de monstros e NPCs, sem segredos |
+| `resumo-de-regras.pdf` | cada jogador | uma página |
+| `ficha-pronta-*.pdf` | jogadores | os seis heróis prontos, duas páginas cada |
+| `ficha-<nome>-*.pdf` | jogadores | cada ficha finalizada no app |
+| `ficha-em-branco.pdf` | reserva | para preencher a lápis |
+| `guia-do-jogador.pdf` | opcional | o guia completo |
+
+Imprima em **A4, escala 100%**; os mapas saem deitados. Depois de mudar fichas, monstros ou o
+roteiro, gere de novo. No app, o jogador tem **Imprimir a ficha** na aba Ficha; o mestre, o
+mesmo botão na ficha de cada jogador e a lista **Material para imprimir** em Mesa e backup.
+Esses documentos (endereços `/imprimir/…`) não abrem pelo link externo.
+
+Os mapas ficam em `content/mapas/` e são desenhados por `cd frontend && pnpm gen:mapa`. No
+painel, com uma sala aberta, **Usar o mapa da cripta que vem com o app** põe a versão dos
+jogadores no telão, coberta até o mestre revelar.
+
 ## Comandos úteis
 
 | O quê | Comando |
@@ -162,7 +195,8 @@ para os jogadores. Sem imagem, as telas mostram o nome no lugar: a sessão funci
 | Nova migração | `cd backend && uv run alembic revision --autogenerate -m "descrição"` |
 | Validar o conteúdo do jogo | `cd backend && uv run python -m app.content.validate` |
 | Gerar os tipos TypeScript | `cd frontend && pnpm gen:types` |
-| Copiar o guia do jogador para o app | `cd frontend && pnpm gen:guia` |
+| Copiar o guia do jogador, o resumo e a atribuição para o app | `cd frontend && pnpm gen:guia` |
+| Redesenhar os mapas da cripta | `cd frontend && pnpm gen:mapa` |
 | Testes do backend | `cd backend && uv run pytest && uv run ruff check .` |
 | Testes do frontend | `cd frontend && pnpm lint && pnpm typecheck && pnpm test` |
 

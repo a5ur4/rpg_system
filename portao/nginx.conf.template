@@ -1,0 +1,229 @@
+# O portão do link externo: o único alvo do Tailscale Funnel. Só passa o que está na lista
+# abaixo; o resto é 404. O servidor tem a mesma lista para a API (backend/app/api/portao.py).
+# API, SITE e ESCUTA, entre chaves, são preenchidos por `iniciar.sh`.
+worker_processes 1;
+pid /tmp/nginx.pid;
+error_log /dev/stderr warn;
+
+events {
+    worker_connections 512;
+}
+
+http {
+    include /etc/nginx/mime.types;
+    charset utf-8;
+    charset_types application/json application/javascript text/css;
+    server_tokens off;
+    client_body_temp_path /tmp/corpo;
+    proxy_temp_path /tmp/proxy;
+    fastcgi_temp_path /tmp/fastcgi;
+    uwsgi_temp_path /tmp/uwsgi;
+    scgi_temp_path /tmp/scgi;
+    map_hash_bucket_size 128;
+    # O nome do contêiner muda de IP quando o app é atualizado.
+    resolver 127.0.0.11 valid=10s ipv6=off;
+
+    # O Funnel põe o endereço de quem pede em X-Forwarded-For, apagando o que vier de fora.
+    map $http_x_forwarded_for $ip_real {
+        default $remote_addr;
+        "~(?<ultimo>[0-9A-Fa-f.:]+)\s*$" $ultimo;
+    }
+
+    # Só o caminho: o código da sala vai na consulta.
+    log_format portao '$ip_real "$request_method $uri" $status';
+    access_log /dev/stdout portao;
+
+    # Nenhum endereço do app precisa de caminho codificado, "//" ou "/.".
+    map $request_uri $suspeito {
+        default 0;
+        "~^[^?]*(%|//|/\.)" 1;
+    }
+
+    map "$request_method $uri" $liberado {
+        default 0;
+        # Telas e arquivos do site.
+        "~^(GET|HEAD) /(entrar|jogador|ajuda)?$" 1;
+        "~^(GET|HEAD) /_next/static/[A-Za-z0-9_.~/-]+$" 1;
+        # O convite.
+        "GET /convite" 1;
+        "GET /externo/convite.js" 1;
+        "POST /api/externo/convite" 1;
+        # API: o mesmo que `LIBERADAS` no servidor.
+        "POST /api/acesso/jogador" 1;
+        "GET /api/acesso" 1;
+        "DELETE /api/acesso" 1;
+        "GET /api/regras" 1;
+        "GET /api/personagens/prontos" 1;
+        "POST /api/personagens/previa" 1;
+        "POST /api/personagens" 1;
+        "~^(PUT|DELETE) /api/personagens/[a-z0-9-]+$" 1;
+        "~^POST /api/personagens/[a-z0-9-]+/(finalizar|retrato)$" 1;
+        "~^GET /api/imagens/[a-z0-9-]+/arquivo$" 1;
+        "GET /ws" 1;
+    }
+
+    limit_req_zone $ip_real zone=pedidos:1m rate=20r/s;
+    limit_conn_zone $ip_real zone=conexoes:1m;
+
+    upstream api {
+        zone api 64k;
+        server ${API} resolve;
+    }
+
+    upstream site {
+        zone site 64k;
+        server ${SITE} resolve;
+    }
+
+    server {
+        listen ${ESCUTA};
+        absolute_redirect off;
+
+        # Uma tela carrega dezenas de arquivos de uma vez.
+        limit_req zone=pedidos burst=120 nodelay;
+        limit_req_status 429;
+        limit_conn conexoes 30;
+        limit_conn_status 429;
+        client_max_body_size 256k;
+        client_body_timeout 30s;
+        client_header_timeout 15s;
+        keepalive_timeout 30s;
+
+        include /etc/portao/seguranca.conf;
+
+        if ($suspeito) {
+            return 404;
+        }
+        if ($liberado = 0) {
+            return 404;
+        }
+
+        error_page 404 @nada;
+        # O app parado ou reiniciando.
+        error_page 500 502 503 504 @sem_resposta;
+
+        # O servidor diz se o convite vale: 204 sim, 401 não, 403 a mesa começou.
+        location = /_conferir {
+            internal;
+            # O tamanho do corpo é conferido no endereço pedido, não nesta pergunta (senão um
+            # retrato grande viraria erro 500).
+            client_max_body_size 0;
+            include /tmp/portao-api.conf;
+            proxy_method GET;
+            proxy_pass_request_body off;
+            proxy_set_header Content-Length "";
+            proxy_pass http://api/api/externo/conferir;
+        }
+
+        location = / {
+            auth_request /_conferir;
+            error_page 401 @neutra;
+            error_page 403 @mesa;
+            # `return` rodaria antes da conferência do convite.
+            try_files /nao-existe @entrada;
+        }
+
+        location ~ ^/(entrar|jogador|ajuda)$ {
+            auth_request /_conferir;
+            error_page 401 @neutra;
+            error_page 403 @mesa;
+            include /tmp/portao-site.conf;
+            proxy_pass http://site;
+            # Sem cache: ao recarregar depois do fim, vale a resposta do portão.
+            proxy_hide_header Cache-Control;
+            add_header Cache-Control "no-store" always;
+            include /etc/portao/seguranca.conf;
+        }
+
+        location /_next/static/ {
+            auth_request /_conferir;
+            error_page 401 @neutra;
+            error_page 403 @mesa;
+            include /tmp/portao-site.conf;
+            proxy_pass http://site;
+        }
+
+        location /api/ {
+            auth_request /_conferir;
+            error_page 401 @api_sem_convite;
+            error_page 403 @api_mesa;
+            include /tmp/portao-api.conf;
+            proxy_pass http://api;
+        }
+
+        location ~ ^/api/personagens/[a-z0-9-]+/retrato$ {
+            auth_request /_conferir;
+            error_page 401 @api_sem_convite;
+            error_page 403 @api_mesa;
+            client_max_body_size 16m;
+            include /tmp/portao-api.conf;
+            proxy_pass http://api;
+        }
+
+        # É o caminho para ter o convite: o servidor confere o segredo.
+        location = /api/externo/convite {
+            include /tmp/portao-api.conf;
+            proxy_pass http://api;
+        }
+
+        # O convite e a origem são conferidos pelo servidor, que sabe avisar o site do fim.
+        location = /ws {
+            include /tmp/portao-api.conf;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection "upgrade";
+            proxy_read_timeout 60s;
+            proxy_pass http://api;
+        }
+
+        location = /convite {
+            root /etc/portao/paginas;
+            try_files /convite.html =404;
+        }
+
+        location = /externo/convite.js {
+            root /etc/portao/paginas;
+            try_files /convite.js =404;
+        }
+
+        location @entrada {
+            return 302 /entrar;
+        }
+
+        location @neutra {
+            root /etc/portao/paginas;
+            try_files /neutra.html =404;
+        }
+
+        location @mesa {
+            root /etc/portao/paginas;
+            try_files /mesa.html =404;
+        }
+
+        location @api_sem_convite {
+            default_type application/json;
+            add_header X-Cripta-Fora "sem-convite" always;
+            include /etc/portao/seguranca.conf;
+            return 401 '{"detail": "O convite não vale mais. Peça um link novo ao mestre."}';
+        }
+
+        location @api_mesa {
+            default_type application/json;
+            add_header X-Cripta-Fora "mesa-comecou" always;
+            include /etc/portao/seguranca.conf;
+            return 403 '{"detail": "A mesa começou: use o Wi-Fi."}';
+        }
+
+        location @sem_resposta {
+            root /etc/portao/paginas;
+            try_files /sem-resposta.html =404;
+        }
+
+        location @nada {
+            # Senão o tipo sairia da extensão do caminho pedido.
+            types {}
+            default_type text/plain;
+            return 404 "Not found\n";
+        }
+    }
+}

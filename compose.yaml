@@ -44,6 +44,36 @@ services:
       backend:
         condition: service_healthy
 
+  # Perfil `externo`: o portão do link para montar a ficha de casa. Nunca sobe sozinho; quem
+  # o liga e desliga é `scripts/acesso-externo.sh`. Só ele vai para o Tailscale Funnel.
+  portao:
+    image: nginx:1.30.9-alpine
+    profiles: [externo]
+    user: "${CRIPTA_UID:-1000}:${CRIPTA_GID:-1000}"
+    restart: unless-stopped
+    entrypoint: ["sh", "/etc/portao/iniciar.sh"]
+    environment:
+      API: backend:8000
+      SITE: frontend:3000
+      ESCUTA: "8080"
+    # Só nesta máquina: a rede local continua nas portas do site e da API.
+    ports:
+      - "127.0.0.1:${PORTA_PORTAO:-8480}:8080"
+    volumes:
+      - ./portao:/etc/portao:ro
+      - ./data/externo:/etc/cripta:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/externo/convite.js"]
+      interval: 10s
+      start_period: 10s
+      start_interval: 1s
+
   # Perfil `postgres`: só prova que as migrações e os testes passam no PostgreSQL.
   # Sem portas publicadas, em rede isolada e com o banco em memória.
   postgres:

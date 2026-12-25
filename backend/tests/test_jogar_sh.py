@@ -1,0 +1,397 @@
+"""`scripts/jogar.sh` com `docker`, `curl`, `ss`, `ip`, `uv`, `pnpm` e `systemd-inhibit`
+falsos, numa cópia dos scripts; e o `app.mesa_no_terminal` contra um servidor de verdade.
+"""
+
+import os
+import shutil
+import socket
+import subprocess
+import textwrap
+import threading
+import time
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+import pytest
+import uvicorn
+
+from app import mesa_no_terminal
+from app.main import criar_app
+from mesa import SENHA, migrar
+
+REPOSITORIO = Path(__file__).resolve().parents[2]
+pytestmark = pytest.mark.skipif(
+    not (REPOSITORIO / "scripts").is_dir(), reason="o contêiner de testes não tem scripts/"
+)
+
+FALSOS = {
+    "docker": """
+        if args[:1] == ["info"]:
+            sys.exit(1 if tem("docker-parado") else 0)
+        if args[:2] == ["image", "inspect"]:
+            sys.exit(1 if tem("sem-imagens") else 0)
+        if "config" in args:
+            print("cripta-backend\\ncripta-frontend")
+        elif "build" in args and tem("build-falha"):
+            sys.exit(1)
+        elif "up" in args:
+            (base / "no-ar").touch()
+        elif "down" in args:
+            (base / "no-ar").unlink(missing_ok=True)
+        elif "ps" in args and tem("no-ar"):
+            print("abc123")
+        elif "exec" in args:
+            print("DADOS DE ENTRADA" if args[-1] == "mostrar" else "Sessão zerada")
+    """,
+    "curl": "sys.exit(7 if tem('app-fora') else 0)",
+    "ss": "print('LISTEN') if tem('porta-ocupada') else None",
+    "ip": """
+        if not tem("sem-rede"):
+            print("2: wlan0    inet 192.168.0.50/24 brd 192.168.0.255 scope global wlan0")
+    """,
+    "uv": """
+        if "uvicorn" in args:
+            time.sleep(30)
+        if args[-1:] == ["mostrar"]:
+            print("DADOS DE ENTRADA")
+    """,
+    "node": "pass",
+    "pnpm": """
+        if "start" in args:
+            time.sleep(30)
+    """,
+    "systemd-inhibit": """
+        if tem("inibidor-recusado"):
+            sys.exit(1)
+        if tem("tampa-recusada") and any("lid" in a for a in args):
+            sys.exit(1)
+        time.sleep(30)
+    """,
+}
+
+
+class Jogo:
+    def __init__(self, raiz: Path, base: Path) -> None:
+        self.raiz, self.base = raiz, base
+
+    def marcar(self, *nomes: str) -> None:
+        for nome in nomes:
+            (self.base / nome).touch()
+
+    def rodar(self, *args: str, respostas: str = "", **mais: str) -> subprocess.CompletedProcess:
+        ambiente = os.environ | {
+            "PATH": f"{self.base / 'bin'}:{os.environ['PATH']}",
+            "ENDERECO_LAN": "",
+            "CRIPTA_VOLTAS": "1",
+            "CRIPTA_INTERVALO": "0",
+            "CRIPTA_TENTATIVAS": "2",
+            "CRIPTA_ESPERA": "0",
+            "CRIPTA_PROVA_INIBIDOR": "0.3",
+            "CRIPTA_ENERGIA": str(self.base / "energia"),
+        }
+        return subprocess.run(
+            ["bash", str(self.raiz / "scripts" / "jogar.sh"), *args],
+            input=respostas,
+            capture_output=True,
+            text=True,
+            env=ambiente | mais,
+            timeout=60,
+        )
+
+    def comandos(self, *comeco: str) -> list[str]:
+        try:
+            linhas = (self.base / "comandos.log").read_text().splitlines()
+        except OSError:
+            return []
+        return [c for c in linhas if not comeco or c.startswith(comeco)]
+
+    def copias(self) -> list[Path]:
+        return sorted((self.raiz / "backups").glob("data-*"))
+
+    def na_tomada(self, ligado: bool) -> None:
+        fonte = self.base / "energia" / "AC"
+        fonte.mkdir(parents=True, exist_ok=True)
+        (fonte / "type").write_text("Mains\n")
+        (fonte / "online").write_text("1\n" if ligado else "0\n")
+
+
+@pytest.fixture
+def jogo(tmp_path):
+    raiz, base = tmp_path / "repo", tmp_path / "falso"
+    shutil.copytree(REPOSITORIO / "scripts", raiz / "scripts")
+    for pasta in ("data", "backend", "frontend"):
+        (raiz / pasta).mkdir()
+    shutil.copytree(REPOSITORIO / "backend" / "alembic", raiz / "backend" / "alembic")
+    (raiz / "data" / "guardado.txt").write_text("fichas")
+    migrar(f"sqlite+aiosqlite:///{raiz / 'data' / 'cripta.db'}")
+    (base / "bin").mkdir(parents=True)
+    (base / "energia").mkdir()
+    for nome, corpo in FALSOS.items():
+        arquivo = base / "bin" / nome
+        arquivo.write_text(
+            "#!/usr/bin/env python3\n"
+            "import sys, time\n"
+            "from pathlib import Path\n"
+            f"base = Path({str(base)!r})\n"
+            "args = sys.argv[1:]\n"
+            "tem = lambda nome: (base / nome).exists()\n"
+            "with (base / 'comandos.log').open('a') as registro:\n"
+            f"    registro.write(' '.join([{nome!r}, *args]) + '\\n')\n" + textwrap.dedent(corpo)
+        )
+        arquivo.chmod(0o755)
+    return Jogo(raiz, base)
+
+
+def test_com_docker_copia_constroi_sobe_e_segura_a_suspensao(jogo):
+    jogo.na_tomada(True)
+    feito = jogo.rodar()
+
+    assert feito.returncode == 0, feito.stderr
+    compose = [c for c in jogo.comandos("docker compose") if " ps " not in c]
+    assert compose == [
+        "docker compose build",
+        "docker compose up -d --no-build --wait",
+        "docker compose exec -T backend python -m app.mesa_no_terminal mostrar",
+    ]
+    assert "DADOS DE ENTRADA" in feito.stdout and "Deixe esta janela ABERTA" in feito.stdout
+    (copia,) = jogo.copias()
+    assert (copia / "guardado.txt").read_text() == "fichas"
+    (inibidor,) = jogo.comandos("systemd-inhibit")
+    assert "--what=idle:sleep:handle-lid-switch" in inibidor and "sudo" not in feito.stderr
+    assert "BATERIA" not in feito.stderr and "!!" not in feito.stderr
+    assert not (jogo.raiz / "data" / "jogar.pid").exists()
+
+
+def test_sem_internet_usa_o_que_ja_foi_construido_e_avisa(jogo):
+    jogo.marcar("build-falha")
+    feito = jogo.rodar()
+
+    assert feito.returncode == 0, feito.stderr
+    assert "Não deu para reconstruir" in feito.stderr
+    assert jogo.comandos("docker compose up")
+
+
+def test_sem_construir_e_sem_imagens_para_com_erro(jogo):
+    jogo.marcar("build-falha", "sem-imagens")
+    feito = jogo.rodar()
+
+    assert feito.returncode != 0 and "é preciso internet" in feito.stderr
+    assert not jogo.comandos("docker compose up")
+
+
+def test_docker_parado_indica_a_reserva(jogo):
+    jogo.marcar("docker-parado")
+    feito = jogo.rodar()
+
+    assert feito.returncode != 0 and "--sem-docker" in feito.stderr
+    assert not jogo.copias()
+
+
+def test_sem_rede_nao_sobe(jogo):
+    jogo.marcar("sem-rede")
+    feito = jogo.rodar()
+
+    assert feito.returncode != 0 and "Wi-Fi" in feito.stderr
+    assert not jogo.comandos("docker compose")
+
+
+@pytest.mark.parametrize(
+    "recusas, aviso",
+    [(["tampa-recusada"], "FECHAR A TAMPA"), (["inibidor-recusado"], "NÃO consegui impedir")],
+)
+def test_se_nao_der_para_impedir_a_suspensao_avisa_em_destaque(jogo, recusas, aviso):
+    jogo.marcar(*recusas)
+    feito = jogo.rodar()
+
+    assert feito.returncode == 0, feito.stderr
+    assert aviso in feito.stderr and "!!!!" in feito.stderr
+
+
+def test_na_bateria_avisa_uma_vez_ao_subir_e_de_novo_so_se_mudar(jogo):
+    jogo.na_tomada(False)
+    feito = jogo.rodar(CRIPTA_VOLTAS="3")
+
+    assert feito.returncode == 0, feito.stderr
+    assert feito.stderr.count("NA BATERIA") == 2  # ao subir e na primeira volta
+
+
+def test_link_das_fichas_ligado_oferece_desligar(jogo):
+    externo = jogo.raiz / "data" / "externo"
+    externo.mkdir()
+    (externo / "porta").write_text("8480\n")
+    falso = jogo.raiz / "scripts" / "acesso-externo.sh"
+    falso.write_text(f'#!/bin/sh\necho "$@" >> {jogo.base / "externo.log"}\n')
+
+    feito = jogo.rodar(respostas="\n")
+
+    assert feito.returncode == 0, feito.stderr
+    assert "link externo das fichas ainda está ligado" in feito.stderr
+    assert (jogo.base / "externo.log").read_text() == "desligar\n"
+
+    (jogo.base / "externo.log").unlink()
+    recusado = jogo.rodar(respostas="n\n")
+    assert recusado.returncode == 0 and not (jogo.base / "externo.log").exists()
+
+
+def test_sem_docker_copia_antes_de_migrar_e_sobe_em_producao(jogo):
+    feito = jogo.rodar("--sem-docker")
+
+    assert feito.returncode == 0, feito.stderr
+    assert "DADOS DE ENTRADA" in feito.stdout
+    assert len(jogo.copias()) == 1
+    assert feito.stderr.index("Copiando os dados") < feito.stderr.index("Preparando o servidor")
+    comandos = jogo.comandos("uv", "pnpm")
+    assert comandos.index("uv run --no-sync alembic upgrade head") < next(
+        i for i, c in enumerate(comandos) if "uvicorn" in c
+    )
+    assert "pnpm build" in comandos
+    assert any(c.startswith("pnpm exec next start --hostname 0.0.0.0") for c in comandos)
+    assert not any("--reload" in c or c.startswith("pnpm dev") for c in comandos)
+
+
+def test_sem_docker_com_a_porta_ocupada_nao_toca_nos_dados(jogo):
+    jogo.marcar("porta-ocupada")
+    feito = jogo.rodar("--sem-docker")
+
+    assert feito.returncode != 0 and "em uso" in feito.stderr
+    assert not jogo.copias() and not jogo.comandos("uv")
+
+
+def test_zerar_pede_confirmacao_e_copia_antes(jogo):
+    jogo.marcar("no-ar")
+
+    recusado = jogo.rodar("zerar", respostas="\n")
+    assert recusado.returncode != 0 and not jogo.copias()
+    assert not [c for c in jogo.comandos("docker") if " exec " in c]
+
+    feito = jogo.rodar("zerar", respostas="s\n")
+    assert feito.returncode == 0, feito.stderr
+    assert jogo.copias()
+    assert jogo.comandos("docker compose exec")[-1].endswith("app.mesa_no_terminal zerar")
+
+
+def test_parar_desliga_os_conteineres_e_nao_mata_processo_alheio(jogo):
+    jogo.marcar("no-ar")
+    alheio = subprocess.Popen(["sleep", "30"])
+    try:
+        (jogo.raiz / "data" / "jogar.pid").write_text(f"{alheio.pid}\n")
+        feito = jogo.rodar("parar")
+        assert feito.returncode == 0, feito.stderr
+        assert jogo.comandos("docker compose --profile externo down")
+        assert alheio.poll() is None
+    finally:
+        alheio.kill()
+        alheio.wait()
+
+
+def test_parar_fecha_a_janela_do_jogo_e_libera_a_suspensao(jogo):
+    ambiente = os.environ | {
+        "PATH": f"{jogo.base / 'bin'}:{os.environ['PATH']}",
+        "ENDERECO_LAN": "",
+        "CRIPTA_INTERVALO": "20",
+        "CRIPTA_PROVA_INIBIDOR": "0.3",
+        "CRIPTA_ENERGIA": str(jogo.base / "energia"),
+    }
+    janela = subprocess.Popen(
+        ["bash", str(jogo.raiz / "scripts" / "jogar.sh")],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+        env=ambiente,
+    )
+    try:
+        for linha in janela.stdout:
+            if "O jogo continua no ar" in linha:
+                break
+        (inibidor,) = [
+            int(p.name)
+            for p in Path("/proc").iterdir()
+            if p.name.isdigit() and _pai(p) == janela.pid and _e_o_inibidor(p)
+        ]
+        assert jogo.rodar("parar").returncode == 0
+        janela.wait(10)
+        assert not Path(f"/proc/{inibidor}").exists() or _estado(inibidor) == "Z"
+        assert not (jogo.raiz / "data" / "jogar.pid").exists()
+    finally:
+        janela.kill()
+        janela.wait()
+
+
+def _campos(pid: int | str) -> list[str]:
+    try:
+        return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
+    except OSError:
+        return ["", "0"]
+
+
+def _pai(processo: Path) -> int:
+    return int(_campos(processo.name)[1])
+
+
+def _estado(pid: int) -> str:
+    return _campos(pid)[0]
+
+
+def _e_o_inibidor(processo: Path) -> bool:
+    try:
+        return b"systemd-inhibit" in (processo / "cmdline").read_bytes()
+    except OSError:
+        return False
+
+
+# --- o que aparece no terminal ----------------------------------------------------------
+
+
+@pytest.fixture
+def no_ar(configuracao, monkeypatch):
+    migrar(configuracao.database_url)
+    with socket.socket() as livre:
+        livre.bind(("127.0.0.1", 0))
+        porta = livre.getsockname()[1]
+    config = configuracao.model_copy(update={"endereco_lan": "192.168.0.50", "porta_web": 3111})
+    servidor = uvicorn.Server(uvicorn.Config(criar_app(config), port=porta, log_level="warning"))
+    linha = threading.Thread(target=servidor.run, daemon=True)
+    linha.start()
+    fim = time.monotonic() + 20
+    while not servidor.started and time.monotonic() < fim:
+        time.sleep(0.05)
+    monkeypatch.setenv("CRIPTA_API", f"http://127.0.0.1:{porta}")
+    monkeypatch.setattr(mesa_no_terminal, "obter_config", lambda: config)
+    yield config
+    servidor.should_exit = True
+    linha.join(10)
+
+
+def _link_do_telao(saida: str) -> str:
+    return next(p for p in saida.split() if "/telao?chave=" in p)
+
+
+def test_mostra_endereco_senha_qr_e_um_link_do_telao_que_nao_muda(no_ar, capsys):
+    assert mesa_no_terminal.main([]) == 0
+    primeira = capsys.readouterr().out
+    assert "http://192.168.0.50:3111/entrar?codigo=" in primeira
+    assert SENHA in primeira and "http://localhost:3111/mestre" in primeira
+    link = _link_do_telao(primeira)
+    assert link.startswith("http://192.168.0.50:3111/telao?chave=")
+    chave = parse_qs(urlsplit(link).query)["chave"][0]
+
+    # A TV aberta continua valendo: rodar de novo não troca o link.
+    tv = mesa_no_terminal._pedir("POST", "/api/acesso/telao", corpo={"chave": chave})["token"]
+    assert mesa_no_terminal.main(["mostrar"]) == 0
+    assert _link_do_telao(capsys.readouterr().out) == link
+    assert mesa_no_terminal._pedir("GET", "/api/acesso", tv)["papel"] == "telao"
+    arquivo = no_ar.data_dir / "telao-chave.txt"
+    assert arquivo.stat().st_mode & 0o777 == 0o600
+
+    # O painel gerou outro link: o guardado não vale mais, e sai um novo.
+    mestre = mesa_no_terminal._pedir("POST", "/api/acesso/mestre", corpo={"senha": SENHA})
+    mesa_no_terminal._pedir("POST", "/api/mestre/telao-link", mestre["token"])
+    assert mesa_no_terminal.main([]) == 0
+    assert _link_do_telao(capsys.readouterr().out) != link
+
+
+def test_zerar_pelo_terminal(no_ar, capsys):
+    assert mesa_no_terminal.main(["zerar"]) == 0
+    assert "Sessão zerada" in capsys.readouterr().out
+    assert mesa_no_terminal.main(["outra-coisa"]) == 2

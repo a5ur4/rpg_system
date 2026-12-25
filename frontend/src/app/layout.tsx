@@ -5,6 +5,7 @@ import "@fontsource/atkinson-hyperlegible/400.css";
 import "@fontsource/atkinson-hyperlegible/700.css";
 import "@fontsource/cinzel/700.css";
 import "./globals.css";
+import "@/components/impressao/impressao.css";
 
 export const metadata: Metadata = {
   title: "A Cripta do Último Juramento",

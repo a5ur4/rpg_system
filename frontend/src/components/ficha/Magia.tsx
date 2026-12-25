@@ -4,14 +4,13 @@ import { useState } from "react";
 import { Termo, useCatalogo } from "@/components/Explicacao";
 import { Aviso, Botao, Folha } from "@/components/ui";
 import { impedeAgir } from "@/lib/ficha/custos";
-import { formatarDados, lerDados, nomeDoDano, sinal } from "@/lib/ficha/formato";
+import { formatarDados, nomeDoDano, sinal } from "@/lib/ficha/formato";
+import { dadosDaMagia } from "@/lib/ficha/magia";
 import { espacos, temArmadura, usoGratis } from "@/lib/ficha/sessao";
 import { useFicha } from "./contexto";
 
 /** Magias que mudam a CA: o app liga o efeito junto com a conjuração. */
 const MUDAM_CA = ["armadura-arcana", "escudo-da-fe", "escudo-arcano"] as const;
-/** O dado de `dano` é de um projétil só: a magia lança vários. */
-const DARDOS: Record<string, number> = { "misseis-magicos": 3 };
 type MagiaDeCA = (typeof MUDAM_CA)[number];
 
 function mudaCA(id: string): id is MagiaDeCA {
@@ -46,21 +45,7 @@ export function FolhaDeMagia({ magiaId, aoFechar }: { magiaId: string; aoFechar:
 
   const temAtaque = /ataque(s)? mágico/i.test(magia.descricao);
   const temSalvaguarda = /salvaguarda de/i.test(magia.descricao);
-  const somaModificador = /modificador/i.test(magia.descricao);
-  const modificador = conjuracao ? derivados.modificadores[conjuracao.atributo] : 0;
-  const dano = magia.dano ? lerDados(magia.dano) : null;
-  const dardos = DARDOS[magia.id];
-  const todos = dano &&
-    dardos && {
-      quantidade: dano.quantidade * dardos,
-      faces: dano.faces,
-      modificador: dano.modificador * dardos,
-    };
-  const cura = magia.cura ? lerDados(magia.cura) : null;
-  const curaTotal = cura && {
-    ...cura,
-    modificador: cura.modificador + (somaModificador ? modificador : 0),
-  };
+  const { dano, dardos, todos, curaTotal } = dadosDaMagia(magia, derivados);
 
   /** Liga o efeito, gasta o recurso e avisa o que aconteceu. */
   async function conjurar(custo: "espaco" | "gratis" | "nenhum") {

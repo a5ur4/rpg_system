@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Termo, useCatalogo } from "@/components/Explicacao";
+import { FichaImpressa } from "@/components/impressao/FichaImpressa";
+import { Sobreposicao } from "@/components/impressao/Folha";
 import { Aviso, Botao, Cartao, Etiqueta, Retrato, Segmentos } from "@/components/ui";
 import { pedir, urlDoRetrato } from "@/lib/api/cliente";
 import { ATRIBUTOS, sinal } from "@/lib/ficha/formato";
+import { habilidadesDe } from "@/lib/ficha/habilidades";
 import type { Teste } from "@/lib/ficha/rolagens";
 import { armaduraBarulhenta, ataquesDe, magiasDe } from "@/lib/ficha/sessao";
 import { useFicha } from "./contexto";
@@ -19,8 +22,16 @@ export function AbaFicha() {
   const { personagem, derivados } = useFicha();
   const temMagia = Object.values(magiasDe(catalogo, personagem)).some((l) => l.length);
   const [parte, setParte] = useState<Parte>("ataques");
+  const [imprimindo, setImprimindo] = useState(false);
+  const fechar = useCallback(() => setImprimindo(false), []);
   return (
     <div className="flex flex-col gap-3">
+      <Botao onClick={() => setImprimindo(true)}>🖨 Imprimir a ficha</Botao>
+      {imprimindo && (
+        <Sobreposicao aoFechar={fechar}>
+          <FichaImpressa catalogo={catalogo} personagem={personagem} />
+        </Sobreposicao>
+      )}
       <Segmentos
         rotulo="Parte da ficha"
         valor={parte}
@@ -117,24 +128,10 @@ function Magias() {
 function Habilidades() {
   const catalogo = useCatalogo();
   const { personagem, derivados } = useFicha();
-  const { escolhas } = personagem;
-  const especie = catalogo.especies.get(escolhas.especieId ?? "");
-  const classe = catalogo.classes.get(escolhas.classeId ?? "");
-  const antecedente = catalogo.antecedentes.get(escolhas.antecedenteId ?? "");
-  const daClasse =
-    classe?.niveis.filter((n) => n.nivel <= escolhas.nivel).flatMap((n) => n.caracteristicas) ?? [];
-  const talentos = [
-    ...new Set(
-      [antecedente?.talentoId, ...Object.values(escolhas.opcoes).flat(), ...escolhas.talentos]
-        .filter((id): id is string => !!id && catalogo.talentos.has(id)),
-    ),
-  ];
+  const { especie, classe, daClasse, talentos, escolhidas } = habilidadesDe(catalogo, personagem);
   const caracteristicas = [...daClasse, ...(especie?.tracos ?? [])];
   // Usos que não são de uma característica (talento ou opção escolhida).
   const soltos = derivados.usos.filter((u) => !caracteristicas.some((c) => c.id === u.id));
-  const escolhida = (grupos: { id: string; opcoes: { id: string; nome: string; resumo: string }[] }[]) =>
-    grupos.flatMap((g) => g.opcoes.filter((o) => escolhas.opcoes[g.id]?.includes(o.id)));
-
   return (
     <>
       {soltos.length > 0 && (
@@ -159,7 +156,7 @@ function Habilidades() {
                   {c.nome}
                 </Termo>
                 <p className="text-sm text-suave">{c.resumo}</p>
-                {escolhida(c.escolhas).map((o) => (
+                {escolhidas(c.escolhas).map((o) => (
                   <p key={o.id} className="text-sm">
                     Sua escolha: <strong>{o.nome}</strong>. {o.resumo}
                   </p>

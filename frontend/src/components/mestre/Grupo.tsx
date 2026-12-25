@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CampoDeRetrato } from "@/components/CampoDeRetrato";
+import { FichaImpressa } from "@/components/impressao/FichaImpressa";
+import { Sobreposicao } from "@/components/impressao/Folha";
 import { Aviso, BarraDeVida, Botao, Cartao, Confirmacao, Etiqueta, Folha, Retrato } from "@/components/ui";
 import { urlDoRetrato } from "@/lib/api/cliente";
 import type { Jogador, Personagem } from "@/lib/api/tipos";
@@ -516,6 +518,8 @@ export function FichaDoJogador({ id, aoFechar }: { id: string; aoFechar: () => v
   const [falha, setFalha] = useState("");
   const [tentativa, setTentativa] = useState(0);
   const [apagando, setApagando] = useState(false);
+  const [imprimindo, setImprimindo] = useState(false);
+  const fechar = useCallback(() => setImprimindo(false), []);
   const { erro, rodar } = useAcao();
 
   useEffect(() => {
@@ -567,6 +571,14 @@ export function FichaDoJogador({ id, aoFechar }: { id: string; aoFechar: () => v
       {!ficha && !falha && <p>Carregando…</p>}
       {ficha && escolhas && (
         <>
+          {derivados && (
+            <Botao onClick={() => setImprimindo(true)}>🖨 Imprimir a ficha</Botao>
+          )}
+          {imprimindo && (
+            <Sobreposicao aoFechar={fechar}>
+              <FichaImpressa catalogo={catalogo} personagem={ficha} />
+            </Sobreposicao>
+          )}
           <p>
             {catalogo.especies.get(escolhas.especieId ?? "")?.nome}{" "}
             {catalogo.classes.get(escolhas.classeId ?? "")?.nome} nível {escolhas.nivel} ·{" "}

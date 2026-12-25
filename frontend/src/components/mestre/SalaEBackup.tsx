@@ -23,6 +23,7 @@ export function SalaEBackup({
       <Entrada />
       <Telao key={restauracoes} />
       <FichasDeCasa />
+      <Impressos />
       <Backup
         enviandoImagens={enviandoImagens}
         restaurando={restaurando}
@@ -30,6 +31,44 @@ export function SalaEBackup({
         aoConcluir={() => setRestauracoes((n) => n + 1)}
       />
     </div>
+  );
+}
+
+const IMPRESSOS = [
+  ["guia", "Guia do mestre"],
+  ["controle", "Controle de combate"],
+  ["mapa?versao=mestre", "Mapa do mestre"],
+  ["mapa?versao=jogadores", "Mapa dos jogadores"],
+  ["recortes", "Recortes para a mesa"],
+  ["cartoes", "Cartões de monstros e NPCs"],
+  ["ficha", "Ficha em branco"],
+  ["resumo", "Resumo de regras"],
+  ["guia-do-jogador", "Guia do jogador"],
+];
+
+/** Cada um abre numa aba, pronto para imprimir. Todos de uma vez: `scripts/imprimir.sh`. */
+function Impressos() {
+  return (
+    <Cartao titulo="Material para imprimir">
+      <p className="mb-2 text-sm text-suave">
+        Imprima antes do jogo: é o apoio se o app ou o Wi-Fi falhar. As fichas prontas saem pelo
+        botão “Ficha” de cada jogador, em O grupo.
+      </p>
+      <ul className="flex flex-wrap gap-2">
+        {IMPRESSOS.map(([caminho, nome]) => (
+          <li key={caminho}>
+            <a
+              href={`/imprimir/${caminho}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center rounded-lg border border-borda px-3"
+            >
+              {nome} ↗
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Cartao>
   );
 }
 

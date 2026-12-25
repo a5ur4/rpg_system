@@ -1,0 +1,363 @@
+/*
+ * Material impresso (A4). Tudo em preto sobre branco, sem depender de cor. Os tamanhos
+ * internos são em `em`: a folha de página fixa reduz a letra até o conteúdo caber.
+ */
+
+@page {
+  size: A4;
+  margin: 10mm;
+}
+@page paisagem {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+html:has(.impresso) {
+  color-scheme: light;
+  background: #fff;
+}
+html:has(.impresso) body {
+  background: #fff;
+  color: #000;
+}
+
+.impresso {
+  color: #000;
+  line-height: 1.3;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.impresso :is(h1, h2, h3) {
+  color: #000;
+  break-after: avoid;
+}
+
+/* Página de tamanho fixo: a letra se ajusta (ver `Folha`). */
+.moldura {
+  width: calc(190mm * var(--escala, 1));
+  height: calc(276mm * var(--escala, 1));
+  margin: 0 auto 4mm;
+  background: #fff;
+}
+.folha {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55em;
+  width: 190mm;
+  height: 276mm;
+  overflow: hidden;
+  background: #fff;
+  transform: scale(var(--escala, 1));
+  transform-origin: top left;
+}
+/* Nem com a menor letra coube: cresce para outra página em vez de cortar. */
+.moldura:has(.transborda),
+.folha.transborda {
+  height: auto;
+  overflow: visible;
+}
+
+.fluxo {
+  width: 190mm;
+  margin: 0 auto;
+  background: #fff;
+  font-size: 10pt;
+}
+.paisagem {
+  page: paisagem;
+  width: 277mm;
+  margin: 0 auto;
+  background: #fff;
+}
+.paisagem svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 186mm;
+}
+.quebra-antes {
+  break-before: page;
+}
+.junto {
+  break-inside: avoid;
+}
+
+/* Texto corrido (Markdown). */
+.impresso :is(p, ul, ol, blockquote, table) {
+  margin: 0.4em 0;
+}
+.impresso ul {
+  list-style: disc;
+  padding-left: 1.3em;
+}
+.impresso ol {
+  list-style: decimal;
+  padding-left: 1.3em;
+}
+.impresso blockquote {
+  border-left: 0.3em solid #000;
+  padding-left: 0.7em;
+  font-size: 1.05em;
+}
+.impresso table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.impresso :is(th, td) {
+  border: 1px solid #555;
+  padding: 0.15em 0.4em;
+  text-align: left;
+  vertical-align: top;
+}
+.impresso th {
+  background: #e4e4e4;
+}
+.impresso tr {
+  break-inside: avoid;
+}
+.impresso li {
+  break-inside: avoid;
+}
+.fluxo h1 {
+  font-size: 1.9em;
+  margin: 0 0 0.2em;
+}
+.fluxo h2 {
+  font-size: 1.35em;
+  margin: 0.9em 0 0.3em;
+  border-bottom: 2px solid #000;
+}
+.fluxo h3 {
+  font-size: 1.1em;
+  margin: 0.7em 0 0.2em;
+}
+
+/* Ficha. */
+.ficha-titulo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1em;
+  border-bottom: 3px solid #000;
+  padding-bottom: 0.2em;
+}
+.ficha-titulo h1 {
+  font-size: 1.8em;
+  margin: 0;
+}
+.grade {
+  display: grid;
+  gap: 0.45em;
+}
+.grade-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.caixa-valor {
+  border: 1.5px solid #000;
+  border-radius: 0.5em;
+  padding: 0.2em 0.3em;
+  text-align: center;
+  min-height: 3.4em;
+}
+.caixa-valor small {
+  display: block;
+  font-size: 0.8em;
+}
+.caixa-valor b {
+  display: block;
+  font-size: 1.7em;
+  line-height: 1.2;
+  min-height: 1.2em;
+}
+.bloco {
+  border: 1px solid #000;
+  border-radius: 0.4em;
+  padding: 0.25em 0.55em 0.35em;
+}
+.bloco > h2 {
+  font-size: 0.95em;
+  text-transform: uppercase;
+  margin: 0 0 0.15em;
+}
+.impresso .bloco :is(p, ul, ol, table) {
+  margin: 0.15em 0;
+}
+.duas-colunas {
+  display: grid;
+  grid-template-columns: 36% minmax(0, 1fr);
+  gap: 0.55em;
+  flex: 1;
+  min-height: 0;
+}
+.pilha {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55em;
+  min-height: 0;
+}
+/* O último quadro ocupa o que sobra da página, pautado para escrever. */
+.preenche {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+.pautado {
+  flex: 1;
+  min-height: 3.6em;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(1.8em - 1.5px),
+    #999 calc(1.8em - 1.5px) 1.8em
+  );
+}
+.pericia {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  border-bottom: 1px dotted #777;
+  padding: 0.14em 0;
+}
+.pericia > span:nth-child(2) {
+  flex: 1;
+}
+.marcador {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  border: 1.5px solid #000;
+  border-radius: 0.15em;
+  margin-right: 0.18em;
+  vertical-align: -0.08em;
+}
+.marcador.redondo {
+  border-radius: 50%;
+}
+.marcador.cheio {
+  background: #000;
+}
+.linha-escrita {
+  border-bottom: 1px solid #777;
+  height: 1.8em;
+}
+
+.folha.resumo {
+  gap: 0;
+}
+.resumo h1 {
+  font-size: 1.7em;
+}
+.resumo h2 {
+  font-size: 1.2em;
+  margin: 0.5em 0 0;
+  border-bottom: 1.5px solid #000;
+}
+
+/* Cartões e recortes. */
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 90mm;
+}
+.cartao-mesa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3mm;
+  border: 1px dashed #000;
+  padding: 5mm;
+  text-align: center;
+  break-inside: avoid;
+}
+.cartao-mesa :is(img, .inicial) {
+  width: 100%;
+  height: 48mm;
+  object-fit: contain;
+  filter: grayscale(1);
+}
+.cartao-mesa .inicial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40mm;
+  height: 40mm;
+  border: 3px double #000;
+  border-radius: 50%;
+  font-size: 40pt;
+}
+.cartao-mesa p {
+  font-size: 12pt;
+}
+.impresso .cartao-mesa h2 {
+  font-size: 16pt;
+  margin: 0;
+  border: 0;
+}
+.recortes {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+.recorte {
+  border: 1px dashed #000;
+  padding: 5mm;
+  text-align: center;
+  break-inside: avoid;
+}
+
+/* Prévia na tela e impressão a partir de dentro do app. */
+.sobreposicao {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: auto;
+  background: #777;
+  padding: 8px;
+}
+.barra-de-impressao {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+@media print {
+  /* Nada além do material: nem altura mínima de tela nem os enfeites do Next. */
+  html:has(.impresso) body {
+    min-height: 0;
+  }
+  html:has(.impresso) :is(next-route-announcer, nextjs-portal) {
+    display: none;
+  }
+  html:has(.sobreposicao) body > :not(.sobreposicao) {
+    display: none !important;
+  }
+  .sobreposicao {
+    position: static;
+    overflow: visible;
+    background: #fff;
+    padding: 0;
+  }
+  .nao-imprimir,
+  .barra-de-impressao {
+    display: none !important;
+  }
+  .moldura {
+    width: 190mm;
+    height: 276mm;
+    margin: 0;
+    break-after: page;
+  }
+  .moldura:last-child {
+    break-after: auto;
+  }
+  .folha {
+    transform: none;
+  }
+  .moldura:has(.transborda) {
+    height: auto;
+  }
+}

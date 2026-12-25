@@ -1,11 +1,17 @@
-// Copia docs/guia-do-jogador.md para o app: a imagem Docker do site só enxerga frontend/.
+// Copia para o app o guia do jogador, o resumo de regras e a atribuição do SRD (NOTICE.md):
+// a imagem Docker do site só enxerga frontend/.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
-const origem = new URL("../../docs/guia-do-jogador.md", import.meta.url);
+const ler = (caminho) => readFileSync(new URL(`../../${caminho}`, import.meta.url), "utf8");
 const destino = new URL("../src/lib/guia.ts", import.meta.url);
 
-const texto = readFileSync(origem, "utf8");
-const gerado = `/* Gerado de docs/guia-do-jogador.md. Não edite: rode \`pnpm gen:guia\`. */\nexport const GUIA = ${JSON.stringify(texto)};\n`;
+// O primeiro parágrafo depois do título: a atribuição, palavra por palavra.
+const atribuicao = ler("NOTICE.md").split(/\n\s*\n/)[1].trim();
+const gerado =
+  "/* Gerado de docs/guia-do-jogador.md, docs/resumo-de-regras.md e NOTICE.md. Não edite: rode `pnpm gen:guia`. */\n" +
+  `export const GUIA = ${JSON.stringify(ler("docs/guia-do-jogador.md"))};\n` +
+  `export const RESUMO = ${JSON.stringify(ler("docs/resumo-de-regras.md"))};\n` +
+  `export const ATRIBUICAO = ${JSON.stringify(atribuicao)};\n`;
 
 if (process.argv.includes("--check")) {
   if (!existsSync(destino) || readFileSync(destino, "utf8") !== gerado) {

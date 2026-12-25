@@ -46,7 +46,9 @@ def do_run_migrations(connection: Connection) -> None:
 
 
 async def run_async_migrations() -> None:
-    engine = criar_engine(obter_config().database_url)
+    # O SQLite altera uma tabela recriando-a, e apagar a antiga com as chaves estrangeiras
+    # ligadas apaga em cascata as linhas das outras tabelas (eventos, associações).
+    engine = criar_engine(obter_config().database_url, chaves_estrangeiras=False)
     async with engine.connect() as connection:
         await connection.run_sync(do_run_migrations)
     await engine.dispose()

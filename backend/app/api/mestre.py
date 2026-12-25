@@ -35,6 +35,7 @@ from app.schemas.sessao import SessaoTelao
 from app.servicos import backup
 from app.servicos import imagens as arquivos
 from app.servicos.acervo import aventura_em_vigor
+from app.servicos.nomes import arrumar_nomes
 from app.servicos.recalculo import recalcular_fichas
 from app.servicos.rede import endereco_do_site
 from app.servicos.remocao import remover_ficha, remover_imagem
@@ -234,6 +235,7 @@ async def restaurar(
         async with escrita(db):
             antigos = set(await db.scalars(select(ImagemDB.arquivo)))
             registros = await backup.restaurar_banco(db, manifesto, dados)
+            await arrumar_nomes(db)
             imagens = (await db.execute(select(ImagemDB.__table__))).mappings().all()
             # O nome vira caminho em disco: só os que o app gera podem ir para o banco.
             if not all(backup.NOME_DE_ARQUIVO.fullmatch(i["arquivo"]) for i in imagens):

@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 from app.api import acesso, criaturas, imagens, jogo, mestre, personagens, saude
 from app.api.limites import BACKUP, LimiteDeCorpo, erro_de_validacao, recusar_nul
 from app.config import Config, obter_config
-from app.db.escrita import info_das_sessoes
+from app.db.escrita import escrita, info_das_sessoes
 from app.db.session import criar_engine
 from app.realtime import websocket
 from app.realtime.recibos import Recibos
@@ -21,6 +21,7 @@ from app.realtime.transmissao import Transmissor
 from app.servicos.acervo import acervo_do_app, carregar_acervo
 from app.servicos.conferencia import EstadoInvalido, conferir
 from app.servicos.imagens import MAXIMO_BYTES
+from app.servicos.nomes import arrumar_nomes
 from app.servicos.recalculo import recalcular_fichas
 from app.servicos.rede import endereco_do_site
 from app.servicos.seguranca import Limitador, preparar_senha
@@ -40,6 +41,10 @@ async def _ciclo(app: FastAPI):
     try:
         async with app.state.sessoes() as db:
             codigo = (await sala_de_jogo(db)).codigo
+            async with escrita(db):
+                if mudados := await arrumar_nomes(db):
+                    await db.commit()
+                    print(f"Nomes de jogadores limpos: {', '.join(mudados)}", flush=True)
             # Regras atualizadas entre uma execução e outra chegam às fichas já salvas.
             await recalcular_fichas(db, app.state.acervo)
         print(f"Sala {codigo}: {endereco_do_site(config)}/entrar", flush=True)

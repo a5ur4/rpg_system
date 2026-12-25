@@ -38,7 +38,7 @@ _INVISIVEIS = re.compile(
 )
 
 
-def _arrumar_nome(nome):
+def arrumar_nome(nome):
     """Sem invisíveis, em NFC e sem espaços repetidos, ANTES do limite (o NFC pode alongar).
 
     Os invisíveis saem para que dois jogadores não fiquem com nomes de aparência igual.
@@ -54,7 +54,7 @@ def _arrumar_nome(nome):
 
 
 type NomeDeEntrada = Annotated[
-    str, StringConstraints(min_length=1, max_length=80), BeforeValidator(_arrumar_nome)
+    str, StringConstraints(min_length=1, max_length=80), BeforeValidator(arrumar_nome)
 ]
 
 # Limites do que se aceita numa ficha, com folga para qualquer uma legal.

@@ -1,4 +1,14 @@
-import type { CombatenteMestre, EstadoCriatura, ModoTelao, SituacaoSessao } from "@/lib/api/tipos";
+import type {
+  CombatenteMestre,
+  EstadoCriatura,
+  ModoTelao,
+  SituacaoSessao,
+  TipoDano,
+} from "@/lib/api/tipos";
+import { nomeDoDano } from "@/lib/ficha/formato";
+
+/** O tipo sozinho, para listas e escolhas: "veneno", não "de veneno". */
+export const tipoDeDano = (tipo: TipoDano) => nomeDoDano(tipo).replace(/^de /, "");
 
 export const ESTADOS: Record<EstadoCriatura, string> = {
   ileso: "Ileso",

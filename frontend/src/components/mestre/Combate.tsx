@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Aviso, BarraDeVida, Botao, Cartao, Confirmacao, cx, Etiqueta } from "@/components/ui";
 import type { CombatenteMestre, Monstro, Npc, TipoDano } from "@/lib/api/tipos";
-import { ESTADOS, estadoDe } from "@/lib/combate";
+import { ESTADOS, estadoDe, tipoDeDano } from "@/lib/combate";
 import { ATRIBUTOS, dado, lerDados, nomeDoDano, sinal } from "@/lib/ficha/formato";
 import { BotaoDeAcao, Erro, useAcao, useMestre } from "./contexto";
 import { AvisoDeImagemEscondida, Mini, Mostrar, useImagemDoAlvo } from "./Mostrar";
@@ -142,7 +142,7 @@ function EmCombate() {
           {vez && <span className="font-texto text-base text-suave"> · vez de {vez.nome}</span>}
         </h2>
         <BotaoDeAcao variante="primario" fazer={() => enviar("combate.proximo-turno", {})}>
-          Próximo turno ▶
+          {turnoCombatenteId ? "Próximo turno ▶" : "Começar os turnos ▶"}
         </BotaoDeAcao>
         <BotaoDeAcao
           ligado={sessao.modoTelao === "combate"}
@@ -240,7 +240,9 @@ function Acoes({ marcados, limpar }: { marcados: CombatenteMestre[]; limpar: () 
       });
     });
     if (ok) {
+      // O tipo não fica marcado: o próximo golpe não herda resistência do anterior.
       setValor("");
+      setTipoDano("");
       setCritico(false);
       setReduz(false);
     }
@@ -282,7 +284,7 @@ function Acoes({ marcados, limpar }: { marcados: CombatenteMestre[]; limpar: () 
           <option value="">Sem tipo</option>
           {TIPOS_DE_DANO.map((t) => (
             <option key={t} value={t}>
-              {nomeDoDano(t)}
+              {tipoDeDano(t)}
             </option>
           ))}
         </select>
@@ -589,7 +591,7 @@ export function Morrendo({
 
 /** O bloco de estatísticas do monstro ou NPC, com rolagens secretas. */
 function Bloco({ c }: { c: CombatenteMestre }) {
-  const { monstros, npcs, enviar, sessao, recarregar } = useMestre();
+  const { monstros, npcs, enviar, sessao, catalogo, recarregar } = useMestre();
   const imagemDoAlvo = useImagemDoAlvo();
   const criatura: Monstro | Npc | undefined =
     c.tipo === "monstro"
@@ -661,9 +663,15 @@ function Bloco({ c }: { c: CombatenteMestre }) {
       </ul>
       {(
         [
-          ["Vulnerável a", bloco.vulnerabilidades.map(nomeDoDano)],
-          ["Resiste a", bloco.resistencias.map(nomeDoDano)],
-          ["Imune a", [...bloco.imunidades.map(nomeDoDano), ...bloco.imunidadesCondicao]],
+          ["Vulnerável a", bloco.vulnerabilidades.map(tipoDeDano)],
+          ["Resiste a", bloco.resistencias.map(tipoDeDano)],
+          [
+            "Imune a",
+            [
+              ...bloco.imunidades.map(tipoDeDano),
+              ...bloco.imunidadesCondicao.map((id) => catalogo.condicoes.get(id)?.nome ?? id),
+            ],
+          ],
         ] as const
       ).map(
         ([rotulo, lista]) =>

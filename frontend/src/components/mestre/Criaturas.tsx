@@ -12,7 +12,8 @@ import type {
   Tamanho,
   TipoDano,
 } from "@/lib/api/tipos";
-import { ATRIBUTOS, nomeDoDano } from "@/lib/ficha/formato";
+import { tipoDeDano } from "@/lib/combate";
+import { ATRIBUTOS } from "@/lib/ficha/formato";
 import { Erro, useAcao, useMestre } from "./contexto";
 import { Mini, Mostrar } from "./Mostrar";
 
@@ -72,7 +73,13 @@ export function Criaturas() {
                     className="h-20 w-16"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold">{c.publico.nome}</p>
+                    <p className="font-bold">
+                      {c.publico.nome}
+                      {/* Dois com o mesmo nome (o chefe e a versão fraca): o id desempata. */}
+                      {lista.filter((x) => x.publico.nome === c.publico.nome).length > 1 && (
+                        <span className="font-normal text-suave"> ({c.id})</span>
+                      )}
+                    </p>
                     <p className="text-sm text-suave">{c.publico.aparencia}</p>
                     {"segredo" in c.mestre && (
                       <details className="text-sm">
@@ -495,7 +502,7 @@ function Formulario({
                     >
                       {DANOS.map((d) => (
                         <option key={d} value={d}>
-                          {nomeDoDano(d)}
+                          {tipoDeDano(d)}
                         </option>
                       ))}
                     </select>

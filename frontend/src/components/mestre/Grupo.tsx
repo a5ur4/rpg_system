@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CampoDeRetrato } from "@/components/CampoDeRetrato";
 import { Aviso, BarraDeVida, Botao, Cartao, Confirmacao, Etiqueta, Folha, Retrato } from "@/components/ui";
-import { ErroApi, urlDoRetrato } from "@/lib/api/cliente";
+import { urlDoRetrato } from "@/lib/api/cliente";
 import type { Jogador, Personagem } from "@/lib/api/tipos";
 import { ATRIBUTOS, sinal } from "@/lib/ficha/formato";
 import { espacos, magiasDe, usos } from "@/lib/ficha/sessao";
@@ -493,7 +493,9 @@ function LinhaDoJogador({
 
 /** A ficha lida na hora. A ilegível responde com erro: aí o mestre pode apagá-la. */
 export function FichaDoJogador({ id, aoFechar }: { id: string; aoFechar: () => void }) {
-  const { api, catalogo } = useMestre();
+  const { api, catalogo, sessao } = useMestre();
+  // A sessão deixa de fora a ficha que o servidor não conseguiu ler.
+  const fora = !sessao.grupo.some((p) => p.id === id);
   const [ficha, setFicha] = useState<Personagem | null>(null);
   const [falha, setFalha] = useState("");
   const [apagando, setApagando] = useState(false);
@@ -501,15 +503,16 @@ export function FichaDoJogador({ id, aoFechar }: { id: string; aoFechar: () => v
 
   useEffect(() => {
     api<Personagem>(`/api/personagens/${id}`).then(setFicha, (e: unknown) =>
+      // O erro 500 chega ao navegador como falha de rede (sem CORS): quem diz é a sessão.
       setFalha(
-        e instanceof ErroApi && e.status === 500
+        fora
           ? "Esta ficha está ilegível no banco e não dá para abrir. A sessão continua sem ela."
           : e instanceof Error
             ? e.message
             : "Não deu para abrir a ficha.",
       ),
     );
-  }, [api, id]);
+  }, [api, id, fora]);
 
   const { derivados, estado, escolhas } = ficha ?? {};
   return (

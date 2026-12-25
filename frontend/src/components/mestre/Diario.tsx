@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Botao, Cartao, Etiqueta, Segmentos } from "@/components/ui";
 import type { Dado } from "@/lib/api/tipos";
+import { nomeDoDano } from "@/lib/ficha/formato";
 import { secoesDoRoteiro } from "@/lib/mestre/textos";
 import { Erro, useAcao, useMestre } from "./contexto";
 import { Texto } from "./Texto";
@@ -177,16 +178,23 @@ function Regras() {
   const { catalogo, roteiro } = useMestre();
   const [busca, setBusca] = useState("");
   const { condicoes, magias, glossario, armas, maestrias } = catalogo.regras;
-  const itens = [
+  const comRegra = [
     ...condicoes.map((c) => ({ grupo: "Condição", nome: c.nome, texto: c.descricao })),
     ...magias.map((m) => ({ grupo: "Magia", nome: m.nome, texto: m.descricao })),
     ...maestrias.map((m) => ({ grupo: "Maestria", nome: m.nome, texto: m.descricao })),
     ...armas.map((a) => ({
       grupo: "Arma",
       nome: a.nome,
-      texto: `Dano ${a.dano} ${a.tipoDano}.`,
+      texto: `Dano ${a.dano} ${nomeDoDano(a.tipoDano)}.`,
     })),
-    ...glossario.map((g) => ({ grupo: "Termo", nome: g.nome, texto: `Em inglês: ${g.nomeOriginal}.` })),
+  ];
+  // Do glossário, só o nome em inglês dos termos que não têm texto de regra.
+  const nomes = new Set(comRegra.map((i) => i.nome));
+  const itens = [
+    ...comRegra,
+    ...glossario
+      .filter((g) => !nomes.has(g.nome))
+      .map((g) => ({ grupo: "Termo", nome: g.nome, texto: `Em inglês: ${g.nomeOriginal}.` })),
   ];
   const termo = semAcento(busca.trim());
   const achados = termo ? itens.filter((i) => semAcento(i.nome).includes(termo)).slice(0, 30) : [];

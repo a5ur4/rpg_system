@@ -372,7 +372,11 @@ function Combate({
           </>
         ) : (
           <p className="text-5xl text-suave">
-            {turnoCombatenteId ? "" : "Aguardando a iniciativa…"}
+            {iniciativa.some((c) => c.aguardandoIniciativa)
+              ? "Aguardando a iniciativa…"
+              : rodada === 1 && !turnoCombatenteId
+                ? "Preparem-se!"
+                : ""}
           </p>
         )}
       </div>

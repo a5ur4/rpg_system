@@ -93,6 +93,43 @@ test("mudança do mestre aparece sozinha; sem conexão há aviso e o estado volt
   await expect(aviso).toBeHidden();
 });
 
+test("sem conexão, os avisos não cobrem PV, CA nem a faixa de conexão", async ({
+  page,
+  context,
+  mestre,
+}) => {
+  // A ação sai, mas a resposta nunca chega: fica "em voo" quando a rede cai.
+  await page.routeWebSocket(/\/ws$/, (ws) => {
+    const servidor = ws.connectToServer();
+    ws.onMessage((mensagem) => {
+      const { tipo } = JSON.parse(String(mensagem)) as { tipo: string };
+      if (!tipo.startsWith("personagem.")) servidor.send(mensagem);
+    });
+  });
+  await comPronto(page, mestre, "Iara", "iris");
+  await page.getByRole("button", { name: "🛡 Lançar Armadura Arcana" }).click();
+  await page.getByRole("button", { name: "Usar sem gastar espaço (restam 1)" }).click();
+  await context.setOffline(true);
+
+  const faixa = page.getByTestId("sem-conexao");
+  const recado = page.getByText("Sem conexão. Quando voltar", { exact: false });
+  await expect(faixa).toBeVisible();
+  await expect(recado).toBeVisible();
+  const caixas = {
+    faixa: (await faixa.boundingBox())!,
+    recado: (await recado.boundingBox())!,
+    pv: (await page.getByRole("button", { name: /^Pontos de vida/ }).boundingBox())!,
+    ca: (await page.getByRole("button", { name: /^Classe de armadura/ }).boundingBox())!,
+  };
+  const seCobrem = (a: keyof typeof caixas, b: keyof typeof caixas) =>
+    caixas[a].y < caixas[b].y + caixas[b].height && caixas[b].y < caixas[a].y + caixas[a].height;
+  for (const numero of ["pv", "ca"] as const) {
+    expect(seCobrem("recado", numero), `o recado cobre ${numero}`).toBe(false);
+    expect(seCobrem("faixa", numero), `a faixa cobre ${numero}`).toBe(false);
+  }
+  expect(seCobrem("recado", "faixa"), "o recado cobre a faixa").toBe(false);
+});
+
 test("o servidor reinicia e a ficha volta sozinha", async ({ page, mestre }) => {
   const id = await comPronto(page, mestre, "Heitor", "dora");
   const aviso = page.getByTestId("sem-conexao");

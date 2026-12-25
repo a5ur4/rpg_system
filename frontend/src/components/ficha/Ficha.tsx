@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AvisoDeConexao } from "@/components/AvisoDeConexao";
 import { Condicoes } from "@/components/Condicoes";
 import { useCatalogo } from "@/components/Explicacao";
 import { Guia } from "@/components/Guia";
@@ -258,13 +259,7 @@ export function Ficha(props: Props) {
         )}
       </main>
 
-      {/* Sem conexão, a faixa de baixo é do AvisoDeConexao: os avisos sobem. */}
-      <div
-        className={cx(
-          "pointer-events-none fixed inset-x-2 z-50 mx-auto flex max-w-xl flex-col gap-1",
-          situacao === "reconectando" ? "top-2" : "bottom-18",
-        )}
-      >
+      <AvisoDeConexao situacao={situacao}>
         {ocupado && (
           <p role="status" className="aviso-de-envio rounded-lg border border-ouro bg-superficie p-2">
             {situacao === "conectado"
@@ -277,7 +272,7 @@ export function Ficha(props: Props) {
             {aviso.texto}
           </div>
         )}
-      </div>
+      </AvisoDeConexao>
 
       <nav
         aria-label="Partes do app"

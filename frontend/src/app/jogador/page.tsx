@@ -77,9 +77,9 @@ function Mesa({ token }: { token: string }) {
   const { personagem } = sessao;
   return (
     <ProvedorDeExplicacoes catalogo={catalogo}>
-      <AvisoDeConexao situacao={situacao} />
       <DestaqueNoCelular destaque={sessao.destaque} />
       {personagem?.finalizado ? (
+        // A ficha mostra o aviso de conexão junto com os recados dela.
         <Ficha
           sessao={sessao}
           personagem={personagem}
@@ -90,7 +90,10 @@ function Mesa({ token }: { token: string }) {
           aoSair={sair}
         />
       ) : (
-        <Montagem personagem={personagem} token={token} aoSair={sair} />
+        <>
+          <AvisoDeConexao situacao={situacao} />
+          <Montagem personagem={personagem} token={token} aoSair={sair} />
+        </>
       )}
     </ProvedorDeExplicacoes>
   );

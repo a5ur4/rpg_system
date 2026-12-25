@@ -79,11 +79,15 @@ test("o telão acompanha o combate sem ninguém tocar nele", async ({ browser, b
   const p = await painel(browser, baseURL!);
   const sala = p.getByRole("complementary", { name: "O que a sala está vendo" });
   await aba(p, /Combate/);
+  // Com a sessão em andamento: na preparação, o telão volta à espera.
+  await mestre.zerar();
+  await mestre.acao("sessao.iniciar", {});
   await mestre.acao("combate.iniciar", { encontroId: "goblins-do-salao" });
   await expect(sala.getByTestId("cena")).toHaveAttribute("data-modo", "combate");
   await p.getByRole("button", { name: "Encerrar combate" }).click();
   await p.getByRole("dialog").getByRole("button", { name: "Encerrar" }).click();
   await expect(sala.getByTestId("cena")).toHaveAttribute("data-modo", "cenario");
+  await mestre.zerar();
 });
 
 test("imagem de NPC conhecido não aparece como escondida, e o envio avisa", async ({

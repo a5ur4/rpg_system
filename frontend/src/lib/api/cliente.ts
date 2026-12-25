@@ -58,6 +58,11 @@ export async function pedir<T>(caminho: string, opcoes: Opcoes = {}): Promise<T>
   return dados as T;
 }
 
+/** Endereço completo de um caminho da API. */
+export function urlDaApi(caminho: string): string {
+  return urlApi(window.location, caminho);
+}
+
 /** Endereço de uma imagem da API. `url` vem como `/api/imagens/...?v=...`. */
 export function urlDaImagem(url: string, miniatura = false): string {
   const extra = miniatura ? `${url.includes("?") ? "&" : "?"}versao=miniatura` : "";

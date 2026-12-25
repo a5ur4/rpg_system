@@ -1,0 +1,47 @@
+import type { CombatenteMestre, EstadoCriatura, ModoTelao, SituacaoSessao } from "@/lib/api/tipos";
+
+export const ESTADOS: Record<EstadoCriatura, string> = {
+  ileso: "Ileso",
+  ferido: "Ferido",
+  "muito-ferido": "Muito ferido",
+  derrotado: "✕ Derrotado",
+};
+
+export const MODOS: Record<ModoTelao, string> = {
+  espera: "Espera (QR code)",
+  cenario: "Cenário",
+  imagem: "Cartão",
+  mapa: "Mapa",
+  combate: "Combate",
+};
+
+export const SITUACOES: Record<SituacaoSessao, string> = {
+  preparacao: "Preparação",
+  "em-andamento": "Em andamento",
+  pausada: "Pausada",
+  encerrada: "Encerrada",
+};
+
+/** A mesma conta do servidor: o mestre vê o que jogador e telão veem. */
+export function estadoDe(c: CombatenteMestre): EstadoCriatura {
+  const ordem: EstadoCriatura[] = ["ileso", "ferido", "muito-ferido", "derrotado"];
+  const atual: EstadoCriatura =
+    c.pvAtual <= 0
+      ? "derrotado"
+      : c.pvAtual * 2 <= c.pvMaximo
+        ? "muito-ferido"
+        : c.pvAtual < c.pvMaximo
+          ? "ferido"
+          : "ileso";
+  const marca = c.melhorEstadoPublico ?? atual;
+  return ordem[Math.max(ordem.indexOf(atual), ordem.indexOf(marca))];
+}
+
+/** "1:05:09" ou "12:34". */
+export function relogio(segundos: number): string {
+  const total = Math.max(0, Math.floor(segundos));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
+}

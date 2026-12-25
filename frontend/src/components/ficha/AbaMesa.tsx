@@ -5,7 +5,8 @@ import { Termo, useCatalogo } from "@/components/Explicacao";
 import { BarraDeVida, Cartao, Etiqueta, Folha, Retrato, Botao } from "@/components/ui";
 import { Condicoes } from "@/components/Condicoes";
 import { urlDaImagem, urlDoRetrato } from "@/lib/api/cliente";
-import type { EstadoCriatura, ImagemPublica, SituacaoSessao } from "@/lib/api/tipos";
+import type { ImagemPublica, SituacaoSessao } from "@/lib/api/tipos";
+import { ESTADOS } from "@/lib/combate";
 import { useFicha } from "./contexto";
 
 const SITUACAO: Record<SituacaoSessao, string> = {
@@ -13,13 +14,6 @@ const SITUACAO: Record<SituacaoSessao, string> = {
   "em-andamento": "Sessão em andamento.",
   pausada: "Sessão pausada.",
   encerrada: "Sessão encerrada.",
-};
-
-const ESTADOS: Record<EstadoCriatura, string> = {
-  ileso: "Ileso",
-  ferido: "Ferido",
-  "muito-ferido": "Muito ferido",
-  derrotado: "✕ Derrotado",
 };
 
 export function AbaMesa() {

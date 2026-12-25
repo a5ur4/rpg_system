@@ -1,21 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { EventoCliente, EventoJogador, SessaoJogador } from "@/lib/api/tipos";
+import type { EventoCliente, SessaoJogador } from "@/lib/api/tipos";
 import { urlWebSocket } from "@/lib/enderecos";
 import { Conexao, SEM_CONEXAO, type Entrega, type Situacao } from "./conexao";
-import { aplicar } from "./estado";
+import { aplicar, type Evento, type Sessao } from "./estado";
 
 export type Enviar = <T extends EventoCliente["tipo"]>(
   tipo: T,
   dados: Extract<EventoCliente, { tipo: T }>["dados"],
 ) => Promise<Entrega>;
 
-export function useSessao(token: string | null, aoPerderAcesso: () => void) {
-  const [sessao, setSessao] = useState<SessaoJogador | null>(null);
+/** `S` é a visão do papel dono do token. */
+export function useSessao<S extends Sessao = SessaoJogador>(
+  token: string | null,
+  aoPerderAcesso: () => void,
+) {
+  const [sessao, setSessao] = useState<S | null>(null);
   const [situacao, setSituacao] = useState<Situacao>("conectando");
   // A mesma visão, à mão de quem precisa dela logo depois de uma ação.
-  const atual = useRef<SessaoJogador | null>(null);
+  const atual = useRef<S | null>(null);
   const conexao = useRef<Conexao | null>(null);
   const perdeu = useRef(aoPerderAcesso);
   useEffect(() => {
@@ -28,7 +32,7 @@ export function useSessao(token: string | null, aoPerderAcesso: () => void) {
       url: urlWebSocket(window.location, "/ws"),
       token,
       aoReceber: (mensagem) => {
-        atual.current = aplicar(atual.current, mensagem as unknown as EventoJogador);
+        atual.current = aplicar(atual.current, mensagem as unknown as Evento);
         setSessao(atual.current);
       },
       aoMudarSituacao: setSituacao,

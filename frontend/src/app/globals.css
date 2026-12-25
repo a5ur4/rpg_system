@@ -66,6 +66,16 @@
   animation: surgir 0.15s 0.3s both;
 }
 
+/* Troca de cena no telão. */
+.surge {
+  animation: surgir 0.8s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .surge {
+    animation: none;
+  }
+}
+
 /* Campos de texto: 16px evita o zoom automático do iPhone. */
 @utility campo {
   min-height: 2.75rem;

@@ -20,3 +20,15 @@ export function guardarEntrada({ token, nome, jogadorId }: Entrada): void {
 export function esquecerEntrada(): void {
   window.localStorage.removeItem(CHAVE);
 }
+
+/** Os tokens do mestre e do telão, guardados à parte: podem estar no mesmo navegador. */
+export type Posto = "mestre" | "telao";
+
+export function lerToken(posto: Posto): string | null {
+  return window.localStorage.getItem(`cripta.${posto}`);
+}
+
+export function guardarToken(posto: Posto, token: string | null): void {
+  if (token) window.localStorage.setItem(`cripta.${posto}`, token);
+  else window.localStorage.removeItem(`cripta.${posto}`);
+}

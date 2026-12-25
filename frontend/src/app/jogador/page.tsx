@@ -6,6 +6,7 @@ import { ProvedorDeExplicacoes } from "@/components/Explicacao";
 import { Ficha } from "@/components/ficha/Ficha";
 import { Montagem } from "@/components/montagem/Montagem";
 import { AvisoDeConexao } from "@/components/AvisoDeConexao";
+import { DestaqueNoCelular } from "@/components/DestaqueNoCelular";
 import { Carregando } from "@/components/ui";
 import { esquecerEntrada, lerEntrada } from "@/lib/acesso";
 import { ErroApi, pedir } from "@/lib/api/cliente";
@@ -77,6 +78,7 @@ function Mesa({ token }: { token: string }) {
   return (
     <ProvedorDeExplicacoes catalogo={catalogo}>
       <AvisoDeConexao situacao={situacao} />
+      <DestaqueNoCelular destaque={sessao.destaque} />
       {personagem?.finalizado ? (
         <Ficha
           sessao={sessao}

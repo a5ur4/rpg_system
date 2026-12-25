@@ -124,6 +124,83 @@ def test_celulares_abrem_o_cartao_e_revelam(jogo, telao):
     assert jogo.sessao()["destaqueCelulares"] is None
 
 
+@pytest.mark.parametrize("por", ["acao", "rota"])
+def test_esconder_a_imagem_fecha_o_cartao_e_revelar_nao_o_reabre(jogo, por):
+    foto = _enviar(jogo, tipo="monstro", titulo="Sombra")
+    jogo.mesa.ok(
+        "PUT",
+        f"/api/imagens/{foto['id']}/associacao",
+        jogo.token_mestre,
+        json={"alvoTipo": "monstro", "alvoId": "vulto-teste"},
+    )
+
+    def revelada(valor: bool):
+        if por == "acao":
+            jogo.mestre.acao("revelar.imagem", imagemId=foto["id"], revelada=valor)
+        else:
+            url = f"/api/imagens/{foto['id']}/revelada"
+            jogo.mesa.ok("PUT", url, jogo.token_mestre, json={"revelada": valor})
+
+    for tipo, id_ in [("monstro", "vulto-teste"), ("imagem", foto["id"])]:
+        _celulares(jogo, tipo, id_)
+        revelada(False)
+        assert jogo.sessao(jogo.token_ana)["destaque"] is None
+        assert jogo.sessao()["destaqueCelulares"] is None
+        revelada(True)
+        assert jogo.sessao(jogo.token_ana)["destaque"] is None
+
+
+@pytest.mark.parametrize(
+    ("tipo", "id_", "acao", "chave", "campo"),
+    [
+        ("pista", "pista-segredo", "revelar.pista", "pistaId", "revelada"),
+        ("npc", "velho-teste", "revelar.npc", "npcId", "revelado"),
+    ],
+)
+def test_esconder_pista_ou_npc_fecha_o_cartao_de_vez(jogo, tipo, id_, acao, chave, campo):
+    _celulares(jogo, tipo, id_)
+    jogo.mestre.acao(acao, **{chave: id_, campo: False})
+    assert jogo.sessao()["destaqueCelulares"] is None
+    jogo.mestre.acao(acao, **{chave: id_, campo: True})
+    assert jogo.sessao(jogo.token_ana)["destaque"] is None
+
+
+def test_desfazer_um_cartao_nao_reabre_o_anterior(jogo):
+    def desfazer():
+        [ultima, *_] = jogo.sessao()["desfazer"]
+        jogo.mestre.acao("sessao.desfazer", acaoId=ultima["id"])
+        return jogo.sessao()["destaqueCelulares"]
+
+    _celulares(jogo, "npc", "velho-teste")
+    _celulares(jogo, "pista", "pista-segredo")
+    assert desfazer() is None
+    assert jogo.sessao(jogo.token_ana)["pistas"] == []
+
+    # Já o desfazer de fechar (ou de esconder) devolve o que o mestre tirou.
+    _celulares(jogo, "pista", "pista-segredo")
+    jogo.mestre.acao("sessao.celulares", alvo=None)
+    assert desfazer() == {"tipo": "pista", "id": "pista-segredo"}
+
+
+def test_previa_dos_celulares_e_o_que_o_jogador_recebe(jogo, telao):
+    def previa():
+        return jogo.mesa.ok("GET", "/api/mestre/celulares", jogo.token_mestre)
+
+    assert previa() is None
+    foto = _enviar(jogo, tipo="monstro", titulo="Sombra")
+    jogo.mesa.ok(
+        "PUT",
+        f"/api/imagens/{foto['id']}/associacao",
+        jogo.token_mestre,
+        json={"alvoTipo": "monstro", "alvoId": "vulto-teste"},
+    )
+    _celulares(jogo, "monstro", "vulto-teste")
+    assert previa() == jogo.sessao(jogo.token_ana)["destaque"]
+    assert previa()["imagem"]["titulo"] == "Sombra"
+    assert jogo.mesa.pedir("GET", "/api/mestre/celulares", jogo.token_ana).status_code == 403
+    assert jogo.mesa.pedir("GET", "/api/mestre/celulares", telao).status_code == 403
+
+
 def test_mostrar_nos_celulares_se_desfaz_de_uma_vez(jogo):
     _celulares(jogo, "npc", "velho-teste")
     [ultima, *_] = jogo.sessao()["desfazer"]

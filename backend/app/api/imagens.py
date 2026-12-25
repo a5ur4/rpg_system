@@ -34,7 +34,7 @@ from app.schemas.base import Id
 from app.schemas.imagem import ImagemPublica, TipoImagem, TituloImagem
 from app.servicos import imagens as arquivos
 from app.servicos.acervo import Acervo
-from app.servicos.remocao import remover_imagem
+from app.servicos.remocao import fechar_cartao_da_imagem, remover_imagem
 from app.servicos.visao import (
     areas_do_mapa,
     endereco_da_imagem,
@@ -244,12 +244,16 @@ async def apagar(imagem_id: str, quem: Mestre, db: Banco, config: Configuracao) 
 
 
 @router.put("/{imagem_id}/revelada")
-async def revelar(imagem_id: str, corpo: Revelacao, quem: Mestre, db: Banco) -> ImagemMestre:
+async def revelar(
+    imagem_id: str, corpo: Revelacao, quem: Mestre, db: Banco, acervo: AcervoDoJogo
+) -> ImagemMestre:
     async with escrita(db):
         linha = await _buscar(db, imagem_id)
         sala = await sala_de_jogo(db)
         outras = [i for i in imagens_reveladas(sala) if i != imagem_id]
         sala.imagens_reveladas = [*outras, imagem_id] if corpo.revelada else outras
+        if not corpo.revelada:
+            await fechar_cartao_da_imagem(db, acervo, sala, imagem_id)
         await db.commit()
     return await _visao(db, linha)
 

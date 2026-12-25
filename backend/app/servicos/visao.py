@@ -221,6 +221,12 @@ async def _destaque_dos_celulares(
     return await _destaque(db, acervo, sala.destaque_celulares, imagens)
 
 
+async def destaque_dos_celulares(db: AsyncSession, acervo: Acervo) -> Destaque | None:
+    """O cartão aberto nos celulares, como os jogadores o recebem (a prévia do mestre)."""
+    sala = await sala_de_jogo(db)
+    return await _destaque_dos_celulares(db, acervo, sala, await imagens_publicas(db, acervo))
+
+
 def tempo_das_salas(sala: SessaoDB, avisos: Avisos | None = None) -> dict[str, float]:
     """Segundos por sala. O que não for um número (ou um objeto) fica de fora."""
     bruto = sala.tempo_salas

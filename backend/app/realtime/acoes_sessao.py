@@ -15,7 +15,9 @@ from app.schemas.sessao import (
 )
 from app.servicos.acervo import aventura_em_vigor, criaturas
 from app.servicos.regras_mesa import Recusa
+from app.servicos.remocao import fechar_cartao_da_imagem
 from app.servicos.visao import (
+    alvo_gravado,
     areas_do_mapa,
     descrever_alvo,
     imagens_reveladas,
@@ -179,6 +181,12 @@ async def liberar_dados(mesa: Mesa, dados: a.DadosLiberarDados) -> str:
     return "Dados virtuais de um jogador"
 
 
+def _fechar_cartao(mesa: Mesa, tipo: TipoDestaque, id_: str) -> None:
+    """O que o mestre esconde sai dos celulares de vez: revelar de novo não o reabre."""
+    if alvo_gravado(mesa.sala.destaque_celulares) == Alvo(tipo=tipo, id=id_):
+        mesa.sala.destaque_celulares = None
+
+
 async def revelar_pista(mesa: Mesa, dados: a.DadosRevelarPista) -> str:
     if dados.pista_id not in mesa.acervo.pistas:
         raise Recusa("Não há essa pista na aventura.")
@@ -190,6 +198,7 @@ async def revelar_pista(mesa: Mesa, dados: a.DadosRevelarPista) -> str:
         mesa.registrar("O grupo descobriu uma pista.")
     elif not dados.revelada:
         mesa.sala.pistas_reveladas = [p for p in atuais if p["pistaId"] != dados.pista_id]
+        _fechar_cartao(mesa, TipoDestaque.PISTA, dados.pista_id)
     return "Revelar uma pista" if dados.revelada else "Esconder uma pista"
 
 
@@ -204,6 +213,7 @@ async def revelar_npc(mesa: Mesa, dados: a.DadosRevelarNpc) -> str:
         mesa.registrar(f"O grupo conheceu {npc.publico.nome}.")
     elif not dados.revelado:
         mesa.sala.npcs_revelados = [n for n in atuais if n["npcId"] != dados.npc_id]
+        _fechar_cartao(mesa, TipoDestaque.NPC, dados.npc_id)
     return f"{'Revelar' if dados.revelado else 'Esconder'} {npc.publico.nome}"
 
 
@@ -218,4 +228,5 @@ async def revelar_imagem(mesa: Mesa, dados: a.DadosRevelarImagem) -> str:
             mesa.sala.imagens_reveladas = [*outras, dados.imagem_id]
     else:
         mesa.sala.imagens_reveladas = outras
+        await fechar_cartao_da_imagem(mesa.db, mesa.acervo, mesa.sala, dados.imagem_id)
     return f"{'Revelar' if dados.revelada else 'Esconder'} a imagem {imagem.titulo}"

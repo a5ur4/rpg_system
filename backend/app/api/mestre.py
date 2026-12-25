@@ -31,7 +31,7 @@ from app.schemas.api import (
     SalaDeJogo,
 )
 from app.schemas.aventura import Aventura
-from app.schemas.sessao import SessaoTelao
+from app.schemas.sessao import Destaque, SessaoTelao
 from app.servicos import backup
 from app.servicos import imagens as arquivos
 from app.servicos.acervo import aventura_em_vigor
@@ -40,7 +40,7 @@ from app.servicos.recalculo import recalcular_fichas
 from app.servicos.rede import endereco_do_site
 from app.servicos.remocao import remover_ficha, remover_imagem
 from app.servicos.seguranca import hash_segredo, hash_token, novo_token
-from app.servicos.visao import sala_de_jogo, sessao_publica
+from app.servicos.visao import destaque_dos_celulares, sala_de_jogo, sessao_publica
 
 router = APIRouter(prefix="/api/mestre", tags=["mestre"])
 telao = APIRouter(prefix="/api/telao", tags=["telão"])
@@ -80,6 +80,12 @@ async def entrada(quem: MestreOuTelao, db: Banco, config: Configuracao) -> SalaD
 async def previa_do_telao(quem: Mestre, db: Banco, acervo: AcervoDoJogo) -> SessaoTelao:
     """O que o telão recebe agora, para a prévia do painel."""
     return await sessao_publica(db, acervo, Identidade(papel=Papel.TELAO))
+
+
+@router.get("/celulares")
+async def previa_dos_celulares(quem: Mestre, db: Banco, acervo: AcervoDoJogo) -> Destaque | None:
+    """O cartão aberto nos celulares, como os jogadores o recebem."""
+    return await destaque_dos_celulares(db, acervo)
 
 
 @router.get("/roteiro")

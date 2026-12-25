@@ -1,4 +1,4 @@
-"""Apagar imagem ou ficha sem deixar referência para trás.
+"""Apagar imagem ou ficha, ou esconder uma imagem, sem deixar referência para trás.
 
 Nada aqui faz `commit`, e os arquivos ficam com quem chama, para apagar depois dele.
 Chame dentro de `escrita(db)`.
@@ -7,9 +7,20 @@ Chame dentro de `escrita(db)`.
 from sqlalchemy import delete, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import AssociacaoDB, ImagemDB, PersonagemDB
+from app.models import AssociacaoDB, ImagemDB, PersonagemDB, SessaoDB
 from app.schemas.sessao import TipoCombatente
-from app.servicos.visao import imagens_reveladas, sala_de_jogo
+from app.servicos.acervo import Acervo
+from app.servicos.visao import alvo_gravado, descrever_alvo, imagens_reveladas, sala_de_jogo
+
+
+async def fechar_cartao_da_imagem(
+    db: AsyncSession, acervo: Acervo, sala: SessaoDB, imagem_id: str
+) -> None:
+    """Esconder a imagem fecha o cartão dos celulares que a mostra, e de vez."""
+    alvo = alvo_gravado(sala.destaque_celulares)
+    descricao = await descrever_alvo(db, acervo, alvo) if alvo else None
+    if descricao and descricao[2] == imagem_id:
+        sala.destaque_celulares = None
 
 
 async def remover_imagem(db: AsyncSession, linha: ImagemDB) -> None:

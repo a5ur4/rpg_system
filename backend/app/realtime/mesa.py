@@ -230,7 +230,11 @@ async def desfazer(mesa: Mesa, dados: a.DadosDesfazer) -> None:
             f"Não dá para desfazer “{ultima['descricao']}”: isso já mudou por outro caminho. "
             "Ela saiu da lista."
         )
-    for chave, (antes, _) in ultima["mudancas"].items():
+    for chave, (antes, depois) in ultima["mudancas"].items():
+        # Desfazer um cartão novo não traz o anterior de volta aos celulares: o jogador
+        # já o tinha visto (e talvez fechado).
+        if chave == "destaque_celulares" and antes and depois:
+            antes = None
         if chave.startswith("ficha:"):
             mesa.fichas[chave.removeprefix("ficha:")].estado = antes
         else:

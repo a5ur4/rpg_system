@@ -154,6 +154,7 @@ O mesmo para `/api/npcs`.
 | `PUT /api/mestre/jogadores/{id}/pin` | `{"pin"}`: redefine o PIN e desconecta os aparelhos |
 | `DELETE /api/mestre/jogadores/{id}` | remove o jogador (ex.: nome digitado errado), desconecta os aparelhos e libera a vaga. Se ele tiver ficha, `409`; com `?apagarFicha=true`, apaga também a ficha, o retrato que ele enviou e as referências |
 | `GET /api/mestre/telao` | o que o telão recebe agora (`SessaoTelao`), para a prévia do painel |
+| `GET /api/mestre/celulares` | o cartão aberto nos celulares (`Destaque` ou `null`), para a prévia |
 | `GET /api/mestre/roteiro` | `{"texto"}`: `docs/aventura.md` em Markdown (404 se o arquivo não está no computador) |
 | `GET /api/telao/entrada` | **mestre e telão**: `codigo` e `urlJogadores`, para o QR code da tela de espera |
 | `GET /api/mestre/backup` | baixa o ZIP com o banco (JSON) e as imagens |
@@ -332,9 +333,11 @@ Os tipos TypeScript pedem todos os campos; mande `null`, `0`, `[]` ou `false` no
 - No **telão** (`sessao.telao` com `modo: "imagem"`), a imagem do alvo é pública só enquanto
   o cartão está lá.
 - Nos **celulares** (`sessao.celulares`), o que o cartão mostra fica revelado: a imagem vai
-  para a galeria, o NPC para "quem vocês conheceram", a pista para as pistas. Esconder a pista
-  ou o NPC fecha o cartão. É um passo só no desfazer.
-- O mestre vê o que mandou em `destaqueTelao` e `destaqueCelulares`.
+  para a galeria, o NPC para "quem vocês conheceram", a pista para as pistas. É um passo só no
+  desfazer. **Fechar o cartão não esconde nada.** Esconder a imagem, a pista ou o NPC fecha o
+  cartão, e revelar de novo não o reabre. Desfazer um cartão não traz o anterior de volta.
+- O mestre vê o que mandou em `destaqueTelao` e `destaqueCelulares`; `GET /api/mestre/celulares`
+  devolve o `destaque` exatamente como os jogadores o recebem (ou `null`).
 
 ### Redução do máximo de PV
 

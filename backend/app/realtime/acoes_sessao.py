@@ -78,6 +78,18 @@ async def cenario_da_sala(mesa: Mesa) -> str | None:
     return cenario if cenario and await mesa.db.get(ImagemDB, cenario) else None
 
 
+async def mostrar_cenario_sem_comando(mesa: Mesa) -> None:
+    """Põe no telão o cenário da sala atual quando ninguém mandou mostrá-lo (troca de sala,
+    fim do combate). Todo caminho automático passa por aqui: em preparação, nenhuma imagem de
+    sala sai sozinha, porque a escolhida pode ser a do final."""
+    if mesa.sala.situacao == SituacaoSessao.PREPARACAO:
+        mesa.sala.modo_telao = ModoTelao.ESPERA
+        mesa.sala.imagem_telao_id = None
+    else:
+        mesa.sala.modo_telao = ModoTelao.CENARIO
+        mesa.sala.imagem_telao_id = await cenario_da_sala(mesa)
+
+
 async def mudar_sala(mesa: Mesa, dados: a.DadosMudarSala) -> str:
     if dados.sala_id is not None and dados.sala_id not in mesa.acervo.salas:
         raise Recusa("Não há essa sala na aventura.")
@@ -85,7 +97,7 @@ async def mudar_sala(mesa: Mesa, dados: a.DadosMudarSala) -> str:
     mesa.sala.sala_atual_id = dados.sala_id
     # O telão escreve o nome da sala sobre o cenário: a imagem tem de ser da mesma sala.
     if mesa.sala.modo_telao == ModoTelao.CENARIO:
-        mesa.sala.imagem_telao_id = await cenario_da_sala(mesa)
+        await mostrar_cenario_sem_comando(mesa)
     if dados.sala_id is None:
         return "Sair da sala"
     nome = next(s.publico.nome for s in mesa.acervo.aventura.salas if s.id == dados.sala_id)

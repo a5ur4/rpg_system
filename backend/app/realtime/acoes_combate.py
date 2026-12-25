@@ -12,7 +12,7 @@ from app.realtime.acoes_personagem import (
     nome_da_condicao,
     nome_de,
 )
-from app.realtime.acoes_sessao import cenario_da_sala
+from app.realtime.acoes_sessao import mostrar_cenario_sem_comando
 from app.realtime.mesa import SEM_PERMISSAO, Mesa, sortear
 from app.schemas import acoes as a
 from app.schemas.api import TipoAlvo
@@ -490,7 +490,6 @@ async def encerrar_combate(mesa: Mesa, _: a.Vazio) -> str:
     mesa.sala.turno_combatente_id = None
     # O telão volta ao cenário da sala, se ainda estava na lista do combate.
     if mesa.sala.modo_telao == ModoTelao.COMBATE:
-        mesa.sala.modo_telao = ModoTelao.CENARIO
-        mesa.sala.imagem_telao_id = await cenario_da_sala(mesa)
+        await mostrar_cenario_sem_comando(mesa)
     mesa.registrar("O combate acabou.")
     return "Encerrar o combate"

@@ -3,8 +3,11 @@ sem entregar o final, imagem apagada e "zerar a sessão"."""
 
 import pytest
 import test_mesa_ao_vivo as ao_vivo
+from fastapi.testclient import TestClient
 
+from app.main import criar_app
 from fichas import FICHAS
+from mesa import Mesa
 
 jogo = ao_vivo.jogo
 
@@ -107,6 +110,56 @@ def test_na_preparacao_a_sala_escolhida_nao_sai_para_ninguem(jogo):
     jogo.mestre.acao("sessao.iniciar")
     for token in (jogo.token_ana, telao):
         assert jogo.sessao(token)["salaAtual"]["nome"] == "Salão"
+
+
+def test_na_preparacao_nenhuma_imagem_de_sala_sai_sozinha(jogo):
+    mestre = jogo.token_mestre
+    telao = jogo.mesa.telao(mestre)
+    jogo.mesa.enviar_imagem(mestre, id="cenario-teste", titulo="O salão")
+
+    def nada_saiu(passo: str, cliente=None) -> None:
+        mesa = cliente or jogo.mesa
+        for token in (jogo.token_ana, telao):
+            visao = mesa.ok("GET", "/api/sessao", token)
+            assert visao["salaAtual"] is None and visao["imagemTelao"] is None, passo
+            assert "O salão" not in str(visao) and "cenario-teste" not in str(visao), passo
+
+    def desfazer(passo: str) -> None:
+        jogo.mestre.acao("sessao.desfazer", acaoId=_desfazer(jogo)["id"])
+        nada_saiu(f"desfazer {passo}")
+
+    # Escolher e trocar de sala, com o telão em espera ou já no modo cenário (sem imagem).
+    for modo, de, para in (
+        ("espera", None, "sala-teste"),
+        ("cenario", None, "sala-teste"),
+        ("espera", "sala-teste", None),
+    ):
+        jogo.mestre.acao("sessao.sala", salaId=de)
+        jogo.mestre.acao("sessao.telao", modo=modo)
+        jogo.mestre.acao("sessao.sala", salaId=para)
+        nada_saiu(f"sala {para} com o telão em {modo}")
+        desfazer(f"sala {para}")
+
+    jogo.mestre.acao("sessao.sala", salaId="sala-teste")
+    jogo.mestre.acao("combate.iniciar", encontroId="encontro-teste")
+    nada_saiu("iniciar o combate")
+    jogo.mestre.acao("combate.encerrar")
+    nada_saiu("encerrar o combate")
+    assert _telao(jogo, telao) == ("espera", None)
+    desfazer("encerrar")
+    desfazer("iniciar")
+
+    with TestClient(criar_app(jogo.mesa.config)) as religado:
+        nada_saiu("reiniciar o servidor", Mesa(religado, jogo.mesa.config))
+
+    # De propósito, pelo botão, continua funcionando; trocar de sala tira do ar.
+    jogo.mestre.acao("sessao.telao", modo="cenario")
+    assert _telao(jogo, telao) == ("cenario", "O salão")
+    jogo.mestre.acao("sessao.sala", salaId=None)
+    nada_saiu("sair da sala depois de mostrar o cenário")
+
+    jogo.mesa.ok("POST", "/api/mestre/zerar", mestre)
+    nada_saiu("zerar")
 
 
 # --- Apagar a imagem aberta nos celulares ---

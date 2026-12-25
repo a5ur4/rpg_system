@@ -353,8 +353,8 @@ def test_com_convite_as_telas_saem_sem_cache_e_o_site_nao_ve_segredos(portao):
     assert not nomes & {"cookie", "authorization", "x-cripta-portao", "x-cripta-ip"}
     assert MARCA not in str(recebidos)
     # O registro do portão não leva consulta, cookie nem marca. Ele chega pelo Docker com um
-    # pequeno atraso.
-    esperar(lambda: "/entrar" in portao.registro.read_text())
+    # pequeno atraso: a linha do último pedido é esperada, e as anteriores vêm antes dela.
+    esperar(lambda: '"GET /entrar" 200' in portao.registro.read_text())
     registro = portao.registro.read_text()
     assert not any(x in registro for x in ("codigo=", portao.link.segredo, MARCA))
 

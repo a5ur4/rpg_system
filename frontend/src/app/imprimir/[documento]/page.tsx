@@ -47,9 +47,12 @@ const DO_MESTRE: Record<string, (dados: DadosDoMestre, versao: string | null) =>
   ),
   cartoes: (dados) => <Cartoes dados={dados} />,
   recortes: (dados) => <Recortes dados={dados} />,
-  mapa: ({ material }, versao) => (
-    <PaginaDoMapa svg={versao === "mestre" ? material.mapaMestre : material.mapaJogadores} />
-  ),
+  mapa: ({ material }, versao) =>
+    versao === "mestre" ? (
+      <PaginaDoMapa svg={material.mapaMestre} />
+    ) : (
+      <PaginaDoMapa svg={material.mapaJogadores} daMesa />
+    ),
 };
 
 async function doMestre(): Promise<DadosDoMestre> {

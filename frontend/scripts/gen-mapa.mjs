@@ -134,7 +134,10 @@ function segredos() {
     ...Array.from({ length: 12 }, (_, i) => linha(1442, 90 + i * 27, 1493, 90 + i * 27)),
     ...Array.from({ length: 24 }, (_, i) => linha(770 + i * 28, 32, 770 + i * 28, 73)),
   ].join("");
+  // O aviso vai no próprio desenho: a página deste mapa não tem folga para mais uma linha.
   return `
+${rect(40, 225, 425, 80, 'fill="#000" stroke="#fff" stroke-width="4"')}
+${texto(252, 279, "SÓ PARA O MESTRE", 38, 'text-anchor="middle" fill="#fff" font-weight="700"')}
 ${degraus}
 ${rotulo(1100, 118, "escada submersa (extra)", 20)}
 ${ondas}
@@ -158,7 +161,7 @@ ${marca(1090, 780, "T")}
 ${marca(1110, 575, "M")}
 ${marca(1280, 480, "R")}
 ${marca(1190, 480, "!")}
-${marca(1190, 300, "4×")}
+${marca(1105, 480, "4×")}
 ${marca(1118, 205, "A")}
 ${marca(315, 665, "g")}${marca(408, 665, "g")}${marca(330, 785, "p")}${marca(395, 785, "t")}
 ${marca(225, 665, "B")}

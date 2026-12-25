@@ -82,6 +82,14 @@ test("cartões sem segredo, resumo numa página e mapa em paisagem", async ({ pa
   // Deitada: mais larga que alta.
   const [, largura, altura] = /\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/.exec(pdf.toString("latin1"))!;
   expect(Number(largura)).toBeGreaterThan(Number(altura));
+  await expect(page.getByText("PODE IR PARA A MESA")).toBeVisible();
+
+  // O do mestre se identifica (no desenho) e continua numa página só.
+  await page.goto("/imprimir/mapa?versao=mestre");
+  await expect(page.locator("html[data-pronto]")).toBeAttached();
+  await expect(page.locator("main svg").getByText("SÓ PARA O MESTRE")).toBeVisible();
+  await expect(page.getByText("PODE IR PARA A MESA")).toHaveCount(0);
+  expect(paginas(await page.pdf(PAPEL))).toBe(1);
 });
 
 test("o mestre imprime uma ficha em montagem que tem magia e não tem o atributo", async ({

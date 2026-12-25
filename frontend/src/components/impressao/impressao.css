@@ -276,7 +276,37 @@ html:has(.impresso) body {
   border-bottom: 1.5px solid #000;
 }
 
+/* "Só para o mestre" (branco no preto) e "pode ir para a mesa" (contornado). */
+.selo {
+  display: inline-block;
+  border: 2px solid #000;
+  border-radius: 0.2em;
+  padding: 0 0.5em;
+  font-size: 14pt;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.selo.do-mestre {
+  background: #000;
+  color: #fff;
+}
+.fluxo h2.com-selo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 /* Cartões e recortes. */
+/* Cabe na sobra da A4 acima das três linhas de cartões (7 mm). */
+.impresso .aviso-dos-cartoes {
+  margin: 0 0 1mm;
+  font-size: 10pt;
+  line-height: 1;
+}
+.aviso-dos-cartoes .selo {
+  font-size: 11pt;
+  line-height: 1.2;
+}
 .cartoes {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

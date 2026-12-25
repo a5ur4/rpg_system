@@ -43,10 +43,26 @@ export const Atribuicao = () => (
   </p>
 );
 
-/** Um mapa numa página deitada. O SVG vem de `content/`, pela API do mestre. */
-export function PaginaDoMapa({ svg }: { svg: string | null }) {
+// Quem pega a folha sabe se ela pode ir para a mesa: invertido é só do mestre.
+const SoParaOMestre = () => <strong className="selo do-mestre">SÓ PARA O MESTRE</strong>;
+const ParaAMesa = () => <strong className="selo">PODE IR PARA A MESA</strong>;
+
+/**
+ * Um mapa numa página deitada. O SVG vem de `content/`, pela API do mestre. O do mestre já
+ * traz o aviso no desenho; o dos jogadores também vai para o telão, então é a página que diz.
+ */
+export function PaginaDoMapa({ svg, daMesa }: { svg: string | null; daMesa?: boolean }) {
   if (!svg) return <p>O mapa (content/mapas) não está neste computador.</p>;
-  return <div className="paisagem" dangerouslySetInnerHTML={{ __html: svg }} />;
+  return (
+    <div className="paisagem">
+      {daMesa && (
+        <p>
+          <ParaAMesa />
+        </p>
+      )}
+      <div dangerouslySetInnerHTML={{ __html: svg }} />
+    </div>
+  );
 }
 
 /** O nome público; dois blocos com o mesmo nome se distinguem pelo id. */
@@ -221,7 +237,9 @@ export function Controle({ dados, avulsa }: { dados: DadosDoMestre; avulsa?: boo
   const salas = aventura.salas.filter((s) => s.mestre.encontros.some((e) => e.monstros.length));
   return (
     <>
-      <h2>Controle de iniciativa e PV</h2>
+      <h2 className={avulsa ? "com-selo" : undefined}>
+        Controle de iniciativa e PV {avulsa && <SoParaOMestre />}
+      </h2>
       <table>
         <thead>
           <tr>
@@ -347,29 +365,36 @@ export function Cartoes({ dados }: { dados: DadosDoMestre }) {
   return (
     <div className="fluxo">
       {paginas.map((pagina, i) => (
-        <div key={i} className={i ? "cartoes quebra-antes" : "cartoes"}>
-          {pagina.map((c) => {
-            const imagem = dados.imagens.find((x) => x.id === c.imagemId);
-            return (
-              <div key={c.id} className="cartao-mesa">
-                {imagem ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={urlDaImagem(imagem.url)} alt="" />
-                ) : (
-                  <span aria-hidden className="inicial">
-                    {c.nome.charAt(0)}
-                  </span>
-                )}
-                <h2>{c.nome}</h2>
-                <p>{c.aparencia}</p>
-                {c.versao && (
-                  <div className="aba-do-mestre">
-                    dobre para trás · só o mestre: versão <strong>{c.versao.toUpperCase()}</strong>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+        <div key={i} className={i ? "quebra-antes" : undefined}>
+          {/* Fora da grade: não sai no recorte de nenhum cartão. */}
+          <p className="aviso-dos-cartoes">
+            <ParaAMesa />
+            {pagina.some((c) => c.versao) && " depois de recortar: dobre para trás as abas antes."}
+          </p>
+          <div className="cartoes">
+            {pagina.map((c) => {
+              const imagem = dados.imagens.find((x) => x.id === c.imagemId);
+              return (
+                <div key={c.id} className="cartao-mesa">
+                  {imagem ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={urlDaImagem(imagem.url)} alt="" />
+                  ) : (
+                    <span aria-hidden className="inicial">
+                      {c.nome.charAt(0)}
+                    </span>
+                  )}
+                  <h2>{c.nome}</h2>
+                  <p>{c.aparencia}</p>
+                  {c.versao && (
+                    <div className="aba-do-mestre">
+                      dobre para trás · só o mestre: versão <strong>{c.versao.toUpperCase()}</strong>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       ))}
     </div>
@@ -381,7 +406,9 @@ export function Recortes({ dados }: { dados: DadosDoMestre }) {
   const { cartas, sussurros } = dados.material;
   return (
     <div className="fluxo" style={{ fontSize: "12pt" }}>
-      <p>Recorte antes do jogo. Só o mestre distribui, na hora certa.</p>
+      <p>
+        <SoParaOMestre /> Recorte antes do jogo. Só o mestre distribui, na hora certa.
+      </p>
       <h2>Cartas (entregar embaralhadas)</h2>
       <div className="recortes">
         {cartas.map((c) => (

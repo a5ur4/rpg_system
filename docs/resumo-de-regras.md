@@ -61,7 +61,7 @@ falhas. Levar dano a 0 PV é uma falha (duas se crítico). **Qualquer cura levan
 ## Curar e descansar
 
 - **Poção de cura:** ação bônus para beber ou dar a alguém a 1,5 m: **2d4+2**.
-- **Estabilizar um caído:** ação + Medicina CD 10 (com kit de curandeiro, sem teste).
+- **Estabilizar quem está a 0 PV:** ação + Medicina CD 10 (com kit de curandeiro, sem teste).
 - **Descanso curto** (1 h): gaste Dados de Vida (dado + Constituição). **Longo** (8 h):
   recupera tudo.
 

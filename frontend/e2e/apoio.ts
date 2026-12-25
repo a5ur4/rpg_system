@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import { expect, test as base, type Page } from "@playwright/test";
 
 const PORTA_API = process.env.E2E_PORTA_API || "8717";
@@ -119,6 +120,11 @@ class Mestre {
     }
   }
 
+  /** A mesa volta ao começo (fichas e imagens ficam). */
+  async zerar(): Promise<void> {
+    await json("/api/mestre/zerar", this.token, {});
+  }
+
   /** A sala só tem 12 vagas: cada teste libera as suas. */
   async limpar(): Promise<void> {
     const jogadores = await json<{ id: string }[]>("/api/mestre/jogadores", this.token);
@@ -188,4 +194,22 @@ export async function alvosPequenos(page: Page): Promise<string[]> {
           `${el.tagName} "${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 40)}" ${Math.round(r.width)}x${Math.round(r.height)}`,
       ),
   );
+}
+
+/**
+ * Reinicia o servidor de verdade, chamando `enquantoFora` com ele no chão. Na API dos testes,
+ * pela porta de controle; num app já no ar (Docker), pelo comando de `E2E_REINICIAR`.
+ */
+export async function reiniciarServidor(enquantoFora: () => Promise<void>): Promise<void> {
+  const comando = process.env.E2E_REINICIAR;
+  if (!comando) {
+    await fetch(`${CONTROLE}/parar`);
+    await enquantoFora();
+    await fetch(`${CONTROLE}/iniciar`);
+    return;
+  }
+  const processo = spawn(comando, { shell: true, stdio: "inherit" });
+  const fim = new Promise<number | null>((resolver) => processo.on("exit", resolver));
+  await enquantoFora();
+  expect(await fim, comando).toBe(0);
 }

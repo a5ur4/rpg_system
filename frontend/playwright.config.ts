@@ -19,7 +19,8 @@ export default defineConfig({
     locale: "pt-BR",
     trace: "retain-on-failure",
   },
-  webServer: [
+  // Com `E2E_JA_NO_AR`, os testes usam o app que já está nas portas acima (ex.: no Docker).
+  webServer: process.env.E2E_JA_NO_AR ? [] : [
     {
       command: "node e2e/api.mjs",
       url: `http://127.0.0.1:${PORTA_API}/api/health`,

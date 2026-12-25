@@ -1,6 +1,6 @@
 // O material impresso no navegador de verdade: o botão do jogador, o número de páginas em A4
 // e os cartões sem segredo.
-import { API, comPronto, expect, test } from "./apoio";
+import { API, comPronto, entrar, expect, test } from "./apoio";
 
 const paginas = (pdf: Buffer) =>
   pdf.toString("latin1").match(/\/Type\s*\/Page(?![a-zA-Z])/g)?.length ?? 0;
@@ -82,4 +82,54 @@ test("cartões sem segredo, resumo numa página e mapa em paisagem", async ({ pa
   // Deitada: mais larga que alta.
   const [, largura, altura] = /\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/.exec(pdf.toString("latin1"))!;
   expect(Number(largura)).toBeGreaterThan(Number(altura));
+});
+
+test("o mestre imprime uma ficha em montagem que tem magia e não tem o atributo", async ({
+  page,
+  mestre,
+}) => {
+  // Guerreiro tiferino sem o atributo do legado: já há derivados, mas não há conjuração.
+  const token = await entrar(page, mestre, "Bia");
+  const criada = await page.request.post(`${API}/api/personagens`, {
+    headers: { Authorization: `Bearer ${token}` },
+    data: {
+      escolhas: {
+        nome: "Rascunho",
+        especieId: "tiferino",
+        tamanho: "medio",
+        classeId: "guerreiro",
+        antecedenteId: "soldado",
+        metodoAtributos: "conjunto-padrao",
+        atributosBase: {
+          forca: 15,
+          destreza: 14,
+          constituicao: 13,
+          inteligencia: 12,
+          sabedoria: 10,
+          carisma: 8,
+        },
+        bonusAntecedente: { forca: 2, constituicao: 1 },
+        opcoes: { "tiferino-legado": ["legado-infernal"] },
+      },
+    },
+  });
+  expect(criada.ok()).toBeTruthy();
+
+  const erros: string[] = [];
+  page.on("pageerror", (e) => erros.push(e.message));
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/mestre");
+  await page.getByLabel("Senha do mestre").fill("senha-e2e");
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.getByRole("button", { name: /Grupo/ }).click();
+  await page.getByRole("button", { name: "Abrir a ficha de Bia" }).click();
+  await page.getByRole("button", { name: "🖨 Imprimir a ficha" }).click();
+  const previa = page.getByRole("dialog", { name: "Impressão" });
+  await expect(previa.locator('[data-magia="raio-de-fogo"]')).toContainText(
+    "falta escolher o atributo",
+  );
+  await previa.getByRole("button", { name: "Fechar" }).click();
+  // O painel continua de pé.
+  await expect(page.getByRole("button", { name: "🖨 Imprimir a ficha" })).toBeVisible();
+  expect(erros).toEqual([]);
 });

@@ -8,7 +8,7 @@ import pytest
 from app.config import RAIZ
 from app.ficha.calculo import Catalogo, calcular
 from app.schemas.personagem import EscolhasPersonagem
-from fichas import FICHAS, escolhas_completas
+from fichas import FICHAS, escolhas_completas, outros_atributos
 
 CATALOGO = Catalogo.de_pasta(RAIZ / "content")
 
@@ -451,3 +451,51 @@ def test_cobre_todas_as_combinacoes():
         onde = (especie, classe, antecedente, nivel)
         assert (r.erros, r.pendencias) == ([], []), onde
         assert r.derivados is not None, onde
+
+
+@pytest.mark.parametrize(
+    ("classe", "especie", "esperado"),
+    [
+        ("barbaro", "tiferino", {"raio-de-fogo": "carisma", "curar-ferimentos": "inteligencia"}),
+        ("clerigo", "tiferino", {"raio-de-fogo": "carisma", "curar-ferimentos": "inteligencia"}),
+        ("guerreiro", "tiferino", {"raio-de-fogo": "carisma", "curar-ferimentos": "inteligencia"}),
+        ("ladino", "tiferino", {"raio-de-fogo": "carisma", "curar-ferimentos": "inteligencia"}),
+        ("mago", "tiferino", {"raio-de-fogo": "carisma", "curar-ferimentos": "sabedoria"}),
+        (
+            "patrulheiro",
+            "tiferino",
+            {
+                "raio-de-fogo": "carisma",
+                "curar-ferimentos": "inteligencia",
+                "marca-do-cacador": "sabedoria",
+            },
+        ),
+        ("barbaro", "humano", {"curar-ferimentos": "inteligencia"}),
+    ],
+)
+def test_cada_magia_usa_o_atributo_de_quem_a_deu(classe, especie, esperado):
+    dados = outros_atributos(CATALOGO, classe, especie)
+    d = calcular_dados(dados).derivados
+    das_magias = d.conjuracao_das_magias
+    assert {m: das_magias[m].atributo.value for m in esperado} == esperado
+    # Nenhuma magia da ficha fica sem número.
+    assert set(das_magias) == {
+        *dados["truques"],
+        *dados["magias"],
+        *dados["grimorio"],
+        *d.magias_concedidas,
+    }
+    for c in das_magias.values():
+        assert c.bonus_ataque == d.modificadores.model_dump()[c.atributo.value] + 2
+        assert c.cd == c.bonus_ataque + 8
+
+
+def test_magia_sem_atributo_escolhido_fica_sem_numero():
+    dados = outros_atributos(CATALOGO, "clerigo")
+    del dados["opcoes"]["tiferino-atributo"]
+    del dados["opcoes"]["iniciado-em-magia-clerigo-atributo"]
+    d = calcular_dados(dados).derivados
+    assert "raio-de-fogo" not in d.conjuracao_das_magias
+    assert "curar-ferimentos" not in d.conjuracao_das_magias
+    # As da classe continuam com o número dela.
+    assert d.conjuracao_das_magias[dados["magias"][0]].atributo.value == "sabedoria"

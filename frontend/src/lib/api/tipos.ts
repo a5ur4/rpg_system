@@ -1126,6 +1126,9 @@ export interface Derivados {
   bonusProficiencia: number;
   ca: number;
   conjuracao: ConjuracaoDerivada | null;
+  conjuracaoDasMagias: {
+    [k: string]: ConjuracaoDerivada;
+  } | null;
   deslocamentoMetros: number;
   espacosMagia: EspacoMagia[];
   iniciativa: number;

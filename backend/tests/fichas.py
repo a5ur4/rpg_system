@@ -169,7 +169,12 @@ FICHAS = {
 
 
 def escolhas_completas(
-    catalogo: Catalogo, especie: str, classe: str, antecedente: str, nivel: int = 2
+    catalogo: Catalogo,
+    especie: str,
+    classe: str,
+    antecedente: str,
+    nivel: int = 2,
+    opcoes: dict | None = None,
 ) -> dict:
     """Preenche o que faltar, tentando candidatos até o cálculo não reclamar."""
     dados = _ficha(
@@ -187,6 +192,7 @@ def escolhas_completas(
     dados["truques"] = []
     dados["magias"] = []
     dados["grimorio"] = []
+    dados["opcoes"] = {grupo: list(ids) for grupo, ids in (opcoes or {}).items()}
 
     def calculo():
         return calcular(EscolhasPersonagem.model_validate(dados), catalogo)
@@ -224,3 +230,51 @@ def escolhas_completas(
         else:
             raise AssertionError(f"sem candidato para {campo} em {especie}/{classe}")
     return dados
+
+
+CLASSES = ["barbaro", "clerigo", "guerreiro", "ladino", "mago", "patrulheiro"]
+
+
+def outros_atributos(catalogo: Catalogo, classe: str, especie: str = "tiferino") -> dict:
+    """Ficha com magias de espécie e de talento, cada uma com um atributo diferente.
+
+    Tiferino (legado infernal, Carisma) acólito (Iniciado em Magia de Clérigo, Inteligência;
+    Sabedoria para o mago). O humano troca a magia de espécie pelo segundo Iniciado em Magia
+    (Mago, Carisma). O talento prepara Curar Ferimentos, que soma o modificador.
+    """
+    talento = "sabedoria" if classe == "mago" else "inteligencia"
+    opcoes = {"iniciado-em-magia-clerigo-atributo": [talento]}
+    if especie == "tiferino":
+        opcoes |= {"tiferino-legado": ["legado-infernal"], "tiferino-atributo": ["carisma"]}
+    else:
+        opcoes |= {
+            "humano-talento": ["iniciado-em-magia-mago"],
+            "iniciado-em-magia-mago-atributo": ["carisma"],
+        }
+    dados = escolhas_completas(catalogo, especie, classe, "acolito", opcoes=opcoes)
+
+    def limpa() -> bool:
+        r = calcular(EscolhasPersonagem.model_validate(dados), catalogo)
+        return not (r.erros or r.pendencias)
+
+    # As primeiras magias ficam com a classe: a última da lista é a do talento.
+    magias = dados["magias"]
+    if "curar-ferimentos" in magias:
+        magias.remove("curar-ferimentos")
+        magias.append("curar-ferimentos")
+    else:
+        for i in reversed(range(len(magias))):
+            antiga = magias.pop(i)
+            magias.append("curar-ferimentos")
+            if limpa():
+                break
+            magias.pop()
+            magias.insert(i, antiga)
+    assert "curar-ferimentos" in magias and limpa(), (classe, especie, magias)
+    return dados
+
+
+def todas_com_outros_atributos(catalogo: Catalogo) -> dict[str, dict]:
+    humano = outros_atributos(catalogo, "barbaro", "humano")
+    fichas = {classe: outros_atributos(catalogo, classe) for classe in CLASSES}
+    return fichas | {"barbaro-dois-talentos": humano}

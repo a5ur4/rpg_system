@@ -3,7 +3,7 @@
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { FichaImpressa } from "@/components/impressao/FichaImpressa";
-import { Folha } from "@/components/impressao/Folha";
+import { Folha, Protegido } from "@/components/impressao/Folha";
 import {
   Atribuicao,
   Cartoes,
@@ -149,7 +149,7 @@ function Documento() {
           🖨 Imprimir ou salvar em PDF
         </Botao>
       </p>
-      {conteudo}
+      <Protegido>{conteudo}</Protegido>
     </main>
   );
 }

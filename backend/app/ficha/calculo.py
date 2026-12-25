@@ -655,12 +655,25 @@ def calcular(escolhas: EscolhasPersonagem, cat: Catalogo) -> Previa:
             p.falta("grimorio", f"Escolha mais {faltam} magia(s).", faltam)
 
     sem_classe = escolhas.classe_id is None
-    _conferir_magias(
+    truques_das_vagas = _conferir_magias(
         "truques", escolhas.truques, truques, 0, grimorio, concedidas, cat, p, sem_classe
     )
     das_vagas = _conferir_magias(
         "magias", escolhas.magias, preparadas, 1, grimorio, concedidas, cat, p, sem_classe
     )
+
+    # Quem dá cada magia ("classe", "especie" ou o id do talento): decide o atributo dela.
+    da_especie = {
+        dono.id for t in tracos for dono in [t, *(o for g in t.escolhas for o in g.opcoes)]
+    }
+    origens: dict[str, list[str]] = {}
+    for dono in [*tracos, *opcoes, *caracteristicas]:
+        for magia in dono.magias:
+            origens.setdefault(magia, []).append("especie" if dono.id in da_especie else "classe")
+    for magia, vaga in [*truques_das_vagas.items(), *das_vagas.items()]:
+        origens.setdefault(magia, []).append(vaga.talento or "classe")
+    for magia in grimorio:
+        origens.setdefault(magia, ["classe"])
 
     derivados = None
     if especie and classe and antecedente and atributos and escolhas.nivel <= NIVEL_MAXIMO:
@@ -683,6 +696,7 @@ def calcular(escolhas: EscolhasPersonagem, cat: Catalogo) -> Previa:
             inventario=inventario,
             maestrias=set(maestrias),
             concedidas=concedidas,
+            origens=origens,
             iniciadas={m: v.talento for m, v in das_vagas.items() if v.talento},
             equipados=set(escolhas.equipados),
             cat=cat,
@@ -715,6 +729,7 @@ def _derivados(
     inventario: list[ItemInventario],
     maestrias: set[str],
     concedidas: list[str],
+    origens: dict[str, list[str]],
     iniciadas: dict[str, str],
     equipados: set[str],
     cat: Catalogo,
@@ -827,19 +842,31 @@ def _derivados(
     def escolhido(grupo: str) -> Atributo | None:
         return next((Atributo(o.id) for o in escolhidas.get(grupo, [])), None)
 
-    fontes = [classe.atributo_conjuracao]
-    fontes += [escolhido(f"{t}-atributo") for t in talentos if t.startswith("iniciado-em-magia-")]
+    # O atributo de cada fonte de magia, na ordem que define o principal.
+    da_fonte = {"classe": classe.atributo_conjuracao} | {
+        t: escolhido(f"{t}-atributo") for t in talentos if t.startswith("iniciado-em-magia-")
+    }
     tem_magia_de_especie = any(t.magias for t in especie.tracos) or any(
         o.magias for t in especie.tracos for g in t.escolhas for o in g.opcoes
     )
     if tem_magia_de_especie:
-        fontes += [
-            escolhido(g.id)
-            for t in especie.tracos
-            for g in t.escolhas
-            if g.id.endswith("-atributo")
-        ]
-    usados = list(dict.fromkeys(f for f in fontes if f))
+        da_fonte["especie"] = next(
+            (
+                escolhido(g.id)
+                for t in especie.tracos
+                for g in t.escolhas
+                if g.id.endswith("-atributo")
+            ),
+            None,
+        )
+    usados = list(dict.fromkeys(f for f in da_fonte.values() if f))
+
+    # Magia que vem de duas fontes: vale a de melhor número.
+    das_magias = {
+        magia: conjuracao(max(atributos_dela, key=lambda a: mods[a.value]))
+        for magia, fontes in origens.items()
+        if (atributos_dela := [a for f in fontes if (a := da_fonte.get(f))])
+    }
 
     usos = [
         UsoHabilidade(
@@ -890,4 +917,5 @@ def _derivados(
         usos=usos,
         proficiencias=proficiencias,
         magias_concedidas=concedidas,
+        conjuracao_das_magias=das_magias,
     )

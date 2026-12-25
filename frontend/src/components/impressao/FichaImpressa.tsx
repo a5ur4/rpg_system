@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useState, type ReactNode } from "react";
-import type { Magia, Personagem } from "@/lib/api/tipos";
+import type { Derivados, Magia, Personagem } from "@/lib/api/tipos";
 import type { Catalogo } from "@/lib/ficha/catalogo";
 import { nomeDeItem } from "@/lib/ficha/catalogo";
 import {
@@ -13,7 +13,7 @@ import {
   sinal,
 } from "@/lib/ficha/formato";
 import { contaDaHabilidade, habilidadesDe } from "@/lib/ficha/habilidades";
-import { dadosDaMagia, testeDaMagia } from "@/lib/ficha/magia";
+import { conjuracaoDaMagia, dadosDaMagia, outroAtributo, testeDaMagia } from "@/lib/ficha/magia";
 import { ataquesDe, espacos, magiasDe, usos } from "@/lib/ficha/sessao";
 import { Folha } from "./Folha";
 
@@ -417,36 +417,38 @@ export function FichaImpressa({
   );
 }
 
-function efeito(magia: Magia, personagem: Personagem): string {
-  const { dano, dardos, todos, curaTotal } = dadosDaMagia(magia, personagem.derivados!);
+function efeito(magia: Magia, derivados: Derivados): string {
+  const { dano, dardos, todos, curaTotal, faltaModificador } = dadosDaMagia(magia, derivados);
   if (todos && dano) {
     return `${dardos} dardos de ${formatarDados(dano)} (${formatarDados(todos)} no total)`;
   }
   if (dano && magia.tipoDano) return `Dano ${formatarDados(dano)} ${nomeDoDano(magia.tipoDano)}`;
-  return curaTotal ? `Cura ${formatarDados(curaTotal)} PV` : "";
+  if (!curaTotal) return "";
+  return `Cura ${formatarDados(curaTotal)}${faltaModificador ? " + modificador" : ""} PV`;
 }
 
 function Magias({ catalogo, personagem }: { catalogo: Catalogo; personagem: Personagem }) {
-  const derivados = personagem.derivados!;
+  const { derivados } = personagem;
   const { truques, preparadas, grimorio } = magiasDe(catalogo, personagem);
   const grupos = [
     ["Truques (à vontade)", truques],
     ["Magias preparadas (gastam um espaço)", preparadas],
     ["Só no grimório (sem preparar: apenas como ritual, se for ritual)", grimorio],
   ] as const;
-  const principal = derivados.conjuracao!;
-  const [outra] = derivados.outrasConjuracoes;
+  // Rascunho: pode não haver cálculo ainda, ou faltar o atributo.
+  const principal = derivados?.conjuracao;
   return (
     <Bloco titulo="Magias">
       <p>
-        Com {nomeDoAtributo(principal.atributo)}: ataque mágico{" "}
-        <strong>{sinal(principal.bonusAtaque)}</strong>, CD <strong>{principal.cd}</strong>.
-        {outra && (
+        {principal ? (
           <>
-            {" "}
-            Se a magia veio da espécie ou de um talento, com {nomeDoAtributo(outra.atributo)}:
-            ataque <strong>{sinal(outra.bonusAtaque)}</strong>, CD <strong>{outra.cd}</strong>.
+            Com {nomeDoAtributo(principal.atributo)}: ataque mágico{" "}
+            <strong>{sinal(principal.bonusAtaque)}</strong>, CD <strong>{principal.cd}</strong>.
+            {!!derivados.outrasConjuracoes.length &&
+              " A magia que usa outro atributo traz o nome dele junto do número."}
           </>
+        ) : (
+          "Ficha ainda em montagem: falta escolher o que define o ataque e a CD das magias."
         )}
       </p>
       <div className="colunas">
@@ -457,13 +459,16 @@ function Magias({ catalogo, personagem }: { catalogo: Catalogo; personagem: Pers
                 <h3>{rotulo}</h3>
                 {ids.map((id) => {
                   const m = catalogo.magias.get(id)!;
-                  const teste = testeDaMagia(m, principal);
-                  const dados = efeito(m, personagem);
+                  const conjuracao = conjuracaoDaMagia(m, derivados);
+                  const teste = testeDaMagia(m, conjuracao);
+                  const dados = derivados ? efeito(m, derivados) : "";
+                  const atributo = derivados && outroAtributo(conjuracao, derivados);
                   return (
                     <p key={id} className="junto" data-magia={id}>
                       <strong>{m.nome}.</strong>{" "}
                       {teste && <strong className="teste">{teste}. </strong>}
                       {dados && <strong>{dados}. </strong>}
+                      {(teste || dados) && atributo && <span>Usa {atributo}. </span>}
                       <span className="miudo">
                         ({[m.tempoConjuracao, m.alcance, m.duracao].join(" · ")})
                       </span>{" "}

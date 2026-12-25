@@ -5,7 +5,7 @@ import { Termo, useCatalogo } from "@/components/Explicacao";
 import { Aviso, Botao, Folha } from "@/components/ui";
 import { impedeAgir } from "@/lib/ficha/custos";
 import { formatarDados, nomeDoDano, sinal } from "@/lib/ficha/formato";
-import { dadosDaMagia } from "@/lib/ficha/magia";
+import { conjuracaoDaMagia, dadosDaMagia, outroAtributo } from "@/lib/ficha/magia";
 import { espacos, temArmadura, usoGratis } from "@/lib/ficha/sessao";
 import { useFicha } from "./contexto";
 
@@ -34,8 +34,8 @@ export function FolhaDeMagia({ magiaId, aoFechar }: { magiaId: string; aoFechar:
   const espaco = espacos(derivados, estado).find((e) => e.circulo === magia.circulo);
   const gratis = usoGratis(catalogo, derivados, estado, magiaId);
   const preparada = [...personagem.escolhas.magias, ...derivados.magiasConcedidas].includes(magiaId);
-  const conjuracao = derivados.conjuracao;
-  const outra = derivados.outrasConjuracoes[0];
+  const conjuracao = conjuracaoDaMagia(magia, derivados);
+  const atributo = outroAtributo(conjuracao, derivados);
   const nomeDoAlvo = sessao.grupo.find((p) => p.id === alvo)?.nome ?? "o aliado";
   const emMim = alvo === personagem.id;
   const armadura = magiaId === "armadura-arcana" && emMim && temArmadura(catalogo, estado.inventario);
@@ -123,10 +123,9 @@ export function FolhaDeMagia({ magiaId, aoFechar }: { magiaId: string; aoFechar:
               O alvo faz salvaguarda: <Termo id="termo:cd-magia">CD {conjuracao.cd}</Termo>.
             </>
           )}
-          {outra && (
+          {atributo && (
             <span className="block text-sm text-suave">
-              Se a magia veio da espécie ou de um talento: ataque {sinal(outra.bonusAtaque)}, CD{" "}
-              {outra.cd}.
+              Esta magia usa {atributo}: ela veio da espécie ou de um talento.
             </span>
           )}
         </p>

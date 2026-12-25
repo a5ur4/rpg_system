@@ -480,6 +480,9 @@ gravação da coluna a conserta.
   para a que entrar no inventário durante o jogo.
 - `vagasMagia` (na prévia): quantas magias de cada lista a ficha escolhe, e de qual talento.
 - `derivados.outrasConjuracoes`: magias de espécie ou talento com outro atributo.
+- `derivados.conjuracaoDasMagias`: atributo, CD e ataque de cada magia, pela fonte que a deu
+  (classe, espécie ou talento). É o que a ficha e o papel mostram. Magia fora do mapa: falta
+  escolher o atributo. Nulo: ficha calculada antes deste campo.
 - `usos[].recupera` é o descanso que devolve tudo; `recuperaNoDescansoCurto`, quantos voltam
   no curto (Fúria, Retomar o Fôlego, Canalizar Divindade).
 

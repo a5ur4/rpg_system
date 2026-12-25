@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Component,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
-import { Botao, cx } from "@/components/ui";
+import { Aviso, Botao, cx } from "@/components/ui";
 
 /** Largura da folha (190 mm) em pixels de CSS. */
 const LARGURA_DA_FOLHA = 718;
@@ -64,6 +71,25 @@ export function Folha({
   );
 }
 
+/** Um erro ao montar o papel fica no documento: o app em volta continua de pé. */
+export class Protegido extends Component<{ children: ReactNode }, { falhou: boolean }> {
+  state = { falhou: false };
+  static getDerivedStateFromError() {
+    return { falhou: true };
+  }
+  render() {
+    if (!this.state.falhou) return this.props.children;
+    return (
+      // O `scripts/imprimir.sh` procura esta marca para não salvar um PDF com o erro.
+      <div data-testid="erro-de-impressao">
+        <Aviso tom="perigo">
+          Não deu para montar este material. O resto do app continua funcionando.
+        </Aviso>
+      </div>
+    );
+  }
+}
+
 /** Prévia em tela cheia, por cima do app; ao imprimir, só ela sai no papel. */
 export function Sobreposicao({ aoFechar, children }: { aoFechar: () => void; children: ReactNode }) {
   const [escala, setEscala] = useState(1);
@@ -92,7 +118,9 @@ export function Sobreposicao({ aoFechar, children }: { aoFechar: () => void; chi
         </Botao>
         <Botao onClick={aoFechar}>Fechar</Botao>
       </div>
-      <div className="impresso">{children}</div>
+      <div className="impresso">
+        <Protegido>{children}</Protegido>
+      </div>
     </div>,
     document.body,
   );

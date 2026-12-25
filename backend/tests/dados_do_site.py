@@ -34,10 +34,11 @@ def main() -> None:
 def coletar() -> dict:
     from fastapi.testclient import TestClient
 
-    from app.config import Config
+    from app.config import RAIZ, Config
+    from app.ficha.calculo import Catalogo
     from app.main import criar_app
     from app.schemas.personagem import EscolhasPersonagem
-    from fichas import FICHAS
+    from fichas import FICHAS, todas_com_outros_atributos
     from mesa import Mesa, migrar
 
     migrar(URL)
@@ -61,6 +62,45 @@ def coletar() -> dict:
         mesa.ok("POST", f"/api/personagens/{iris['personagem']['id']}/finalizar", token)
         sessao = mesa.ok("GET", "/api/sessao", token)
 
+        senha = {"senha": "senha-de-teste"}
+        mestre = mesa.ok("POST", "/api/acesso/mestre", json=senha)["token"]
+
+        def criar(escolhas: dict) -> dict:
+            """A ficha como o painel do mestre a recebe: salva, em montagem ou finalizada."""
+            corpo = {"escolhas": escolhas}
+            return mesa.ok("POST", "/api/personagens", mestre, json=corpo)["personagem"]
+
+        catalogo = Catalogo.de_pasta(RAIZ / "content")
+        conjuradores = {}
+        rascunhos = {}
+        for nome, escolhas in todas_com_outros_atributos(catalogo).items():
+            id_ = criar(escolhas)["id"]
+            mesa.ok("POST", f"/api/personagens/{id_}/finalizar", mestre)
+            conjuradores[nome] = mesa.ok("GET", f"/api/personagens/{id_}", mestre)
+            # A mesma ficha parada em cada passo da montagem.
+            parcial: dict = {}
+            sem_atributo = {
+                k: v for k, v in escolhas["opcoes"].items() if not k.endswith("-atributo")
+            }
+            for passo, campos in (
+                ("nome", ["nome"]),
+                ("especie", ["especieId", "tamanho"]),
+                ("classe", ["classeId"]),
+                ("antecedente", ["antecedenteId"]),
+                ("atributos", ["metodoAtributos", "atributosBase", "bonusAntecedente"]),
+                ("pericias", ["pericias", "maestriasArma"]),
+                ("opcoes", []),
+                ("magias", ["truques", "grimorio", "magias"]),
+                ("sem-equipamento", []),
+                ("equipamento", ["equipamentoClasse", "equipamentoAntecedente"]),
+            ):
+                parcial |= {c: escolhas[c] for c in campos if c in escolhas}
+                if passo == "opcoes":
+                    parcial["opcoes"] = sem_atributo
+                if passo == "sem-equipamento":
+                    parcial["opcoes"] = escolhas["opcoes"]
+                rascunhos[f"{nome}/{passo}"] = criar(parcial)
+
         mago = FICHAS["mago"]
         sem_magias = mago | {"truques": [], "grimorio": [], "magias": []}
         habilidoso = FICHAS["guerreiro"] | {
@@ -80,6 +120,8 @@ def coletar() -> dict:
                 ),
             },
             "regras": regras,
+            "conjuradores": conjuradores,
+            "rascunhos": rascunhos,
             "prontos": prontos,
             "sessao": sessao,
             "mago": {

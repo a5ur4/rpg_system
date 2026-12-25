@@ -2,6 +2,8 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, inject, test, vi } from "vitest";
+import { ProvedorDeExplicacoes } from "@/components/Explicacao";
+import { Ficha } from "@/components/ficha/Ficha";
 import type { Personagem } from "@/lib/api/tipos";
 import { montarCatalogo } from "@/lib/ficha/catalogo";
 import { sinal } from "@/lib/ficha/formato";
@@ -161,4 +163,134 @@ test("a prévia vai direto no body, imprime e fecha", async () => {
   await usuario.click(screen.getByRole("button", { name: "Fechar" }));
   expect(fechar).toHaveBeenCalled();
   vi.unstubAllGlobals();
+});
+
+/** Os números de um texto de magia, escritos pelo papel ou pelo app. */
+function numeros(texto: string) {
+  return {
+    ataque: /Ataque mágico[^+−.]*([+−]\d+)/.exec(texto)?.[1],
+    cd: /CD (\d+)/.exec(texto)?.[1],
+    cura: /(?:Cura |Rolar cura \()(\d+d\d+(?:[+−]\d+)?)/.exec(texto)?.[1],
+  };
+}
+
+/** O que o app mostra ao tocar em cada magia da ficha. */
+async function noApp(personagem: Personagem, ids: string[]) {
+  const sessao = { ...dados.sessao, personagem };
+  const usuario = userEvent.setup();
+  render(
+    <ProvedorDeExplicacoes catalogo={catalogo}>
+      <Ficha
+        sessao={sessao}
+        personagem={personagem}
+        token="t"
+        situacao="conectado"
+        enviar={async () => {}}
+        obter={() => sessao}
+        aoSair={() => {}}
+      />
+    </ProvedorDeExplicacoes>,
+  );
+  await usuario.click(screen.getByRole("button", { name: /Ficha/ }));
+  await usuario.click(screen.getByRole("button", { name: "Magias" }));
+  const lidos: Record<string, ReturnType<typeof numeros>> = {};
+  for (const id of ids) {
+    const { nome } = catalogo.magias.get(id)!;
+    await usuario.click(
+      screen.getAllByRole("button").find((b) => b.querySelector("span")?.textContent === nome)!,
+    );
+    lidos[id] = numeros(screen.getByRole("dialog", { name: nome }).textContent!);
+    await usuario.click(screen.getByRole("button", { name: "Fechar" }));
+  }
+  cleanup();
+  localStorage.clear();
+  return lidos;
+}
+
+test.each(Object.keys(dados.conjuradores))(
+  "%s: cada magia sai no papel com o mesmo número do app",
+  async (nome) => {
+    const personagem = dados.conjuradores[nome];
+    const tela = imprimir(personagem);
+    const noPapel = Object.fromEntries(
+      [...tela.container.querySelectorAll<HTMLElement>("[data-magia]")].map((p) => [
+        p.dataset.magia!,
+        // Só o que está em negrito é número desta ficha; a regra vem depois.
+        numeros([...p.querySelectorAll("strong")].map((s) => s.textContent).join(" ")),
+      ]),
+    );
+    cleanup();
+    const ids = Object.keys(noPapel);
+    expect(ids).toContain("curar-ferimentos");
+    const app = await noApp(personagem, ids);
+    // A comparação não pode passar por não ter lido nada.
+    expect(app["curar-ferimentos"].cura).toMatch(/^2d8/);
+    if (ids.includes("raio-de-fogo")) expect(app["raio-de-fogo"].ataque).toBe("+1");
+    for (const id of ids) {
+      for (const campo of ["ataque", "cd", "cura"] as const) {
+        // O app não escreve a CD de quem só cita "sua CD" na regra.
+        if (campo === "cd" && app[id].cd === undefined) continue;
+        expect([id, campo, noPapel[id][campo]]).toEqual([id, campo, app[id][campo]]);
+      }
+    }
+  },
+  20_000,
+);
+
+test("magia de espécie ou talento sai com o atributo de quem a deu", () => {
+  // Clériga: Sabedoria (+2) na classe, Carisma (+1) na espécie, Inteligência (+3) no talento.
+  const tela = imprimir(dados.conjuradores.clerigo);
+  expect(magia(tela, "raio-de-fogo")).toContain("Ataque mágico à distância +1. ");
+  expect(magia(tela, "raio-de-fogo")).toContain("Usa Carisma.");
+  expect(magia(tela, "curar-ferimentos")).toContain("Cura 2d8+1 PV");
+  expect(magia(tela, "curar-ferimentos")).toContain("Usa Inteligência.");
+  expect(magia(tela, "chama-sagrada")).toContain("Salvaguarda de Destreza CD 10");
+  expect(magia(tela, "chama-sagrada")).not.toContain("Usa ");
+  cleanup();
+  // Dois talentos com atributos diferentes: cada um com o seu.
+  const dois = imprimir(dados.conjuradores["barbaro-dois-talentos"]);
+  expect(dois.container.textContent).toContain("A magia que usa outro atributo");
+  expect(magia(dois, "curar-ferimentos")).not.toContain("Usa ");
+  expect(dois.container.textContent).toContain("Usa Carisma.");
+});
+
+test.each(Object.keys(dados.rascunhos))("rascunho %s imprime sem erro", (passo) => {
+  const rascunho = dados.rascunhos[passo];
+  const tela = imprimir(rascunho);
+  expect(tela.container.querySelectorAll(".folha").length).toBeGreaterThanOrEqual(2);
+  for (const p of tela.container.querySelectorAll<HTMLElement>("[data-magia]")) {
+    const falta = !rascunho.derivados?.conjuracaoDasMagias?.[p.dataset.magia!];
+    // Sem o atributo, a magia não ganha número de outra fonte.
+    if (falta) expect(p.querySelector("strong.teste")?.textContent ?? "").not.toMatch(/[+−]\d|CD \d/);
+  }
+});
+
+test("rascunho com magia e sem atributo de conjuração avisa o que falta", () => {
+  for (const nome of ["guerreiro/magias", "barbaro-dois-talentos/magias"]) {
+    const rascunho = dados.rascunhos[nome];
+    expect(rascunho.derivados!.conjuracao).toBeNull();
+    const tela = imprimir(rascunho);
+    expect(tela.container.textContent).toContain("Ficha ainda em montagem: falta escolher");
+    expect(tela.container.textContent).toContain("(falta escolher o atributo)");
+    cleanup();
+  }
+});
+
+test("erro no papel fica no documento, sem derrubar a tela em volta", () => {
+  const aviso = vi.spyOn(console, "error").mockImplementation(() => {});
+  const Quebrado = (): never => {
+    throw new Error("quebrou");
+  };
+  render(
+    <>
+      <p>painel do mestre</p>
+      <Sobreposicao aoFechar={() => {}}>
+        <Quebrado />
+      </Sobreposicao>
+    </>,
+  );
+  expect(screen.getByTestId("erro-de-impressao").textContent).toContain("Não deu para montar");
+  expect(screen.getByText("painel do mestre")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Fechar" })).toBeTruthy();
+  aviso.mockRestore();
 });

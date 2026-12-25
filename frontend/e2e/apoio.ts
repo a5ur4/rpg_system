@@ -202,6 +202,10 @@ export async function alvosPequenos(page: Page): Promise<string[]> {
  */
 export async function reiniciarServidor(enquantoFora: () => Promise<void>): Promise<void> {
   const comando = process.env.E2E_REINICIAR;
+  if (comando === "nao") {
+    base.info().annotations.push({ type: "sem-reinicio", description: "o servidor não foi reiniciado" });
+    return;
+  }
   if (!comando) {
     await fetch(`${CONTROLE}/parar`);
     await enquantoFora();

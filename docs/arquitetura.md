@@ -209,7 +209,7 @@ publicadas. São duas trancas com a mesma regra, "o que não está na lista não
 
 | Onde | O que faz |
 |---|---|
-| `portao/nginx.conf.template` | lista de métodos e caminhos; pergunta ao servidor se o convite vale antes de entregar qualquer arquivo; limites por IP; cabeçalhos |
+| `portao/nginx.conf.template` | lista de métodos e caminhos; recusa pedido sem o IP em `X-Forwarded-For` (o Funnel sempre o põe, apagando o do visitante); pergunta ao servidor se o convite vale antes de entregar qualquer arquivo; limites por IP; cabeçalhos |
 | `app/api/portao.py` | marca do portão, lista de rotas da API, convite, origem e fim do acesso |
 | `app/servicos/externo.py` | formato de `data/externo/` (também escrito por `scripts/acesso_externo.py`) |
 | `app/servicos/visao.py` (`visao_de_fora`) | o que um jogador de fora recebe, montado campo a campo |

@@ -24,9 +24,10 @@ http {
     resolver 127.0.0.11 valid=10s ipv6=off;
 
     # O Funnel põe o endereço de quem pede em X-Forwarded-For, apagando o que vier de fora.
+    # Sem ele, todos pareceriam a mesma pessoa, e uma trancaria as outras: o pedido é recusado.
     map $http_x_forwarded_for $ip_real {
-        default $remote_addr;
-        "~(?<ultimo>[0-9A-Fa-f.:]+)\s*$" $ultimo;
+        default "";
+        "~(?:^|,)\s*(?<ultimo>[0-9A-Fa-f.:]+)\s*$" $ultimo;
     }
 
     # Só o caminho: o código da sala vai na consulta.
@@ -91,6 +92,9 @@ http {
 
         include /etc/portao/seguranca.conf;
 
+        if ($ip_real = "") {
+            return 403 "Pedido recusado.\n";
+        }
         if ($suspeito) {
             return 404;
         }

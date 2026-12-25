@@ -195,6 +195,9 @@ def test_ligar_estado_e_desligar(script):
     assert any("--resolve" in c and "203.0.113.200" in c for c in script.comandos("curl"))
     assert script.serve()["TCP"]["443"] == DA_443["TCP"]["443"]
     assert script.aceita(feito.stdout) == 204
+    # O teste do portão se apresenta como o Funnel: sem X-Forwarded-For ele recusaria.
+    ao_portao = [c for c in script.comandos("curl") if ALVO in c]
+    assert ao_portao and all("X-Forwarded-For: 127.0.0.1" in c for c in ao_portao)
     # A marca não aparece em linha de comando nenhuma.
     marca = (script.raiz / "data" / "externo" / "marca").read_text().strip()
     assert marca not in "\n".join(script.comandos())

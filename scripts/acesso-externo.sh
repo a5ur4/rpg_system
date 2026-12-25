@@ -149,10 +149,12 @@ testar_portao() { # origem, segredo
     mostrar "curl -X POST $ALVO/api/externo/convite  # espera 204"
     return 0
   fi
-  [[ $(status_de "$ALVO/") == 401 ]] || falhar "O portão não respondeu como devia. Veja: docker compose --profile externo logs portao"
+  # O portão recusa quem chega sem este cabeçalho, que o Funnel sempre põe.
+  local daqui="X-Forwarded-For: 127.0.0.1"
+  [[ $(status_de -H "$daqui" "$ALVO/") == 401 ]] || falhar "O portão não respondeu como devia. Veja: docker compose --profile externo logs portao"
   local status
   status=$(printf '{"convite":"%s"}' "$2" |
-    status_de -H "Origin: $1" -H "Content-Type: application/json" --data-binary @- \
+    status_de -H "$daqui" -H "Origin: $1" -H "Content-Type: application/json" --data-binary @- \
       "$ALVO/api/externo/convite")
   [[ $status == 204 ]] || falhar "O app não aceitou o convite pelo portão (resposta $status)."
 }

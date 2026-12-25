@@ -18,6 +18,7 @@ from pathlib import Path
 
 import pytest
 import uvicorn
+import yaml
 from test_externo import MARCA, ORIGEM, POR_FORA, Link
 from websockets.exceptions import ConnectionClosed
 from websockets.sync.client import connect
@@ -85,9 +86,14 @@ class SiteDeMentira(ThreadingHTTPServer):
         threading.Thread(target=self.serve_forever, daemon=True).start()
 
 
+def nome_do_conteiner(porta: int) -> str:
+    return f"cripta-teste-portao-{porta}"
+
+
 def subir_portao(dados: Path, api: int, site: int, porta: int, registro) -> subprocess.Popen:
     comando = [
         *("docker", "run", "--rm", "--init", "--pull=never", "--network", "host"),
+        *("--name", nome_do_conteiner(porta)),
         *("--user", f"{os.getuid()}:{os.getgid()}", "--read-only", "--tmpfs", "/tmp"),
         *("--cap-drop", "ALL"),
         *("-e", f"API=127.0.0.1:{api}", "-e", f"SITE=127.0.0.1:{site}"),
@@ -110,8 +116,11 @@ class Portao:
         return f"198.18.{n // 250}.{n % 250 + 1}"
 
     def pedir(self, metodo="GET", caminho="/", corpo=None, ip=None, convite=True, **cabecalhos):
-        """Como o Funnel entrega: caminho sem mexer, IP em X-Forwarded-For."""
-        todos = {"X-Forwarded-For": ip or self.ip(), "Origin": ORIGEM}
+        """Como o Funnel entrega: caminho sem mexer, IP em X-Forwarded-For. Com `ip=""`,
+        sem o cabeçalho."""
+        todos = {"Origin": ORIGEM}
+        if ip != "":
+            todos["X-Forwarded-For"] = ip or self.ip()
         if convite:
             todos["Cookie"] = f"cripta_convite={self.link.segredo}"
         todos |= {k.replace("__", "_").replace("_", "-"): v for k, v in cabecalhos.items()}
@@ -343,9 +352,10 @@ def test_com_convite_as_telas_saem_sem_cache_e_o_site_nao_ve_segredos(portao):
     nomes = {n.lower() for n in recebidos}
     assert not nomes & {"cookie", "authorization", "x-cripta-portao", "x-cripta-ip"}
     assert MARCA not in str(recebidos)
-    # O registro do portão não leva consulta, cookie nem marca.
+    # O registro do portão não leva consulta, cookie nem marca. Ele chega pelo Docker com um
+    # pequeno atraso.
+    esperar(lambda: "/entrar" in portao.registro.read_text())
     registro = portao.registro.read_text()
-    assert "/entrar" in registro
     assert not any(x in registro for x in ("codigo=", portao.link.segredo, MARCA))
 
 
@@ -367,6 +377,68 @@ def test_a_marca_e_o_ip_sao_os_do_portao(portao):
     )
     registro = portao.link.data_dir / "externo" / "entradas.jsonl"
     assert json.loads(registro.read_text().splitlines()[-1])["ip"] == "203.0.113.77"
+
+
+def test_sem_o_endereco_de_quem_pede_o_portao_recusa(portao):
+    """O Funnel sempre informa o IP em X-Forwarded-For. Sem ele todos pareceriam a mesma
+    pessoa, e os erros de uma trancariam as outras."""
+    _, codigo = mestre_e_codigo(portao)
+    errado = {"codigo": "ERRADO", "nome": "Zé", "pin": "1234"}
+    for _ in range(12):
+        assert portao.pedir("POST", "/api/acesso/jogador", errado, ip="").status == 403
+    certo = {"codigo": codigo, "nome": "Ana", "pin": "1234"}
+    for ip in ("", " ", "desconhecido", "203.0.113.5, lixo", "unknown-cafe"):
+        for metodo, caminho in [
+            ("GET", "/entrar"),
+            ("GET", "/_next/static/chunks/a.js"),
+            ("GET", "/externo/convite.js"),
+            ("GET", "/convite"),
+            ("POST", "/api/externo/convite"),
+            ("POST", "/api/acesso/jogador"),
+            ("GET", "/api/regras"),
+            ("GET", "/ws"),
+        ]:
+            corpo = certo if metodo == "POST" else None
+            resposta = portao.pedir(metodo, caminho, corpo, ip=ip)
+            assert resposta.status == 403, (ip, metodo, caminho, resposta.status)
+    assert portao.site.pedidos == []
+    # Ninguém ficou trancado, e nenhum jogador nasceu daqueles pedidos.
+    assert not (portao.link.data_dir / "externo" / "entradas.jsonl").exists()
+    assert entrar(portao, "Ana", codigo, ip="203.0.113.5").status == 200
+    # Vale o último da lista, inclusive IPv6.
+    assert portao.pedir(caminho="/entrar", ip="lixo, 2001:db8::7").status == 200
+
+
+def test_o_healthcheck_do_compose_passa(portao):
+    compose = yaml.safe_load((REPOSITORIO / "compose.yaml").read_text())
+    tipo, *comando = compose["services"]["portao"]["healthcheck"]["test"]
+    assert tipo == "CMD"
+    comando = [parte.replace(":8080/", f":{portao.porta}/") for parte in comando]
+    dentro = ["docker", "exec", nome_do_conteiner(portao.porta), *comando]
+    resultado = subprocess.run(dentro, capture_output=True, text=True, timeout=30)
+    assert resultado.returncode == 0, resultado.stderr
+
+
+def test_outra_origem_nao_le_por_fora(portao):
+    _, codigo = mestre_e_codigo(portao)
+    token = json.loads(entrar(portao, "Ana", codigo).corpo)["token"]
+    autorizacao = {"Authorization": f"Bearer {token}"}
+    for origem in ("http://localhost:3000", "http://192.168.0.5:3000", "null"):
+        resposta = portao.pedir(caminho="/api/regras", Origin=origem, **autorizacao)
+        assert resposta.status == 403, origem
+        assert resposta.getheader("Access-Control-Allow-Origin") is None
+        # Uma recusa do pedido, não o aviso de que a mesa começou.
+        assert resposta.getheader("X-Cripta-Fora") is None
+        assert json.loads(resposta.corpo) == {"detail": "Pedido recusado."}
+    # O navegador não manda `Origin` num GET da própria página.
+    conexao = http.client.HTTPConnection("127.0.0.1", portao.porta, timeout=20)
+    cabecalhos = autorizacao | {
+        "X-Forwarded-For": portao.ip(),
+        "Cookie": f"cripta_convite={portao.link.segredo}",
+    }
+    conexao.request("GET", "/api/regras", headers=cabecalhos)
+    assert conexao.getresponse().status == 200
+    conexao.close()
 
 
 def test_cinco_pessoas_atras_do_portao(portao):

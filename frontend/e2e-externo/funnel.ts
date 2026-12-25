@@ -112,7 +112,10 @@ export async function ligarPortao(): Promise<() => Promise<void>> {
   await new Promise<void>((pronto) => servidor.listen(PORTA_HTTPS, "127.0.0.1", pronto));
   const prazo = Date.now() + 30_000;
   for (;;) {
-    const no_ar = await fetch(`http://127.0.0.1:${PORTA_PORTAO}/externo/convite.js`).then(
+    const no_ar = await fetch(`http://127.0.0.1:${PORTA_PORTAO}/externo/convite.js`, {
+      // O portão recusa quem chega sem ele (o Funnel sempre o põe).
+      headers: { "x-forwarded-for": "127.0.0.1" },
+    }).then(
       (r) => r.ok,
       () => false,
     );

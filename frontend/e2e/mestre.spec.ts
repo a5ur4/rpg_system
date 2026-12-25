@@ -1,6 +1,6 @@
 /**
  * Mestre, dois jogadores e o telão ao mesmo tempo, cada um no seu navegador.
- * Com `E2E_CAPTURAS=pasta`, grava as telas do painel e de cada modo do telão.
+ * As telas do painel e de cada modo do telão vão para `test-results/capturas/`.
  */
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -9,11 +9,10 @@ import type { Browser, Locator, Page } from "@playwright/test";
 import { alvosPequenos, comPronto, expect, semRolagemLateral, test } from "./apoio";
 import { arquivo } from "./imagens";
 
-const CAPTURAS = process.env.E2E_CAPTURAS;
+const CAPTURAS = "test-results/capturas";
 const BANCO = join(tmpdir(), `cripta-e2e-${process.env.E2E_PORTA_API || "8717"}`, "e2e.db");
 
 async function capturar(page: Page, nome: string) {
-  if (!CAPTURAS) return;
   // Espera a transição e as imagens.
   await page.waitForTimeout(900);
   await page.screenshot({ path: join(CAPTURAS, `${nome}.png`) });

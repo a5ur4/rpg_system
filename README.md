@@ -111,6 +111,21 @@ tocam em `data/`. Rode sem outro `next dev` aberto nesta pasta. As capturas das 
 | `/jogador` | montar a ficha e, depois de terminada, jogar com ela |
 | `/ajuda` | o guia do jogador |
 
+## Painel do mestre e telão
+
+No notebook do mestre, abra `/mestre` (há um link na primeira página) e entre com a senha do
+mestre. Para o telão:
+
+1. No painel, em **Mesa e backup**, toque em **Gerar link do telão**.
+2. Abra o link no navegador da TV, ou numa janela levada para a TV, e toque em **Tela cheia**.
+
+O telão só mostra: quem escolhe o que aparece é o painel, que tem ao lado uma prévia do que
+está na TV. Um link novo desliga os telões abertos com o anterior.
+
+Antes do jogo, envie as imagens em **Imagens** (a lista **Falta enviar** diz quais são; veja
+[docs/imagens-necessarias.md](docs/imagens-necessarias.md)). O título de cada imagem aparece
+para os jogadores. Sem imagem, as telas mostram o nome no lugar: a sessão funciona sem nenhuma.
+
 ## Comandos úteis
 
 | O quê | Comando |

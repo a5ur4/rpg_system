@@ -68,6 +68,7 @@ PERMISSOES = {
     ("GET", "/api/mestre/backup"): {M},
     ("POST", "/api/mestre/backup"): {M},
     ("GET", "/api/mestre/telao"): {M},
+    ("GET", "/api/mestre/celulares"): {M},
     ("GET", "/api/mestre/roteiro"): {M},
     ("GET", "/api/telao/entrada"): {M, T},
 }

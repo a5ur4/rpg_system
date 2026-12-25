@@ -46,7 +46,10 @@ test("o mapa que vem com o app vai para o telão pelo painel", async ({ page, me
   await tv.waitForTimeout(900);
   await tv.screenshot({ path: "test-results/capturas/telao-mapa-do-app.png" });
   await tv.close();
+  // O banco é o mesmo dos outros testes: a mesa volta ao começo.
   await mestre.apagarImagens();
+  await mestre.acao("sessao.telao", { modo: "espera" });
+  await mestre.acao("sessao.sala", { salaId: null });
 });
 
 test("cartões sem segredo, resumo numa página e mapa em paisagem", async ({ page }) => {

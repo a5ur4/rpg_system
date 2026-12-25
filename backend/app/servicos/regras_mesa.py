@@ -16,6 +16,11 @@ INCONSCIENTE = "inconsciente"
 CAIDO = "caido"
 EXAUSTAO = "exaustao"
 PETRIFICADO = "petrificado"
+# Incapacitado e as condições que o incluem (SRD 5.2.1): quebram a concentração.
+INCAPACITANTES = frozenset(
+    {"incapacitado", "atordoado", "inconsciente", "paralisado", "petrificado"}
+)
+NIVEL_MORTAL_DE_EXAUSTAO = 6
 
 
 class Recusa(ValueError):
@@ -24,6 +29,10 @@ class Recusa(ValueError):
 
 def morto(estado: EstadoSessao) -> bool:
     return estado.testes_contra_morte.falhas >= 3
+
+
+def incapacitado(estado: EstadoSessao) -> bool:
+    return not INCAPACITANTES.isdisjoint(estado.condicoes)
 
 
 def _vivo(estado: EstadoSessao) -> None:
@@ -35,7 +44,7 @@ def mudar_condicao(condicoes: list[str], condicao: str, ativa: bool) -> list[str
     """Condições não se acumulam, menos Exaustão (um item por nível, até 6)."""
     if condicao == EXAUSTAO:
         if ativa:
-            if condicoes.count(EXAUSTAO) >= 6:
+            if condicoes.count(EXAUSTAO) >= NIVEL_MORTAL_DE_EXAUSTAO:
                 raise Recusa("Já são 6 níveis de exaustão.")
             return [*condicoes, EXAUSTAO]
         nova = list(condicoes)
@@ -71,6 +80,10 @@ def _levantar(estado: EstadoSessao, pv: int) -> EstadoSessao:
     condicoes = mudar_condicao(estado.condicoes, INCONSCIENTE, False)
     estado = estado.model_copy(update={"pv_atual": pv, "condicoes": condicoes})
     return _com_testes(estado, 0, 0)
+
+
+def matar(estado: EstadoSessao) -> EstadoSessao:
+    return _com_testes(_derrubar(estado), 0, 3)
 
 
 def absorver(pv: int, temporario: int, dano: int) -> tuple[int, int]:
@@ -128,7 +141,7 @@ def definir_reducao(estado: EstadoSessao, pv_maximo: int, reducao: int) -> Estad
     )
     if reducao < pv_maximo:
         return novo
-    return _com_testes(_derrubar(novo), 0, 3)
+    return matar(novo)
 
 
 def definir_pv(estado: EstadoSessao, pv_maximo: int, valor: int) -> EstadoSessao:
@@ -204,6 +217,8 @@ def descanso_curto(
             "usos_gastos": gastos,
             # Em uma hora, essas magias já acabaram (10 minutos e 1 rodada).
             "ajustes_ca": sem_efeitos(estado, EfeitoCA.ESCUDO_DA_FE, EfeitoCA.ESCUDO_ARCANO),
+            # Nenhuma concentração dos níveis 1 e 2 passa de 1 hora.
+            "concentracao_magia_id": None,
         }
     )
 

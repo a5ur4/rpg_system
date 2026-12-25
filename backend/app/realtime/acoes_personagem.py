@@ -103,10 +103,27 @@ def nome_da_condicao(mesa: Mesa, condicao_id: str) -> str:
 def condicionar(mesa: Mesa, personagem_id: str, condicao_id: str, ativa: bool) -> str:
     linha, estado, _ = ficha_em_jogo(mesa, personagem_id)
     condicao = nome_da_condicao(mesa, condicao_id)
+    acordando = condicao_id == regras.INCONSCIENTE and not ativa
+    if acordando and estado.pv_atual == 0 and not mesa.mestre:
+        raise Recusa(
+            "Com 0 PV você continua inconsciente: só uma cura, um 20 no teste contra a morte "
+            "ou o mestre acordam."
+        )
     novas = regras.mudar_condicao(estado.condicoes, condicao_id, ativa)
     if novas != estado.condicoes:
-        _guardar(linha, estado.model_copy(update={"condicoes": novas}))
-        mesa.registrar(f"{nome_de(linha)}: {condicao}{'' if ativa else ' acabou'}.")
+        nome = nome_de(linha)
+        mesa.registrar(f"{nome}: {condicao}{'' if ativa else ' acabou'}.")
+        depois = estado.model_copy(update={"condicoes": novas})
+        if depois.concentracao_magia_id and regras.incapacitado(depois):
+            # O Escudo da Fé no alvo sai em seguida, por `encerrar_efeitos`.
+            depois = depois.model_copy(update={"concentracao_magia_id": None})
+            mesa.registrar(f"{nome} perdeu a concentração.", publico=False)
+        exaustao = novas.count(regras.EXAUSTAO) if condicao_id == regras.EXAUSTAO else 0
+        if ativa and exaustao >= regras.NIVEL_MORTAL_DE_EXAUSTAO and not regras.morto(depois):
+            depois = regras.matar(depois)
+            mesa.registrar(f"{nome} chegou ao nível {exaustao} de Exaustão.", publico=False)
+        _guardar(linha, depois)
+        _anunciar_queda(mesa, linha, estado, depois)
     return f"{condicao} em {nome_de(linha)}"
 
 
@@ -218,7 +235,7 @@ def _novo_ajuste(
             raise Recusa("Armadura Arcana não vale em quem veste armadura.")
         ajuste.base = ARMADURA_ARCANA_BASE + _escudo_de(mesa, estado, derivados)
     if d.efeito == EfeitoCA.ESCUDO_DA_FE:
-        if regras.morto(situacao) or situacao.pv_atual == 0:
+        if regras.morto(situacao) or situacao.pv_atual == 0 or regras.incapacitado(situacao):
             raise Recusa(f"{ajuste.origem} não pode se concentrar agora.")
         outros = _outros_com_escudo_da_fe(mesa, conjurador_id, d.personagem_id)
         if mesa.mestre or conjurador.jogador_id == mesa.quem.jogador_id:
@@ -403,6 +420,8 @@ async def concentracao(mesa: Mesa, d: a.DadosConcentracao) -> str:
     linha, estado, _ = ficha_em_jogo(mesa, d.personagem_id)
     if d.magia_id and d.magia_id not in mesa.acervo.catalogo.magias:
         raise Recusa("Não há essa magia.")
+    if d.magia_id and regras.incapacitado(estado):
+        raise Recusa(f"{nome_de(linha)} está incapacitado e não pode se concentrar.")
     if d.magia_id:
         # É um novo lançamento, mesmo que da mesma magia: o efeito anterior acaba.
         for outra, antes in _outros_com_escudo_da_fe(mesa, d.personagem_id, alvo_id=""):

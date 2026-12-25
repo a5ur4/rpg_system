@@ -1,5 +1,6 @@
 """Corpos de pedido e de resposta da API REST (ver `docs/api.md`)."""
 
+import re
 import unicodedata
 from enum import StrEnum
 from typing import Annotated
@@ -30,9 +31,26 @@ from app.schemas.regras import (
 type Pin = Annotated[str, StringConstraints(pattern=r"^[0-9]{4}$")]
 
 
+# Invisíveis fora das categorias Cc e Cf (seletores de variação, preenchimentos, braille vazio).
+_INVISIVEIS = re.compile(
+    "[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\ufe00-\ufe0f\uffa0"
+    "\U000e0000-\U000e0fff]"
+)
+
+
 def _arrumar_nome(nome):
-    """Em NFC e sem espaços repetidos, ANTES do limite: a normalização pode alongar."""
-    return " ".join(unicodedata.normalize("NFC", nome).split()) if isinstance(nome, str) else nome
+    """Sem invisíveis, em NFC e sem espaços repetidos, ANTES do limite (o NFC pode alongar).
+
+    Os invisíveis saem para que dois jogadores não fiquem com nomes de aparência igual.
+    """
+    if not isinstance(nome, str):
+        return nome
+    nome = "".join(
+        c
+        for c in _INVISIVEIS.sub("", nome)
+        if c.isspace() or unicodedata.category(c) not in ("Cc", "Cf")
+    )
+    return " ".join(unicodedata.normalize("NFC", nome).split())
 
 
 type NomeDeEntrada = Annotated[

@@ -16,6 +16,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect, status
 from pydantic import TypeAdapter, ValidationError
 
 from app.api.deps import identificar
+from app.api.limites import NUL, tem_nul
 from app.db.escrita import escrita
 from app.realtime.acoes import SemAcesso, executar
 from app.realtime.recibos import DESCARTADA
@@ -113,13 +114,16 @@ async def _tratar(app, conexao: Conexao, texto: str) -> None:
     except ValidationError as erro:
         _recusar_mensagem(app, conexao, texto, erro)
         return
+    if tem_nul(acao.model_dump()):
+        _erro(app, conexao, NUL, acao.ref if acao.ref and acao.ref.isprintable() else None)
+        return
     if isinstance(acao, Ping):
         transmissor.enviar(conexao, ev.Pong())
         return
     recibo = None
     try:
         if isinstance(acao, Autenticar):
-            if not await _autenticar(app, conexao, acao.dados.token):
+            if not await _autenticar(app, conexao, acao.dados.token, acao.ref):
                 return
         elif conexao.token_hash is None:
             _erro(app, conexao, "Entre primeiro: mande sistema.autenticar.", acao.ref)
@@ -164,7 +168,7 @@ async def _conferir(app, conexao: Conexao, pedido: Conferir) -> None:
     app.state.transmissor.enviar(conexao, ev.AcaoConferida(dados=dados))
 
 
-async def _autenticar(app, conexao: Conexao, token: str) -> bool:
+async def _autenticar(app, conexao: Conexao, token: str, ref: str | None) -> bool:
     """Identifica a conexão e manda o estado completo do papel dela."""
     transmissor: Transmissor = app.state.transmissor
     async with app.state.sessoes() as db:
@@ -173,7 +177,7 @@ async def _autenticar(app, conexao: Conexao, token: str) -> bool:
             quem = await identificar(db, token)
             if quem is None:
                 conexao.token_hash = None
-                _erro(app, conexao, "Entre de novo.")
+                _erro(app, conexao, "Entre de novo.", ref)
                 conexao.despedir(SEM_ACESSO)
                 return False
             [visao] = await visoes(db, acervo_do_app(app), [quem])

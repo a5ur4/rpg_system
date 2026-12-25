@@ -51,8 +51,9 @@ M = mestre, J = jogador, T = telão. "J (própria)" = só a ficha do próprio jo
 | `GET /api/acesso` | M J T | quem sou |
 | `DELETE /api/acesso` | M J T | sair |
 
-O `nome` do jogador é guardado em NFC e sem espaços repetidos; o limite de 80 caracteres
-vale depois disso.
+O `nome` do jogador é guardado sem caracteres invisíveis, em NFC e sem espaços repetidos;
+o limite de 80 caracteres vale depois disso. O caractere NUL (U+0000) em qualquer texto é
+recusado com `422` (no WebSocket, `sistema.erro`).
 
 ### Jogo
 
@@ -284,9 +285,11 @@ Os tipos TypeScript pedem todos os campos; mande `null`, `0`, `[]` ou `false` no
 - **0 PV**: Inconsciente e Caído, sem concentração. Dano que sobra igual ao máximo mata;
   dano a 0 PV conta uma falha (duas se crítico). Cura acorda e zera os testes (continua
   Caído). `testesContraMorte`: `sucessos: 3` é estável, `falhas: 3` é morto.
+  Com 0 PV, o jogador não tira o próprio Inconsciente: só cura, 20 no teste contra a morte
+  ou o mestre.
 - **Exaustão**: −2 por nível na salvaguarda contra a morte e na iniciativa virtual (20 e 1
   no dado continuam valendo). Nas outras rolagens, o cliente manda o `modificador` já
-  descontado.
+  descontado. O **nível 6 mata** o personagem, e o registro avisa o mestre.
 - **PV temporários**: saem primeiro, não se somam (o novo valor substitui) e não são
   curados. Somem no descanso longo. Em monstro, só o mestre vê e o `estado` não os conta.
 - **Descanso curto**: gasta Dados de Vida (dado + Constituição, mínimo 1) e devolve os usos
@@ -314,8 +317,10 @@ O Dreno de Vida do wight diz: "o máximo de PV do alvo diminui no mesmo valor do
 sofrido" (SRD 5.2.1, p. 341). O mestre marca `reduzMaximo` no dano a um personagem.
 
 - **PV temporários não diminuem a redução.** O dano que eles absorvem também é dano sofrido
-  (no SRD eles só são perdidos primeiro): com 5 temporários e 8 de dano, os PV caem 3 e o
-  máximo cai 8. Para aplicar outra coisa, acerte com `personagem.reducao-maximo`.
+  (no SRD eles só são perdidos primeiro): com 25 PV cheios, 5 temporários e 8 de dano, o
+  máximo cai 8 (para 17) e os PV ficam em 17, porque não passam dele. Abaixo do novo
+  máximo (15 PV, por exemplo), caem só os 3 que os temporários não absorveram. Para aplicar
+  outra coisa, acerte com `personagem.reducao-maximo`.
 - Os PV atuais nunca passam do máximo em vigor. Cura, acerto de PV e descanso curto param
   nele; o **descanso longo** o devolve e enche os PV.
 - **Máximo 0: o personagem morre** (SRD 5.2.1). Para trazê-lo de volta, restaure o máximo
@@ -346,8 +351,10 @@ personagem; o mestre, em qualquer um. O app não gasta o espaço de magia: use
   `escudo-da-fe`.
 - `personagem.concentracao` com uma magia é um novo lançamento: o Escudo da Fé anterior
   desse conjurador acaba, mesmo que a magia seja a mesma.
-- Uma condição (ex.: inconsciente por outro motivo que não 0 PV) não encerra a concentração
-  sozinha: use `personagem.concentracao` com `magiaId: null`.
+- Incapacitado, ou uma condição que o inclui (atordoado, inconsciente, paralisado,
+  petrificado), encerra a concentração (SRD 5.2.1) e, com ela, o Escudo da Fé no alvo. Até
+  a condição sair, não dá para se concentrar de novo. `sessao.desfazer` volta atrás.
+- O descanso curto do conjurador também encerra a concentração dele.
 - Magia de NPC ou item: use o ajuste `livre`.
 
 ### Troca de bloco

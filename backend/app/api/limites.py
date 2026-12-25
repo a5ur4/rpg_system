@@ -1,4 +1,6 @@
-"""Limite do corpo dos pedidos e erros de validação em português."""
+"""O que se recusa antes das rotas (corpo grande, NUL) e os erros de validação em português."""
+
+from contextlib import suppress
 
 from fastapi import HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -19,6 +21,38 @@ MENSAGENS = {
     "json_invalid": "não é um JSON válido",
 }
 GRANDE = "O pedido é grande demais."
+NUL = "O texto tem um caractere inválido (NUL)."
+BACKUP = "/api/mestre/backup"
+"""Controla o próprio corpo: um ZIP grande, lido aos pedaços."""
+
+
+def tem_nul(valor) -> bool:
+    """Há U+0000 em algum texto ou chave? O PostgreSQL não o aceita (viraria erro 500)."""
+    pendentes = [valor]
+    while pendentes:  # Sem recursão: o JSON pode vir muito aninhado.
+        atual = pendentes.pop()
+        if isinstance(atual, str) and "\0" in atual:
+            return True
+        if isinstance(atual, dict):
+            pendentes += [*atual, *atual.values()]
+        elif isinstance(atual, list | tuple):
+            pendentes += atual
+    return False
+
+
+async def recusar_nul(request: Request) -> None:
+    """Dependência das rotas HTTP: 422 para NUL no caminho, na consulta ou no corpo."""
+    textos = [*request.path_params.values(), *request.query_params.multi_items()]
+    tipo = request.headers.get("content-type", "").split(";")[0].strip().lower()
+    if request.url.path != BACKUP:
+        # O FastAPI já leu o corpo; aqui vem o mesmo, guardado no pedido.
+        with suppress(ValueError, RecursionError):
+            if tipo.endswith(("/json", "+json")):
+                textos.append(await request.json())
+            elif tipo in ("multipart/form-data", "application/x-www-form-urlencoded"):
+                textos += (await request.form()).multi_items()
+    if tem_nul(textos):
+        raise HTTPException(422, NUL)
 
 
 async def erro_de_validacao(request: Request, erro: RequestValidationError) -> JSONResponse:

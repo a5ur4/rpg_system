@@ -16,7 +16,9 @@ from app.servicos.seguranca import hash_token
 portador = HTTPBearer(auto_error=False, description="Token devolvido por `/api/acesso/*`.")
 COOKIE = "cripta_{papel}"
 
-Banco = Annotated[AsyncSession, Depends(obter_sessao)]
+# `scope="function"`: a sessão fecha quando a rota retorna, ANTES do envio da resposta. No
+# padrão do FastAPI ela ficaria aberta até o fim do envio, e downloads parados esgotariam o pool.
+Banco = Annotated[AsyncSession, Depends(obter_sessao, scope="function")]
 
 
 def obter_config_do_app(request: Request) -> Config:

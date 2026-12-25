@@ -3,7 +3,7 @@
 import asyncio
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -11,7 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.api import acesso, criaturas, imagens, jogo, mestre, personagens, saude
-from app.api.limites import LimiteDeCorpo, erro_de_validacao
+from app.api.limites import BACKUP, LimiteDeCorpo, erro_de_validacao, recusar_nul
 from app.config import Config, obter_config
 from app.db.escrita import info_das_sessoes
 from app.db.session import criar_engine
@@ -72,9 +72,7 @@ def criar_app(config: Config | None = None) -> FastAPI:
     app.add_exception_handler(RequestValidationError, erro_de_validacao)
     app.add_exception_handler(EstadoInvalido, _gravacao_recusada)
     # O último a entrar fica por fora: o 413 também precisa dos cabeçalhos de CORS.
-    app.add_middleware(
-        LimiteDeCorpo, limite=MAXIMO_BYTES + 1024 * 1024, livres=("/api/mestre/backup",)
-    )
+    app.add_middleware(LimiteDeCorpo, limite=MAXIMO_BYTES + 1024 * 1024, livres=(BACKUP,))
     app.add_middleware(
         CORSMiddleware,
         allow_origin_regex=config.cors_origin_regex,
@@ -84,7 +82,7 @@ def criar_app(config: Config | None = None) -> FastAPI:
         expose_headers=["Content-Disposition", "Retry-After", mestre.SEM_ARQUIVO],
     )
     for modulo in (saude, acesso, personagens, imagens, criaturas, jogo, mestre):
-        app.include_router(modulo.router)
+        app.include_router(modulo.router, dependencies=[Depends(recusar_nul)])
     app.include_router(websocket.router)
     return app
 

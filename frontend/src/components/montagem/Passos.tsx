@@ -540,7 +540,8 @@ export function PassoMagias(props: PropsDoPasso) {
       const de = m.classes.filter((c) => dasVagas.has(c)).map((c) => NOME_DA_LISTA[c]);
       // Com mais de uma lista, cada magia diz de qual é.
       const detalhes = dasVagas.size > 1 && de.length ? [de.join(" ou ")] : [];
-      if (dizSeEstaNoGrimorio && grimorio) {
+      // Grimório é assunto das magias de mago: as de outra lista não entram nele.
+      if (dizSeEstaNoGrimorio && grimorio && (grimorio.includes(id) || m.classes.includes("mago"))) {
         detalhes.push(grimorio.includes(id) ? "no grimório" : "fora do grimório");
       }
       const detalhe = detalhes.join(", ") || undefined;
@@ -595,25 +596,27 @@ export function PassoMagias(props: PropsDoPasso) {
   const sobra = (circulo: number, marcadas: string[]) => {
     const livro = circulo ? grimorio : null;
     const sobram = magiasQueSobram(catalogo, marcadas, doCirculo(circulo), livro);
-    const fora = sobram.filter((id) => livro && !livro.includes(id));
+    const deMago = (id: string) => catalogo.magias.get(id)!.classes.includes("mago");
+    const fora = sobram.filter((id) => livro && !livro.includes(id) && deMago(id));
     const listas = new Set(doCirculo(circulo).map((v) => v.lista));
     if (listas.size < 2 && !fora.length) return undefined;
-    const porLista = new Map<string, number>();
+    const nomesDe = (ids: string[]) =>
+      new Intl.ListFormat("pt-BR").format(ids.map((id) => catalogo.magias.get(id)!.nome));
+    const porLista = new Map<string, string[]>();
     for (const id of sobram.filter((id) => !fora.includes(id))) {
       const nome = catalogo.magias
         .get(id)!
         .classes.filter((c) => listas.has(c))
         .map((c) => NOME_DA_LISTA[c])
         .join(" ou ");
-      porLista.set(nome, (porLista.get(nome) ?? 0) + 1);
+      porLista.set(nome, [...(porLista.get(nome) ?? []), id]);
     }
-    const partes = [...porLista].map(([nome, n]) => (nome ? `${n} de ${nome}` : `${n}`));
-    if (fora.length) {
-      const nomes = fora.map((id) => catalogo.magias.get(id)!.nome);
-      partes.unshift(
-        `${fora.length} fora do grimório (${new Intl.ListFormat("pt-BR").format(nomes)})`,
-      );
-    }
+    const partes = [...porLista].map(([nome, ids]) => {
+      const parte = nome ? `${ids.length} de ${nome}` : `${ids.length}`;
+      // Com grimório na ficha, a de outra lista é fácil de confundir com uma "de fora".
+      return livro && !ids.some(deMago) ? `${parte} (${nomesDe(ids)})` : parte;
+    });
+    if (fora.length) partes.unshift(`${fora.length} fora do grimório (${nomesDe(fora)})`);
     return partes.join(" e ");
   };
   const deForaDoGrimorio = doCirculo(1).filter((v) => v.talento);

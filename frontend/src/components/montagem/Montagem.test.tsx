@@ -192,6 +192,52 @@ describe("mago do zero", () => {
     expect(contador()).toBe("6 de 6 escolhido(s) — desmarque 1 fora do grimório (Graxa)");
   });
 
+  test("mago acólito: a magia de clérigo que sobra não é \"fora do grimório\"", async () => {
+    const vaga = (lista: "mago" | "clerigo", circulo: number, quantidade: number) => ({
+      lista,
+      circulo,
+      quantidade,
+      talento: lista === "clerigo" ? "iniciado-em-magia-clerigo" : null,
+    });
+    const vagasMagia = [vaga("mago", 0, 3), vaga("clerigo", 0, 2), vaga("mago", 1, 5), vaga("clerigo", 1, 1)];
+    falsaApi(({ caminho }) =>
+      caminho === "/api/personagens/previa" ? { ...semMagias, vagasMagia } : {},
+    );
+    localStorage.setItem("cripta.passo.novo", "magias");
+    const usuario = userEvent.setup();
+    const noLivro = ["misseis-magicos", "escudo-arcano", "sono", "graxa"];
+    montar(
+      rascunho({
+        ...escolhas,
+        antecedenteId: "acolito",
+        grimorio: [...noLivro, "armadura-arcana", "queda-suave"],
+        magias: [...noLivro, "curar-ferimentos", "bencao"],
+      }),
+    );
+
+    const preparadas = await screen.findByRole("group", { name: "Magias preparadas" });
+    const contador = () => within(preparadas).getByRole("status").textContent;
+    const botao = (nome: string) =>
+      within(preparadas).getByRole("button", { name: new RegExp(`^${nome}`) });
+    await waitFor(() =>
+      expect(contador()).toBe("6 de 6 escolhido(s) — desmarque 1 de Clérigo (Bênção)"),
+    );
+    // Magia de outra lista não tem a ver com o grimório.
+    expect(botao("Bênção").textContent).toContain("(Clérigo)");
+    expect(botao("Sono").textContent).toContain("no grimório");
+
+    await usuario.click(botao("Bênção"));
+    expect(contador()).toBe("5 de 6 escolhido(s)");
+
+    // As duas sobras juntas: cada uma diz de onde é.
+    await usuario.click(botao("Bênção"));
+    await usuario.click(botao("Graxa"));
+    await usuario.click(within(screen.getByRole("group", { name: "Grimório (o seu livro)" })).getByRole("button", { name: /^Sono/ }));
+    expect(contador()).toBe(
+      "5 de 6 escolhido(s) — desmarque 1 fora do grimório (Sono) e 1 de Clérigo (Bênção)",
+    );
+  });
+
   test("a sugestão preenche as magias e a ficha é finalizada", async () => {
     const pedidos = falsaApi(({ caminho, corpo }) => {
       if (caminho !== "/api/personagens/previa") return {};

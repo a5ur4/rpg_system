@@ -127,3 +127,15 @@ test("a folha de controle leva os campos da aventura que vêm do servidor", () =
   expect(screen.getByText("PV máx. reduzido")).toBeTruthy();
   expect(screen.getByText("Triz").closest("table")).toBeTruthy();
 });
+
+test("o material do mestre marca todas as páginas; o da mesa, não", () => {
+  const marcado = (tela: ReturnType<typeof render>) =>
+    tela.container.querySelector(".folhas-do-mestre");
+  expect(marcado(render(<Controle dados={dados()} avulsa />))).toBeTruthy();
+  cleanup();
+  expect(marcado(render(<Recortes dados={dados()} />))).toBeTruthy();
+  cleanup();
+  expect(marcado(render(<Cartoes dados={dados([monstro("a")])} />))).toBeNull();
+  cleanup();
+  expect(marcado(render(<PaginaDoMapa svg="<svg />" daMesa />))).toBeNull();
+});

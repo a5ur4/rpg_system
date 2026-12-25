@@ -198,7 +198,7 @@ export function GuiaDoMestre({ dados }: { dados: DadosDoMestre }) {
   return (
     <>
       <PaginaDoMapa svg={material.mapaMestre} />
-      <div className="fluxo">
+      <div className="fluxo folhas-do-mestre">
         <h1>{aventura.nome}: guia do mestre</h1>
         <Texto>{semTitulo(roteiro.split(/^## /m)[0])}</Texto>
         {secoesDoRoteiro(roteiro)
@@ -236,7 +236,8 @@ export function Controle({ dados, avulsa }: { dados: DadosDoMestre; avulsa?: boo
   const herois = personagens.filter((p) => p.finalizado && p.derivados);
   const salas = aventura.salas.filter((s) => s.mestre.encontros.some((e) => e.monstros.length));
   return (
-    <>
+    // Impressa sozinha, a folha marca cada página; dentro do guia, quem marca é o guia.
+    <div className={avulsa ? "folhas-do-mestre" : undefined}>
       {/* O título, os heróis e as anotações não se partem entre páginas. */}
       <div className="junto">
         <h2 className={avulsa ? "com-selo" : undefined}>
@@ -337,7 +338,7 @@ export function Controle({ dados, avulsa }: { dados: DadosDoMestre; avulsa?: boo
           </table>
         </div>
       ))}
-    </>
+    </div>
   );
 }
 
@@ -411,7 +412,7 @@ export function Cartoes({ dados }: { dados: DadosDoMestre }) {
 export function Recortes({ dados }: { dados: DadosDoMestre }) {
   const { cartas, sussurros } = dados.material;
   return (
-    <div className="fluxo" style={{ fontSize: "12pt" }}>
+    <div className="fluxo folhas-do-mestre" style={{ fontSize: "12pt" }}>
       <p>
         <SoParaOMestre /> Recorte antes do jogo. Só o mestre distribui, na hora certa.
       </p>

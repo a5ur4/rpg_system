@@ -11,6 +11,28 @@
   size: A4 landscape;
   margin: 10mm;
 }
+/*
+ * Folhas soltas se separam na mesa: o material do mestre traz o aviso em todas as páginas.
+ * Aqui ele vai na margem, sem tirar espaço do texto. O Firefox não desenha na margem (ver
+ * o fim do arquivo).
+ */
+@page mestre {
+  size: A4;
+  margin: 10mm;
+  @top-right {
+    content: "SÓ PARA O MESTRE";
+    width: 36mm;
+    height: 4.5mm;
+    margin: auto 0 1mm;
+    background: #000;
+    color: #fff;
+    font: bold 8pt sans-serif;
+    text-align: center;
+    vertical-align: middle;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
 
 html:has(.impresso) {
   color-scheme: light;
@@ -81,6 +103,9 @@ html:has(.impresso) body {
 }
 .quebra-antes {
   break-before: page;
+}
+.folhas-do-mestre {
+  page: mestre;
 }
 .junto {
   break-inside: avoid;
@@ -425,5 +450,22 @@ html:has(.impresso) body {
   }
   .moldura:has(.transborda) {
     height: auto;
+  }
+  /* Só o Firefox: ele repete em cada página o que é fixo, e o recuo reserva a faixa. */
+  @supports selector(::-moz-range-thumb) {
+    .folhas-do-mestre {
+      box-decoration-break: clone;
+      padding-top: 6mm;
+    }
+    .folhas-do-mestre::before {
+      content: "SÓ PARA O MESTRE";
+      position: fixed;
+      top: 0;
+      right: 0;
+      padding: 0 2mm;
+      background: #000;
+      color: #fff;
+      font: bold 8pt sans-serif;
+    }
   }
 }

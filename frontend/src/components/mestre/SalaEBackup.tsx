@@ -1,0 +1,268 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { renderSVG } from "uqr";
+import { Aviso, Botao, Cartao, Confirmacao } from "@/components/ui";
+import { ErroApi, SEM_REDE, urlDaApi } from "@/lib/api/cliente";
+import type { LinkTelao, ResumoBackup, SalaDeJogo } from "@/lib/api/tipos";
+import { Erro, useAcao, useMestre } from "./contexto";
+
+export function SalaEBackup({
+  enviandoImagens,
+  restaurando,
+  aoRestaurar,
+}: {
+  enviandoImagens: boolean;
+  restaurando: boolean;
+  aoRestaurar: (restaurando: boolean) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      <Entrada />
+      <Telao />
+      <Backup
+        enviandoImagens={enviandoImagens}
+        restaurando={restaurando}
+        aoRestaurar={aoRestaurar}
+      />
+    </div>
+  );
+}
+
+function Entrada() {
+  const { api, situacao } = useMestre();
+  const [sala, setSala] = useState<SalaDeJogo | null>(null);
+  const ligado = situacao === "conectado";
+  useEffect(() => {
+    if (ligado) api<SalaDeJogo>("/api/mestre/sala-de-jogo").then(setSala, () => {});
+  }, [api, ligado]);
+  if (!sala) return <Cartao titulo="Código da sala">Carregando…</Cartao>;
+  const local = /\/\/(localhost|127\.)/.test(sala.urlJogadores);
+  return (
+    <Cartao titulo="Código da sala">
+      <div className="flex flex-wrap items-center gap-4">
+        <div
+          role="img"
+          aria-label="QR code para os jogadores"
+          className="h-44 w-44 rounded-lg bg-white p-1 [&>svg]:h-full [&>svg]:w-full"
+          dangerouslySetInnerHTML={{ __html: renderSVG(sala.urlJogadores, { border: 2 }) }}
+        />
+        <div className="min-w-0 flex-1">
+          <p className="font-titulo text-5xl tracking-widest text-ouro" data-testid="codigo-sala">
+            {sala.codigo}
+          </p>
+          <p className="break-all">{sala.urlJogadores}</p>
+          {local && (
+            <Aviso tom="perigo">
+              O endereço aponta para este computador só. Defina ENDERECO_LAN (ver README) para os
+              celulares entrarem.
+            </Aviso>
+          )}
+        </div>
+      </div>
+    </Cartao>
+  );
+}
+
+function Telao() {
+  const { api } = useMestre();
+  const [link, setLink] = useState<LinkTelao | null>(null);
+  const [copiado, setCopiado] = useState(false);
+  const { erro, ocupado, rodar } = useAcao();
+  return (
+    <Cartao titulo="Telão">
+      <p className="mb-2 text-sm text-suave">
+        Abra o link no navegador da TV (ou numa janela levada para a TV) e toque em “Tela cheia”.
+        Um link novo desliga os telões abertos com o anterior.
+      </p>
+      <Botao
+        disabled={ocupado}
+        onClick={() =>
+          rodar(async () => {
+            setLink(await api<LinkTelao>("/api/mestre/telao-link", { metodo: "POST" }));
+            setCopiado(false);
+          })
+        }
+      >
+        Gerar link do telão
+      </Botao>
+      <Erro texto={erro} />
+      {link && (
+        <div className="mt-2 flex flex-col gap-1">
+          <p className="break-all" data-testid="link-telao">
+            {link.url}
+          </p>
+          <div className="flex gap-2">
+            <a
+              href={link.url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center rounded-lg border border-ouro px-4 text-ouro"
+            >
+              Abrir neste computador ↗
+            </a>
+            {typeof navigator !== "undefined" && navigator.clipboard && (
+              <Botao
+                onClick={() => void navigator.clipboard.writeText(link.url).then(() => setCopiado(true))}
+              >
+                {copiado ? "✓ Copiado" : "Copiar"}
+              </Botao>
+            )}
+          </div>
+        </div>
+      )}
+    </Cartao>
+  );
+}
+
+/** O arquivo sai pelo `fetch`: um link comum não levaria o token. */
+async function baixar(token: string): Promise<{ semArquivo: string[] }> {
+  let resposta: Response;
+  try {
+    resposta = await fetch(urlDaApi("/api/mestre/backup"), {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    throw new ErroApi(0, SEM_REDE);
+  }
+  if (!resposta.ok) {
+    const corpo = (await resposta.json().catch(() => null)) as { detail?: string } | null;
+    throw new ErroApi(resposta.status, corpo?.detail ?? "Não deu para exportar.");
+  }
+  const arquivo = await resposta.blob();
+  const nome =
+    /filename="?([^";]+)/.exec(resposta.headers.get("Content-Disposition") ?? "")?.[1] ??
+    "cripta-backup.zip";
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(arquivo);
+  link.download = nome;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  const faltam = resposta.headers.get("X-Imagens-Sem-Arquivo");
+  return { semArquivo: faltam ? faltam.split(",") : [] };
+}
+
+function Backup({
+  enviandoImagens,
+  restaurando,
+  aoRestaurar,
+}: {
+  enviandoImagens: boolean;
+  restaurando: boolean;
+  aoRestaurar: (restaurando: boolean) => void;
+}) {
+  const { token, api, recarregar } = useMestre();
+  const [arquivo, setArquivo] = useState<File | null>(null);
+  const [confirmando, setConfirmando] = useState(false);
+  const [resumo, setResumo] = useState<ResumoBackup | null>(null);
+  const [feito, setFeito] = useState("");
+  const exportar = useAcao();
+  const importar = useAcao();
+
+  const exportacao = () =>
+    exportar.rodar(async () => {
+      const { semArquivo } = await baixar(token);
+      setFeito(
+        semArquivo.length
+          ? `Backup baixado, mas faltam os arquivos de: ${semArquivo.join(", ")}.`
+          : "Backup baixado.",
+      );
+    });
+
+  async function restaurar() {
+    aoRestaurar(true);
+    setResumo(null);
+    await importar.rodar(async () => {
+      const resposta = await fetch(urlDaApi("/api/mestre/backup"), {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/zip" },
+        body: arquivo,
+        credentials: "include",
+      }).catch(() => {
+        throw new ErroApi(0, SEM_REDE);
+      });
+      const corpo = (await resposta.json().catch(() => null)) as
+        | (ResumoBackup & { detail?: string })
+        | null;
+      if (!resposta.ok || !corpo) {
+        throw new ErroApi(resposta.status, corpo?.detail ?? "Não deu para restaurar.");
+      }
+      setResumo(corpo);
+      setArquivo(null);
+      await recarregar();
+      await api("/api/mestre/sala-de-jogo");
+    });
+    aoRestaurar(false);
+  }
+
+  return (
+    <Cartao titulo="Backup">
+      <div className="flex flex-col gap-2">
+        <Botao disabled={exportar.ocupado || restaurando} onClick={exportacao}>
+          ⬇ Exportar tudo (ZIP)
+        </Botao>
+        {feito && <p role="status">{feito}</p>}
+        <Erro texto={exportar.erro} />
+        <label className="flex flex-col gap-1 font-bold">
+          Restaurar de um arquivo
+          <input
+            type="file"
+            accept=".zip,application/zip"
+            className="campo font-normal"
+            disabled={restaurando}
+            onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
+          />
+        </label>
+        {enviandoImagens && <Aviso>Há imagens sendo enviadas. Espere terminar.</Aviso>}
+        <Botao
+          variante="perigo"
+          disabled={!arquivo || restaurando || enviandoImagens}
+          onClick={() => setConfirmando(true)}
+        >
+          {restaurando ? "Restaurando… não feche esta página" : "Restaurar"}
+        </Botao>
+        <Erro texto={importar.erro} />
+        {resumo && (
+          <Aviso tom="cura">
+            <p>
+              Backup restaurado: {resumo.registros} registros e {resumo.arquivos} arquivos.
+            </p>
+            <p>
+              Agora os jogadores entram de novo, com o mesmo nome e PIN, e o telão precisa abrir o
+              link outra vez (gere um novo acima).
+            </p>
+            {resumo.imagensSemArquivo.length > 0 && (
+              <>
+                <p>Ficaram sem arquivo; envie de novo em Imagens, com “Trocar arquivo”:</p>
+                <ul className="list-disc pl-5">
+                  {resumo.imagensSemArquivo.map((i) => (
+                    <li key={i.id}>{i.titulo}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </Aviso>
+        )}
+      </div>
+      {confirmando && (
+        <Confirmacao
+          titulo="Substituir tudo pelo backup?"
+          confirmar="Substituir tudo"
+          perigo
+          aoFechar={() => setConfirmando(false)}
+          aoConfirmar={() => void restaurar()}
+        >
+          <p className="mb-2">
+            A restauração <strong>substitui tudo</strong>: fichas, jogadores, imagens e a sessão.
+            Jogadores e telão vão precisar entrar de novo.
+          </p>
+          <Botao disabled={exportar.ocupado} onClick={exportacao}>
+            Baixar antes um backup do estado atual
+          </Botao>
+          {feito && <p role="status">{feito}</p>}
+          <Erro texto={exportar.erro} />
+        </Confirmacao>
+      )}
+    </Cartao>
+  );
+}

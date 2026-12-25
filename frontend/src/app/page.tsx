@@ -17,6 +17,9 @@ export default function Inicio() {
       >
         Como se joga
       </Link>
+      <Link href="/mestre" className="inline-flex min-h-11 items-center justify-center text-ouro underline">
+        Sou o mestre
+      </Link>
     </main>
   );
 }

@@ -81,6 +81,33 @@ class Mestre {
     return ficha;
   }
 
+  /** O id do personagem na ordem de iniciativa. */
+  async combatente(personagemId: string): Promise<string> {
+    const { iniciativa } = await json<{
+      iniciativa: { id: string; referenciaId: string | null }[];
+    }>("/api/sessao", this.token);
+    const achado = iniciativa.find((c) => c.referenciaId === personagemId);
+    if (!achado) throw new Error(`${personagemId} não está no combate`);
+    return achado.id;
+  }
+
+  /** O endereço do telão neste teste (gerar um link novo derruba os anteriores). */
+  async linkDoTelao(): Promise<string> {
+    const { chave } = await json<{ chave: string }>("/api/mestre/telao-link", this.token, {});
+    return `/telao?chave=${chave}`;
+  }
+
+  async retrato(personagemId: string, png: Buffer): Promise<void> {
+    const formulario = new FormData();
+    formulario.append("arquivo", new Blob([new Uint8Array(png)], { type: "image/png" }), "r.png");
+    const resposta = await fetch(`${API}/api/personagens/${personagemId}/retrato`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${this.token}` },
+      body: formulario,
+    });
+    if (!resposta.ok) throw new Error(`retrato: ${resposta.status} ${await resposta.text()}`);
+  }
+
   /** As imagens ficam no banco dos testes: cada teste tira as suas. */
   async apagarImagens(): Promise<void> {
     const imagens = await json<{ id: string }[]>("/api/imagens", this.token);

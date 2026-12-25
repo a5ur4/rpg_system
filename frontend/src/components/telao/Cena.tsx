@@ -196,12 +196,33 @@ function Cartao({ destaque }: { destaque: Destaque }) {
   );
 }
 
-function Medalha({ url, nome, tamanho }: { url: string | null; nome: string; tamanho: number }) {
+/** `inteiro`: o retrato todo, sem o corte redondo (no combate, o rosto tem de aparecer). */
+function Medalha({
+  url,
+  nome,
+  tamanho,
+  inteiro,
+}: {
+  url: string | null;
+  nome: string;
+  tamanho: number;
+  inteiro?: boolean;
+}) {
   const estilo = { width: tamanho, height: tamanho };
-  const classe = "shrink-0 rounded-full border-4 border-ouro object-cover object-top";
+  const classe = "shrink-0 rounded-full border-4 border-ouro";
   if (url) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={url} alt="" className={classe} style={estilo} />;
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={url}
+        alt=""
+        className={cx(
+          "shrink-0 border-4 border-ouro",
+          inteiro ? "rounded-2xl bg-fundo object-contain" : "rounded-full object-cover object-top",
+        )}
+        style={estilo}
+      />
+    );
   }
   return (
     <span
@@ -297,10 +318,17 @@ function Combate({
   const { iniciativa, turnoCombatenteId, rodada, grupo } = sessao;
   if (!rodada) return <Quadro imagem={null} nome="Sem combate agora" />;
   const vez = iniciativa.find((c) => c.id === turnoCombatenteId);
-  // Cabem todos na tela: com muitos, duas colunas e linhas mais baixas.
-  const colunas = iniciativa.length > 7 ? 2 : 1;
+  // Cabem todos na tela: com muitos, mais colunas e linhas mais baixas. O nome nunca é
+  // cortado: quebra em linhas, e a letra diminui quando há pouco espaço.
+  const colunas = iniciativa.length > 16 ? 3 : iniciativa.length > 7 ? 2 : 1;
+  const apertado = colunas === 3;
   const porColuna = Math.ceil(iniciativa.length / colunas) || 1;
-  const linha = Math.min(132, Math.floor((900 - (porColuna - 1) * 12) / porColuna));
+  const linha = Math.min(132, Math.floor((870 - (porColuna - 1) * 12) / porColuna));
+  const letra = (nome: string) => {
+    if (apertado) return nome.length > 20 ? 22 : 26;
+    const base = linha >= 118 ? 36 : linha >= 100 ? 30 : 26;
+    return nome.length > 40 ? 24 : nome.length > 28 ? Math.min(base, 30) : base;
+  };
   const retrato = (c: CombatentePublico, miniatura = true) =>
     c.imagemId ? urlDoRetrato(c.imagemId, miniatura) : null;
   const nomesDe = (c: CombatentePublico) => {
@@ -312,7 +340,7 @@ function Combate({
 
   return (
     <div className="flex h-full gap-12 p-12">
-      <div className="flex min-w-0 flex-[2] flex-col gap-6">
+      <div className={cx("flex min-w-0 flex-col gap-6", apertado ? "flex-[4]" : "flex-[5]")}>
         <h1 className="text-7xl!">Combate · Rodada {rodada}</h1>
         <ol
           className="grid grid-flow-col content-start gap-3"
@@ -329,44 +357,70 @@ function Combate({
                 key={c.id}
                 aria-current={daVez || undefined}
                 className={cx(
-                  "flex items-center gap-5 overflow-hidden rounded-2xl border-4 px-5",
+                  "flex items-center overflow-hidden rounded-2xl border-4",
+                  apertado ? "gap-2 px-2" : "gap-4 px-4",
                   daVez ? "border-ouro bg-ouro-fundo" : "border-borda bg-superficie",
                   c.estado === "derrotado" && "opacity-50",
                 )}
               >
-                <span className="w-16 shrink-0 text-center font-titulo text-5xl text-ouro">
+                <span
+                  className={cx(
+                    "shrink-0 text-center font-titulo whitespace-nowrap text-ouro",
+                    apertado ? "w-14 text-4xl" : "w-[4.5rem] text-5xl",
+                  )}
+                >
                   {c.aguardandoIniciativa ? "…" : c.iniciativa}
                 </span>
-                <Medalha url={retrato(c)} nome={c.nome} tamanho={Math.min(96, linha - 16)} />
-                <span className="min-w-0 flex-1">
-                  <strong className="block truncate text-[40px] leading-tight">{c.nome}</strong>
-                  {nomes.length > 0 && linha >= 90 && (
-                    <span className="block truncate text-[28px] leading-tight text-perigo">
-                      ⚠ {nomes.join(", ")}
+                <Medalha
+                  url={retrato(c)}
+                  nome={c.nome}
+                  tamanho={Math.min(apertado ? 56 : 96, linha - 16)}
+                  inteiro
+                />
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <strong
+                    className="block leading-[1.1] break-words"
+                    style={{ fontSize: letra(c.nome) }}
+                  >
+                    {c.nome}
+                  </strong>
+                  {(c.estado || nomes.length > 0) && (
+                    <span
+                      className={cx(
+                        "flex min-w-0 items-center gap-3 leading-tight",
+                        apertado ? "text-[20px]" : "text-[24px]",
+                      )}
+                    >
+                      {c.estado && (
+                        <span
+                          className={cx(
+                            "shrink-0 rounded-lg border-2 px-2 font-bold",
+                            TOM_DO_ESTADO[c.estado],
+                          )}
+                        >
+                          {ESTADOS[c.estado]}
+                        </span>
+                      )}
+                      {nomes.length > 0 && (
+                        <span className="min-w-0 truncate text-perigo">⚠ {nomes.join(", ")}</span>
+                      )}
                     </span>
                   )}
                 </span>
-                {c.estado && (
-                  <span
-                    className={cx(
-                      "shrink-0 rounded-xl border-2 px-4 py-1 text-[30px] font-bold",
-                      TOM_DO_ESTADO[c.estado],
-                    )}
-                  >
-                    {ESTADOS[c.estado]}
-                  </span>
-                )}
               </li>
             );
           })}
         </ol>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-8 text-center">
+      <div className="flex min-w-0 flex-[2] flex-col items-center justify-center gap-8 text-center">
         {vez ? (
           <>
             <p className="text-5xl text-suave">É a vez de</p>
-            <Medalha url={retrato(vez, false)} nome={vez.nome} tamanho={520} />
-            <p className="font-titulo text-7xl leading-tight text-ouro" data-testid="vez">
+            <Medalha url={retrato(vez, false)} nome={vez.nome} tamanho={460} inteiro />
+            <p
+              className="max-w-full font-titulo text-6xl leading-tight break-words text-ouro"
+              data-testid="vez"
+            >
               {vez.nome}
             </p>
             {vez.estado && <p className="text-4xl">{ESTADOS[vez.estado]}</p>}

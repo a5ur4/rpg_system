@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Botao, Cartao, Etiqueta, Segmentos } from "@/components/ui";
 import type { Dado } from "@/lib/api/tipos";
+import { inteiro, soNumero } from "@/lib/combate";
 import { nomeDoDano } from "@/lib/ficha/formato";
 import { secoesDoRoteiro } from "@/lib/mestre/textos";
 import { Erro, useAcao, useMestre } from "./contexto";
@@ -68,13 +69,13 @@ function Dados() {
   const { erro, ocupado, rodar } = useAcao();
 
   async function rolar(virtual: boolean) {
-    const ok = await rodar(() => {
+    const ok = await rodar(async () => {
       const resultados = fisico.split(/[^0-9]+/).filter(Boolean).map(Number);
       if (!virtual && !resultados.length) throw new Error("Digite o que saiu no dado.");
       return enviar("dados.rolar", {
         dado,
-        quantidade: virtual ? Number(quantidade) || 1 : resultados.length,
-        modificador: Number(modificador) || 0,
+        quantidade: virtual ? inteiro(quantidade || "1") : resultados.length,
+        modificador: inteiro(modificador || "0", true),
         modo: "normal",
         fonte: virtual ? "virtual" : "fisico",
         resultados: virtual ? null : resultados,
@@ -95,7 +96,7 @@ function Dados() {
               className="campo w-20!"
               inputMode="numeric"
               value={quantidade}
-              onChange={(e) => setQuantidade(e.target.value.replace(/\D/g, "").slice(0, 2))}
+              onChange={(e) => setQuantidade(soNumero(e.target.value, 2))}
             />
           </label>
           <label className="text-sm">
@@ -115,7 +116,7 @@ function Dados() {
             <input
               className="campo w-24!"
               value={modificador}
-              onChange={(e) => setModificador(e.target.value.replace(/[^\d-]/g, "").slice(0, 3))}
+              onChange={(e) => setModificador(soNumero(e.target.value, 3))}
             />
           </label>
           <label className="min-w-48 flex-1 text-sm">

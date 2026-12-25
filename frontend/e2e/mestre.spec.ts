@@ -432,6 +432,7 @@ test("avisos de dado ilegível, ficha que não abre, jogador removido e backup",
   await p.getByRole("button", { name: "Redefinir o PIN de Ana" }).click();
   await p.getByLabel("Novo PIN de Ana").fill("9876");
   await p.getByRole("button", { name: "Gravar PIN" }).click();
+  await p.getByRole("button", { name: "Trocar o PIN" }).click();
   await expect(p.getByText("PIN trocado.", { exact: false })).toBeVisible();
 
   // Recusa do servidor: o motivo aparece junto do controle e o digitado fica.

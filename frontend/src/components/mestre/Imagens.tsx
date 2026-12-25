@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type DragEvent } from "react"
 import { Aviso, Botao, Cartao, Confirmacao, cx, Etiqueta, Segmentos } from "@/components/ui";
 import type { Associacao, ImagemEsperada, ImagemMestre, TipoAlvo, TipoImagem } from "@/lib/api/tipos";
 import { BotaoDeAcao, Erro, useAcao, useMestre } from "./contexto";
-import { Mini } from "./Mostrar";
+import { AoTelao, AosCelulares, Mini } from "./Mostrar";
 
 export const TIPOS: { id: TipoImagem; nome: string }[] = [
   { id: "cenario", nome: "Cenário" },
@@ -168,6 +168,7 @@ export function Imagens({ restaurando }: { restaurando: boolean }) {
                     aria-label={`Título de ${item.arquivo.name}`}
                     value={item.titulo}
                     maxLength={200}
+                    disabled={enviando}
                     onChange={(e) => mudar(item.chave, { titulo: e.target.value })}
                   />
                   <p className="text-sm text-suave">
@@ -179,7 +180,7 @@ export function Imagens({ restaurando }: { restaurando: boolean }) {
                   className="campo w-40!"
                   aria-label={`Tipo de ${item.arquivo.name}`}
                   value={item.tipo}
-                  disabled={!!item.id}
+                  disabled={enviando || !!item.id}
                   onChange={(e) => mudar(item.chave, { tipo: e.target.value as TipoImagem })}
                 >
                   {TIPOS.map((t) => (
@@ -379,6 +380,7 @@ function ItemDaBiblioteca({
         <BotaoDeAcao
           rotulo={`Mostrar no telão: ${imagem.titulo}`}
           ligado={noTelao}
+          className="px-2"
           fazer={() =>
             enviar("sessao.telao", {
               modo: imagem.tipo === "mapa" ? "mapa" : "imagem",
@@ -387,16 +389,17 @@ function ItemDaBiblioteca({
             })
           }
         >
-          📺 Telão
+          <AoTelao />
         </BotaoDeAcao>
         <BotaoDeAcao
           rotulo={`Mostrar nos celulares: ${imagem.titulo}`}
+          className="px-2"
           fazer={async () => {
             await enviar("sessao.celulares", { alvo: { tipo: "imagem", id: imagem.id } });
             await recarregar();
           }}
         >
-          📱 Celulares
+          <AosCelulares />
         </BotaoDeAcao>
         <BotaoDeAcao
           rotulo={`${revelada ? "Esconder" : "Revelar"} ${imagem.titulo}`}

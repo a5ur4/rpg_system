@@ -5,13 +5,11 @@ import { Botao, Folha } from "@/components/ui";
 import { urlDaImagem } from "@/lib/api/cliente";
 import type { Destaque } from "@/lib/api/tipos";
 
-/** O cartão que o mestre mandou para os celulares. Fechado, só volta se ele mandar de novo. */
-export function DestaqueNoCelular({ destaque }: { destaque: Destaque | null }) {
-  const [fechado, setFechado] = useState("");
-  if (!destaque || destaque.id === fechado) return null;
+/** O miolo do cartão, igual no celular do jogador e na prévia do mestre. */
+export function ConteudoDoDestaque({ destaque }: { destaque: Destaque }) {
   const { nome, texto, imagem } = destaque;
   return (
-    <Folha titulo={nome} aoFechar={() => setFechado(destaque.id)}>
+    <>
       {imagem ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={urlDaImagem(imagem.url)} alt={imagem.titulo} className="w-full rounded-lg" />
@@ -26,6 +24,17 @@ export function DestaqueNoCelular({ destaque }: { destaque: Destaque | null }) {
         )
       )}
       {texto && <p className="text-lg">{texto}</p>}
+    </>
+  );
+}
+
+/** O cartão que o mestre mandou para os celulares. Fechado, só volta se ele mandar de novo. */
+export function DestaqueNoCelular({ destaque }: { destaque: Destaque | null }) {
+  const [fechado, setFechado] = useState("");
+  if (!destaque || destaque.id === fechado) return null;
+  return (
+    <Folha titulo={destaque.nome} aoFechar={() => setFechado(destaque.id)}>
+      <ConteudoDoDestaque destaque={destaque} />
       <Botao variante="primario" onClick={() => setFechado(destaque.id)}>
         Entendi
       </Botao>

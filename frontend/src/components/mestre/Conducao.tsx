@@ -8,7 +8,7 @@ import { nomeDoAtributo } from "@/lib/ficha/formato";
 import { paragrafosDasNotas, roteiroDaSala, secoesDoRoteiro } from "@/lib/mestre/textos";
 import { BotaoDeAcao, useMestre } from "./contexto";
 import { Mapa } from "./Mapa";
-import { AvisoDeImagemEscondida, Mini, Mostrar, useImagemDoAlvo } from "./Mostrar";
+import { AoTelao, AosCelulares, AvisoDeImagemEscondida, Mini, Mostrar, useImagemDoAlvo } from "./Mostrar";
 import { Texto } from "./Texto";
 
 /** O tempo jogado, andando de segundo em segundo enquanto a sessão está em andamento. */
@@ -107,13 +107,13 @@ function SalaAtual({ sala }: { sala: Sala }) {
               rotulo="Mostrar o cenário no telão"
               fazer={() => enviar("sessao.telao", { modo: "cenario", imagemId: null, alvo: null })}
             >
-              📺 Cenário no telão
+              <AoTelao nome="📺 Cenário no telão" />
             </BotaoDeAcao>
             <BotaoDeAcao
               rotulo="Mostrar o cenário nos celulares"
               fazer={() => enviar("sessao.celulares", { alvo: { tipo: "cenario", id: sala.id } })}
             >
-              📱 Celulares
+              <AosCelulares />
             </BotaoDeAcao>
           </div>
         </div>

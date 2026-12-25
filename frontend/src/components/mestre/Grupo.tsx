@@ -5,6 +5,7 @@ import { CampoDeRetrato } from "@/components/CampoDeRetrato";
 import { Aviso, BarraDeVida, Botao, Cartao, Confirmacao, Etiqueta, Folha, Retrato } from "@/components/ui";
 import { urlDoRetrato } from "@/lib/api/cliente";
 import type { Jogador, Personagem } from "@/lib/api/tipos";
+import { inteiro, soNumero } from "@/lib/combate";
 import { ATRIBUTOS, sinal } from "@/lib/ficha/formato";
 import { espacos, magiasDe, usos } from "@/lib/ficha/sessao";
 import { nomeDeItem } from "@/lib/ficha/catalogo";
@@ -12,7 +13,6 @@ import { Morrendo } from "./Combate";
 import { BotaoDeAcao, Erro, useAcao, useMestre } from "./contexto";
 import { Mostrar } from "./Mostrar";
 
-const soNumero = (texto: string) => texto.replace(/\D/g, "").slice(0, 3);
 const nomeDe = (p: Personagem) => p.escolhas.nome || "Sem nome";
 
 /** Os jogadores que entraram, relidos a cada poucos segundos (entrar não muda a sessão). */
@@ -89,9 +89,8 @@ function Heroi({ p }: { p: Personagem }) {
     : null;
 
   async function aplicar(o: "dano" | "cura" | "temporario" | "corrigir") {
-    const ok = await rodar(() => {
-      if (!valor) throw new Error("Digite o número.");
-      const numero = Number(valor);
+    const ok = await rodar(async () => {
+      const numero = inteiro(valor);
       if (o === "dano") {
         return enviar("personagem.dano", {
           personagemId: p.id,
@@ -217,7 +216,7 @@ function Heroi({ p }: { p: Personagem }) {
           placeholder="PV"
           inputMode="numeric"
           value={valor}
-          onChange={(e) => setValor(soNumero(e.target.value))}
+          onChange={(e) => setValor(soNumero(e.target.value, 3))}
         />
         <Botao variante="perigo" className="px-2" disabled={ocupado} onClick={() => aplicar("dano")}>
           − Dano
@@ -372,7 +371,7 @@ function LinhaDoJogador({
 }) {
   const { api } = useMestre();
   const [pin, setPin] = useState<string | null>(null);
-  const [confirmando, setConfirmando] = useState<"remover" | "reabrir" | null>(null);
+  const [confirmando, setConfirmando] = useState<"remover" | "reabrir" | "pin" | null>(null);
   const [aberta, setAberta] = useState(false);
   const [feito, setFeito] = useState("");
   const { erro, rodar } = useAcao();
@@ -419,15 +418,10 @@ function LinhaDoJogador({
       {pin !== null && (
         <form
           className="flex flex-wrap items-center gap-2"
-          onSubmit={async (e) => {
+          onSubmit={(e) => {
             e.preventDefault();
-            const ok = await rodar(() =>
-              api(`/api/mestre/jogadores/${jogador.id}/pin`, { metodo: "PUT", corpo: { pin } }),
-            );
-            if (ok) {
-              setPin(null);
-              setFeito("PIN trocado. O jogador entra de novo com ele.");
-            }
+            setFeito("");
+            setConfirmando("pin");
           }}
         >
           <input
@@ -470,6 +464,28 @@ function LinhaDoJogador({
           )}
         </Confirmacao>
       )}
+      {confirmando === "pin" && pin !== null && (
+        <Confirmacao
+          titulo={`Trocar o PIN de ${jogador.nome}?`}
+          confirmar="Trocar o PIN"
+          aoFechar={() => setConfirmando(null)}
+          aoConfirmar={() =>
+            void rodar(async () => {
+              await api(`/api/mestre/jogadores/${jogador.id}/pin`, {
+                metodo: "PUT",
+                corpo: { pin },
+              });
+              setPin(null);
+              setFeito("PIN trocado. O jogador entra de novo com ele.");
+            })
+          }
+        >
+          <p>
+            O novo PIN é <strong>{pin}</strong>. O antigo deixa de valer e {jogador.nome} precisa
+            entrar de novo com o novo.
+          </p>
+        </Confirmacao>
+      )}
       {confirmando === "reabrir" && (
         <Confirmacao
           titulo={`Reabrir a ficha de ${nomeDaFicha}?`}
@@ -498,30 +514,52 @@ export function FichaDoJogador({ id, aoFechar }: { id: string; aoFechar: () => v
   const fora = !sessao.grupo.some((p) => p.id === id);
   const [ficha, setFicha] = useState<Personagem | null>(null);
   const [falha, setFalha] = useState("");
+  const [tentativa, setTentativa] = useState(0);
   const [apagando, setApagando] = useState(false);
   const { erro, rodar } = useAcao();
 
   useEffect(() => {
-    api<Personagem>(`/api/personagens/${id}`).then(setFicha, (e: unknown) =>
-      // O erro 500 chega ao navegador como falha de rede (sem CORS): quem diz é a sessão.
-      setFalha(
-        fora
-          ? "Esta ficha está ilegível no banco e não dá para abrir. A sessão continua sem ela."
-          : e instanceof Error
-            ? e.message
-            : "Não deu para abrir a ficha.",
-      ),
+    let parado = false;
+    api<Personagem>(`/api/personagens/${id}`).then(
+      (lida) => {
+        if (parado) return;
+        setFicha(lida);
+        setFalha("");
+      },
+      (e: unknown) =>
+        !parado && setFalha(e instanceof Error ? e.message : "Não deu para abrir a ficha."),
     );
-  }, [api, id, fora]);
+    return () => {
+      parado = true;
+    };
+  }, [api, id, fora, tentativa]);
 
   const { derivados, estado, escolhas } = ficha ?? {};
   return (
     <Folha titulo={ficha ? `Ficha de ${nomeDe(ficha)}` : "Ficha"} aoFechar={aoFechar}>
-      {falha && (
+      {/* Só a ficha que a sessão não conseguiu ler pode ser apagada daqui. Uma queda de
+          rede ao abrir uma ficha boa pede outra tentativa, não a exclusão. */}
+      {falha && fora && (
         <>
-          <Aviso tom="perigo">{falha}</Aviso>
+          {/* O erro 500 chega ao navegador como falha de rede (sem CORS): quem diz é a sessão. */}
+          <Aviso tom="perigo">
+            Esta ficha está ilegível no banco e não dá para abrir. A sessão continua sem ela.
+          </Aviso>
           <Botao variante="perigo" onClick={() => setApagando(true)}>
             Apagar esta ficha
+          </Botao>
+        </>
+      )}
+      {falha && !fora && (
+        <>
+          <Aviso tom="perigo">{falha}</Aviso>
+          <Botao
+            onClick={() => {
+              setFalha("");
+              setTentativa((t) => t + 1);
+            }}
+          >
+            Tentar de novo
           </Botao>
         </>
       )}

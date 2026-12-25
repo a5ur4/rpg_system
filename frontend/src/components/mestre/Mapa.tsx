@@ -5,6 +5,7 @@ import { Botao, Cartao } from "@/components/ui";
 import { urlDaImagem } from "@/lib/api/cliente";
 import type { AreaMapa, ImagemMestre } from "@/lib/api/tipos";
 import { BotaoDeAcao, Erro, useAcao, useMestre } from "./contexto";
+import { AoTelao, AosCelulares } from "./Mostrar";
 
 const TUDO: AreaMapa = { x: 0, y: 0, largura: 1, altura: 1 };
 /** Arraste menor que isto (fração da imagem) foi só um toque. */
@@ -36,9 +37,10 @@ export function Mapa() {
             Nenhuma imagem de mapa enviada (aba Imagens). O telão mostra um cartaz.
           </p>
           <BotaoDeAcao
+            rotulo="📺 Mostrar mapa"
             fazer={() => enviar("sessao.telao", { modo: "mapa", imagemId: null, alvo: null })}
           >
-            📺 Mostrar mapa
+            <AoTelao nome="📺 Mostrar mapa" />
           </BotaoDeAcao>
         </div>
       ) : (
@@ -60,17 +62,18 @@ export function Mapa() {
             <BotaoDeAcao
               variante={mostrando ? "primario" : "secundario"}
               ligado={mostrando}
+              rotulo="📺 Mostrar mapa"
               fazer={() =>
                 enviar("sessao.telao", { modo: "mapa", imagemId: mapa.id, alvo: null })
               }
             >
-              📺 Mostrar mapa
+              <AoTelao nome="📺 Mostrar mapa" />
             </BotaoDeAcao>
             <BotaoDeAcao
               rotulo="Mostrar o mapa nos celulares"
               fazer={() => enviar("sessao.celulares", { alvo: { tipo: "imagem", id: mapa.id } })}
             >
-              📱 Celulares
+              <AosCelulares />
             </BotaoDeAcao>
           </div>
         </div>

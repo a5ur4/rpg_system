@@ -47,6 +47,21 @@ export function estadoDe(c: CombatenteMestre): EstadoCriatura {
   return ordem[Math.max(ordem.indexOf(atual), ordem.indexOf(marca))];
 }
 
+/**
+ * O que o mestre digita num campo de número, sem jogar fora vírgula nem sinal: apagá-los
+ * calado fazia "2,5" virar 25. Quem grava passa por `inteiro`, que recusa com o motivo.
+ */
+export const soNumero = (texto: string, casas = 4) =>
+  texto.replace(/[^\d.,+-]/g, "").slice(0, casas);
+
+export function inteiro(texto: string, comSinal = false): number {
+  if (!texto) throw new Error("Digite o número.");
+  if (!(comSinal ? /^[+-]?\d+$/ : /^\d+$/).test(texto)) {
+    throw new Error(`“${texto}” não é um número inteiro. Digite só algarismos, como 3.`);
+  }
+  return Number(texto);
+}
+
 /** "1:05:09" ou "12:34". */
 export function relogio(segundos: number): string {
   const total = Math.max(0, Math.floor(segundos));

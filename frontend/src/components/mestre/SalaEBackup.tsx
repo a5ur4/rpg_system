@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { renderSVG } from "uqr";
 import { Aviso, Botao, Cartao, Confirmacao } from "@/components/ui";
 import { ErroApi, SEM_REDE, urlDaApi } from "@/lib/api/cliente";
-import type { LinkTelao, ResumoBackup, SalaDeJogo } from "@/lib/api/tipos";
+import type { LinkTelao, ResumoBackup } from "@/lib/api/tipos";
 import { Erro, useAcao, useMestre } from "./contexto";
 
 export function SalaEBackup({
@@ -16,26 +16,24 @@ export function SalaEBackup({
   restaurando: boolean;
   aoRestaurar: (restaurando: boolean) => void;
 }) {
+  // Depois de restaurar, o link do telão gerado antes não abre mais: some da tela.
+  const [restauracoes, setRestauracoes] = useState(0);
   return (
     <div className="flex flex-col gap-3">
       <Entrada />
-      <Telao />
+      <Telao key={restauracoes} />
       <Backup
         enviandoImagens={enviandoImagens}
         restaurando={restaurando}
         aoRestaurar={aoRestaurar}
+        aoConcluir={() => setRestauracoes((n) => n + 1)}
       />
     </div>
   );
 }
 
 function Entrada() {
-  const { api, situacao } = useMestre();
-  const [sala, setSala] = useState<SalaDeJogo | null>(null);
-  const ligado = situacao === "conectado";
-  useEffect(() => {
-    if (ligado) api<SalaDeJogo>("/api/mestre/sala-de-jogo").then(setSala, () => {});
-  }, [api, ligado]);
+  const { entrada: sala } = useMestre();
   if (!sala) return <Cartao titulo="Código da sala">Carregando…</Cartao>;
   const local = /\/\/(localhost|127\.)/.test(sala.urlJogadores);
   return (
@@ -146,12 +144,14 @@ function Backup({
   enviandoImagens,
   restaurando,
   aoRestaurar,
+  aoConcluir,
 }: {
   enviandoImagens: boolean;
   restaurando: boolean;
   aoRestaurar: (restaurando: boolean) => void;
+  aoConcluir: () => void;
 }) {
-  const { token, api, recarregar } = useMestre();
+  const { token, recarregar } = useMestre();
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [confirmando, setConfirmando] = useState(false);
   const [resumo, setResumo] = useState<ResumoBackup | null>(null);
@@ -189,8 +189,8 @@ function Backup({
       }
       setResumo(corpo);
       setArquivo(null);
+      aoConcluir();
       await recarregar();
-      await api("/api/mestre/sala-de-jogo");
     });
     aoRestaurar(false);
   }

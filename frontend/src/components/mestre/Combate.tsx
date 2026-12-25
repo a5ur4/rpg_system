@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Aviso, BarraDeVida, Botao, Cartao, Confirmacao, cx, Etiqueta } from "@/components/ui";
 import type { CombatenteMestre, Monstro, Npc, TipoDano } from "@/lib/api/tipos";
-import { ESTADOS, estadoDe, tipoDeDano } from "@/lib/combate";
+import { ESTADOS, estadoDe, inteiro, soNumero, tipoDeDano } from "@/lib/combate";
 import { ATRIBUTOS, dado, lerDados, nomeDoDano, sinal } from "@/lib/ficha/formato";
 import { BotaoDeAcao, Erro, useAcao, useMestre } from "./contexto";
 import { AvisoDeImagemEscondida, Mini, Mostrar, useImagemDoAlvo } from "./Mostrar";
@@ -28,8 +28,8 @@ const TIPOS_DE_DANO: TipoDano[] = [
 const ENFRAQUECER: Record<string, { monstroId: string; rotulo: string }> = {
   wight: { monstroId: "wight-enfraquecido", rotulo: "Enfraquecer o cavaleiro" },
 };
-
-const soNumero = (texto: string, casas = 4) => texto.replace(/\D/g, "").slice(0, casas);
+/** Blocos já enfraquecidos: o nome não muda, então só a marca (do mestre) diz qual vale. */
+const ENFRAQUECIDOS = new Set(Object.values(ENFRAQUECER).map((t) => t.monstroId));
 
 export function Combate() {
   const { sessao } = useMestre();
@@ -98,11 +98,11 @@ function SemCombate() {
             onChange={(e) => setQuantidade(soNumero(e.target.value, 2))}
           />
           <BotaoDeAcao
-            fazer={() =>
+            fazer={async () =>
               enviar("combate.iniciar", {
                 encontroId: null,
                 monstros: monstroId
-                  ? [{ monstroId, quantidade: Number(quantidade) || 1, oculto: false }]
+                  ? [{ monstroId, quantidade: inteiro(quantidade || "1"), oculto: false }]
                   : [],
                 personagemIds: null,
               })
@@ -155,13 +155,22 @@ function EmCombate() {
         </Botao>
       </div>
       <Erro texto={fim.erro} />
+      {!turnoCombatenteId && (
+        <Aviso>
+          Ninguém está na vez: as telas mostram “Preparem-se!”. Com as iniciativas prontas, toque
+          em “Começar os turnos ▶”.
+        </Aviso>
+      )}
       {faltam.length > 0 && (
         <Aviso>Falta a iniciativa de: {faltam.map((c) => c.nome).join(", ")}.</Aviso>
       )}
       {monstros.map((id) => (
         <AvisoDeImagemEscondida key={id} monstroId={id} />
       ))}
-      <Acoes marcados={marcados} limpar={() => setAlvos([])} />
+      <Acoes
+        marcados={marcados}
+        desmarcar={(ids) => setAlvos((a) => a.filter((x) => !ids.includes(x)))}
+      />
       <div className="flex flex-col gap-3 xl:flex-row xl:items-start">
         <ol className="flex min-w-0 flex-[3] flex-col gap-1" aria-label="Ordem de iniciativa">
           {iniciativa.map((c, i) => (
@@ -199,7 +208,13 @@ function EmCombate() {
 }
 
 /** Dano, cura, PV temporários e condições em todos os marcados. */
-function Acoes({ marcados, limpar }: { marcados: CombatenteMestre[]; limpar: () => void }) {
+function Acoes({
+  marcados,
+  desmarcar,
+}: {
+  marcados: CombatenteMestre[];
+  desmarcar: (ids: string[]) => void;
+}) {
   const { enviar, catalogo } = useMestre();
   const [valor, setValor] = useState("");
   const [tipoDano, setTipoDano] = useState<TipoDano | "">("");
@@ -209,35 +224,45 @@ function Acoes({ marcados, limpar }: { marcados: CombatenteMestre[]; limpar: () 
   const { erro, ocupado, rodar } = useAcao();
   const temPersonagem = marcados.some((c) => c.tipo === "personagem");
 
-  /** Um envio por alvo (cada um é um passo do desfazer); para no primeiro recusado. */
-  const emTodos = (fazer: (c: CombatenteMestre) => Promise<unknown>) =>
+  /**
+   * Um envio por alvo (cada um é um passo do desfazer). Se algum for recusado, os que já
+   * receberam saem da marcação: tocar de novo não fere duas vezes.
+   */
+  const emTodos = (preparar: () => (c: CombatenteMestre) => Promise<unknown>) =>
     rodar(async () => {
       if (!marcados.length) throw new Error("Marque ao menos um alvo na lista.");
+      const fazer = preparar();
+      const feitos: CombatenteMestre[] = [];
+      const recusas: string[] = [];
       for (const c of marcados) {
         try {
           await fazer(c);
+          feitos.push(c);
         } catch (e) {
-          throw new Error(`${c.nome}: ${e instanceof Error ? e.message : "não deu."}`);
+          recusas.push(`${c.nome}: ${e instanceof Error ? e.message : "não deu."}`);
         }
       }
+      if (!recusas.length) return;
+      desmarcar(feitos.map((c) => c.id));
+      const ja = feitos.length ? `Já aplicado em: ${feitos.map((c) => c.nome).join(", ")}. ` : "";
+      throw new Error(ja + recusas.join(" · "));
     });
 
   async function aplicar(o: "dano" | "cura" | "temporario") {
-    const ok = await emTodos((c) => {
-      if (!valor) throw new Error("Digite o número.");
-      const numero = Number(valor);
-      if (o === "dano") {
-        return enviar("combate.dano", {
-          combatenteId: c.id,
-          danos: [{ valor: numero, tipoDano: tipoDano || null }],
-          critico,
-          reduzMaximo: reduz && c.tipo === "personagem",
-        });
-      }
-      return enviar(o === "cura" ? "combate.cura" : "combate.pv-temporario", {
-        combatenteId: c.id,
-        valor: numero,
-      });
+    const ok = await emTodos(() => {
+      const numero = inteiro(valor);
+      return (c) =>
+        o === "dano"
+          ? enviar("combate.dano", {
+              combatenteId: c.id,
+              danos: [{ valor: numero, tipoDano: tipoDano || null }],
+              critico,
+              reduzMaximo: reduz && c.tipo === "personagem",
+            })
+          : enviar(o === "cura" ? "combate.cura" : "combate.pv-temporario", {
+              combatenteId: c.id,
+              valor: numero,
+            });
     });
     if (ok) {
       // O tipo não fica marcado: o próximo golpe não herda resistência do anterior.
@@ -259,7 +284,11 @@ function Acoes({ marcados, limpar }: { marcados: CombatenteMestre[]; limpar: () 
             <>
               <strong>{marcados.length}</strong> alvo(s):{" "}
               {marcados.map((c) => c.nome).join(", ")}{" "}
-              <button type="button" className="min-h-11 text-ouro underline" onClick={limpar}>
+              <button
+                type="button"
+                className="min-h-11 text-ouro underline"
+                onClick={() => desmarcar(marcados.map((c) => c.id))}
+              >
                 limpar
               </button>
             </>
@@ -327,8 +356,9 @@ function Acoes({ marcados, limpar }: { marcados: CombatenteMestre[]; limpar: () 
             key={String(ativa)}
             disabled={ocupado || !condicao}
             onClick={() =>
-              emTodos((c) =>
-                enviar("combate.condicao", { combatenteId: c.id, condicaoId: condicao, ativa }),
+              emTodos(
+                () => (c) =>
+                  enviar("combate.condicao", { combatenteId: c.id, condicaoId: condicao, ativa }),
               )
             }
           >
@@ -351,11 +381,9 @@ function Iniciativa({ c }: { c: CombatenteMestre }) {
   const [valor, setValor] = useState<string | null>(c.aguardandoIniciativa ? "" : null);
   const { erro, ocupado, rodar } = useAcao();
 
-  async function gravar(numero: number | null) {
-    const ok = await rodar(() =>
-      enviar("combate.iniciativa", { combatenteId: c.id, valor: numero, modo: "normal" }),
-    );
-    if (ok) setValor(null);
+  async function gravarNumero(numero: number | null) {
+    await enviar("combate.iniciativa", { combatenteId: c.id, valor: numero, modo: "normal" });
+    setValor(null);
   }
 
   if (valor === null && !c.aguardandoIniciativa) {
@@ -374,7 +402,7 @@ function Iniciativa({ c }: { c: CombatenteMestre }) {
       className="flex flex-col gap-1"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
-        if (valor) void gravar(Number(valor));
+        if (valor) void rodar(async () => gravarNumero(inteiro(valor)));
       }}
     >
       <span className="flex gap-1">
@@ -398,7 +426,7 @@ function Iniciativa({ c }: { c: CombatenteMestre }) {
           className="px-2"
           disabled={ocupado}
           aria-label={`Rolar a iniciativa de ${c.nome}`}
-          onClick={() => gravar(null)}
+          onClick={() => rodar(() => gravarNumero(null))}
         >
           🎲
         </Botao>
@@ -470,6 +498,9 @@ function Linha({
               {vez && "▶ "}
               {c.nome}
             </button>
+          )}
+          {ENFRAQUECIDOS.has(c.referenciaId) && (
+            <Etiqueta tom="arcano">↓ enfraquecido</Etiqueta>
           )}
           <p className="text-sm">
             <span data-testid="pv">
@@ -573,7 +604,7 @@ export function Morrendo({
             fazer={async () => {
               await enviar("personagem.teste-morte", {
                 personagemId,
-                resultado: d20 ? Number(d20) : null,
+                resultado: d20 ? inteiro(d20) : null,
               });
               setD20("");
             }}
@@ -633,7 +664,13 @@ function Bloco({ c }: { c: CombatenteMestre }) {
   const tipo = c.tipo === "monstro" ? ("monstro" as const) : ("npc" as const);
 
   return (
+    <div data-testid="bloco">
     <Cartao titulo={`Bloco: ${c.nome}`}>
+      {ENFRAQUECIDOS.has(c.referenciaId) && (
+        <p className="mb-2 rounded-lg border border-arcano bg-arcano-fundo px-2 py-1 font-bold">
+          ↓ Em uso: o bloco enfraquecido (ND {bloco.nivelDesafio}). Só você vê esta marca.
+        </p>
+      )}
       <div className="flex flex-wrap items-start gap-2">
         <Mini imagem={imagemDoAlvo(tipo, c.referenciaId)} semImagem="(sem imagem)" />
         <p className="flex-1 text-sm">
@@ -774,6 +811,7 @@ function Bloco({ c }: { c: CombatenteMestre }) {
         </details>
       )}
     </Cartao>
+    </div>
   );
 }
 
@@ -842,7 +880,7 @@ function Entrar() {
               monstroId: tipo === "monstro" ? id : null,
               npcId: tipo === "npc" ? id : null,
               personagemId: tipo === "personagem" ? id : null,
-              quantidade: tipo === "personagem" ? 1 : Number(quantidade) || 1,
+              quantidade: tipo === "personagem" ? 1 : inteiro(quantidade || "1"),
               nome: null,
               iniciativa: null,
               oculto,

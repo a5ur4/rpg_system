@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AvisoDeConexao } from "@/components/AvisoDeConexao";
 import { Aviso, Botao, Carregando, Confirmacao, cx } from "@/components/ui";
 import { ErroApi, pedir } from "@/lib/api/cliente";
@@ -10,6 +10,7 @@ import type {
   Monstro,
   Npc,
   Regras,
+  SalaDeJogo,
   SessaoMestre,
 } from "@/lib/api/tipos";
 import { relogio, SITUACOES } from "@/lib/combate";
@@ -66,7 +67,7 @@ export function Painel({ token, aoSair }: { token: string; aoSair: () => void })
   );
 
   const recarregar = useCallback(async () => {
-    const [aventura, imagens, monstros, npcs, roteiro] = await Promise.all([
+    const [aventura, imagens, monstros, npcs, roteiro, entrada] = await Promise.all([
       api<Aventura>("/api/mestre/aventura").catch((e: unknown) => {
         if (e instanceof ErroApi && e.status === 404) return null;
         throw e;
@@ -78,8 +79,9 @@ export function Painel({ token, aoSair }: { token: string; aoSair: () => void })
         (r) => r.texto,
         () => "",
       ),
+      api<SalaDeJogo>("/api/mestre/sala-de-jogo"),
     ]);
-    setAcervo({ aventura, imagens, monstros, npcs, roteiro });
+    setAcervo({ aventura, imagens, monstros, npcs, roteiro, entrada });
   }, [api]);
 
   // Na entrada, a cada reconexão e quando um jogador troca de retrato.
@@ -162,6 +164,17 @@ function Telas({
   }, []);
   const { sessao, situacao } = contexto;
 
+  // Cada aba guarda a sua rolagem, e um combate novo abre no alto, com a ordem à vista.
+  const principal = useRef<HTMLElement>(null);
+  const rolagens = useRef(new Map<AbaDoMestre, number>());
+  const emCombate = sessao.rodada > 0;
+  useLayoutEffect(() => {
+    if (emCombate) rolagens.current.set("combate", 0);
+  }, [emCombate]);
+  useLayoutEffect(() => {
+    if (principal.current) principal.current.scrollTop = rolagens.current.get(aba) ?? 0;
+  }, [aba, emCombate]);
+
   const conteudo: Record<AbaDoMestre, React.ReactNode> = {
     conducao: <Conducao />,
     combate: <Combate />,
@@ -211,7 +224,11 @@ function Telas({
               ))}
             </ul>
           </nav>
-          <main className="min-w-0 flex-1 overflow-y-auto p-3">
+          <main
+            ref={principal}
+            onScroll={(e) => rolagens.current.set(aba, e.currentTarget.scrollTop)}
+            className="min-w-0 flex-1 overflow-y-auto p-3"
+          >
             {visitadas.map((id) => (
               <div key={id} hidden={aba !== id} data-testid={`aba-${id}`}>
                 {conteudo[id]}

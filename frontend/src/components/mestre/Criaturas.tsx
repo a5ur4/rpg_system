@@ -209,6 +209,9 @@ function Formulario({
     segredo: npc?.mestre.segredo ?? "",
   });
   const [apagando, setApagando] = useState(false);
+  // Um toque fora ou Esc não joga fora o que foi digitado sem perguntar.
+  const [mexido, setMexido] = useState(false);
+  const [descartando, setDescartando] = useState(false);
   const { erro, ocupado, rodar } = useAcao();
   const caminho = tipo === "monstro" ? "/api/monstros" : "/api/npcs";
 
@@ -341,9 +344,9 @@ function Formulario({
   return (
     <Folha
       titulo={criatura ? `Editar ${criatura.publico.nome}` : `Novo ${tipo === "npc" ? "NPC" : "monstro"}`}
-      aoFechar={aoFechar}
+      aoFechar={() => (mexido ? setDescartando(true) : aoFechar())}
     >
-      <form onSubmit={salvar} className="flex flex-col gap-3">
+      <form onSubmit={salvar} onChange={() => setMexido(true)} className="flex flex-col gap-3">
         <Campo
           rotulo="Nome que todos veem"
           required
@@ -467,7 +470,10 @@ function Formulario({
                     />
                     <Botao
                       aria-label={`Tirar a ação ${i + 1}`}
-                      onClick={() => setAcoes(acoes.filter((_, j) => j !== i))}
+                      onClick={() => {
+                        setMexido(true);
+                        setAcoes(acoes.filter((_, j) => j !== i));
+                      }}
                     >
                       ✕
                     </Botao>
@@ -543,6 +549,17 @@ function Formulario({
           )}
         </div>
       </form>
+      {descartando && (
+        <Confirmacao
+          titulo="Descartar o que você digitou?"
+          confirmar="Descartar"
+          perigo
+          aoFechar={() => setDescartando(false)}
+          aoConfirmar={aoFechar}
+        >
+          <p>O que não foi salvo se perde.</p>
+        </Confirmacao>
+      )}
       {apagando && criatura && (
         <Confirmacao
           titulo={`Apagar ${criatura.publico.nome}?`}

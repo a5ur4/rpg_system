@@ -58,6 +58,24 @@ export function Mini({
   );
 }
 
+/*
+ * O que cada envio faz vai escrito no próprio botão: o telão esquece, os celulares não.
+ */
+function Envio({ nome, efeito }: { nome: string; efeito: string }) {
+  return (
+    <span className="flex flex-col items-center leading-tight">
+      <span className="whitespace-nowrap">{nome}</span>
+      <span className="text-xs font-normal whitespace-nowrap">{efeito}</span>
+    </span>
+  );
+}
+
+export const AoTelao = ({ nome = "📺 Telão" }: { nome?: string }) => (
+  <Envio nome={nome} efeito="só enquanto aparece" />
+);
+
+export const AosCelulares = () => <Envio nome="📱 Celulares" efeito="revela de vez" />;
+
 /** "📺 Telão" e "📱 Celulares": um clique para cada. */
 export function Mostrar({ alvo, nome }: { alvo: Alvo; nome: string }) {
   const { sessao, enviar } = useMestre();
@@ -70,17 +88,19 @@ export function Mostrar({ alvo, nome }: { alvo: Alvo; nome: string }) {
         rotulo={`Mostrar no telão: ${nome}`}
         ligado={noTelao}
         variante={noTelao ? "primario" : "secundario"}
+        className="px-2"
         fazer={() => enviar("sessao.telao", { modo: "imagem", imagemId: null, alvo })}
       >
-        📺 Telão
+        <AoTelao />
       </BotaoDeAcao>
       <BotaoDeAcao
         rotulo={`Mostrar nos celulares: ${nome}`}
         ligado={nosCelulares}
         variante={nosCelulares ? "primario" : "secundario"}
+        className="px-2"
         fazer={() => enviar("sessao.celulares", { alvo })}
       >
-        📱 Celulares
+        <AosCelulares />
       </BotaoDeAcao>
     </div>
   );

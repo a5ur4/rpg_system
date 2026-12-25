@@ -8,6 +8,7 @@ import type {
   ImagemMestre,
   Monstro,
   Npc,
+  SalaDeJogo,
   SessaoMestre,
 } from "@/lib/api/tipos";
 import type { Catalogo } from "@/lib/ficha/catalogo";
@@ -22,6 +23,8 @@ export type Acervo = {
   npcs: Npc[];
   /** `docs/aventura.md`, se o servidor o tiver. */
   roteiro: string;
+  /** Código da sala e endereço dos jogadores. Muda ao restaurar um backup. */
+  entrada: SalaDeJogo | null;
 };
 
 export type AbaDoMestre =

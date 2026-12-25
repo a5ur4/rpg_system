@@ -42,6 +42,7 @@ class Mesa:
         self.porta, self.base = porta, f"http://127.0.0.1:{porta}"
         self.acoes = self.reconexoes = self.conferencias = self.combates = 0
         self.pior_ms = 0.0
+        self.fora = ""  # o jogador cujo aparelho está desligado agora
 
     async def montar(self) -> None:
         mestre, tokens, self.fichas, telao = await asyncio.to_thread(montar_mesa, self.base)
@@ -72,7 +73,7 @@ class Mesa:
         nome = random.choice(list(self.fichas))
         ficha = self.fichas[nome]
         ferir = self.pv[ficha] > 6 and random.random() < 0.6
-        quem = self.mestre if random.random() < 0.6 else self.jogadores[nome]
+        quem = self.mestre if random.random() < 0.6 or nome == self.fora else self.jogadores[nome]
         antes = self.pv[ficha]
         await self.agir(
             quem, f"personagem.{'dano' if ferir else 'cura'}", personagemId=ficha, valor=2
@@ -149,9 +150,11 @@ class Mesa:
         antigo = self.jogadores[nome]
         await antigo.ws.close()
         await antigo.leitor
+        self.fora = nome
         await self.vida()  # a mesa segue enquanto o aparelho está fora
         novo = self.jogadores[nome] = Aparelho(nome, self.porta, antigo.token)
         await novo.ligar()
+        self.fora = ""
         self.reconexoes += 1
 
     async def conferir(self) -> None:

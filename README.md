@@ -6,6 +6,28 @@ para o celular dos jogadores, o notebook do mestre e um telão.
 Há dois jeitos de rodar: **com Docker** (recomendado) ou direto no computador. Nos dois,
 todos os aparelhos ficam no mesmo Wi-Fi e o banco fica em `data/`. Use um de cada vez.
 
+## No dia do jogo
+
+```sh
+scripts/jogar.sh
+```
+
+Copia os dados, sobe o app com Docker, mostra o endereço, o QR code, a senha do mestre e o link
+do telão, e impede o computador de suspender. Sem Docker: `scripts/jogar.sh --sem-docker`.
+Para zerar a sessão mantendo fichas e imagens: `scripts/jogar.sh zerar`. Para desligar:
+`scripts/jogar.sh parar`. Véspera, hora do jogo e problemas: [docs/dia-do-jogo.md](docs/dia-do-jogo.md).
+
+## Instalação do zero
+
+```sh
+git clone ENDERECO-DO-REPOSITORIO cripta
+cd cripta
+scripts/jogar.sh
+```
+
+Precisa de Linux, `git`, `curl`, `python3` e Docker (ou, sem Docker, o que está em
+[Sem Docker](#sem-docker)). Na primeira vez é preciso internet; depois, não.
+
 ## Com Docker (recomendado)
 
 Requisitos: Linux, Docker com o plugin Compose e o seu usuário no grupo `docker`.
@@ -31,8 +53,9 @@ você rodar `down`.
 
 O `scripts/docker.sh` é o `docker compose` com duas informações que o contêiner não
 descobre sozinho: o IP do computador na rede (`ENDERECO_LAN`, o do Wi-Fi) e o seu usuário,
-que fica dono dos arquivos de `data/`. `docker compose up --build` também funciona, com o
-usuário 1000 e sem `ENDERECO_LAN`. Se o IP do computador mudar, rode
+que fica dono dos arquivos de `data/`. `docker compose up` direto não é recomendado: usa o
+usuário 1000, não copia `data/` antes de atualizar e, sem `ENDERECO_LAN`, os links dos
+jogadores e do telão saem com `localhost` e não abrem nos celulares. Se o IP do computador mudar, rode
 `scripts/docker.sh up -d` de novo.
 
 ### Atualizar para uma versão nova
@@ -52,7 +75,7 @@ copie a pasta de `backups/` para `data/`, volte o código e suba com `up -d --bu
 scripts/docker.sh -f compose.yaml -f compose.dev.yaml up --build
 ```
 
-Editar `backend/` ou `frontend/src/` recarrega sozinho. Para dependências novas ou outros
+Editar `backend/app/` ou `frontend/src/` recarrega sozinho. Para dependências novas ou outros
 arquivos do frontend, rode o mesmo comando de novo. Depois, volte ao uso real com
 `scripts/docker.sh up -d`.
 
@@ -127,6 +150,11 @@ Sobem uma API e um site próprios (portas 8717, 8718 e 3717), com um banco tempo
 tocam em `data/`. Rode sem outro `next dev` aberto nesta pasta. As capturas das telas ficam em
 `frontend/test-results/capturas/`.
 
+`e2e/ensaio.spec.ts` joga a sessão inteira (mestre, telão e 4 jogadores). Contra um app já no
+ar, com banco de teste e a senha do mestre `senha-e2e`: `E2E_JA_NO_AR=1 E2E_PORTA_WEB=…
+E2E_PORTA_API=… E2E_REINICIAR="docker restart <contêiner da API>" pnpm exec playwright test
+ensaio`. Nunca contra o app com as fichas de verdade: o teste apaga jogadores e imagens.
+
 No fim, `pnpm e2e` testa também o link externo (`pnpm e2e:externo`, portas 8727 a 8743 e
 3727): constrói o site, sobe o portão num contêiner descartável e simula o HTTPS do Funnel.
 Esses testes, e os do portão no backend, precisam do Docker com a imagem do portão já baixada
@@ -155,7 +183,7 @@ Antes do jogo, envie as imagens em **Imagens** (a lista **Falta enviar** diz qua
 [docs/imagens-necessarias.md](docs/imagens-necessarias.md)). O título de cada imagem aparece
 para os jogadores. Sem imagem, as telas mostram o nome no lugar: a sessão funciona sem nenhuma.
 
-## Material para imprimir
+## Material para imprimir (opcional)
 
 ```sh
 scripts/imprimir.sh
@@ -202,6 +230,7 @@ jogadores no telão, coberta até o mestre revelar.
 | Instalar dependências | `cd backend && uv sync` · `cd frontend && pnpm install` |
 | Criar ou atualizar o banco | `cd backend && uv run alembic upgrade head` |
 | Nova migração | `cd backend && uv run alembic revision --autogenerate -m "descrição"` |
+| Teste de estabilidade (30 min, 6 conexões) | `cd backend && uv run python ../scripts/estabilidade.py` |
 | Validar o conteúdo do jogo | `cd backend && uv run python -m app.content.validate` |
 | Gerar os tipos TypeScript | `cd frontend && pnpm gen:types` |
 | Copiar o guia do jogador, o resumo e a atribuição para o app | `cd frontend && pnpm gen:guia` |

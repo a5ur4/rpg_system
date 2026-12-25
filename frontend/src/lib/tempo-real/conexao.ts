@@ -6,6 +6,8 @@
  */
 
 export const SEM_ACESSO = 4401;
+/** O acesso pelo link externo acabou (a mesa começou, ou o convite deixou de valer). */
+export const FORA_ENCERRADO = 4403;
 export const PING_MS = 10_000;
 export const SILENCIO_MS = 22_000;
 /** Depois de o celular acordar, a resposta ao ping precisa chegar neste prazo. */
@@ -33,6 +35,7 @@ export type OpcoesConexao = {
   aoReceber: (mensagem: Mensagem) => void;
   aoMudarSituacao: (situacao: Situacao) => void;
   aoPerderAcesso: () => void;
+  aoFimDoAcessoDeFora?: () => void;
   criarSocket?: (url: string) => WebSocket;
 };
 
@@ -114,6 +117,11 @@ export class Conexao {
       if (code === SEM_ACESSO) {
         this.encerrar();
         this.opcoes.aoPerderAcesso();
+        return;
+      }
+      if (code === FORA_ENCERRADO) {
+        this.encerrar();
+        this.opcoes.aoFimDoAcessoDeFora?.();
         return;
       }
       this.cair();

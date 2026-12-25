@@ -349,7 +349,7 @@ test("a aventura inteira pelo painel, com o combate contra o wight e 4 personage
   await wight.getByRole("button", { name: /Ver o bloco de/ }).click();
   await p.getByRole("button", { name: /^Rolar ataque:/ }).first().click();
   await expect(p.getByText("(secreta)").first()).toBeVisible();
-  await p.getByRole("button", { name: "↓ Enfraquecer o cavaleiro" }).click();
+  await p.getByRole("button", { name: "↓ Enfraquecer: Cavaleiro erguido" }).click();
   await expect.poll(pvDoWight).toContain("/45");
   await capturar(p, "painel-combate");
   await capturar(tv.page, "telao-6-combate");

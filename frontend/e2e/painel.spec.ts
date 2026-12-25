@@ -115,7 +115,7 @@ test("o combate abre no alto, avisa do primeiro turno e marca o cavaleiro enfraq
   await expect(chefe.getByTestId("pv")).toHaveText("PV 32/82");
   await expect(chefe).not.toContainText("enfraquecido");
 
-  await p.getByRole("button", { name: "↓ Enfraquecer o cavaleiro" }).click();
+  await p.getByRole("button", { name: "↓ Enfraquecer: Cavaleiro erguido" }).click();
   await expect(chefe.getByTestId("pv")).toHaveText("PV 32/45");
   await expect(chefe).toContainText("↓ enfraquecido");
   await expect(p.getByTestId("bloco")).toContainText("Em uso: o bloco enfraquecido");

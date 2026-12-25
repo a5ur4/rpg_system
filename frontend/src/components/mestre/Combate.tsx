@@ -24,12 +24,13 @@ const TIPOS_DE_DANO: TipoDano[] = [
   "veneno",
 ];
 
-/** Trocas de bloco que a aventura prevê, à vista junto do combatente. */
-const ENFRAQUECER: Record<string, { monstroId: string; rotulo: string }> = {
-  wight: { monstroId: "wight-enfraquecido", rotulo: "Enfraquecer o cavaleiro" },
-};
-/** Blocos já enfraquecidos: o nome não muda, então só a marca (do mestre) diz qual vale. */
-const ENFRAQUECIDOS = new Set(Object.values(ENFRAQUECER).map((t) => t.monstroId));
+/**
+ * A troca de bloco que a aventura prevê, à vista junto do combatente: a de `x` é o monstro
+ * `x-enfraquecido`. Nada da aventura fica escrito aqui: o código do site sai da máquina.
+ */
+const FRACO = "-enfraquecido";
+/** O nome não muda ao enfraquecer, então só a marca (do mestre) diz qual bloco vale. */
+const enfraquecido = (id: string) => id.endsWith(FRACO);
 
 export function Combate() {
   const { sessao } = useMestre();
@@ -499,7 +500,7 @@ function Linha({
               {c.nome}
             </button>
           )}
-          {ENFRAQUECIDOS.has(c.referenciaId) && (
+          {enfraquecido(c.referenciaId) && (
             <Etiqueta tom="arcano">↓ enfraquecido</Etiqueta>
           )}
           <p className="text-sm">
@@ -629,7 +630,7 @@ function Bloco({ c }: { c: CombatenteMestre }) {
       ? monstros.find((m) => m.id === c.referenciaId)
       : npcs.find((n) => n.id === c.referenciaId);
   const bloco = criatura?.mestre.estatisticas;
-  const troca = ENFRAQUECER[c.referenciaId];
+  const troca = monstros.find((m) => m.id === c.referenciaId + FRACO);
   const [outro, setOutro] = useState("");
   const [mudarNome, setMudarNome] = useState(false);
   const ultima = sessao.rolagens.filter((r) => r.secreta && r.motivo.startsWith(`${c.nome}:`)).at(-1);
@@ -666,7 +667,7 @@ function Bloco({ c }: { c: CombatenteMestre }) {
   return (
     <div data-testid="bloco">
     <Cartao titulo={`Bloco: ${c.nome}`}>
-      {ENFRAQUECIDOS.has(c.referenciaId) && (
+      {enfraquecido(c.referenciaId) && (
         <p className="mb-2 rounded-lg border border-arcano bg-arcano-fundo px-2 py-1 font-bold">
           ↓ Em uso: o bloco enfraquecido (ND {bloco.nivelDesafio}). Só você vê esta marca.
         </p>
@@ -680,10 +681,10 @@ function Bloco({ c }: { c: CombatenteMestre }) {
         </p>
       </div>
       <Mostrar alvo={{ tipo, id: c.referenciaId }} nome={c.nome} />
-      {troca && monstros.some((m) => m.id === troca.monstroId) && (
+      {troca && (
         <div className="mt-2">
-          <BotaoDeAcao variante="primario" fazer={() => trocar(troca.monstroId, false)}>
-            ↓ {troca.rotulo}
+          <BotaoDeAcao variante="primario" fazer={() => trocar(troca.id, false)}>
+            ↓ Enfraquecer: {troca.publico.nome}
           </BotaoDeAcao>
         </div>
       )}

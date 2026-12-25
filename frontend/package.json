@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test",
+    "e2e": "playwright test && pnpm e2e:externo",
+    "e2e:externo": "playwright test -c playwright.externo.config.ts",
     "gen:types": "node scripts/gen-types.mjs",
     "gen:guia": "node scripts/gen-guia.mjs"
   },

@@ -1,4 +1,4 @@
-import { urlApi } from "@/lib/enderecos";
+import { porFora, urlApi } from "@/lib/enderecos";
 
 /** `status` 0: não houve resposta (rede caída ou servidor parado). */
 export class ErroApi extends Error {
@@ -20,6 +20,7 @@ type Opcoes = {
 };
 
 export const SEM_REDE = "Sem conexão com o computador do mestre. Confira o Wi-Fi.";
+export const SEM_INTERNET = "Sem conexão com o computador do mestre. Confira a sua internet.";
 
 function mensagemDe(detalhe: unknown): string {
   if (typeof detalhe === "string") return detalhe;
@@ -47,8 +48,10 @@ export async function pedir<T>(caminho: string, opcoes: Opcoes = {}): Promise<T>
     });
   } catch (erro) {
     if (sinal?.aborted) throw erro;
-    throw new ErroApi(0, SEM_REDE);
+    throw new ErroApi(0, porFora(window.location) ? SEM_INTERNET : SEM_REDE);
   }
+  // O acesso de fora acabou: recarregar mostra a explicação do portão.
+  if (resposta.headers?.get("X-Cripta-Fora")) window.location.reload();
   if (resposta.status === 204) return undefined as T;
   const dados: unknown = await resposta.json().catch(() => null);
   if (!resposta.ok) {

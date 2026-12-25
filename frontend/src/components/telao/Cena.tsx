@@ -84,7 +84,7 @@ export function Cena({
               <Quadro imagem={imagemTelao} nome={imagemTelao?.titulo ?? ""} />
             ))}
           {modo === "mapa" && (
-            <Quadro imagem={imagemTelao} nome={imagemTelao?.titulo ?? "Mapa da cripta"} mapa />
+            <Quadro imagem={imagemTelao} nome={imagemTelao?.titulo ?? "Mapa"} mapa />
           )}
           {modo === "combate" && <Combate sessao={sessao} condicoes={condicoes} />}
         </div>

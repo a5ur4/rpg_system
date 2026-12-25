@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { renderSVG } from "uqr";
 import { Aviso, Botao, Cartao, Confirmacao } from "@/components/ui";
-import { ErroApi, SEM_REDE, urlDaApi } from "@/lib/api/cliente";
-import type { LinkTelao, ResumoBackup } from "@/lib/api/tipos";
-import { Erro, useAcao, useMestre } from "./contexto";
+import { ErroApi, pedir, SEM_REDE, urlDaApi } from "@/lib/api/cliente";
+import type { AcessoExterno, LinkTelao, ResumoBackup } from "@/lib/api/tipos";
+import { BotaoDeAcao, Erro, useAcao, useMestre } from "./contexto";
 
 export function SalaEBackup({
   enviandoImagens,
@@ -22,6 +22,7 @@ export function SalaEBackup({
     <div className="flex flex-col gap-3">
       <Entrada />
       <Telao key={restauracoes} />
+      <FichasDeCasa />
       <Backup
         enviandoImagens={enviandoImagens}
         restaurando={restaurando}
@@ -109,6 +110,81 @@ function Telao() {
           </div>
         </div>
       )}
+    </Cartao>
+  );
+}
+
+const MOTIVOS: Record<string, string> = {
+  "mesa-comecou": "porque a sessão começou",
+  mestre: "por você, aqui no painel",
+  desligado: "pelo script",
+};
+
+const quando = (data: string) =>
+  new Date(data).toLocaleString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+/** O link temporário para os jogadores montarem a ficha de casa. Liga-se pelo terminal. */
+function FichasDeCasa() {
+  const { token, sessao } = useMestre();
+  const [acesso, setAcesso] = useState<AcessoExterno | null>(null);
+  const buscar = useCallback(
+    () => pedir<AcessoExterno>("/api/mestre/externo", { token }).then(setAcesso, () => {}),
+    [token],
+  );
+  // O link muda fora daqui (terminal, validade, começo da sessão): conferir de tempos em tempos.
+  useEffect(() => {
+    void buscar();
+    const relogio = setInterval(buscar, 10_000);
+    return () => clearInterval(relogio);
+  }, [buscar, sessao.situacao]);
+
+  return (
+    <Cartao titulo="Fichas de casa">
+      <div className="flex flex-col gap-2" data-testid="fichas-de-casa">
+        {!acesso ? (
+          <p>Carregando…</p>
+        ) : acesso.ligado && acesso.expiraEm ? (
+          <>
+            <p>
+              <strong>🌐 Link externo ligado</strong> até {quando(acesso.expiraEm)}.
+            </p>
+            <p className="break-all text-sm text-suave">{acesso.endereco}</p>
+            <BotaoDeAcao
+              variante="perigo"
+              fazer={async () => {
+                await pedir("/api/mestre/externo", { metodo: "DELETE", token });
+                await buscar();
+              }}
+            >
+              Encerrar o link agora
+            </BotaoDeAcao>
+          </>
+        ) : (
+          <>
+            <p>
+              <strong>Link externo desligado.</strong>
+              {acesso.encerrado && ` Encerrado ${MOTIVOS[acesso.encerrado] ?? ""}.`}
+            </p>
+            {acesso.expiraEm && (
+              <p className="text-sm text-suave">
+                Para tirar o endereço da internet:{" "}
+                <code>scripts/acesso-externo.sh desligar</code>
+              </p>
+            )}
+            <p className="text-sm text-suave">
+              Para ligar, no terminal deste computador: <code>scripts/acesso-externo.sh ligar</code>
+            </p>
+          </>
+        )}
+        {!!acesso?.entraram.length && (
+          <p className="text-sm">Entraram por ele: {acesso.entraram.join(", ")}.</p>
+        )}
+      </div>
     </Cartao>
   );
 }

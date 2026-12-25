@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AvisoDeConexao } from "@/components/AvisoDeConexao";
 import { Condicoes } from "@/components/Condicoes";
 import { useCatalogo } from "@/components/Explicacao";
 import { Guia } from "@/components/Guia";
-import { BarraDeVida, Botao, Ocupado, Retrato, cx } from "@/components/ui";
+import { Aviso, BarraDeVida, Botao, Ocupado, Retrato, cx } from "@/components/ui";
 import { urlDoRetrato } from "@/lib/api/cliente";
+import { porFora } from "@/lib/enderecos";
 import type { Personagem, SessaoJogador } from "@/lib/api/tipos";
 import { situacaoDaRolagem } from "@/lib/ficha/rolagens";
 import type { Entrega, Situacao } from "@/lib/tempo-real/conexao";
@@ -32,6 +33,12 @@ const ABAS = [
 
 type Aba = (typeof ABAS)[number]["id"];
 
+/** Pelo link externo a ficha é só para ler: vida, dados e mesa são do dia do jogo. */
+const ABAS_DE_CASA: readonly Aba[] = ["ficha", "mochila", "ajuda"];
+export const SO_NO_DIA = "Isso é do dia do jogo, pelo Wi-Fi. Por este link, só a ficha.";
+
+const semAssinatura = () => () => {};
+
 const AINDA_ENVIANDO = "Espere: a mudança anterior ainda está sendo enviada.";
 
 type Props = {
@@ -47,7 +54,14 @@ type Props = {
 export function Ficha(props: Props) {
   const { sessao, personagem, token, situacao, enviar, obter, aoSair } = props;
   const catalogo = useCatalogo();
-  const [aba, setAba] = useState<Aba>("agora");
+  const deCasa = useSyncExternalStore(
+    semAssinatura,
+    () => porFora(window.location),
+    () => false,
+  );
+  const [escolhida, setAba] = useState<Aba>("agora");
+  const aba = deCasa && !ABAS_DE_CASA.includes(escolhida) ? "ficha" : escolhida;
+  const abas = deCasa ? ABAS.filter((a) => ABAS_DE_CASA.includes(a.id)) : ABAS;
   const [folha, setFolha] = useState<"vida" | "ca" | null>(null);
   const [pedido, setPedido] = useState<PedidoRolagem | null>(null);
   const [aviso, setAviso] = useState<{ texto: string; recusa?: boolean } | null>(null);
@@ -70,6 +84,7 @@ export function Ficha(props: Props) {
   const [ocupado, setOcupado] = useState(false);
   const enviarUma = useCallback(
     async (tipo: string, dados: unknown) => {
+      if (porFora(window.location)) throw new Error(SO_NO_DIA);
       if (emVoo.current) throw new Error(AINDA_ENVIANDO);
       emVoo.current = true;
       setOcupado(true);
@@ -150,7 +165,7 @@ export function Ficha(props: Props) {
     acao,
     enviar: enviarUma,
     obter,
-    rolar: setPedido,
+    rolar: deCasa ? () => avisar(SO_NO_DIA) : setPedido,
     avisar,
     gastos,
     marcar,
@@ -172,7 +187,8 @@ export function Ficha(props: Props) {
 
   return (
     <ContextoDaFicha.Provider value={dados}>
-      <Ocupado.Provider value={ocupado}>
+      {/* De casa, os botões que mudam a mesa ficam desligados. */}
+      <Ocupado.Provider value={ocupado || deCasa}>
       <header className="sticky top-0 z-20 border-b border-borda bg-superficie">
         <div className="mx-auto flex max-w-xl flex-col gap-1 p-2">
           <div className="flex items-center gap-2">
@@ -191,6 +207,7 @@ export function Ficha(props: Props) {
             <Botao
               className="flex-col px-2 py-0 leading-tight"
               aria-label={`Pontos de vida: ${estado.pvAtual} de ${personagem.pvMaximoEmVigor}. Alterar`}
+              disabled={deCasa}
               onClick={() => setFolha("vida")}
             >
               <span className="text-xs text-suave">PV</span>
@@ -203,6 +220,7 @@ export function Ficha(props: Props) {
             <Botao
               className="flex-col px-2 py-0 leading-tight"
               aria-label={`Classe de armadura ${personagem.caEmVigor}${ajuste ? `, com ${ajuste}` : ""}`}
+              disabled={deCasa}
               onClick={() => setFolha("ca")}
             >
               <span className="text-xs text-suave">CA</span>
@@ -245,6 +263,7 @@ export function Ficha(props: Props) {
             ⚔ Começou um combate! Rolar iniciativa
           </Botao>
         )}
+        {deCasa && <DeCasa grupo={sessao.grupo} meu={personagem.id} />}
         <AvisoDeConcentracao />
         {aba === "agora" && <AbaAgora />}
         {aba === "ficha" && <AbaFicha />}
@@ -278,8 +297,8 @@ export function Ficha(props: Props) {
         aria-label="Partes do app"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-borda bg-superficie pb-[env(safe-area-inset-bottom)]"
       >
-        <ul className="mx-auto grid max-w-xl grid-cols-5">
-          {ABAS.map((a) => (
+        <ul className={cx("mx-auto grid max-w-xl", deCasa ? "grid-cols-3" : "grid-cols-5")}>
+          {abas.map((a) => (
             <li key={a.id}>
               <button
                 type="button"
@@ -315,5 +334,31 @@ export function Ficha(props: Props) {
       )}
       </Ocupado.Provider>
     </ContextoDaFicha.Provider>
+  );
+}
+
+function DeCasa({ grupo, meu }: { grupo: SessaoJogador["grupo"]; meu: string }) {
+  const catalogo = useCatalogo();
+  const outros = grupo.filter((p) => p.id !== meu);
+  return (
+    <div data-testid="de-casa" className="mb-3">
+      <Aviso tom="cura">
+        <p className="font-bold">✓ Ficha pronta!</p>
+        <p>No dia do jogo, entre pelo Wi-Fi com o mesmo nome e PIN.</p>
+        {outros.length > 0 && (
+          <p className="mt-2 text-sm">
+            Também no grupo:{" "}
+            {outros
+              .map((p) =>
+                [p.nome || p.jogador, catalogo.classes.get(p.classeId ?? "")?.nome]
+                  .filter(Boolean)
+                  .join(", "),
+              )
+              .join("; ")}
+            .
+          </p>
+        )}
+      </Aviso>
+    </div>
   );
 }

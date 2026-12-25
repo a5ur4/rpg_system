@@ -253,7 +253,7 @@ Etapa 3: armadilha e revés. Fosso de 3 m de fundo com lajes que viram. Tobias, 
 
 **Notas**
 
-Armadilha: o primeiro que pisar no meio faz as lajes virarem. Salvaguarda de Destreza CD 12; falha: cai 3 m, 1d6 contundente e fica Caído (quem vinha a menos de 1,5 m também testa). A grade da entrada desce: é o revés. As lajes ficam abertas até o amanhecer e ninguém repete a salvaguarda: para atravessar depois, vá pela beirada (Acrobacia CD 10, como na tabela) ou desça e suba do outro lado (sem teste). Sair do fosso não pede teste (parede irregular, custa o dobro do deslocamento) e dá para subir já do outro lado. A alavanca do outro lado abre as duas grades. A mochila é achada sem teste: entregue 1 poção a cada jogador agora. O medalhão é sempre encontrado; nunca o esconda atrás de um dado. Quando o medalhão sair do pescoço de Rufo, os ossos começam a tremer (esqueletos opcionais). Eles não sobem a parede do fosso: quem está em cima pode atirar de lá, e eles atiram de volta. Ao sair, o grupo pode fazer um descanso curto na capela.
+Armadilha: o primeiro que pisar no meio faz as lajes virarem. Salvaguarda de Destreza CD 12; falha: cai 3 m, 1d6 contundente e fica Caído (quem vinha a menos de 1,5 m também testa). A grade da entrada desce: é o revés. As lajes ficam abertas até o amanhecer e ninguém repete a salvaguarda: para atravessar depois, vá pela beirada (Acrobacia CD 10, como na tabela) ou desça e suba do outro lado (sem teste). Sair do fosso não pede teste (parede irregular, custa o dobro do deslocamento) e dá para subir já do outro lado. A alavanca do outro lado abre as duas grades. A mochila é achada sem teste: entregue 1 poção a cada jogador agora. Quem chegar depois ou ficar sem a sua recebe de Tobias antes de o grupo sair do ossuário. O medalhão é sempre encontrado; nunca o esconda atrás de um dado. Quando o medalhão sair do pescoço de Rufo, os ossos começam a tremer (esqueletos opcionais). Eles não sobem a parede do fosso: quem está em cima pode atirar de lá, e eles atiram de volta. Ao sair, o grupo pode fazer um descanso curto na capela.
 
 Se perguntarem por que a grade estava aberta: ela se rearma sozinha ao amanhecer; Tobias ficou por
 causa da perna e da porta da capela fechada.
@@ -436,11 +436,13 @@ Etapa 4: chefe. Sir Aldemar, erguido como wight, fica entre a porta e o sarcófa
 | Chama os companheiros (se ganharam a ajuda) | sem ação, uma vez | Vultos se põem na frente: um ataque de espada ou arco que acertaria, mesmo crítico, erra |
 
 Antes de começar, confirme: **cada jogador tem 1 poção de cura** (ação bônus para beber ou dar:
-2d4+2). Se alguém não pegou, Tobias ou Triz entrega agora.
+2d4+2). Se alguém não pegou, Triz entrega agora, se veio; sem Triz, a poção já estava com ele:
+Tobias a entregou antes de o grupo sair do ossuário.
 
-**Triz e Tobias na câmara:** nenhum dos dois luta. Triz, se veio, fica junto à porta. Tobias está
-com a perna quebrada e não entra: apoiado num herói, ou se arrastando, vai até a grade entre o
-ossuário e a câmara e ajuda sentado ali, gritando o que fazer e jogando a poção a quem não tem.
+**Triz e Tobias:** nenhum dos dois luta. Triz, se veio, fica junto à porta. Tobias não sai do
+nicho, com ou sem tala: a grade da câmara fica do outro lado do fosso. Com as grades abertas, a voz
+dele chega lá: lembra o que fazer e recita a primeira frase. Depois da luta, o grupo pode
+buscá-lo na saída.
 
 Antes da iniciativa, também:
 
@@ -486,8 +488,9 @@ Se ele receber o medalhão e descansar no mesmo instante, diga as quatro na orde
 Se a luta acabar cedo ou nem começar, não force o combate: use o tempo na conversa com Aldemar
 e no amanhecer.
 
-**Se todos caírem a 0 PV:** ninguém morre. Ele volta a se ajoelhar; o grupo acorda com 1 PV ao
-amanhecer, e Triz (ou Tobias, arrastando-se até lá) encaixou o medalhão. Siga para o amanhecer.
+**Se todos caírem a 0 PV:** ninguém morre. Ele volta a se ajoelhar e o grupo acorda com 1 PV ao
+amanhecer. Triz encaixa o medalhão; sem Triz, Sir Aldemar ouve Tobias gritar o juramento e fecha
+a mão sobre o medalhão. O resultado é o mesmo. Siga para o amanhecer.
 
 **Encontro: O cavaleiro erguido** — 1× Wight (cavaleiro erguido)
 

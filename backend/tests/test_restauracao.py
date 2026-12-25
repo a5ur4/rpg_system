@@ -246,3 +246,40 @@ def test_nao_exporta_o_que_nao_poderia_ser_restaurado(mesa, monkeypatch, limite)
     resposta = mesa.pedir("GET", "/api/mestre/backup", mestre)
     assert resposta.status_code == 413, resposta.text
     assert "restaurado" in resposta.json()["detail"]
+
+
+def como_na_0004(itens):
+    """O backup como o app anterior o gravava, sem as colunas da 0005."""
+    itens["manifest.json"] = json.dumps(json.loads(itens["manifest.json"]) | {"revisao": "0004"})
+    dados = json.loads(itens["dados.json"])
+    for sessao in dados["sessoes"]:
+        for coluna in ("destaque_telao", "destaque_celulares", "areas_mapa"):
+            del sessao[coluna]
+    itens["dados.json"] = json.dumps(dados)
+
+
+def test_backup_do_app_anterior_volta_no_novo(mesa):
+    mestre, ana = mesa.mestre(), mesa.jogador("Ana")
+    ficha = ficha_de(mesa, ana)
+    mesa.ok("POST", "/api/mestre/telao-link", mestre)
+    copia = refazer(exportar(mesa, mestre).content, como_na_0004)
+
+    assert restaurar(mesa, mestre, copia).status_code == 200
+    assert mesa.ok("GET", f"/api/personagens/{ficha['id']}", mestre)["id"] == ficha["id"]
+    estado = mesa.ok("GET", "/api/sessao", mestre)
+    assert (estado["destaqueTelao"], estado["areasMapa"]) == (None, {})
+
+
+def test_backup_de_versao_mais_antiga_ou_mais_nova_diz_o_que_houve(mesa):
+    mestre = mesa.mestre()
+    copia = exportar(mesa, mestre).content
+    for revisao in ("0003", "0099"):
+
+        def mudar(itens, revisao=revisao):
+            manifesto = json.loads(itens["manifest.json"]) | {"revisao": revisao}
+            itens["manifest.json"] = json.dumps(manifesto)
+
+        resposta = restaurar(mesa, mestre, refazer(copia, mudar))
+        assert resposta.status_code == 422
+        assert revisao in resposta.json()["detail"]
+        assert "veio de um app mais novo" in resposta.json()["detail"]

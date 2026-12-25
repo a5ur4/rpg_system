@@ -163,8 +163,8 @@ Os links usam `ENDERECO_LAN` (fora do contêiner, detectado se faltar) e `PORTA_
 apontam para as telas `/entrar?codigo=` e `/telao?chave=` do site.
 
 O backup não leva tokens nem a senha do mestre. Depois de restaurar, o mestre segue
-conectado; jogadores entram de novo com o mesmo PIN e o telão abre o link outra vez. Só
-entra backup da mesma versão do banco.
+conectado; jogadores entram de novo com o mesmo PIN e o telão abre o link outra vez. Entra
+backup da mesma versão do banco e o da revisão `0004` (a anterior aos cartões do telão).
 
 Um arquivo de imagem que sumiu de `data/uploads` não impede o backup:
 

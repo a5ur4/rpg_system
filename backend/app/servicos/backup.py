@@ -29,6 +29,13 @@ MAXIMO_TOTAL = 2 * 1024 * 1024 * 1024
 NOME_DE_UPLOAD = re.compile(r"uploads/([0-9a-f]{32}(-miniatura|-otimizada)?\.(webp|png|jpg))")
 # O que pode estar em `imagens.arquivo`.
 NOME_DE_ARQUIVO = re.compile(r"[0-9a-f]{32}\.(webp|png|jpg)")
+# Backup de (revisão antiga, revisão atual) que ainda entra: a diferença é só de colunas
+# novas, e aqui está o valor de cada uma para quem ainda não as tinha.
+COLUNAS_NOVAS = {
+    ("0004", "0005"): {
+        "sessoes": {"destaque_telao": None, "destaque_celulares": None, "areas_mapa": {}}
+    }
+}
 
 
 class BackupInvalido(ValueError):
@@ -134,9 +141,12 @@ async def restaurar_banco(db: AsyncSession, manifesto: dict, dados: dict) -> int
     """Troca o conteúdo de todas as tabelas, sem `commit` (quem chama decide)."""
     if not isinstance(manifesto, dict) or manifesto.get("formato") != FORMATO:
         raise BackupInvalido("Formato de backup desconhecido.")
-    if manifesto.get("revisao") != await _revisao(db):
+    de, para = manifesto.get("revisao"), await _revisao(db)
+    novas = COLUNAS_NOVAS.get((de, para), {})
+    if de != para and not novas:
         raise BackupInvalido(
-            f"Backup de outra versão do banco ({manifesto.get('revisao')}); atualize o app."
+            f"Backup de outra versão do banco ({de}); este app usa a {para} e não sabe trazê-lo. "
+            "Se o backup veio de um app mais novo, atualize este."
         )
     tabelas = _tabelas()
     if not isinstance(dados, dict) or set(dados) != {t.name for t in tabelas}:
@@ -154,6 +164,7 @@ async def restaurar_banco(db: AsyncSession, manifesto: dict, dados: dict) -> int
         datas = [c.name for c in tabela.columns if isinstance(c.type, DataHoraUTC)]
         linhas = []
         for linha in dados[tabela.name]:
+            linha = novas.get(tabela.name, {}) | linha
             if set(linha) != set(tabela.columns.keys()):
                 raise BackupInvalido(f"Colunas inesperadas em {tabela.name}.")
             linha = linha | {c: datetime.fromisoformat(linha[c]) for c in datas if linha[c]}

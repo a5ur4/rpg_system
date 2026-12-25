@@ -139,18 +139,21 @@ export function magiasDaLista(catalogo: Catalogo, listas: ListaMagia[], circulo:
 /**
  * As magias marcadas que não cabem em nenhuma vaga da prévia: a mesma sobra que a API acusa.
  * Uma magia de duas listas ocupa a vaga de qualquer uma (caminhos aumentantes, como lá).
+ * Com `grimorio` (mago), a vaga de 1º círculo da classe só aceita as que estão nele.
  */
 export function magiasQueSobram(
   catalogo: Catalogo,
   marcadas: string[],
   vagas: VagaMagia[],
+  grimorio: string[] | null = null,
 ): string[] {
-  const unidades = vagas.flatMap((v) => Array<ListaMagia>(v.quantidade).fill(v.lista));
+  const unidades = vagas.flatMap((v) => Array<VagaMagia>(v.quantidade).fill(v));
   const donas = new Map<number, string>();
   function encaixar(id: string, vistas: Set<number>): boolean {
     const listas = catalogo.magias.get(id)?.classes ?? [];
-    for (const [i, lista] of unidades.entries()) {
+    for (const [i, { lista, circulo, talento }] of unidades.entries()) {
       if (vistas.has(i) || !listas.includes(lista)) continue;
+      if (grimorio && circulo > 0 && !talento && !grimorio.includes(id)) continue;
       vistas.add(i);
       const dona = donas.get(i);
       if (dona === undefined || encaixar(dona, vistas)) {

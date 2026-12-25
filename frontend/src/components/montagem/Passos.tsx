@@ -532,12 +532,18 @@ export function PassoMagias(props: PropsDoPasso) {
     ?.niveis.filter((n) => n.nivel <= escolhas.nivel)
     .at(-1);
   const concedidas = new Set(previa?.derivados?.magiasConcedidas ?? []);
-  const magias = (ids: string[]) =>
+  // Só quem tem grimório (mago); nulo para as outras classes.
+  const grimorio = nivel?.magiasGrimorio ? escolhas.grimorio : null;
+  const magias = (ids: string[], dizSeEstaNoGrimorio = false) =>
     ids.map((id) => {
       const m = catalogo.magias.get(id)!;
       const de = m.classes.filter((c) => dasVagas.has(c)).map((c) => NOME_DA_LISTA[c]);
       // Com mais de uma lista, cada magia diz de qual é.
-      const detalhe = dasVagas.size > 1 && de.length ? de.join(" ou ") : undefined;
+      const detalhes = dasVagas.size > 1 && de.length ? [de.join(" ou ")] : [];
+      if (dizSeEstaNoGrimorio && grimorio) {
+        detalhes.push(grimorio.includes(id) ? "no grimório" : "fora do grimório");
+      }
+      const detalhe = detalhes.join(", ") || undefined;
       return { id, nome: m.nome, resumo: m.resumo, detalhe, explicacao: `magia:${id}` };
     });
   const disponiveis = (ids: string[], marcadas: string[]) =>
@@ -551,14 +557,11 @@ export function PassoMagias(props: PropsDoPasso) {
     ],
     escolhas.truques,
   );
-  // O mago prepara as do grimório; o talento traz uma de outra lista.
-  const doGrimorio = nivel?.magiasGrimorio ? escolhas.grimorio : [];
+  // O mago prepara as do grimório; o talento traz uma de fora dele.
   const preparaveis = disponiveis(
     [
       ...new Set([
-        ...(nivel?.magiasGrimorio
-          ? doGrimorio
-          : magiasDaLista(catalogo, listas.daClasse, 1).map((m) => m.id)),
+        ...(grimorio ?? magiasDaLista(catalogo, listas.daClasse, 1).map((m) => m.id)),
         ...magiasDaLista(catalogo, listas.deTalento, 1).map((m) => m.id),
         ...escolhas.magias,
       ]),
@@ -587,13 +590,16 @@ export function PassoMagias(props: PropsDoPasso) {
       </p>
     );
   };
-  // Total certo com lista errada (troca de antecedente) também é sobra: diz de qual lista.
+  // Total certo com lista errada (troca de antecedente) ou com magia demais de fora do
+  // grimório também é sobra: diz de qual lista, ou quais são as de fora.
   const sobra = (circulo: number, marcadas: string[]) => {
-    const sobram = magiasQueSobram(catalogo, marcadas, doCirculo(circulo));
+    const livro = circulo ? grimorio : null;
+    const sobram = magiasQueSobram(catalogo, marcadas, doCirculo(circulo), livro);
+    const fora = sobram.filter((id) => livro && !livro.includes(id));
     const listas = new Set(doCirculo(circulo).map((v) => v.lista));
-    if (listas.size < 2) return undefined;
+    if (listas.size < 2 && !fora.length) return undefined;
     const porLista = new Map<string, number>();
-    for (const id of sobram) {
+    for (const id of sobram.filter((id) => !fora.includes(id))) {
       const nome = catalogo.magias
         .get(id)!
         .classes.filter((c) => listas.has(c))
@@ -601,8 +607,16 @@ export function PassoMagias(props: PropsDoPasso) {
         .join(" ou ");
       porLista.set(nome, (porLista.get(nome) ?? 0) + 1);
     }
-    return [...porLista].map(([nome, n]) => (nome ? `${n} de ${nome}` : n)).join(" e ");
+    const partes = [...porLista].map(([nome, n]) => (nome ? `${n} de ${nome}` : `${n}`));
+    if (fora.length) {
+      const nomes = fora.map((id) => catalogo.magias.get(id)!.nome);
+      partes.unshift(
+        `${fora.length} fora do grimório (${new Intl.ListFormat("pt-BR").format(nomes)})`,
+      );
+    }
+    return partes.join(" e ");
   };
+  const deForaDoGrimorio = doCirculo(1).filter((v) => v.talento);
   const talentos = vagas
     .filter((v) => v.talento && v.circulo === 0)
     .map((v) => catalogo.talentos.get(v.talento!)!.nome);
@@ -647,10 +661,21 @@ export function PassoMagias(props: PropsDoPasso) {
       {total(1) > 0 && (
         <>
           {deOndeVem(1)}
+          {grimorio && (
+            <p className="text-sm">
+              As magias preparadas do mago vêm do seu grimório.
+              {deForaDoGrimorio.length > 0 &&
+                ` De fora dele, só ${deForaDoGrimorio.reduce((n, v) => n + v.quantidade, 0)}: ` +
+                  deForaDoGrimorio
+                    .map((v) => `a do talento ${catalogo.talentos.get(v.talento!)!.nome}`)
+                    .join(" e ") +
+                  "."}
+            </p>
+          )}
           <Lista
             titulo="Magias preparadas"
             quantidade={total(1)}
-            itens={magias(preparaveis)}
+            itens={magias(preparaveis, true)}
             marcados={escolhas.magias}
             sobra={sobra(1, escolhas.magias)}
             aoMudar={(ids) => mudar({ ...escolhas, magias: ids })}

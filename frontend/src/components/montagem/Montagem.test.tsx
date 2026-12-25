@@ -109,6 +109,8 @@ describe("mago do zero", () => {
         ...escolhas,
         antecedenteId: "acolito",
         truques: soDeMago(0, 5),
+        // Todas no grimório: a sobra é só de lista.
+        grimorio: soDeMago(1, 6),
         magias: soDeMago(1, 6),
       }),
     );
@@ -124,6 +126,70 @@ describe("mago do zero", () => {
       await usuario.click(marcada);
     }
     expect(contador(truques)).toBe("3 de 5 escolhido(s)");
+  });
+
+  test("Sábio: preparar magias de fora do grimório tem saída", async () => {
+    // Iniciado em Magia (Mago): as vagas da classe e do talento são da mesma lista.
+    const vaga = (circulo: number, quantidade: number, talento: string | null = null) => ({
+      lista: "mago" as const,
+      circulo,
+      quantidade,
+      talento,
+    });
+    const talento = "iniciado-em-magia-mago";
+    const vagasMagia = [vaga(0, 3), vaga(0, 2, talento), vaga(1, 5), vaga(1, 1, talento)];
+    falsaApi(({ caminho }) =>
+      caminho === "/api/personagens/previa" ? { ...semMagias, vagasMagia } : {},
+    );
+    localStorage.setItem("cripta.passo.novo", "magias");
+    const usuario = userEvent.setup();
+    montar(
+      rascunho({
+        ...escolhas,
+        antecedenteId: "sabio",
+        grimorio: [
+          "misseis-magicos",
+          "armadura-arcana",
+          "escudo-arcano",
+          "sono",
+          "detectar-magia",
+          "queda-suave",
+          "vida-falsa",
+          "graxa",
+        ],
+        magias: [
+          "misseis-magicos",
+          "escudo-arcano",
+          "sono",
+          "maos-flamejantes",
+          "onda-trovejante",
+          "orbe-cromatico",
+        ],
+      }),
+    );
+
+    const preparadas = await screen.findByRole("group", { name: "Magias preparadas" });
+    const contador = () => within(preparadas).getByRole("status").textContent;
+    const botao = (nome: string) =>
+      within(preparadas).getByRole("button", { name: new RegExp(`^${nome}`) });
+    await waitFor(() =>
+      expect(contador()).toBe(
+        "6 de 6 escolhido(s) — desmarque 2 fora do grimório (Onda Trovejante e Orbe Cromático)",
+      ),
+    );
+    expect(screen.getByText(/vêm do seu grimório\. De fora dele, só 1:/)).toBeTruthy();
+    expect(botao("Sono").textContent).toContain("(no grimório)");
+    expect(botao("Onda Trovejante").textContent).toContain("(fora do grimório)");
+
+    for (const nome of ["Onda Trovejante", "Orbe Cromático", "Armadura Arcana", "Graxa"]) {
+      await usuario.click(botao(nome));
+    }
+    expect(contador()).toBe("6 de 6 escolhido(s) ✓");
+
+    // Tirar do grimório uma magia já preparada também é sobra: a vaga de fora está ocupada.
+    const livro = screen.getByRole("group", { name: "Grimório (o seu livro)" });
+    await usuario.click(within(livro).getByRole("button", { name: /^Graxa/ }));
+    expect(contador()).toBe("6 de 6 escolhido(s) — desmarque 1 fora do grimório (Graxa)");
   });
 
   test("a sugestão preenche as magias e a ficha é finalizada", async () => {

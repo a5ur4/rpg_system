@@ -97,6 +97,30 @@ def test_previa_diz_quantas_magias_vem_de_cada_lista(mesa):
     ]
 
 
+def test_previa_explica_a_magia_de_mago_que_falta_no_grimorio(mesa):
+    token = mesa.jogador("Ana")
+    mago = FICHAS["mago"]
+    # Sábio dá Iniciado em Magia (Mago): uma preparada pode ser de fora do grimório.
+    escolhas = mago | {
+        "antecedenteId": "sabio",
+        "grimorio": [m for m in mago["grimorio"] if m != "maos-flamejantes"],
+        "magias": [
+            "misseis-magicos",
+            "escudo-arcano",
+            "sono",
+            "maos-flamejantes",
+            "onda-trovejante",
+            "orbe-cromatico",
+        ],
+    }
+    previa = mesa.ok("POST", "/api/personagens/previa", token, json={"escolhas": escolhas})
+    erros = [e["mensagem"] for e in previa["erros"] if e["campo"] == "magias"]
+    for nome, erro in zip(["Onda Trovejante", "Orbe Cromático"], erros, strict=True):
+        assert erro.startswith(f"{nome} não está no seu grimório.")
+        assert "só 1 (pelo talento Iniciado em Magia)" in erro
+        assert erro.endswith(f"Desmarque {nome}.")
+
+
 # --- A resposta que se perdeu ---
 
 

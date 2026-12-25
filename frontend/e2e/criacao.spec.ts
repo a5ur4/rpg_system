@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { entrar, expect, test } from "./apoio";
+import { entrar, expect, semRolagemLateral, test } from "./apoio";
 
 async function proximo(page: Page, titulo: string) {
   await page.getByRole("button", { name: "Próximo →" }).click();
@@ -112,6 +112,62 @@ test("mago criado do zero, passo a passo, com uma pausa no meio", async ({ page,
   const ficha = await mestre.ficha("Duda");
   expect(ficha.finalizado).toBe(true);
   expect(ficha.escolhas).toMatchObject({ nome: "Mirtes", classeId: "mago" });
+});
+
+test("mago que prepara magias de fora do grimório sabe o que desmarcar", async ({
+  page,
+  mestre,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await entrar(page, mestre, "Lia");
+  await comecar(page);
+  await page.getByRole("button", { name: /^Mago/ }).click();
+  for (const titulo of ["Espécie", "Antecedente", "Atributos", "Perícias", "Equipamento"]) {
+    await proximo(page, titulo);
+    await sugestao(page);
+  }
+  await proximo(page, "Magias");
+  await sugestao(page);
+
+  const preparadas = page.getByRole("group", { name: "Magias preparadas" });
+  const livro = page.getByRole("group", { name: "Grimório (o seu livro)" });
+  const botao = (grupo: typeof livro, nome: string) =>
+    grupo.getByRole("button", { name: new RegExp(`^${nome}`) });
+  const marcar = async (grupo: typeof livro, nomes: string[]) => {
+    const marcadas = grupo.getByRole("button", { pressed: true });
+    while (await marcadas.count()) await marcadas.first().click();
+    for (const nome of nomes) await botao(grupo, nome).click();
+  };
+  await marcar(livro, [
+    "Mísseis Mágicos",
+    "Armadura Arcana",
+    "Escudo Arcano",
+    "Sono",
+    "Detectar Magia",
+    "Queda Suave",
+    "Vida Falsa",
+    "Graxa",
+  ]);
+  await marcar(preparadas, [
+    "Mísseis Mágicos",
+    "Escudo Arcano",
+    "Sono",
+    "Mãos Flamejantes",
+    "Onda Trovejante",
+    "Orbe Cromático",
+  ]);
+
+  await expect(preparadas.getByRole("status")).toHaveText(
+    "6 de 6 escolhido(s) — desmarque 2 fora do grimório (Onda Trovejante e Orbe Cromático)",
+  );
+  await expect(page.getByText(/^Onda Trovejante não está no seu grimório/)).toBeVisible();
+  await semRolagemLateral(page, "magias do mago");
+
+  for (const nome of ["Onda Trovejante", "Orbe Cromático", "Armadura Arcana", "Graxa"]) {
+    await botao(preparadas, nome).click();
+  }
+  await expect(preparadas.getByRole("status")).toHaveText("6 de 6 escolhido(s) ✓");
+  await expect(page.getByLabel("Ir para o passo").locator("option:checked")).toContainText("✓");
 });
 
 // Os outros cinco, só tocando nas sugestões: nenhuma pode levar a uma ficha recusada.

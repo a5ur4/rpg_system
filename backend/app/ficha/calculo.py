@@ -326,6 +326,14 @@ def _conferir_magias(
             p.erro(campo, f"{nome} não está nas listas que você pode usar ({listas}).")
         elif possiveis and not any(cabe(id_, v) for v in possiveis):
             p.erro(campo, f"{nome} precisa estar no seu grimório.")
+        elif id_ not in grimorio and any(v.do_grimorio for v in possiveis):
+            # Só as vagas do talento aceitam uma magia de fora, e já estão ocupadas.
+            de_fora = sum(v.quantidade for v in possiveis if not v.do_grimorio)
+            p.erro(
+                campo,
+                f"{nome} não está no seu grimório. As magias preparadas do mago vêm dele; de"
+                f" fora, só {de_fora} (pelo talento Iniciado em Magia). Desmarque {nome}.",
+            )
         else:
             p.erro(campo, f"{nome} não cabe: você já escolheu o máximo que a ficha permite.")
     faltam = sum(v.quantidade for v in vagas) - len(destino)

@@ -38,6 +38,17 @@ test("a sobra considera que uma magia de duas listas pode trocar de vaga", () =>
   ]);
 });
 
+test("a sobra do mago: só a vaga do talento aceita magia de fora do grimório", () => {
+  const vagas = [
+    { lista: "mago" as const, circulo: 1, quantidade: 2, talento: null },
+    { lista: "mago" as const, circulo: 1, quantidade: 1, talento: "iniciado-em-magia-mago" },
+  ];
+  const sobram = (marcadas: string[]) =>
+    magiasQueSobram(catalogo, marcadas, vagas, ["sono", "graxa"]);
+  expect(sobram(["maos-flamejantes", "sono", "graxa"])).toEqual([]);
+  expect(sobram(["sono", "maos-flamejantes", "onda-trovejante"])).toEqual(["onda-trovejante"]);
+});
+
 describe("trocar tira o que deixou de valer", () => {
   const guerreiro = {
     ...escolhasVazias(),

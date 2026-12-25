@@ -6,11 +6,11 @@ import { urlDaImagem } from "@/lib/api/cliente";
 import type { Alvo, ImagemMestre, TipoDestaque } from "@/lib/api/tipos";
 import { BotaoDeAcao, useMestre } from "./contexto";
 
-export function useImagemDoAlvo() {
-  const { imagens, monstros, npcs, aventura, sessao } = useMestre();
-  return (tipo: TipoDestaque, id: string): ImagemMestre | undefined => {
-    const imagemId =
-      tipo === "monstro"
+/** O id da imagem que um cartão usa, mesmo que o arquivo ainda não tenha sido enviado. */
+function useIdDaImagemDoAlvo() {
+  const { monstros, npcs, aventura, sessao } = useMestre();
+  return (tipo: TipoDestaque, id: string) =>
+    tipo === "monstro"
         ? monstros.find((m) => m.id === id)?.publico.imagemId
         : tipo === "npc"
           ? npcs.find((n) => n.id === id)?.publico.imagemId
@@ -21,16 +21,25 @@ export function useImagemDoAlvo() {
               : tipo === "imagem"
                 ? id
                 : null;
+}
+
+export function useImagemDoAlvo() {
+  const { imagens } = useMestre();
+  const idDaImagem = useIdDaImagemDoAlvo();
+  return (tipo: TipoDestaque, id: string): ImagemMestre | undefined => {
+    const imagemId = idDaImagem(tipo, id);
     return imagens.find((i) => i.id === imagemId);
   };
 }
 
 /**
- * Por que os jogadores veem uma imagem sem ela ter sido revelada (NPC conhecido ou retrato).
+ * Por que os jogadores veem uma imagem sem ela ter sido revelada (NPC conhecido, retrato ou o
+ * que está na TV, que também passa a valer na lista de combate dos celulares).
  * Vazio: não veem. Vale também para uma imagem esperada que ainda vai ser enviada.
  */
 export function useVistaSemRevelar() {
   const { sessao, npcs } = useMestre();
+  const idDaImagem = useIdDaImagemDoAlvo();
   return (imagemId: string): string => {
     const npc = npcs.find(
       (n) =>
@@ -38,7 +47,13 @@ export function useVistaSemRevelar() {
     );
     if (npc) return `${npc.publico.nome} já foi revelado`;
     const heroi = sessao.grupo.find((p) => p.retratoImagemId === imagemId);
-    return heroi ? `é o retrato de ${heroi.escolhas.nome}` : "";
+    if (heroi) return `é o retrato de ${heroi.escolhas.nome}`;
+    const { modoTelao, destaqueTelao: cartao } = sessao;
+    const noCartao =
+      modoTelao === "imagem" && !!cartao && idDaImagem(cartao.tipo, cartao.id) === imagemId;
+    // Fora desses modos o telão não mostra imagem, mesmo que uma tenha ficado gravada.
+    const sozinha = ["cenario", "imagem", "mapa"].includes(modoTelao) && sessao.imagemTelaoId === imagemId;
+    return noCartao || sozinha ? "está no telão" : "";
   };
 }
 

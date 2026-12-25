@@ -106,6 +106,26 @@ test("imagem de NPC conhecido não aparece como escondida, e o envio avisa", asy
   await expect(p.getByText("🙈 escondida")).toBeVisible();
 });
 
+test("imagem de monstro que está na TV não aparece como escondida", async ({
+  browser,
+  baseURL,
+  mestre,
+}) => {
+  const p = await painel(browser, baseURL!);
+  await aba(p, "Imagens");
+  await p.getByLabel("Arquivos de imagem").setInputFiles(arquivo("monstro-goblin-guerreiro.png", 600, 600, [70, 90, 60]));
+  await p.getByRole("button", { name: "Enviar 1 imagem(ns)" }).click();
+  await expect(p.getByText("🙈 escondida")).toBeVisible();
+
+  await mestre.acao("sessao.telao", { modo: "imagem", alvo: { tipo: "monstro", id: "goblin-guerreiro" } });
+  await expect(p.getByText("👁 os jogadores veem", { exact: true })).toBeVisible();
+  await expect(p.getByText("Os jogadores veem porque está no telão.")).toBeVisible();
+  await expect(p.getByText("🙈 escondida")).toHaveCount(0);
+
+  await mestre.acao("sessao.telao", { modo: "espera" });
+  await expect(p.getByText("🙈 escondida")).toBeVisible();
+});
+
 test("imagem em pé cabe no celular com o “Entendi”; apagá-la fecha o cartão", async ({
   browser,
   baseURL,

@@ -56,6 +56,7 @@ FALSOS = {
             print("DADOS DE ENTRADA")
     """,
     "node": "pass",
+    "systemctl": "sys.exit(0 if tem('ufw-ativo') else 3)",
     "pnpm": """
         if "start" in args:
             time.sleep(30)
@@ -255,6 +256,16 @@ def test_sem_docker_com_a_porta_ocupada_nao_toca_nos_dados(jogo):
 
     assert feito.returncode != 0 and "em uso" in feito.stderr
     assert not jogo.copias() and not jogo.comandos("uv")
+
+
+def test_so_sem_docker_avisa_que_o_firewall_pode_barrar_os_celulares(jogo):
+    jogo.marcar("ufw-ativo")
+    com_docker = jogo.rodar()
+    sem_docker = jogo.rodar("parar"), jogo.rodar("--sem-docker")
+
+    assert "ufw" not in com_docker.stderr
+    assert "sudo ufw allow from 192.168.0.0/24 to any port 3000,8000" in sem_docker[1].stderr
+    assert not jogo.comandos("sudo")
 
 
 def test_zerar_pede_confirmacao_e_copia_antes(jogo):

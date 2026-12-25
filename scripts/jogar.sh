@@ -201,6 +201,15 @@ subir_sem_docker() {
   set +m
 }
 
+# O Docker passa por fora do ufw; os servidores sem Docker, não. Daqui não dá para testar.
+avisar_firewall() { # endereço na rede
+  systemctl is-active --quiet ufw 2>/dev/null || return 0
+  local rede="${1%.*}.0/24"
+  destaque "O firewall (ufw) está ligado e costuma barrar os celulares no modo sem Docker." \
+    "Se eles não abrirem, rode em outra janela:" \
+    "sudo ufw allow from $rede to any port $PORTA_WEB,$PORTA_API proto tcp"
+}
+
 encerrar() {
   local grupo
   [[ -z $INIBIDOR ]] || kill "$INIBIDOR" 2>/dev/null || true
@@ -262,6 +271,7 @@ jogar() { # docker|local
     destaque "O app não respondeu em $endereco: veja o firewall em docs/dia-do-jogo.md."
 
   na_mesa "$1" mostrar || falhar "O app subiu, mas não consegui ler os dados de entrada."
+  [[ $1 == docker ]] || avisar_firewall "$endereco"
   impedir_suspensao
   ! na_bateria || avisar_bateria
   echo

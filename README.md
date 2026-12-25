@@ -70,8 +70,9 @@ cópias que ele cria, ficam as 10 mais novas e a mais nova de cada um dos últim
 houve cópia: o que mais houver em `backups/` não é tocado. A cópia tem a senha do mestre e os
 hashes dos PINs.
 
-Para voltar à versão anterior: `scripts/docker.sh down`, renomeie `data/` para outro nome,
-copie a pasta de `backups/` para `data/`, volte o código e suba com `up -d --build`.
+Para voltar à versão anterior: `scripts/jogar.sh restaurar` (lista as cópias; com o nome de
+uma, volta a ela e guarda os dados de agora), volte o código e suba com
+`scripts/jogar.sh --atualizar`.
 
 ### Desenvolvimento
 

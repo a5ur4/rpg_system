@@ -327,6 +327,105 @@ def test_zerar_pede_confirmacao_e_copia_antes(jogo):
     assert jogo.comandos("docker compose exec")[-1].endswith("app.mesa_no_terminal zerar")
 
 
+def _copia(jogo, nome="data-20260101-100000-000000") -> Path:
+    copia = jogo.raiz / "backups" / nome
+    copia.mkdir(parents=True)
+    (copia / "cripta.db").write_bytes(b"banco da copia")
+    (copia / "guardado.txt").write_text("fichas de antes")
+    return copia
+
+
+def _nada_mudou(jogo) -> bool:
+    return (
+        (jogo.raiz / "data" / "guardado.txt").read_text() == "fichas"
+        and not list(jogo.raiz.glob("data-*"))
+        and not [c for c in jogo.comandos("docker") if " down" in c]
+    )
+
+
+def test_restaurar_sem_nome_lista_as_copias(jogo):
+    jogo.marcar("app-fora")
+    _copia(jogo)
+    _copia(jogo, "data-20260203-184500-000000")
+    (jogo.raiz / "backups" / "data-20260301-100000-000000.parcial").mkdir()
+    feito = jogo.rodar("restaurar")
+
+    assert feito.returncode == 0, feito.stderr
+    nova, antiga = feito.stdout.splitlines()[1:3]
+    assert "data-20260203-184500-000000" in nova and "03/02/2026 às 18:45" in nova
+    assert "data-20260101-100000-000000" in antiga
+    assert "parcial" not in feito.stdout and _nada_mudou(jogo)
+
+
+@pytest.mark.parametrize(
+    "nome",
+    ["data-AAAAMMDD-HHMMSS-000000", "data-2026", "../data", "data-20260301-100000-000000"],
+)
+def test_restaurar_com_o_nome_errado_nao_mexe_em_nada(jogo, nome):
+    jogo.marcar("no-ar", "app-fora")
+    _copia(jogo)
+    (jogo.raiz / "backups" / "data-20260301-100000-000000").mkdir()  # Sem banco dentro.
+    feito = jogo.rodar("restaurar", nome, respostas="s\n")
+
+    assert feito.returncode != 0 and "Nada foi mudado" in feito.stderr
+    assert "data-20260101-100000-000000" in feito.stderr
+    assert _nada_mudou(jogo)
+
+
+@pytest.mark.parametrize("motivo", ["recusou", "link ligado"])
+def test_restaurar_pede_confirmacao_e_o_link_desligado(jogo, motivo):
+    jogo.marcar("no-ar", "app-fora")
+    copia = _copia(jogo)
+    if motivo == "link ligado":
+        (jogo.raiz / "data" / "externo").mkdir()
+        (jogo.raiz / "data" / "externo" / "porta").write_text("8480\n")
+    feito = jogo.rodar("restaurar", copia.name, respostas="s\n" if motivo != "recusou" else "\n")
+
+    assert feito.returncode != 0 and _nada_mudou(jogo)
+
+
+def test_restaurar_com_o_jogo_que_nao_desliga_nao_mexe_nos_dados(jogo):
+    copia = _copia(jogo)
+    feito = jogo.rodar("restaurar", copia.name, respostas="s\n")
+
+    assert feito.returncode != 0 and "ainda está no ar" in feito.stderr
+    assert (jogo.raiz / "data" / "guardado.txt").read_text() == "fichas"
+
+
+@pytest.mark.parametrize("prefixo", ["", "backups/"])
+def test_restaurar_desliga_volta_a_copia_e_guarda_os_dados_de_agora(jogo, prefixo):
+    jogo.marcar("no-ar", "app-fora")
+    copia = _copia(jogo)
+    feito = jogo.rodar("restaurar", prefixo + copia.name, respostas="s\n")
+
+    assert feito.returncode == 0, feito.stderr
+    assert jogo.comandos("docker compose --profile externo down")
+    dados = jogo.raiz / "data"
+    assert (dados / "guardado.txt").read_text() == "fichas de antes"
+    assert (dados / "cripta.db").read_bytes() == b"banco da copia"
+    assert (dados / ".gitkeep").exists()
+    (guardada,) = jogo.raiz.glob("data-guardada-*")
+    assert (guardada / "guardado.txt").read_text() == "fichas"
+    assert (copia / "guardado.txt").exists(), "a cópia continua lá"
+    assert not (jogo.raiz / "data-restaurando").exists()
+
+
+def test_restaurar_fecha_a_janela_aberta(jogo):
+    copia = _copia(jogo)
+    with _janela_aberta(jogo) as janela:
+        jogo.marcar("app-fora")
+        feito = jogo.rodar("restaurar", copia.name, respostas="s\n")
+
+        assert feito.returncode == 0, feito.stderr
+        assert janela.poll() is not None
+        assert (jogo.raiz / "data" / "guardado.txt").read_text() == "fichas de antes"
+
+
+def test_os_dados_postos_de_lado_nao_vao_para_o_git():
+    ignorados = (REPOSITORIO / ".gitignore").read_text().splitlines()
+    assert {"/data-guardada*", "/data-restaurando/", "/backups/"} <= set(ignorados)
+
+
 def test_parar_desliga_os_conteineres_e_nao_mata_processo_alheio(jogo):
     jogo.marcar("no-ar")
     alheio = subprocess.Popen(["sleep", "30"])

@@ -1,8 +1,10 @@
 # A pasta vai no git (vazia) para o Docker não a criar como root.
 /data/*
 !/data/.gitkeep
-# Cópias de data/ feitas antes de atualizar o banco.
+# Cópias de data/ e dados postos de lado ao voltar a uma delas: têm a senha e os PINs.
 /backups/
+/data-guardada*
+/data-restaurando/
 .env
 .env.*
 !.env.example

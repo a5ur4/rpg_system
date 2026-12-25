@@ -6,6 +6,7 @@
 #   scripts/jogar.sh --sem-docker   a reserva, se o Docker não subir (precisa de uv, Node e pnpm)
 #   scripts/jogar.sh zerar          a mesa volta ao começo; fichas, jogadores e imagens ficam
 #   scripts/jogar.sh parar          desliga o jogo e libera a suspensão do computador
+#   scripts/jogar.sh restaurar      lista as cópias de backups/; com o nome de uma, volta a ela
 #
 # Com Docker, sobe o app que já está construído: atualizar, só com --atualizar (ou na primeira
 # vez, quando não há o que subir). Antes de subir, copia data/ para backups/.
@@ -347,6 +348,12 @@ parar() {
   if pid=$(outra_janela); then
     passo "Fechando a janela do jogo (suspensão liberada)"
     kill "$pid" 2>/dev/null || true
+    # Sem Docker, é ela que desliga os servidores: espera terminar.
+    local tentativa
+    for ((tentativa = 0; tentativa < 100; tentativa++)); do
+      kill -0 "$pid" 2>/dev/null || break
+      sleep 0.1
+    done
   fi
   rm -f "$ARQUIVO_PID"
   if docker_no_ar && [[ -n $(scripts/docker.sh ps -q 2>/dev/null) ]]; then
@@ -356,11 +363,65 @@ parar() {
   passo "Jogo desligado. Os dados continuam em data/."
 }
 
+listar_copias() {
+  local bancos=(backups/*/cripta.db) nome data i
+  echo "Cópias em backups/, da mais nova para a mais antiga:"
+  for ((i = ${#bancos[@]} - 1; i >= 0; i--)); do
+    nome=${bancos[i]#backups/}
+    nome=${nome%/cripta.db}
+    # Sem cópia nenhuma o padrão acima fica como está; *.parcial é cópia interrompida.
+    [[ -f ${bancos[i]} && $nome != *.parcial ]] || continue
+    data=""
+    [[ $nome =~ ^data-([0-9]{4})([0-9]{2})([0-9]{2})-([0-9]{2})([0-9]{2}) ]] &&
+      data="   de ${BASH_REMATCH[3]}/${BASH_REMATCH[2]}/${BASH_REMATCH[1]}"
+    [[ -z $data ]] || data+=" às ${BASH_REMATCH[4]}:${BASH_REMATCH[5]}"
+    echo "  $nome$data"
+  done
+}
+
+# Só mexe em data/ depois de a cópia estar conferida e inteira ao lado.
+restaurar() { # nome da cópia, ou vazio para listar
+  local nome=${1%/} guardada nova=data-restaurando
+  nome=${nome#backups/}
+  if [[ -z $nome ]]; then
+    listar_copias
+    echo "Para voltar a uma delas: scripts/jogar.sh restaurar NOME-DA-CÓPIA"
+    return
+  fi
+  if [[ $nome == */* || $nome == *.parcial || ! -f backups/$nome/cripta.db ]]; then
+    listar_copias >&2
+    falhar "Não há a cópia '$nome'. Nada foi mudado."
+  fi
+  ! link_externo_ligado ||
+    falhar "O link das fichas está ligado. Antes: scripts/acesso-externo.sh desligar"
+  echo "O jogo vai ser desligado e data/ volta a ser como na cópia $nome." >&2
+  echo "Os dados de agora não se perdem: ficam guardados ao lado." >&2
+  confirmar "Voltar a essa cópia? [s/N]" n || falhar "Nada foi mudado."
+  parar
+  ! responde "http://127.0.0.1:$PORTA_API/api/health" ||
+    falhar "O jogo ainda está no ar na porta $PORTA_API. Feche a janela dele e tente de novo. Nada foi mudado."
+  rm -rf "$nova"
+  if ! cp -a "backups/$nome" "$nova"; then
+    rm -rf "$nova"
+    falhar "Não consegui copiar (falta espaço em disco?). Nada foi mudado."
+  fi
+  touch "$nova/.gitkeep"
+  if [[ -d data ]]; then
+    guardada=data-guardada-$(date +%Y%m%d-%H%M%S-%N)
+    chmod --reference=data "$nova"
+    mv data "$guardada"
+    passo "Os dados de antes ficaram em $guardada/"
+  fi
+  mv "$nova" data
+  passo "Pronto. Suba o jogo: scripts/jogar.sh"
+}
+
 case "${1:-}" in
   "") jogar docker ;;
   --atualizar) jogar docker 1 ;;
   --sem-docker) jogar local ;;
   zerar) zerar ;;
   parar) parar ;;
-  *) falhar "Uso: scripts/jogar.sh [--atualizar | --sem-docker | zerar | parar]" ;;
+  restaurar) restaurar "${2:-}" ;;
+  *) falhar "Uso: scripts/jogar.sh [--atualizar | --sem-docker | zerar | parar | restaurar [cópia]]" ;;
 esac

@@ -177,14 +177,14 @@ Quando o app voltar, ajuste os PV pelo painel.
 
 Antes de subir, o `jogar.sh` copia a pasta `data/` para `backups/data-<data e hora>/` (ficam as
 10 mais novas e a mais nova de cada um dos últimos 7 dias; se nada mudou, não cria outra). Para
-voltar a uma delas:
+voltar a uma delas, veja os nomes:
 
 ```sh
-scripts/jogar.sh parar
-mv data data-guardada
-cp -a backups/data-AAAAMMDD-HHMMSS-000000 data
-scripts/jogar.sh
+scripts/jogar.sh restaurar
 ```
 
-Troque o nome pela cópia que você quer. A pasta `data-guardada` fica como segurança. Se a cópia
-for de antes de uma atualização, volte também o código para a versão daquela época.
+Depois rode `scripts/jogar.sh restaurar` seguido do nome que você quer e, quando terminar,
+`scripts/jogar.sh`. O comando pede confirmação, desliga o jogo e guarda os dados de agora numa
+pasta `data-guardada-…`, ao lado; com um nome errado, não mexe em nada. Se a cópia for de antes
+de uma atualização, volte também o código para a versão daquela época e suba com
+`scripts/jogar.sh --atualizar`.

@@ -253,7 +253,7 @@ Etapa 3: armadilha e revés. Fosso de 3 m de fundo com lajes que viram. Tobias, 
 
 **Notas**
 
-Armadilha: o primeiro que pisar no meio faz as lajes virarem. Salvaguarda de Destreza CD 12; falha: cai 3 m, 1d6 contundente e fica Caído (quem vinha a menos de 1,5 m também testa). A grade da entrada desce: é o revés. As lajes ficam abertas até o amanhecer (ninguém testa de novo): para atravessar depois, vá pela beirada ou desça e suba do outro lado. Sair do fosso não pede teste (parede irregular, custa o dobro do deslocamento) e dá para subir já do outro lado. A alavanca do outro lado abre as duas grades. A mochila é achada sem teste: entregue 1 poção a cada jogador agora. O medalhão é sempre encontrado; nunca o esconda atrás de um dado. Quando o medalhão sair do pescoço de Rufo, os ossos começam a tremer (esqueletos opcionais). Eles não sobem a parede do fosso: quem está em cima pode atirar de lá, e eles atiram de volta. Ao sair, o grupo pode fazer um descanso curto na capela.
+Armadilha: o primeiro que pisar no meio faz as lajes virarem. Salvaguarda de Destreza CD 12; falha: cai 3 m, 1d6 contundente e fica Caído (quem vinha a menos de 1,5 m também testa). A grade da entrada desce: é o revés. As lajes ficam abertas até o amanhecer e ninguém repete a salvaguarda: para atravessar depois, vá pela beirada (Acrobacia CD 10, como na tabela) ou desça e suba do outro lado (sem teste). Sair do fosso não pede teste (parede irregular, custa o dobro do deslocamento) e dá para subir já do outro lado. A alavanca do outro lado abre as duas grades. A mochila é achada sem teste: entregue 1 poção a cada jogador agora. O medalhão é sempre encontrado; nunca o esconda atrás de um dado. Quando o medalhão sair do pescoço de Rufo, os ossos começam a tremer (esqueletos opcionais). Eles não sobem a parede do fosso: quem está em cima pode atirar de lá, e eles atiram de volta. Ao sair, o grupo pode fazer um descanso curto na capela.
 
 Se perguntarem por que a grade estava aberta: ela se rearma sozinha ao amanhecer; Tobias ficou por
 causa da perna e da porta da capela fechada.
@@ -309,7 +309,7 @@ podem ser atacados normalmente; a partir da 2ª, agem na iniciativa deles.
 
 - Esqueleto: iniciativa +3, Espada curta +5, 1d6+3; Arco curto +5, 1d6+3
 
-*Sem combate:* Dizer o nome de Aldemar e pedir licença (sem teste) os faz deitar, mesmo depois da iniciativa: é só uma frase no turno de um personagem, sem gastar ação (p. 13), e o combate acaba. Também dá para sair do fosso antes que fiquem de pé e ir embora.
+*Sem combate:* Dizer o nome de Aldemar com respeito, por exemplo pedindo licença (sem teste), os faz deitar, mesmo depois da iniciativa: é só uma frase no turno de um personagem, sem gastar ação (p. 13), e o combate acaba. Também dá para sair do fosso antes que fiquem de pé e ir embora.
 
 **Testes**
 
@@ -366,7 +366,7 @@ EXTRA OPCIONAL, até 45 minutos. Só use se, na pausa, o grupo estiver dentro do
 
 **Notas**
 
-As 420 PO bastam para pagar a dívida de Pedravau (400 PO): abrem o final “A segunda chance” sem sacrifício. Os guardiões só se levantam se alguém abrir o baú ou pegar a chave sem dizer para que quer o ouro. Fora do extra, ignore esta sala.
+As 420 PO bastam para pagar a dívida de Pedravau (400 PO): abrem o final “A segunda chance” sem sacrifício. Os guardiões só se levantam se alguém abrir o baú ou pegar a chave sem dizer para que quer o ouro, ou se o arrombamento falhar. Fora do extra, ignore esta sala.
 
 **Encontro: Os guardiões das oferendas** (opcional) — 2× Esqueleto
 
@@ -381,7 +381,7 @@ Dois esqueletos na água. 100 XP: dificuldade baixa.
 | Quando | Teste | Sucesso | Falha |
 |---|---|---|---|
 | Saltar de bloco em bloco | Acrobacia CD 10 | Atravessa seco e rápido. | Cai na água: nada acontece além do banho e do terreno difícil. |
-| Abrir a fechadura com ferramentas de ladrão | Destreza CD 15 | O baú abre sem barulho. | A fechadura não cede; há a chave no guardião. |
+| Abrir a fechadura com ferramentas de ladrão | Destreza CD 15 | O baú abre (sem a explicação, os guardiões se levantam). | A fechadura não cede; há a chave no guardião. |
 | Arrombar o baú | Atletismo CD 13 | A tampa estala e abre. | O barulho acorda os guardiões. |
 | Entender o que os guardiões esperam | Religião CD 12 | Eles guardam as oferendas para a vila: diga para que é o ouro. | Não se sabe; a postura de quem espera resposta é a única dica. |
 
@@ -420,7 +420,7 @@ Etapa 4: chefe. Sir Aldemar, erguido como wight, fica entre a porta e o sarcófa
 | **Medalhão + juramento** (qualquer ordem) | as duas ações acima | **A luta acaba.** Ele volta a dormir |
 | Diz “Sir Aldemar” pela primeira vez **depois da iniciativa** (o que foi dito antes, aqui ou em outra sala, não conta) | de graça | Sem Dreno de Vida no próximo turno dele |
 | Fala com ele | 1 ação, Persuasão CD 13 (uma tentativa por luta) | Ele perde o próximo turno |
-| Derruba o lustre (a corrente desce presa a uma coluna) | 1 ação: Atletismo CD 12 ou ataque à corrente (CA 10) a até 1,5 m dessa coluna; flecha, arremesso ou magia que acerte objetos, de qualquer ponto da sala | Ele sempre conta como embaixo: Destreza CD 12 ou 2d6 contundente e Caído (uma vez) |
+| Derruba o lustre (a corrente passa pelas quatro colunas) | 1 ação: Atletismo CD 12 ou ataque à corrente (CA 10) a até 1,5 m de qualquer uma delas; flecha, arremesso ou magia que acerte objetos, de qualquer ponto da sala | Ele sempre conta como embaixo: Destreza CD 12 ou 2d6 contundente e Caído (uma vez) |
 | Usa água benta | no lugar de um ataque, até 6 m | Destreza CD 8 + Des + proficiência ou 2d8 radiante |
 | Usa as colunas | posição | +2 de CA contra o arco |
 | Aceitou sussurros antes da luta | já aconteceu | Ele começa com 5 PV temporários (um aceite) ou 10 (dois). É um valor só |

@@ -16,6 +16,7 @@ __pycache__/
 # Frontend
 node_modules/
 .next/
+.next-impressos/
 next-env.d.ts
 *.tsbuildinfo
 frontend/test-results/

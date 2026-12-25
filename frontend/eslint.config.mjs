@@ -8,6 +8,7 @@ export default defineConfig([
   // Gerado por `pnpm gen:types`.
   globalIgnores([
     ".next/**",
+    ".next-impressos/**",
     "next-env.d.ts",
     "src/lib/api/tipos.ts",
     "test-results/**",

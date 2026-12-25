@@ -63,6 +63,19 @@ rede, aplica as migrações, roda os testes e encerra:
 scripts/docker.sh --profile postgres up --build --exit-code-from testes-postgres postgres testes-postgres
 ```
 
+### Fichas preenchidas de casa
+
+Dias antes da sessão, os jogadores podem montar a ficha por um link temporário na internet
+(Tailscale Funnel, porta 8443), que só serve para isso:
+
+```sh
+scripts/acesso-externo.sh ligar      # e depois: estado, desligar
+```
+
+Passo a passo, mensagem para o grupo e problemas comuns:
+[docs/fichas-antes-da-sessao.md](docs/fichas-antes-da-sessao.md). Precisa do app rodando com
+Docker.
+
 ## Sem Docker
 
 Requisitos:
@@ -111,6 +124,11 @@ pnpm e2e
 Sobem uma API e um site próprios (portas 8717, 8718 e 3717), com um banco temporário: não
 tocam em `data/`. Rode sem outro `next dev` aberto nesta pasta. As capturas das telas ficam em
 `frontend/test-results/capturas/`.
+
+No fim, `pnpm e2e` testa também o link externo (`pnpm e2e:externo`, portas 8727 a 8743 e
+3727): constrói o site, sobe o portão num contêiner descartável e simula o HTTPS do Funnel.
+Esses testes, e os do portão no backend, precisam do Docker com a imagem do portão já baixada
+(`docker pull nginx:1.30.9-alpine`); sem ela, são pulados.
 
 ## Telas do jogador
 

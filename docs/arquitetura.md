@@ -200,3 +200,25 @@ Os servidores escutam em `0.0.0.0`. O navegador monta o endereço da API com o h
 própria página e a porta de `NEXT_PUBLIC_API_PORT` (8000). CORS e a origem do
 WebSocket aceitam IPs privados e `*.local` (`CORS_ORIGIN_REGEX` muda isso). No modo de
 desenvolvimento, o Next libera as mesmas faixas em `allowedDevOrigins`.
+
+## Acesso externo
+
+Para os jogadores montarem a ficha de casa, `scripts/acesso-externo.sh` publica **só o portão**
+(`portao/`, nginx em `127.0.0.1:8480`) pelo Tailscale Funnel. As portas 3000 e 8000 nunca são
+publicadas. São duas trancas com a mesma regra, "o que não está na lista não passa":
+
+| Onde | O que faz |
+|---|---|
+| `portao/nginx.conf.template` | lista de métodos e caminhos; pergunta ao servidor se o convite vale antes de entregar qualquer arquivo; limites por IP; cabeçalhos |
+| `app/api/portao.py` | marca do portão, lista de rotas da API, convite, origem e fim do acesso |
+| `app/servicos/externo.py` | formato de `data/externo/` (também escrito por `scripts/acesso_externo.py`) |
+| `app/servicos/visao.py` (`visao_de_fora`) | o que um jogador de fora recebe, montado campo a campo |
+
+Rota nova que o jogador precise de casa entra nas duas listas (`LIBERADAS` e o `map` do
+nginx); os testes (`test_externo.py`, `test_portao.py`) percorrem todas as rotas e falham se
+passar algo fora delas. O site escolhe o modo pelo protocolo (`lib/enderecos.ts`): `http` é o
+Wi-Fi, com duas portas; `https` é o link externo, com uma só.
+
+Os arquivos do site saem inteiros para quem tem o convite, inclusive os das telas do mestre:
+não escreva nome, texto ou id da aventura no código do frontend.
+

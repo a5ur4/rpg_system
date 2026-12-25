@@ -190,6 +190,51 @@ curl -s $API/api/mestre/jogadores -H "Authorization: Bearer $M"
 curl -s -X DELETE $API/api/mestre/jogadores/ID -H "Authorization: Bearer $M"
 ```
 
+## Acesso externo (fichas de casa)
+
+Ligado por `scripts/acesso-externo.sh`. O navegador de fora fala com o portão (nginx, perfil
+`externo` do compose), em um endereço só (`https://<computador>.ts.net:8443`) para site, API e
+WebSocket. O portão põe em tudo o cabeçalho `X-Cripta-Portao` (segredo de
+`data/externo/marca`) e o IP real em `X-Cripta-Ip`, por cima do que o navegador mandar.
+
+No servidor, um pedido **com** a marca é de fora; com marca errada, `403`; sem marca, nada
+muda. De fora:
+
+- só as rotas abaixo; o resto é `404`, inclusive rota criada depois:
+  `POST /api/acesso/jogador`, `GET|DELETE /api/acesso`, `GET /api/regras`,
+  `GET /api/personagens/prontos`, `POST /api/personagens/previa`, `POST /api/personagens`,
+  `PUT|DELETE /api/personagens/{id}`, `POST /api/personagens/{id}/finalizar`,
+  `POST /api/personagens/{id}/retrato`, `GET /api/imagens/{id}/arquivo` e `/ws`;
+- cookie `cripta_convite` válido e sessão em `preparacao`, senão `401` ou `403` com o
+  cabeçalho `X-Cripta-Fora` (`sem-convite` ou `mesa-comecou`);
+- `Origin` exatamente igual ao endereço do link (exceto em `GET`);
+- só token de **jogador** (mestre e telão: `403`), cookies `Secure`;
+- fichas vão como no primeiro dia (sem o que a mesa fez) e só com o retrato que o próprio
+  jogador enviou; o arquivo de imagem, só o que ele enviou;
+- no WebSocket, só `sistema.*`: nenhuma ação na mesa. O `sessao.estado` leva a própria ficha e,
+  do grupo, nome, jogador, espécie e classe. Fechamento `4403`: o acesso externo acabou,
+  recarregue a página.
+
+| Rota | Quem | O que faz |
+|---|---|---|
+| `POST /api/externo/convite` | de fora, sem token | `{"convite"}` → cookie `cripta_convite` (`204`) |
+| `GET /api/externo/conferir` | o portão | o convite do cookie vale? `204`, `401` ou `403` |
+| `GET /api/mestre/externo` | M | `{ligado, expiraEm, endereco, encerrado, entraram}` |
+| `DELETE /api/mestre/externo` | M | encerra o convite e desconecta quem está por fora |
+
+No Wi-Fi as duas rotas `/api/externo/*` respondem `404`.
+
+**Convite.** O link é `…/convite#CODIGO.SEGREDO`: o que vem depois do `#` não vai para o
+servidor; a página o troca pelo cookie. Só o hash fica em `data/externo/convite.json`. Cada
+`ligar` cria outro; vence sozinho (padrão: 7 dias); iniciar a sessão o encerra de vez, mesmo
+que o começo seja desfeito. Entradas e recusas ficam em `data/externo/entradas.jsonl`, sem PIN
+nem convite. Nada disso entra no backup.
+
+**Limites de fora** (em 5 minutos, separados dos do Wi-Fi): 10 erros de código ou PIN por IP,
+5 de PIN por IP e nome, 60 no total; 30 por nome em um dia (o mestre libera trocando o PIN).
+Jogadores novos criados por fora: até 6 (`ligar --vagas`). No portão: 20 pedidos por segundo
+(rajada de 120) e 30 conexões por IP, corpo de até 256 KB (16 MB no retrato).
+
 ## Tempo real (`/ws`)
 
 `ws://<computador>:8000/ws`. Toda mensagem é JSON; os tipos são `EventoMestre`,

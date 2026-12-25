@@ -7,7 +7,14 @@ aparelhos que caem e voltam. Sai com erro se uma ação for recusada ou demorar,
 aparelho ficar com um PV diferente do que foi feito, se o servidor registrar um erro ou se a
 memória dele crescer sem parar.
 
-    cd backend && uv run python ../scripts/estabilidade.py [--minutos 30]
+    cd backend && uv run python ../scripts/estabilidade.py [--minutos 30] [--pausa 0.3]
+
+Sobre a memória: os objetos Python do servidor não se acumulam por ação (contagem igual depois
+de 2.000 e de 6.000 ações). O que cresce é o registro da mesa, no banco, e o "desfazer" o lê
+inteiro: um pico de uns 2,5 MB a cada 1.000 linhas, que o Python nem sempre devolve ao
+sistema. Não há limite até zerar a sessão. Medido em 30 minutos e 5.300 ações: de 97 a 105 MB.
+Uma noite de 4h30 numa mesa de verdade fica em poucos milhares de linhas, ou seja, mais uns
+5 a 10 MB.
 """
 
 import argparse
@@ -42,6 +49,7 @@ class Mesa:
         self.porta, self.base = porta, f"http://127.0.0.1:{porta}"
         self.acoes = self.reconexoes = self.conferencias = self.combates = 0
         self.pior_ms = 0.0
+        self.pausa = 0.3  # segundos entre uma ação e a próxima
         self.fora = ""  # o jogador cujo aparelho está desligado agora
 
     async def montar(self) -> None:
@@ -192,7 +200,7 @@ class Mesa:
             if random.random() < 0.05:
                 passo = self.desfazer
             await passo()
-            await asyncio.sleep(0.3)
+            await asyncio.sleep(self.pausa)
         await self.conferir()
         for aparelho in self.aparelhos():
             await aparelho.ws.close()
@@ -216,7 +224,9 @@ def crescimento(amostras: list[tuple[float, float]]) -> tuple[float, float]:
 def main() -> int:
     argumentos = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     argumentos.add_argument("--minutos", type=float, default=30)
-    minutos = argumentos.parse_args().minutos
+    argumentos.add_argument("--pausa", type=float, default=0.3, help="0 acelera a sessão")
+    pedido = argumentos.parse_args()
+    minutos = pedido.minutos
     with socket.socket() as livre:
         livre.bind(("127.0.0.1", 0))
         porta = livre.getsockname()[1]
@@ -253,6 +263,7 @@ def main() -> int:
 
             async def rodar():
                 mesa = Mesa(porta)
+                mesa.pausa = pedido.pausa
                 await mesa.montar()
                 return mesa, await mesa.correr(minutos * 60, servidor.pid)
 

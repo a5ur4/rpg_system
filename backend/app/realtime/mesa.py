@@ -265,6 +265,7 @@ async def desfazer(mesa: Mesa, dados: a.DadosDesfazer) -> None:
             setattr(mesa.sala, chave, antes)
     apagar = set(ultima["registro"])
     if apagar:
+        # Lê o registro inteiro: cerca de 2,5 MB de pico a cada 1.000 linhas, pouco numa noite.
         consulta = select(EventoDB).where(EventoDB.tipo == "registro")
         for linha in await mesa.db.scalars(consulta):
             if isinstance(linha.dados, dict) and linha.dados.get("id") in apagar:

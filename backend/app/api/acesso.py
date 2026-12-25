@@ -3,11 +3,12 @@
 import asyncio
 import hmac
 import secrets
+from math import ceil
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -31,6 +32,8 @@ from app.servicos.visao import sala_de_jogo
 router = APIRouter(prefix="/api/acesso", tags=["acesso"])
 
 MAXIMO_DE_JOGADORES = 12
+# Por fora, cada login certo abre um acesso novo: de um mesmo jogador ficam os mais novos.
+MAXIMO_DE_ACESSOS_DE_FORA = 3
 VALIDADE_COOKIE = 7 * 24 * 3600
 UM_DIA = 24 * 3600
 ARQUIVOS = "/api/imagens"
@@ -38,11 +41,16 @@ ARQUIVOS = "/api/imagens"
 
 def _limitar(request: Request, chave: str, maximo: int = 5, janela: float | None = None) -> None:
     if espera := request.app.state.limitador.tentar(chave, maximo, janela):
-        raise HTTPException(
-            429,
-            "Muitas tentativas erradas. Espere alguns minutos.",
-            headers={"Retry-After": str(int(espera) + 1)},
-        )
+        mensagem = "Muitas tentativas erradas. Espere alguns minutos."
+        if chave.startswith("fora-nome:"):
+            # O nome fica trancado um dia inteiro: quem libera antes é o mestre.
+            horas = ceil(espera / 3600)
+            mensagem = (
+                "Muitos PINs errados com este nome: ele fica trancado pelo link por até "
+                f"{horas} h. "
+                "Peça ao mestre para redefinir o seu PIN no painel, que libera na hora."
+            )
+        raise HTTPException(429, mensagem, headers={"Retry-After": str(int(espera) + 1)})
 
 
 def _regras_de_fora(fora: DeFora) -> list[tuple[str, int, float | None]]:
@@ -174,7 +182,22 @@ async def entrar_jogador(
                 nome=jogador.nome,
             )
         quem = Identidade(papel=Papel.JOGADOR, jogador_id=jogador.id, nome=jogador.nome)
-        return await _abrir(db, resposta, quem, seguro=fora is not None)
+        acesso = await _abrir(db, resposta, quem, seguro=fora is not None)
+        if fora:
+            await _aposentar_de_fora(request, db, jogador.id, acesso.token)
+        return acesso
+
+
+async def _aposentar_de_fora(
+    request: Request, db: AsyncSession, jogador_id: str, token: str
+) -> None:
+    """Login certo repetido por fora não acumula acessos. Os do Wi-Fi não entram na conta."""
+    abertos = request.app.state.acessos_de_fora.setdefault(jogador_id, [])
+    abertos.append(hash_token(token))
+    if antigos := abertos[:-MAXIMO_DE_ACESSOS_DE_FORA]:
+        del abertos[:-MAXIMO_DE_ACESSOS_DE_FORA]
+        await db.execute(delete(AcessoDB).where(AcessoDB.token_hash.in_(antigos)))
+        await db.commit()
 
 
 @router.post("/telao")

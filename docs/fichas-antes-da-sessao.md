@@ -59,7 +59,8 @@ Troque `LINK` pelo link que o script mostrou:
 > 1. Digite o seu nome (o seu, não o do personagem) e invente um PIN de 4 números. **Anote o
 >    PIN**: no dia do jogo você entra com o mesmo nome e PIN.
 > 2. Escolha um herói pronto (5 minutos) ou crie do zero (uns 20 minutos). Salva sozinho.
-> 3. Toque em "Terminar" no fim.
+> 3. No fim, toque em "Começar a jogar" (herói pronto) ou em "Terminar a ficha" (criado do
+>    zero) e confirme em "Terminar".
 >
 > Não repasse o link. Ele para de funcionar em uma semana ou quando o jogo começar.
 
@@ -116,6 +117,7 @@ assim, rode `desligar` para tirar o endereço da internet.
 | O link não abre | Notebook suspenso, desligado ou sem internet. Na primeira vez, o nome pode levar até 10 minutos para funcionar fora da sua rede. |
 | "Sem resposta agora" | O app está parado ou reiniciando: `scripts/docker.sh ps` e `scripts/docker.sh up -d`. |
 | "Muitas tentativas erradas" | Espere 5 minutos. Os erros de uma pessoa não bloqueiam as outras, a não ser que estejam na mesma internet. |
+| "Muitos PINs errados com este nome" | Depois de 30 PINs errados, o nome fica trancado pelo link por **24 horas**. Para liberar na hora, redefina o PIN no painel, aba **Grupo**, e avise o jogador. No Wi-Fi o nome continua entrando. |
 | "As vagas pelo link acabaram" | Remova um jogador criado por engano (painel, aba Grupo) ou rode `ligar --vagas 8`. |
 | Alguém esqueceu o PIN | Painel, aba **Grupo**: redefina o PIN do jogador. |
 | "O app no ar é de antes do link externo" | Atualize: `scripts/docker.sh up -d --build`. |

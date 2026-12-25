@@ -521,6 +521,29 @@ def test_pin_errado_de_fora_nao_tranca_a_conta_no_wifi(link):
     assert link.entrar("Ana", pin="5678", ip="192.0.2.201").status_code == 200
 
 
+def test_nome_trancado_diz_o_prazo_e_quem_libera(link):
+    link.mesa.jogador("Ana")
+    for numero in range(30):
+        assert link.entrar("Ana", pin="0000", ip=f"198.51.100.{numero}").status_code == 401
+    trancado = link.entrar("Ana", ip="192.0.2.200")
+    assert trancado.status_code == 429 and int(trancado.headers["retry-after"]) > 23 * 3600
+    mensagem = trancado.json()["detail"]
+    assert "24 h" in mensagem and "mestre" in mensagem and "minutos" not in mensagem
+    # O erro comum, de poucos minutos, continua dizendo o que dizia.
+    for _ in range(10):
+        link.entrar("Bia", ip="192.0.2.210", codigo="ERRADO")
+    assert "alguns minutos" in link.entrar("Bia", ip="192.0.2.210").json()["detail"]
+
+
+def test_login_certo_repetido_por_fora_nao_acumula_acessos(link):
+    mesa = link.mesa
+    do_wifi = mesa.jogador("Ana")
+    de_fora_ = [link.jogador("Ana", ip=f"203.0.113.{n}") for n in range(1, 6)]
+    vivos = [link.pedir("GET", "/api/acesso", token=t).status_code for t in de_fora_]
+    assert vivos == [401, 401, 200, 200, 200]
+    assert mesa.pedir("GET", "/api/acesso", do_wifi).status_code == 200
+
+
 @pytest.mark.parametrize("erro", ["codigo", "pin"])
 def test_200_tentativas_em_paralelo_sao_contidas(link, erro):
     mesa = link.mesa

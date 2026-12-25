@@ -84,6 +84,8 @@ def criar_app(config: Config | None = None) -> FastAPI:
     app.state.acervo = None
     app.state.senha_mestre = config.senha_mestre
     app.state.limitador = Limitador()
+    # Os acessos abertos pelo link externo, por jogador (só desde que o app subiu).
+    app.state.acessos_de_fora = {}
     app.state.recibos = Recibos()
     app.state.processando = asyncio.Semaphore(2)
 

@@ -11,8 +11,12 @@ CRIPTA_GID=$(id -g)
 export ENDERECO_LAN CRIPTA_UID CRIPTA_GID
 mkdir -p data
 
-# Antes de subir o backend com uma migração nova, guarda uma cópia de data/ em backups/.
+# Guarda uma cópia de data/ em backups/: sempre que a imagem vai ser reconstruída (é a hora
+# em que uma atualização põe as fichas em risco) e, sem isso, antes de o banco mudar de versão.
 case " $* " in
+  *" --build "* | *" build "*)
+    python3 scripts/copiar_dados.py --sempre
+    ;;
   *" up "* | *" run "* | *" create "* | *" start "* | *" restart "*)
     python3 scripts/copiar_dados.py
     ;;

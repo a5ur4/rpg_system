@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Antes de subir uma versão que muda o banco, guarda uma cópia de `data/`.
+"""Antes de atualizar o app, guarda uma cópia de `data/` em `backups/`.
 
-Chamado pelo `scripts/docker.sh`. Sai sem fazer nada se não há banco ou se ele já está na
-versão deste código. Se a cópia falhar, sai com erro, e nada deve ser atualizado.
+Chamado pelo `scripts/docker.sh`: com `--sempre` quando a imagem vai ser reconstruída e, sem
+isso, só quando o banco ainda não está na versão deste código. Sai sem fazer nada se não há
+banco. Se a cópia falhar, sai com erro, e nada deve ser atualizado. Das cópias que ele mesmo
+criou, ficam as `MANTER` mais novas.
 """
 
+import os
+import re
 import shutil
 import sqlite3
 import sys
@@ -13,6 +17,8 @@ from datetime import datetime
 from pathlib import Path
 
 BANCO = "cripta.db"
+MANTER = 10
+NOME_DA_COPIA = re.compile(r"data-\d{8}-\d{6}-\d{6}")
 
 
 def versao_do_codigo(raiz: Path) -> str:
@@ -37,42 +43,94 @@ def versao_do_banco(banco: Path) -> str | None:
         return linha[0] if linha else None
 
 
+def _copiar_arquivo(origem: str, destino: str) -> None:
+    try:
+        shutil.copy2(origem, destino)
+    except FileNotFoundError:
+        # Com o app no ar, um arquivo apagado no meio da cópia não é uma falha.
+        if os.path.exists(origem):
+            raise
+
+
+def copiar_arquivos(dados: Path, destino: Path) -> None:
+    """Tudo menos o banco e `externo/`: voltar uma cópia não pode ressuscitar um convite."""
+    shutil.copytree(
+        dados,
+        destino,
+        ignore=shutil.ignore_patterns(f"{BANCO}*", "externo"),
+        copy_function=_copiar_arquivo,
+        dirs_exist_ok=True,
+    )
+
+
 def copiar(dados: Path, destino: Path) -> None:
-    destino.parent.mkdir(mode=0o700, exist_ok=True)
+    destino.mkdir(mode=0o700)
+    # Os arquivos vão antes e depois do banco: com o app gravando, o que o banco copiado cita
+    # está em uma das duas passadas.
+    copiar_arquivos(dados, destino)
     # O banco vai pela API de backup do SQLite: a cópia sai inteira mesmo com o app no ar.
-    # `externo/` fica de fora: voltar uma cópia não pode ressuscitar um convite.
-    shutil.copytree(dados, destino, ignore=shutil.ignore_patterns(f"{BANCO}*", "externo"))
-    destino.chmod(0o700)
     with closing(abrir(dados / BANCO)) as origem, closing(sqlite3.connect(destino / BANCO)) as c:
         origem.backup(c)
         if c.execute("PRAGMA integrity_check").fetchone() != ("ok",):
             raise sqlite3.DatabaseError("a cópia do banco não passou na verificação")
+    copiar_arquivos(dados, destino)
+    destino.chmod(0o700)
 
 
-def main(raiz: Path) -> int:
+def apagar_antigas(pasta: Path, recem_feita: Path) -> None:
+    """Só o que este script criou (pelo nome); o resto de `backups/` não é tocado."""
+    antigas = sorted(
+        (
+            copia
+            for copia in pasta.iterdir()
+            # A recém-feita fica sempre, mesmo que o relógio do computador tenha voltado.
+            if copia != recem_feita
+            and NOME_DA_COPIA.fullmatch(copia.name)
+            and copia.is_dir()
+            and not copia.is_symlink()
+        ),
+        reverse=True,
+    )
+    for sobra in antigas[MANTER - 1 :]:
+        shutil.rmtree(sobra, ignore_errors=True)
+
+
+def main(raiz: Path, sempre: bool = False) -> int:
     dados = raiz / "data"
     if not (dados / BANCO).is_file():
         return 0
-    destino = raiz / "backups" / f"data-{datetime.now():%Y%m%d-%H%M%S-%f}"
+    pasta = raiz / "backups"
+    destino = pasta / f"data-{datetime.now():%Y%m%d-%H%M%S-%f}"
+    # Só ganha o nome de cópia quando está inteira.
+    parcial = destino.with_name(f"{destino.name}.parcial")
     try:
         atual, nova = versao_do_banco(dados / BANCO), versao_do_codigo(raiz)
-        if atual == nova:
+        if atual == nova and not sempre:
             return 0
-        copiar(dados, destino)
+        pasta.mkdir(mode=0o700, exist_ok=True)
+        copiar(dados, parcial)
+        parcial.rename(destino)
     except (OSError, shutil.Error, sqlite3.Error, ValueError) as erro:
-        shutil.rmtree(destino, ignore_errors=True)
+        # `shutil.Error` traz uma lista, um item por arquivo: a primeira causa basta.
+        causa = erro.args[0][0][2] if isinstance(erro, shutil.Error) else erro
         print(
-            f"Não consegui copiar {dados} antes de atualizar o banco: {erro}\nNADA foi atualizado.",
+            f"Não consegui copiar {dados} antes de atualizar: {causa}\n"
+            "Confira o espaço em disco e tente de novo.\nNADA foi atualizado.",
             file=sys.stderr,
         )
         return 1
+    finally:
+        # Cópia pela metade (falha ou Ctrl-C) não fica: não conta como cópia nem ocupa disco.
+        shutil.rmtree(parcial, ignore_errors=True)
+    if atual != nova:
+        print(f"Esta versão atualiza o banco ({atual} -> {nova}).", file=sys.stderr)
     print(
-        f"Esta versão atualiza o banco ({atual} -> {nova}). Cópia de data/ guardada em:\n"
-        f"  {destino}",
+        f"Cópia de data/ guardada em (ficam as {MANTER} mais novas):\n  {destino}",
         file=sys.stderr,
     )
+    apagar_antigas(pasta, destino)
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(Path(__file__).resolve().parents[1]))
+    sys.exit(main(Path(__file__).resolve().parents[1], sempre="--sempre" in sys.argv[1:]))

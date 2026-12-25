@@ -37,9 +37,11 @@ usuário 1000 e sem `ENDERECO_LAN`. Se o IP do computador mudar, rode
 
 ### Atualizar para uma versão nova
 
-Atualize sempre com `scripts/docker.sh up -d --build`. Se a versão nova mudar o banco, o
-script copia `data/` para `backups/data-<data e hora>/` antes e mostra onde ficou; se a
-cópia falhar, nada é atualizado. A cópia tem a senha do mestre e os hashes dos PINs.
+Atualize sempre com `scripts/docker.sh up -d --build`. Antes de construir, o script copia
+`data/` para `backups/data-<data e hora>/` e mostra onde ficou, mesmo que o banco não mude;
+se a cópia falhar (disco cheio, por exemplo), nada é atualizado. Sem `--build`, ele só copia
+quando o banco vai mudar de versão. Das cópias que ele cria, ficam as 10 mais novas: o que
+mais houver em `backups/` não é tocado. A cópia tem a senha do mestre e os hashes dos PINs.
 
 Para voltar à versão anterior: `scripts/docker.sh down`, renomeie `data/` para outro nome,
 copie a pasta de `backups/` para `data/`, volte o código e suba com `up -d --build`.

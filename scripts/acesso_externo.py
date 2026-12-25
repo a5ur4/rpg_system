@@ -140,6 +140,11 @@ def _entradas(dados: Path) -> list[dict]:
     return lidas
 
 
+def _legivel(texto: str) -> str:
+    """Nomes vêm de fora: nada de caractere de controle no terminal."""
+    return "".join(c for c in texto if c.isprintable())
+
+
 def estado(dados: Path, banco: Path) -> str:
     """O relatório do comando `estado`."""
     convite = ler_convite(dados)
@@ -170,10 +175,10 @@ def estado(dados: Path, banco: Path) -> str:
         if escolhas is None:
             ficha = "ainda sem ficha"
         else:
-            heroi = json.loads(escolhas).get("nome") or "sem nome"
+            heroi = _legivel(json.loads(escolhas).get("nome") or "") or "sem nome"
             ficha = f"ficha {'PRONTA' if finalizado else 'em rascunho'} ({heroi})"
         ultima = datetime.fromisoformat(quando[id_]).astimezone().strftime("%d/%m %H:%M")
-        linhas.append(f"  {nome}: {ficha}, última entrada em {ultima}")
+        linhas.append(f"  {_legivel(nome)}: {ficha}, última entrada em {ultima}")
     if not de_fora:
         linhas.append("  ninguém ainda.")
     if recusas:

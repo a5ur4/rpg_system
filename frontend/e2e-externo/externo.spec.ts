@@ -6,6 +6,7 @@ import { png } from "../e2e/imagens";
 import { acesso, ligarPortao, ORIGEM, RAIZ, temDocker } from "./funnel";
 
 test.describe.configure({ mode: "serial" });
+const CAPTURAS = "test-results/capturas-externo";
 test.skip(!temDocker(), "sem Docker ou sem a imagem nginx:1.30.9-alpine");
 
 let desligar: (() => Promise<void>) | null = null;
@@ -125,6 +126,7 @@ test("sem o convite, só a página neutra", async ({ page }) => {
     await expect(page.locator("body")).not.toContainText(/Cripta|Juramento/);
     await expect(page.locator("input, form")).toHaveCount(0);
   }
+  await page.screenshot({ path: `${CAPTURAS}/1-sem-convite.png` });
   await page.goto(`${ORIGEM}/convite#${codigo}.segredo-errado`);
   await expect(page.getByRole("status")).toContainText("não vale mais");
 });
@@ -157,6 +159,7 @@ test("fichas montadas só pelo link valem depois no Wi-Fi", async ({ browser, me
   await primeira.getByRole("button", { name: "Começar a jogar" }).click();
   await primeira.getByRole("button", { name: "Terminar", exact: true }).click();
   await fichaDeCasaPronta(primeira);
+  await primeira.screenshot({ path: `${CAPTURAS}/2-ficha-de-casa.png` });
 
   // Do zero, passo a passo, com as sugestões.
   const bia = await browser.newContext(opcoes);
@@ -259,6 +262,37 @@ test("rede lenta e queda no meio de um salvamento: nada se perde", async ({ brow
   await contexto.close();
 });
 
+test("o painel mostra o link e o encerra na hora", async ({ browser }) => {
+  const fora = await browser.newContext({ viewport: { width: 360, height: 640 } });
+  const deFora = await abrirLink(fora, []);
+  await entrarNaMesa(deFora, "Fabi", "4444");
+  await expect(deFora.getByRole("button", { name: "Criar do zero" })).toBeVisible();
+
+  const notebook = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+  const painel = await notebook.newPage();
+  await painel.goto("/mestre");
+  await painel.getByLabel("Senha do mestre").fill("senha-e2e");
+  await painel.getByRole("button", { name: "Entrar" }).click();
+  await painel
+    .getByRole("navigation", { name: "Partes do painel" })
+    .getByRole("button", { name: "Mesa e backup" })
+    .click();
+  const cartao = painel.getByTestId("fichas-de-casa");
+  await expect(cartao).toContainText("Link externo ligado até");
+  await expect(cartao).toContainText(ORIGEM);
+  await expect(cartao).toContainText("Fabi");
+  await cartao.scrollIntoViewIfNeeded();
+  await painel.screenshot({ path: `${CAPTURAS}/3-painel.png` });
+
+  await cartao.getByRole("button", { name: "Encerrar o link agora" }).click();
+  await expect(cartao).toContainText("Link externo desligado. Encerrado por você");
+  // Quem estava por fora cai sozinho, sem tocar em nada.
+  await expect(deFora.getByRole("heading")).toHaveText("Convite necessário");
+  await fora.close();
+  await notebook.close();
+  convidar();
+});
+
 test("a mesa começa: quem está de fora é avisado, o Wi-Fi segue", async ({ browser, mestre }) => {
   const fora = await browser.newContext({ viewport: { width: 360, height: 640 } });
   const deFora = await abrirLink(fora, []);
@@ -272,6 +306,7 @@ test("a mesa começa: quem está de fora é avisado, o Wi-Fi segue", async ({ br
 
   await mestre.acao("sessao.iniciar", {});
   await expect(deFora.getByRole("heading")).toHaveText("A mesa começou: use o Wi-Fi");
+  await deFora.screenshot({ path: `${CAPTURAS}/4-mesa-comecou.png` });
   await expect(noWifi.getByRole("button", { name: "Criar do zero" })).toBeVisible();
   await expect(noWifi.getByTestId("sem-conexao")).toBeHidden();
   // O link aberto de novo diz a mesma coisa.

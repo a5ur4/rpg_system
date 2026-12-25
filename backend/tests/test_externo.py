@@ -393,6 +393,22 @@ def test_o_ping_derruba_quem_ficou_com_o_convite_antigo(link):
         assert fechamento(socket) == 4403
 
 
+def test_convite_encerrado_pelo_script_nao_recebe_mais_nada_mesmo_sem_ping(link):
+    mesa = link.mesa
+    mestre = mesa.mestre()
+    token = link.jogador("Ana")
+    with mesa.cliente.websocket_connect("/ws") as do_mestre, link.ws() as por_fora:
+        autenticar(do_mestre, mestre)
+        autenticar(por_fora, token)
+        # O script encerra por fora do servidor: ninguém é avisado na hora.
+        externo.encerrar(link.data_dir, "desligado")
+        agir(do_mestre, "sessao.iniciar")
+        with pytest.raises(WebSocketDisconnect) as fim:
+            recebida = por_fora.receive_json()
+            raise AssertionError(f"recebeu {recebida}")
+        assert fim.value.code == 4403
+
+
 def test_por_fora_nao_se_age_na_mesa(link):
     token = link.jogador("Ana")
     ficha = pronta(link, token)

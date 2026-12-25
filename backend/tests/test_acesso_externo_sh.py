@@ -213,6 +213,13 @@ def test_ligar_estado_e_desligar(script):
     assert "Ana: ainda sem ficha" in estado.stdout
     assert "publicado na porta 8443" in estado.stdout and "Portão: no ar" in estado.stdout
     assert "4321" not in estado.stdout
+    # Um nome de herói com sequência de terminal sai sem os caracteres de controle.
+    token = script.mesa.ok("POST", "/api/acesso/jogador", json=jogador, headers=cabecalhos)
+    escolhas = {"escolhas": {"nome": "Zum\u001b[2Jbi"}}
+    com_token = cabecalhos | {"authorization": f"Bearer {token['token']}"}
+    script.mesa.ok("POST", "/api/personagens", headers=com_token, json=escolhas)
+    saida = script.rodar("estado").stdout
+    assert "em rascunho" in saida and "[2Jbi" in saida and "\x1b" not in saida
 
     desligado = script.rodar("desligar", respostas="s\n")
     assert desligado.returncode == 0, desligado.stderr

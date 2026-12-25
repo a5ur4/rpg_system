@@ -19,7 +19,9 @@ from app.models import AcessoDB
 from app.schemas import eventos as ev
 from app.schemas.api import Identidade
 from app.schemas.sessao import SessaoJogador, SessaoMestre, SessaoTelao
+from app.servicos import externo
 from app.servicos.acervo import acervo_do_app
+from app.servicos.externo import Acesso
 from app.servicos.visao import visao_de_fora, visoes
 
 LIMITE_DA_FILA = 256
@@ -94,8 +96,20 @@ class Transmissor:
         evento.seq = next(self._seq)
         conexao.enviar(evento.model_dump_json())
 
+    def _despedir_sem_convite(self) -> None:
+        """Quem está por fora com um convite que deixou de valer (vencido, trocado ou
+        encerrado pelo script) sai antes de receber qualquer coisa, mesmo sem mandar ping."""
+        de_fora = [c for c in self.conexoes if c.fora]
+        if not de_fora:
+            return
+        convite = externo.ler_convite(self.app.state.config.data_dir)
+        for conexao in de_fora:
+            if externo.conferir_convite(convite, conexao.convite) != Acesso.LIBERADO:
+                conexao.despedir(FORA_ENCERRADO)
+
     async def sincronizar(self) -> None:
         """Chamado com a trava de escrita: a ordem das mensagens é a das gravações."""
+        self._despedir_sem_convite()
         conectados = [c for c in self.conexoes if c.quem]
         if not conectados:
             return

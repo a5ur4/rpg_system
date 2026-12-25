@@ -15,7 +15,7 @@ const pasta = join(tmpdir(), `cripta-e2e-${PORTA}`);
 
 const env = {
   ...process.env,
-  DATABASE_URL: `sqlite+aiosqlite:///${join(pasta, "cripta.db")}`,
+  DATABASE_URL: `sqlite+aiosqlite:///${join(pasta, process.env.E2E_BANCO || "e2e.db")}`,
   DATA_DIR: pasta,
   ARQUIVO_ENV: join(pasta, ".env"),
   SENHA_MESTRE: "senha-e2e",

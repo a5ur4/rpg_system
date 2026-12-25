@@ -6,6 +6,8 @@ const PORTA_WEB = process.env.E2E_EXTERNO_PORTA_WEB || "3727";
 const PORTA_API = process.env.E2E_EXTERNO_PORTA_API || "8727";
 process.env.E2E_PORTA_WEB = PORTA_WEB;
 process.env.E2E_PORTA_API = PORTA_API;
+// O nome que `scripts/acesso_externo.py` procura.
+process.env.E2E_BANCO = "cripta.db";
 
 export default defineConfig({
   testDir: "./e2e-externo",

@@ -499,3 +499,7 @@ def test_magia_sem_atributo_escolhido_fica_sem_numero():
     assert "curar-ferimentos" not in d.conjuracao_das_magias
     # As da classe continuam com o número dela.
     assert d.conjuracao_das_magias[dados["magias"][0]].atributo.value == "sabedoria"
+
+
+def test_quando_tudo_usa_o_principal_o_mapa_fica_de_fora():
+    assert limpa("clerigo").derivados.conjuracao_das_magias is None

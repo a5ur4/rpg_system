@@ -259,7 +259,10 @@ test.each(Object.keys(dados.rascunhos))("rascunho %s imprime sem erro", (passo) 
   const tela = imprimir(rascunho);
   expect(tela.container.querySelectorAll(".folha").length).toBeGreaterThanOrEqual(2);
   for (const p of tela.container.querySelectorAll<HTMLElement>("[data-magia]")) {
-    const falta = !rascunho.derivados?.conjuracaoDasMagias?.[p.dataset.magia!];
+    const d = rascunho.derivados;
+    const falta = d?.conjuracaoDasMagias
+      ? !d.conjuracaoDasMagias[p.dataset.magia!]
+      : !d?.conjuracao;
     // Sem o atributo, a magia não ganha número de outra fonte.
     if (falta) expect(p.querySelector("strong.teste")?.textContent ?? "").not.toMatch(/[+−]\d|CD \d/);
   }

@@ -897,6 +897,10 @@ def _derivados(
         for magia, talento in iniciadas.items()
     ]
 
+    principal = conjuracao(usados[0]) if usados else None
+    # Quando toda magia usa o principal, o mapa não acrescenta nada.
+    so_o_principal = all(das_magias.get(magia) == principal for magia in origens)
+
     do_nivel = [n for n in classe.niveis if n.nivel <= nivel][-1]
     return Derivados(
         atributos=atributos,
@@ -911,11 +915,11 @@ def _derivados(
         percepcao_passiva=10 + pericias["percepcao"],
         ataques=ataques,
         ataques_outras_armas=ataques_outras,
-        conjuracao=conjuracao(usados[0]) if usados else None,
+        conjuracao=principal,
         outras_conjuracoes=[conjuracao(a) for a in usados[1:]],
         espacos_magia=do_nivel.espacos_magia,
         usos=usos,
         proficiencias=proficiencias,
         magias_concedidas=concedidas,
-        conjuracao_das_magias=das_magias,
+        conjuracao_das_magias=None if so_o_principal else das_magias,
     )

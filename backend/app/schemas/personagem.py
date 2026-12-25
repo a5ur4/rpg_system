@@ -156,9 +156,9 @@ class Derivados(Esquema):
     magias_concedidas: list[IdMagia] = []
     """Truques e magias sempre preparadas que a ficha ganha sem escolher."""
     conjuracao_das_magias: dict[IdMagia, ConjuracaoDerivada] | None = None
-    """A CD e o ataque de cada magia, pelo atributo de quem a deu (classe, espécie ou
-    talento). Magia fora do mapa: falta escolher o atributo. Nulo: ficha calculada antes
-    deste campo."""
+    """Só quando alguma magia não usa `conjuracao`: a CD e o ataque de cada uma, pelo
+    atributo de quem a deu (classe, espécie ou talento). Magia fora do mapa: falta escolher
+    o atributo. Nulo: todas usam `conjuracao`."""
 
 
 class ItemInventario(Esquema):

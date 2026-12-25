@@ -14,7 +14,7 @@ export function conjuracaoDaMagia(
   derivados: Derivados | null,
 ): ConjuracaoDerivada | null {
   if (!derivados) return null;
-  // Sem o mapa, a ficha foi calculada antes dele: vale o atributo principal.
+  // Sem o mapa, todas usam o atributo principal.
   if (!derivados.conjuracaoDasMagias) return derivados.conjuracao;
   return derivados.conjuracaoDasMagias[magia.id] ?? null;
 }

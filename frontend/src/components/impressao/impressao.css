@@ -31,6 +31,10 @@ html:has(.impresso) body {
   color: #000;
   break-after: avoid;
 }
+/* No roteiro, um parágrafo com um só negrito costuma ser título ("Testes", "Notas"). */
+.fluxo p:has(> strong:only-child) {
+  break-after: avoid;
+}
 
 /* Página de tamanho fixo: a letra se ajusta (ver `Folha`). */
 .moldura {

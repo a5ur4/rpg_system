@@ -53,6 +53,12 @@ test("o que está gasto no app sai marcado, e o PV atual diferente aparece", () 
   expect(screen.getByText("no app: 3")).toBeTruthy();
   const espacos = screen.getByText("Espaços de 1º círculo").closest("p")!;
   expect(within(espacos).getByLabelText("2 de 3 marcados")).toBeTruthy();
+  expect(screen.getByText(/= já gasto/)).toBeTruthy();
+});
+
+test("sem nada gasto, a ficha não traz a legenda dos quadrados", () => {
+  imprimir(pronta("iris"));
+  expect(screen.queryByText(/= já gasto/)).toBeNull();
 });
 
 const pronta = (id: string) => dados.prontos.find((p) => p.id === id)!;

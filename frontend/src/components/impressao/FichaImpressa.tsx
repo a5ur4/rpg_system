@@ -135,6 +135,11 @@ export function FichaImpressa({
   const listaDeUsos = derivados && estado ? usos(derivados, estado) : [];
   const listaDeEspacos = derivados && estado ? espacos(derivados, estado) : [];
   const conjuracao = derivados?.conjuracao;
+  // Ficha impressa no meio do jogo: há quadrados preenchidos a explicar.
+  const temGasto =
+    !!estado?.dadosVidaGastos ||
+    [...listaDeUsos.map((u) => u.maximo - u.livres), ...listaDeEspacos.map((e) => e.total - e.livres)]
+      .some((gastos) => gastos > 0);
   const pvMaximo = personagem?.pvMaximoEmVigor ?? derivados?.pvMaximo;
   const ca = personagem?.caEmVigor ?? derivados?.ca;
   const pericias = [...catalogo.pericias.values()].sort((a, b) =>
@@ -235,7 +240,8 @@ export function FichaImpressa({
               <Marcas total={3} cheias={estado?.testesContraMorte.falhas} redondo />
             </div>
             <div>
-              Inspiração Heroica <Marcas total={1} cheias={estado?.inspiracao ? 1 : 0} />
+              {/* Redondo: cheio quer dizer "tem", e não "gastou" como nos quadrados. */}
+              Inspiração Heroica <Marcas total={1} cheias={estado?.inspiracao ? 1 : 0} redondo />
             </div>
           </div>
         </div>
@@ -321,6 +327,11 @@ export function FichaImpressa({
               </table>
             </Bloco>
             <Bloco titulo="Usos e espaços de magia">
+              {temGasto && (
+                <p>
+                  <span className="marcador cheio" /> = já gasto (aqui e nos Dados de Vida)
+                </p>
+              )}
               {listaDeEspacos.map((e) => (
                 <p key={e.circulo}>
                   <strong>Espaços de {e.circulo}º círculo</strong>{" "}

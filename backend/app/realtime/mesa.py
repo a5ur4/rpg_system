@@ -16,8 +16,10 @@ from app.schemas.personagem import EstadoSessao
 from app.schemas.sessao import (
     FonteRolagem,
     ModoRolagem,
+    ModoTelao,
     RegistroEvento,
     Rolagem,
+    SituacaoSessao,
     Visibilidade,
 )
 from app.servicos.acervo import Acervo
@@ -263,6 +265,14 @@ async def desfazer(mesa: Mesa, dados: a.DadosDesfazer) -> None:
             if chave == "contando_desde" and antes:
                 antes = datetime.fromisoformat(antes)
             setattr(mesa.sala, chave, antes)
+    # De volta à preparação, o cenário não volta ao telão: pode ser o de uma sala do final.
+    if (
+        "situacao" in ultima["mudancas"]
+        and mesa.sala.situacao == SituacaoSessao.PREPARACAO
+        and mesa.sala.modo_telao == ModoTelao.CENARIO
+    ):
+        mesa.sala.modo_telao = ModoTelao.ESPERA
+        mesa.sala.imagem_telao_id = None
     apagar = set(ultima["registro"])
     if apagar:
         # Lê o registro inteiro: cerca de 2,5 MB de pico a cada 1.000 linhas, pouco numa noite.

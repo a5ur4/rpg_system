@@ -371,6 +371,9 @@ Os tipos TypeScript pedem todos os campos; mande `null`, `0`, `[]` ou `false` no
 - **Telão no combate**: `combate.iniciar` passa o telão para `combate`; `combate.encerrar`, se
   ele ainda estiver lá, volta ao `cenario` da sala atual.
 - **Preparação**: com a sessão em `preparacao`, jogador e telão recebem `salaAtual` nulo.
+  `sessao.iniciar` a partir dela leva à primeira sala da aventura, qualquer que fosse a sala
+  aberta (retomar uma sessão pausada ou encerrada não muda a sala). Desfazer esse começo não
+  devolve um cenário ao telão: ele volta à espera.
 - **Cronômetro** (`SessaoMestre.cronometro`): pausar ou encerrar para a contagem; com
   `contandoDesde`, some `agora − contandoDesde` ao total e à sala atual.
 - **Textos**: nomes de combatente e de item perdem os espaços das pontas e precisam de ao

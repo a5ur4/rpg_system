@@ -38,10 +38,23 @@ def _acumular(sala: SessaoDB) -> None:
     sala.contando_desde = agora
 
 
+async def _ir_para_a_primeira_sala(mesa: Mesa) -> None:
+    """O jogo começa do começo: a sala aberta na preparação (relendo o roteiro) não vale."""
+    aventura = await aventura_em_vigor(mesa.db, mesa.acervo)
+    if not aventura or not aventura.salas:
+        return
+    mesa.sala.sala_atual_id = aventura.salas[0].id
+    if mesa.sala.modo_telao == ModoTelao.CENARIO:
+        await mostrar_cenario_sem_comando(mesa)
+
+
 async def iniciar_sessao(mesa: Mesa, _: a.Vazio) -> str:
     if mesa.sala.situacao == SituacaoSessao.EM_ANDAMENTO:
         raise Recusa("A sessão já está em andamento.")
+    comecando = mesa.sala.situacao == SituacaoSessao.PREPARACAO
     mesa.sala.situacao = SituacaoSessao.EM_ANDAMENTO
+    if comecando:
+        await _ir_para_a_primeira_sala(mesa)
     mesa.sala.contando_desde = datetime.now(UTC)
     mesa.registrar("A sessão começou.")
     return "Iniciar a sessão"

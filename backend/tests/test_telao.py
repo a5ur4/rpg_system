@@ -4,6 +4,8 @@ import asyncio
 import io
 import json
 import shutil
+import time
+from dataclasses import replace
 
 import pytest
 import test_mesa_ao_vivo as ao_vivo
@@ -13,6 +15,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.main import criar_app
+from app.servicos.acervo import acervo_do_app
 from mesa import Mesa, imagem
 
 jogo = ao_vivo.jogo
@@ -349,6 +352,106 @@ def duas_salas(configuracao, tmp_path):
     configuracao.content_dir = pasta
     with TestClient(criar_app(configuracao)) as cliente:
         yield Mesa(cliente, configuracao)
+
+
+@pytest.fixture
+def ultima_sala_aberta(duas_salas):
+    """Em preparação, com a última sala aberta e o cenário dela no telão. Entrega a mesa, os
+    aparelhos (mestre, jogadora e telão) e o que identifica cada sala nas telas."""
+    mesa = duas_salas
+    token = mesa.mestre()
+    tokens = token, mesa.jogador("Ana"), mesa.telao(token)
+    mesa.enviar_imagem(token, id="cenario-teste", titulo="O salão")
+    final = mesa.enviar_imagem(token, titulo="Amanhecer", dados=imagem(cor="blue"))
+    associacao = {"alvoTipo": "sala", "alvoId": "sala-dois"}
+    mesa.ok("PUT", f"/api/imagens/{final['id']}/associacao", token, json=associacao)
+
+    aparelhos = [ao_vivo.Aparelho(mesa, t) for t in tokens]
+    mestre = aparelhos[0]
+    mestre.acao("sessao.sala", salaId="sala-dois")
+    mestre.acao("sessao.telao", modo="cenario")
+    na_tv = mesa.ok("GET", "/api/sessao", tokens[2])["imagemTelao"]
+    assert na_tv["titulo"] == "Amanhecer"
+    da_final = ["Ossuário", "Ossos.", "Amanhecer", na_tv["id"], na_tv["url"], "sala-dois"]
+    for aparelho in aparelhos[1:]:
+        _chegou(aparelho)
+    yield mesa, aparelhos, tokens, da_final
+    for aparelho in aparelhos:
+        aparelho.fechar()
+
+
+def _chegou(aparelho) -> str:
+    """Tudo o que o aparelho recebeu até agora: a recusa de um pedido entra no fim da fila."""
+    return json.dumps(aparelho._pedir("sessao.pausar", {"x": 1})[:-1], ensure_ascii=False)
+
+
+def test_comecar_a_sessao_leva_a_primeira_sala_sem_mostrar_a_aberta(ultima_sala_aberta):
+    mesa, (mestre, ana, tv), (token, da_ana, da_tv), da_final = ultima_sala_aberta
+    mestre.acao("sessao.iniciar")
+
+    for aparelho in (ana, tv):
+        recebido = _chegou(aparelho)
+        assert "Salão" in recebido
+        assert [x for x in da_final if x in recebido] == []
+    for quem in (da_ana, da_tv):
+        assert mesa.ok("GET", "/api/sessao", quem)["salaAtual"]["nome"] == "Salão"
+    na_tv = mesa.ok("GET", "/api/sessao", da_tv)
+    assert (na_tv["modo"], na_tv["imagemTelao"]["titulo"]) == ("cenario", "O salão")
+
+    time.sleep(0.25)
+    mestre.acao("sessao.pausar")
+    sessao = mesa.ok("GET", "/api/sessao", token)
+    assert sessao["salaAtualId"] == "sala-teste"
+    primeira, ultima = sessao["cronometro"]["salas"]
+    assert primeira["segundos"] >= 0.2 and ultima["segundos"] == 0
+
+
+def test_desfazer_o_comeco_volta_a_preparacao_sem_mostrar_a_sala(ultima_sala_aberta):
+    mesa, (mestre, ana, tv), (token, da_ana, da_tv), da_final = ultima_sala_aberta
+    mestre.acao("sessao.iniciar")
+    ultima = mesa.ok("GET", "/api/sessao", token)["desfazer"][0]
+    mestre.acao("sessao.desfazer", acaoId=ultima["id"])
+
+    sessao = mesa.ok("GET", "/api/sessao", token)
+    assert (sessao["situacao"], sessao["salaAtualId"]) == ("preparacao", "sala-dois")
+    assert sessao["cronometro"]["contandoDesde"] is None and sessao["cronometro"]["segundos"] == 0
+    for aparelho in (ana, tv):
+        recebido = _chegou(aparelho)
+        assert [x for x in da_final if x in recebido] == []
+    for quem in (da_ana, da_tv):
+        assert mesa.ok("GET", "/api/sessao", quem)["salaAtual"] is None
+    na_tv = mesa.ok("GET", "/api/sessao", da_tv)
+    assert (na_tv["modo"], na_tv["imagemTelao"]) == ("espera", None)
+
+
+@pytest.mark.parametrize("parar", ["sessao.pausar", "sessao.encerrar"])
+def test_retomar_nao_muda_a_sala(duas_salas, parar):
+    mesa = duas_salas
+    token = mesa.mestre()
+    mestre = ao_vivo.Aparelho(mesa, token)
+    mestre.acao("sessao.iniciar")
+    mestre.acao("sessao.sala", salaId="sala-dois")
+    mestre.acao(parar)
+    mestre.acao("sessao.iniciar")
+    assert mesa.ok("GET", "/api/sessao", token)["salaAtualId"] == "sala-dois"
+    mestre.fechar()
+
+
+@pytest.mark.parametrize("aventura", ["sem salas", "ausente"])
+def test_sem_salas_a_sessao_comeca_sem_erro(mesa, aventura):
+    token = mesa.mestre()
+    telao = mesa.telao(token)
+    acervo = acervo_do_app(mesa.app)
+    vazia = acervo.aventura.model_copy(update={"salas": []}) if aventura == "sem salas" else None
+    mesa.app.state.acervo = replace(acervo, aventura=vazia)
+    mestre = ao_vivo.Aparelho(mesa, token)
+    mestre.acao("sessao.telao", modo="cenario")
+    mestre.acao("sessao.iniciar")
+
+    sessao = mesa.ok("GET", "/api/sessao", token)
+    assert (sessao["situacao"], sessao["salaAtualId"]) == ("em-andamento", None)
+    assert mesa.ok("GET", "/api/sessao", telao)["salaAtual"] is None
+    mestre.fechar()
 
 
 def test_cenario_do_telao_e_sempre_o_da_sala_atual(duas_salas):

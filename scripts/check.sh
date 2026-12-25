@@ -14,6 +14,7 @@ cd ../frontend
 pnpm install --frozen-lockfile
 pnpm gen:types --check
 pnpm gen:guia --check
+pnpm gen:mapa --check
 pnpm lint
 pnpm typecheck
 pnpm test

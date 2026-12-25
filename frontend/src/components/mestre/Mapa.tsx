@@ -36,6 +36,7 @@ export function Mapa() {
           <p className="flex-1 text-sm text-suave">
             Nenhuma imagem de mapa enviada (aba Imagens). O telão mostra um cartaz.
           </p>
+          <MapaDoApp />
           <BotaoDeAcao
             rotulo="📺 Mostrar mapa"
             fazer={() => enviar("sessao.telao", { modo: "mapa", imagemId: null, alvo: null })}
@@ -79,6 +80,21 @@ export function Mapa() {
         </div>
       )}
     </Cartao>
+  );
+}
+
+/** O mapa dos jogadores que vem com o app: sem os segredos, e coberto até ser revelado. */
+function MapaDoApp() {
+  const { api, recarregar } = useMestre();
+  return (
+    <BotaoDeAcao
+      fazer={async () => {
+        await api("/api/imagens/mapa-do-app", { metodo: "POST" });
+        await recarregar();
+      }}
+    >
+      🗺 Usar o mapa da cripta que vem com o app
+    </BotaoDeAcao>
   );
 }
 

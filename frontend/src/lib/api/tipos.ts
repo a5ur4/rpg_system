@@ -210,6 +210,7 @@ export interface Contratos {
   linkTelao: LinkTelao;
   maestria: Maestria;
   magia: Magia;
+  materialImpresso: MaterialImpresso;
   metodosAtributos: MetodosAtributos;
   monstro: Monstro;
   mudancaImagem: MudancaImagem;
@@ -1598,6 +1599,23 @@ export interface Magia {
   ritual: boolean;
   tempoConjuracao: Texto;
   tipoDano: TipoDano | null;
+}
+/**
+ * Só do mestre: o que o material impresso tem além de aventura, monstros e NPCs.
+ */
+export interface MaterialImpresso {
+  cartas: CartaDoJuramento[];
+  iniciativas: {
+    [k: string]: number;
+  };
+  mapaJogadores: string | null;
+  mapaMestre: string | null;
+  regrasDoMestre: string;
+  sussurros: string[];
+}
+export interface CartaDoJuramento {
+  cena: Texto;
+  frase: Texto;
 }
 export interface MetodosAtributos {
   compraPontos: CompraPontos;

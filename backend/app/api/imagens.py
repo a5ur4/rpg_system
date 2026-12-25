@@ -35,6 +35,7 @@ from app.schemas.base import Id
 from app.schemas.imagem import ImagemPublica, TipoImagem, TituloImagem
 from app.servicos import imagens as arquivos
 from app.servicos.acervo import Acervo
+from app.servicos.impressos import MAPA_DOS_JOGADORES, MAPA_ID
 from app.servicos.remocao import cobrir_mapa, fechar_cartao_da_imagem, remover_imagem
 from app.servicos.visao import (
     areas_do_mapa,
@@ -140,9 +141,41 @@ async def enviar(
         if await db.get(ImagemDB, id):
             raise HTTPException(409, "Essa imagem já foi enviada: troque o arquivo dela.")
     nome = await receber_arquivo(request, arquivo)
-    linha = ImagemDB(id=id or f"img-{secrets.token_hex(8)}", tipo=tipo, arquivo=nome, titulo=titulo)
+    return await _registrar(db, request, nome, tipo, titulo, id)
+
+
+@router.post("/mapa-do-app", status_code=201)
+async def usar_mapa_do_app(
+    quem: Mestre, request: Request, db: Banco, acervo: AcervoDoJogo, config: Configuracao
+) -> ImagemMestre:
+    """O mapa dos jogadores que vem com o app (sem segredos) vira a imagem de mapa do telão."""
+    esperada = acervo.imagens_esperadas.get(MAPA_ID)
+    caminho = config.content_dir / MAPA_DOS_JOGADORES
+    if esperada is None or not caminho.is_file():
+        raise HTTPException(404, "O mapa do app não está neste computador.")
+    if await db.get(ImagemDB, MAPA_ID):
+        raise HTTPException(409, "O mapa da cripta já foi enviado.")
+    async with request.app.state.processando:
+        nome = await asyncio.to_thread(
+            arquivos.gravar, config.data_dir / "uploads", caminho.read_bytes()
+        )
+    return await _registrar(db, request, nome, esperada.tipo, esperada.titulo, MAPA_ID)
+
+
+async def _registrar(
+    db: AsyncSession,
+    request: Request,
+    nome: str,
+    tipo: TipoImagem,
+    titulo: str,
+    id_: str | None,
+) -> ImagemMestre:
+    """Cria o registro de um arquivo já gravado; se não der, apaga o arquivo."""
+    esperada = id_ is not None
+    id_ = id_ or f"img-{secrets.token_hex(8)}"
+    linha = ImagemDB(id=id_, tipo=tipo, arquivo=nome, titulo=titulo)
     # O id de uma imagem esperada conta o que ela é: jogador e telão recebem outro.
-    if id:
+    if esperada:
         linha.id_publico = f"img-{secrets.token_hex(8)}"
     try:
         async with escrita(db):

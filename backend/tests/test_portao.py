@@ -239,6 +239,13 @@ def test_toda_rota_do_app_e_do_site_fora_da_lista_e_404(portao):
         "/externo/convite.js",
         "/externo/neutra.html",
         "/_conferir",
+        # O material impresso: nenhuma página nem o desenho dos mapas.
+        "/imprimir",
+        "/imprimir/guia",
+        "/imprimir/ficha",
+        "/imprimir/mapa?versao=mestre",
+        "/content/mapas/cripta-mestre.svg",
+        "/mapas/cripta-mestre.svg",
     }
     # A lista do portão: telas e arquivos do site, o convite e a API do jogador.
     liberadas = {(m, c) for m, c in POR_FORA if (m, c) != ("GET", "/api/externo/conferir")}

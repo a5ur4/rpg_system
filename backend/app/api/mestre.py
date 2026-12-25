@@ -26,17 +26,19 @@ from app.schemas.api import (
     Identidade,
     Jogador,
     LinkTelao,
+    MaterialImpresso,
     NovoPin,
     Papel,
     ResumoBackup,
     Roteiro,
     SalaDeJogo,
+    TipoAlvo,
 )
 from app.schemas.aventura import Aventura
 from app.schemas.sessao import Destaque, SessaoTelao
-from app.servicos import backup, externo
+from app.servicos import backup, externo, impressos
 from app.servicos import imagens as arquivos
-from app.servicos.acervo import aventura_em_vigor
+from app.servicos.acervo import aventura_em_vigor, criaturas
 from app.servicos.nomes import arrumar_nomes
 from app.servicos.recalculo import recalcular_fichas
 from app.servicos.rede import endereco_do_site
@@ -97,6 +99,15 @@ async def roteiro(quem: Mestre, config: Configuracao) -> Roteiro:
     if not caminho.is_file():
         raise HTTPException(404, "O roteiro (docs/aventura.md) não está neste computador.")
     return Roteiro(texto=caminho.read_text(encoding="utf-8"))
+
+
+@router.get("/impressos")
+async def material_impresso(
+    quem: Mestre, db: Banco, acervo: AcervoDoJogo, config: Configuracao
+) -> MaterialImpresso:
+    """Mapas, cartas, sussurros e regras rápidas para imprimir."""
+    monstros = await criaturas(db, acervo, TipoAlvo.MONSTRO)
+    return impressos.material(config.content_dir, monstros)
 
 
 @router.post("/telao-link")

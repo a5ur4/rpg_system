@@ -14,7 +14,8 @@
     "e2e": "playwright test && pnpm e2e:externo",
     "e2e:externo": "playwright test -c playwright.externo.config.ts",
     "gen:types": "node scripts/gen-types.mjs",
-    "gen:guia": "node scripts/gen-guia.mjs"
+    "gen:guia": "node scripts/gen-guia.mjs",
+    "gen:mapa": "node scripts/gen-mapa.mjs"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^5.3.1",

@@ -20,6 +20,7 @@ from app.schemas.api import (
     ImagemMestre,
     Jogador,
     LinkTelao,
+    MaterialImpresso,
     MudancaImagem,
     NovoPersonagem,
     NovoPin,
@@ -98,6 +99,7 @@ class Contratos(Esquema):
     imagem_mestre: ImagemMestre
     jogador: Jogador
     link_telao: LinkTelao
+    material_impresso: MaterialImpresso
     mudanca_imagem: MudancaImagem
     novo_personagem: NovoPersonagem
     novo_pin: NovoPin

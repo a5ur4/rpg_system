@@ -202,6 +202,26 @@ class Roteiro(Esquema):
     """Markdown."""
 
 
+class CartaDoJuramento(Esquema):
+    cena: Texto
+    frase: Texto
+
+
+class MaterialImpresso(Esquema):
+    """Só do mestre: o que o material impresso tem além de aventura, monstros e NPCs."""
+
+    regras_do_mestre: str
+    """`docs/regras-do-mestre.md`, em Markdown."""
+    cartas: list[CartaDoJuramento] = []
+    """Sem a ordem certa: são recortadas e entregues aos jogadores."""
+    sussurros: list[str] = []
+    mapa_mestre: str | None = None
+    """SVG com os segredos."""
+    mapa_jogadores: str | None = None
+    iniciativas: dict[Id, int] = {}
+    """Id do monstro -> bônus de iniciativa, o mesmo que o combate usa."""
+
+
 class SalaDeJogo(Esquema):
     codigo: Texto
     url_jogadores: Texto

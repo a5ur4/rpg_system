@@ -28,5 +28,6 @@ proxy_set_header X-Cripta-Ip "";
 proxy_set_header Cookie "";
 proxy_set_header Authorization "";
 EOF
-envsubst '${API} ${SITE} ${ESCUTA}' </etc/portao/nginx.conf.template >/tmp/nginx.conf
+export SAUDE="${SAUDE:-127.0.0.1:8081}"
+envsubst '${API} ${SITE} ${ESCUTA} ${SAUDE}' </etc/portao/nginx.conf.template >/tmp/nginx.conf
 exec nginx -e /dev/stderr -c /tmp/nginx.conf -g 'daemon off;'

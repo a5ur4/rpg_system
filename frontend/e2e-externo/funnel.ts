@@ -101,6 +101,7 @@ export async function ligarPortao(): Promise<() => Promise<void>> {
       "-e", `API=127.0.0.1:${PORTA_API}`,
       "-e", `SITE=127.0.0.1:${PORTA_WEB}`,
       "-e", `ESCUTA=127.0.0.1:${PORTA_PORTAO}`,
+      "-e", `SAUDE=127.0.0.1:${PORTA_PORTAO + 100}`,
       "-v", `${join(RAIZ, "portao")}:/etc/portao:ro`,
       "-v", `${join(DADOS, "externo")}:/etc/cripta:ro`,
       // Prazo de validade, caso os testes morram sem limpar.

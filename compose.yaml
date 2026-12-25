@@ -69,15 +69,10 @@ services:
     security_opt:
       - no-new-privileges:true
     healthcheck:
-      # O portão recusa quem chega sem X-Forwarded-For (o Funnel sempre o põe).
+      # Só fica "healthy" quando o portão alcança o servidor e o site.
       test:
-        - CMD
-        - wget
-        - -q
-        - "--header=X-Forwarded-For: 127.0.0.1"
-        - -O
-        - /dev/null
-        - http://127.0.0.1:8080/externo/convite.js
+        - CMD-SHELL
+        - wget -q -O /dev/null http://127.0.0.1:8081/api && wget -q -O /dev/null http://127.0.0.1:8081/site
       interval: 10s
       start_period: 10s
       start_interval: 1s

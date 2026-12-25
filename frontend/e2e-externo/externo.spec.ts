@@ -309,7 +309,7 @@ test("o painel mostra o link e o encerra na hora", async ({ browser, mestre }) =
   await cartao.getByRole("button", { name: "Encerrar o link agora" }).click();
   await expect(cartao).toContainText("Link externo desligado. Encerrado por você");
   // Quem estava por fora cai sozinho, sem tocar em nada.
-  await expect(deFora.getByRole("heading")).toHaveText("Convite necessário");
+  await expect(deFora.getByRole("heading", { level: 1 })).toHaveText("Convite necessário");
   await fora.close();
   await notebook.close();
   convidar();
@@ -327,7 +327,7 @@ test("a mesa começa: quem está de fora é avisado, o Wi-Fi segue", async ({ br
   await expect(noWifi.getByRole("button", { name: "Criar do zero" })).toBeVisible();
 
   await mestre.acao("sessao.iniciar", {});
-  await expect(deFora.getByRole("heading")).toHaveText("A mesa começou: use o Wi-Fi");
+  await expect(deFora.getByRole("heading", { level: 1 })).toHaveText("A mesa começou: use o Wi-Fi");
   await deFora.screenshot({ path: `${CAPTURAS}/4-mesa-comecou.png` });
   await expect(noWifi.getByRole("button", { name: "Criar do zero" })).toBeVisible();
   await expect(noWifi.getByTestId("sem-conexao")).toBeHidden();

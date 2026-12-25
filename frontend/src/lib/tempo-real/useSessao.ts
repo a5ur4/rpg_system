@@ -38,7 +38,8 @@ export function useSessao<S extends Sessao = SessaoJogador>(
       aoMudarSituacao: setSituacao,
       aoPerderAcesso: () => perdeu.current(),
       // Recarregar mostra a explicação do portão ("a mesa começou").
-      aoFimDoAcessoDeFora: () => window.location.reload(),
+      // Um respiro: ao ligar o link de novo, o portão reinicia logo depois de encerrar o antigo.
+      aoFimDoAcessoDeFora: () => setTimeout(() => window.location.reload(), 4000),
     });
     conexao.current = nova;
     const conferir = () => {

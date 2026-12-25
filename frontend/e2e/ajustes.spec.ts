@@ -1,4 +1,4 @@
-/** O que as revisões pediram antes do ensaio: toques que custam caro no meio do jogo. */
+/** Toques que custam caro no meio do jogo: alvos, telão, imagens e zerar a mesa. */
 import type { Browser, Page } from "@playwright/test";
 import { comPronto, expect, test } from "./apoio";
 import { arquivo } from "./imagens";

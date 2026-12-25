@@ -50,14 +50,31 @@ def porta_livre() -> int:
 
 def esperar(condicao, prazo: float = 20) -> None:
     fim = time.monotonic() + prazo
+    ultima = None
     while time.monotonic() < fim:
         try:
             if condicao():
                 return
-        except OSError:
-            pass
+        except OSError as erro:
+            ultima = erro
         time.sleep(0.05)
-    raise RuntimeError("Não subiu a tempo.")
+    raise RuntimeError(f"Não subiu a tempo. Última falha: {ultima!r}")
+
+
+def esperar_portao(condicao, porta: int, registro: Path) -> None:
+    """Se não subir, a falha leva o estado e o registro do contêiner: é o que explica."""
+    try:
+        esperar(condicao)
+    except RuntimeError as erro:
+        estado = subprocess.run(
+            ["docker", "inspect", "-f", "{{json .State}}", nome_do_conteiner(porta)],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        raise RuntimeError(
+            f"{erro}\nContêiner: {estado.stdout or estado.stderr}\n{registro.read_text()[-3000:]}"
+        ) from erro
 
 
 class SiteDeMentira(ThreadingHTTPServer):
@@ -90,7 +107,9 @@ def nome_do_conteiner(porta: int) -> str:
     return f"cripta-teste-portao-{porta}"
 
 
-def subir_portao(dados: Path, api: int, site: int, porta: int, registro) -> subprocess.Popen:
+def subir_portao(
+    dados: Path, api: int, site: int, porta: int, registro, saude: int | None = None
+) -> subprocess.Popen:
     comando = [
         *("docker", "run", "--rm", "--init", "--pull=never", "--network", "host"),
         *("--name", nome_do_conteiner(porta)),
@@ -98,6 +117,7 @@ def subir_portao(dados: Path, api: int, site: int, porta: int, registro) -> subp
         *("--cap-drop", "ALL"),
         *("-e", f"API=127.0.0.1:{api}", "-e", f"SITE=127.0.0.1:{site}"),
         *("-e", f"ESCUTA=127.0.0.1:{porta}"),
+        *("-e", f"SAUDE=127.0.0.1:{saude or porta_livre()}"),
         *("-v", f"{REPOSITORIO / 'portao'}:/etc/portao:ro", "-v", f"{dados}:/etc/cripta:ro"),
         # O prazo é a garantia caso o teste morra sem limpar.
         *("--entrypoint", "timeout", IMAGEM, "120", "sh", "/etc/portao/iniciar.sh"),
@@ -164,20 +184,19 @@ def portao(configuracao, tmp_path):
     try:
         esperar(lambda: servidor.started)
         link = Link(_NaMesa(configuracao, app))
-        porta = porta_livre()
+        porta, saude = porta_livre(), porta_livre()
         registro = tmp_path / "portao.log"
         with registro.open("w") as saida:
-            contêiner = subir_portao(
-                configuracao.data_dir / "externo", porta_api, site.server_port, porta, saida
-            )
+            dados = configuracao.data_dir / "externo"
+            contêiner = subir_portao(dados, porta_api, site.server_port, porta, saida, saude)
         portao = Portao(porta, link, site, registro)
-        portao.api = porta_api
+        portao.api, portao.saude = porta_api, saude
 
         def no_ar():
             assert contêiner.poll() is None, registro.read_text()
             return portao.pedir(caminho="/externo/convite.js").status == 200
 
-        esperar(no_ar)
+        esperar_portao(no_ar, porta, registro)
         yield portao
     finally:
         if contêiner:
@@ -409,14 +428,57 @@ def test_sem_o_endereco_de_quem_pede_o_portao_recusa(portao):
     assert portao.pedir(caminho="/entrar", ip="lixo, 2001:db8::7").status == 200
 
 
-def test_o_healthcheck_do_compose_passa(portao):
+def perguntar_a_saude(porta: int, saude: int) -> subprocess.CompletedProcess:
+    """O healthcheck do compose, rodado dentro do contêiner do teste."""
     compose = yaml.safe_load((REPOSITORIO / "compose.yaml").read_text())
-    tipo, *comando = compose["services"]["portao"]["healthcheck"]["test"]
-    assert tipo == "CMD"
-    comando = [parte.replace(":8080/", f":{portao.porta}/") for parte in comando]
-    dentro = ["docker", "exec", nome_do_conteiner(portao.porta), *comando]
-    resultado = subprocess.run(dentro, capture_output=True, text=True, timeout=30)
+    tipo, comando = compose["services"]["portao"]["healthcheck"]["test"]
+    assert tipo == "CMD-SHELL" and ":8081/api" in comando and ":8081/site" in comando
+    dentro = ["docker", "exec", nome_do_conteiner(porta), "sh", "-c"]
+    return subprocess.run(
+        [*dentro, comando.replace(":8081/", f":{saude}/")],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+
+
+def test_o_healthcheck_do_compose_passa(portao):
+    resultado = perguntar_a_saude(portao.porta, portao.saude)
     assert resultado.returncode == 0, resultado.stderr
+
+
+def test_sem_o_servidor_o_portao_nao_se_diz_saudavel_e_pede_para_tentar_de_novo(tmp_path):
+    dados = tmp_path / "externo"
+    dados.mkdir()
+    (dados / "marca").write_text(MARCA + "\n")
+    site = SiteDeMentira()
+    porta, saude, sem_ninguem = porta_livre(), porta_livre(), porta_livre()
+    registro = tmp_path / "portao.log"
+    with registro.open("w") as saida:
+        contêiner = subir_portao(dados, sem_ninguem, site.server_port, porta, saida, saude)
+
+    def pedir(caminho: str):
+        conexao = http.client.HTTPConnection("127.0.0.1", porta, timeout=20)
+        conexao.request("GET", caminho, headers={"X-Forwarded-For": "203.0.113.1"})
+        resposta = conexao.getresponse()
+        resposta.corpo = resposta.read().decode()
+        conexao.close()
+        return resposta
+
+    try:
+        esperar_portao(lambda: pedir("/externo/convite.js").status == 200, porta, registro)
+        assert perguntar_a_saude(porta, saude).returncode != 0
+        for caminho in ("/", "/entrar", "/_next/static/x.js"):
+            tela = pedir(caminho)
+            assert tela.status == 503, (caminho, tela.status)
+            assert "Tente de novo em instantes" in tela.corpo
+        api = pedir("/api/regras")
+        assert api.status == 503 and "em instantes" in json.loads(api.corpo)["detail"]
+    finally:
+        contêiner.terminate()
+        contêiner.wait(30)
+        site.shutdown()
+        site.server_close()
 
 
 def test_outra_origem_nao_le_por_fora(portao):

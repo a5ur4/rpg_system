@@ -1,6 +1,6 @@
 # O portão do link externo: o único alvo do Tailscale Funnel. Só passa o que está na lista
 # abaixo; o resto é 404. O servidor tem a mesma lista para a API (backend/app/api/portao.py).
-# API, SITE e ESCUTA, entre chaves, são preenchidos por `iniciar.sh`.
+# API, SITE, ESCUTA e SAUDE, entre chaves, são preenchidos por `iniciar.sh`.
 worker_processes 1;
 pid /tmp/nginx.pid;
 error_log /dev/stderr warn;
@@ -104,7 +104,8 @@ http {
 
         error_page 404 @nada;
         # O app parado ou reiniciando.
-        error_page 500 502 503 504 @sem_resposta;
+        # Um `location` com `error_page` próprio não herda estas linhas: repita nele.
+        error_page 500 502 503 504 =503 @sem_resposta;
 
         # O servidor diz se o convite vale: 204 sim, 401 não, 403 a mesa começou.
         location = /_conferir {
@@ -126,6 +127,7 @@ http {
             auth_request /_conferir;
             error_page 401 @neutra;
             error_page 403 @mesa;
+            error_page 500 502 503 504 =503 @sem_resposta;
             # `return` rodaria antes da conferência do convite.
             try_files /nao-existe @entrada;
         }
@@ -134,6 +136,7 @@ http {
             auth_request /_conferir;
             error_page 401 @neutra;
             error_page 403 @mesa;
+            error_page 500 502 503 504 =503 @sem_resposta;
             include /tmp/portao-site.conf;
             proxy_pass http://site;
             # Sem cache: ao recarregar depois do fim, vale a resposta do portão.
@@ -146,6 +149,7 @@ http {
             auth_request /_conferir;
             error_page 401 @neutra;
             error_page 403 @mesa;
+            error_page 500 502 503 504 =503 @sem_resposta;
             include /tmp/portao-site.conf;
             proxy_pass http://site;
         }
@@ -154,6 +158,7 @@ http {
             auth_request /_conferir;
             error_page 401 @api_sem_convite;
             error_page 403 @api_mesa;
+            error_page 500 502 503 504 =503 @api_sem_resposta;
             include /tmp/portao-api.conf;
             proxy_pass http://api;
         }
@@ -162,6 +167,7 @@ http {
             auth_request /_conferir;
             error_page 401 @api_sem_convite;
             error_page 403 @api_mesa;
+            error_page 500 502 503 504 =503 @api_sem_resposta;
             client_max_body_size 16m;
             include /tmp/portao-api.conf;
             proxy_pass http://api;
@@ -169,6 +175,7 @@ http {
 
         # É o caminho para ter o convite: o servidor confere o segredo.
         location = /api/externo/convite {
+            error_page 500 502 503 504 =503 @api_sem_resposta;
             include /tmp/portao-api.conf;
             proxy_pass http://api;
         }
@@ -226,11 +233,40 @@ http {
             try_files /sem-resposta.html =404;
         }
 
+        location @api_sem_resposta {
+            default_type application/json;
+            add_header Retry-After 5 always;
+            include /etc/portao/seguranca.conf;
+            return 503 '{"detail": "Sem resposta agora: tente de novo em instantes."}';
+        }
+
         location @nada {
             # Senão o tipo sairia da extensão do caminho pedido.
             types {}
             default_type text/plain;
             return 404 "Not found\n";
+        }
+    }
+
+    # Só de dentro do contêiner: é por aqui que o Docker pergunta se o portão já atende, o
+    # que exige o servidor e o site de pé.
+    server {
+        listen ${SAUDE};
+        access_log off;
+
+        location = /api {
+            proxy_set_header Host $http_host;
+            proxy_set_header X-Cripta-Portao "";
+            proxy_pass http://api/api/health;
+        }
+
+        location = /site {
+            include /tmp/portao-site.conf;
+            proxy_pass http://site/entrar;
+        }
+
+        location / {
+            return 404;
         }
     }
 }

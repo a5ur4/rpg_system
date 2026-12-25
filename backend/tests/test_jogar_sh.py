@@ -27,14 +27,37 @@ pytestmark = pytest.mark.skipif(
 
 FALSOS = {
     "docker": """
+        import os
+
+        def imagens():  # Os nomes que o compose.yaml da cópia daria, neste ambiente.
+            etiqueta = os.environ.get("CRIPTA_ETIQUETA", "")
+            linhas = (base.parent / "repo" / "compose.yaml").read_text().split()
+            nomes = [p for p in linhas if p.startswith("cripta-") and "-dev" not in p]
+            return [n.replace("${CRIPTA_ETIQUETA:-}", etiqueta) for n in nomes]
+
+        def versao(nome):  # O arquivo diz a versão guardada com esse nome.
+            return base / "imagens" / nome
+
         if args[:1] == ["info"]:
             sys.exit(1 if tem("docker-parado") else 0)
         if args[:2] == ["image", "inspect"]:
             sys.exit(1 if tem("sem-imagens") else 0)
-        if "config" in args:
-            print("cripta-backend\\ncripta-frontend")
-        elif "build" in args and tem("build-falha"):
-            sys.exit(1)
+        if args[:2] == ["image", "rm"]:
+            versao(args[2]).unlink()
+        elif args[:1] == ["tag"]:
+            versao(args[2]).write_text(versao(args[1]).read_text())
+        elif "config" in args:
+            print(*imagens(), sep="\\n")
+        elif "build" in args:
+            if tem("build-falha"):
+                sys.exit(1)
+            primeira, segunda = imagens()
+            versao(primeira).write_text("nova")
+            if tem("build-falha-na-segunda"):
+                sys.exit(1)
+            if tem("ctrl-c-no-build"):
+                ctrl_c()
+            versao(segunda).write_text("nova")
         elif "up" in args:
             (base / "no-ar").touch()
         elif "down" in args:
@@ -88,7 +111,9 @@ class Jogo:
         for nome in nomes:
             (self.base / nome).touch()
 
-    def rodar(self, *args: str, respostas: str = "", **mais: str) -> subprocess.CompletedProcess:
+    def rodar(
+        self, *args: str, respostas: str = "", sozinho: bool = False, **mais: str
+    ) -> subprocess.CompletedProcess:
         ambiente = os.environ | {
             "PATH": f"{self.base / 'bin'}:{os.environ['PATH']}",
             "ENDERECO_LAN": "",
@@ -106,7 +131,13 @@ class Jogo:
             text=True,
             env=ambiente | mais,
             timeout=60,
+            # Grupo próprio: o Ctrl+C de um falso não alcança o pytest.
+            start_new_session=sozinho,
         )
+
+    def versoes(self) -> dict[str, str]:
+        """A versão guardada com cada nome de imagem."""
+        return {a.name: a.read_text() for a in (self.base / "imagens").iterdir()}
 
     def comandos(self, *comeco: str) -> list[str]:
         try:
@@ -129,6 +160,7 @@ class Jogo:
 def jogo(tmp_path):
     raiz, base = tmp_path / "repo", tmp_path / "falso"
     shutil.copytree(REPOSITORIO / "scripts", raiz / "scripts")
+    shutil.copy(REPOSITORIO / "compose.yaml", raiz)
     for pasta in ("data", "backend", "frontend"):
         (raiz / pasta).mkdir()
     shutil.copytree(REPOSITORIO / "backend" / "alembic", raiz / "backend" / "alembic")
@@ -136,20 +168,32 @@ def jogo(tmp_path):
     migrar(f"sqlite+aiosqlite:///{raiz / 'data' / 'cripta.db'}")
     (base / "bin").mkdir(parents=True)
     (base / "energia").mkdir()
+    (base / "imagens").mkdir()
+    for nome in ("cripta-backend", "cripta-frontend"):
+        (base / "imagens" / nome).write_text("anterior")
     for nome, corpo in FALSOS.items():
-        arquivo = base / "bin" / nome
-        arquivo.write_text(
-            "#!/usr/bin/env python3\n"
-            "import signal, sys, time\n"
-            "from pathlib import Path\n"
-            f"base = Path({str(base)!r})\n"
-            "args = sys.argv[1:]\n"
-            "tem = lambda nome: (base / nome).exists()\n"
-            "with (base / 'comandos.log').open('a') as registro:\n"
-            f"    registro.write(' '.join([{nome!r}, *args]) + '\\n')\n" + textwrap.dedent(corpo)
-        )
-        arquivo.chmod(0o755)
+        _falso(base, nome, corpo)
     return Jogo(raiz, base)
+
+
+def _falso(base: Path, nome: str, corpo: str) -> None:
+    """Um programa de mentira no PATH do teste, que anota cada vez que é chamado."""
+    arquivo = base / "bin" / nome
+    arquivo.write_text(
+        "#!/usr/bin/env python3\n"
+        "import os, signal, sys, time\n"
+        "from pathlib import Path\n"
+        f"base = Path({str(base)!r})\n"
+        "args = sys.argv[1:]\n"
+        "tem = lambda nome: (base / nome).exists()\n"
+        "def ctrl_c(sinal=signal.SIGINT):  # Como no terminal: o grupo inteiro recebe.\n"
+        "    if signal.getsignal(sinal) is not signal.SIG_IGN:\n"
+        "        signal.signal(sinal, signal.SIG_DFL)\n"
+        "    os.killpg(0, sinal)\n"
+        "with (base / 'comandos.log').open('a') as registro:\n"
+        f"    registro.write(' '.join([{nome!r}, *args]) + '\\n')\n" + textwrap.dedent(corpo)
+    )
+    arquivo.chmod(0o755)
 
 
 def _compose(jogo) -> list[str]:
@@ -193,6 +237,32 @@ def test_atualizar_sem_internet_usa_o_que_ja_foi_construido_e_avisa(jogo):
     assert feito.returncode == 0, feito.stderr
     assert "Não deu para atualizar" in feito.stderr
     assert jogo.comandos("docker compose up")
+
+
+def test_atualizar_troca_as_duas_imagens_de_uma_vez(jogo):
+    feito = jogo.rodar("--atualizar")
+
+    assert feito.returncode == 0, feito.stderr
+    assert jogo.versoes() == {"cripta-backend": "nova", "cripta-frontend": "nova"}
+
+
+def test_atualizar_com_so_uma_imagem_construida_fica_com_as_duas_anteriores(jogo):
+    jogo.marcar("build-falha-na-segunda")
+    feito = jogo.rodar("--atualizar")
+
+    assert feito.returncode == 0, feito.stderr
+    assert "versão anterior" in feito.stderr and jogo.comandos("docker compose up")
+    versoes = jogo.versoes()
+    assert (versoes["cripta-backend"], versoes["cripta-frontend"]) == ("anterior", "anterior")
+
+
+def test_ctrl_c_no_meio_da_atualizacao_deixa_as_duas_anteriores(jogo):
+    jogo.marcar("ctrl-c-no-build")
+    feito = jogo.rodar("--atualizar", sozinho=True)
+
+    assert feito.returncode != 0 and not jogo.comandos("docker compose up")
+    versoes = jogo.versoes()
+    assert (versoes["cripta-backend"], versoes["cripta-frontend"]) == ("anterior", "anterior")
 
 
 def test_sem_construir_e_sem_imagens_para_com_erro(jogo):

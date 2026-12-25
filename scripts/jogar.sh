@@ -166,6 +166,22 @@ copiar_os_dados() {
   python3 scripts/copiar_dados.py --sempre || falhar "Sem a cópia, nada foi mudado."
 }
 
+# Constrói as duas imagens com outra etiqueta e só depois troca os nomes: se uma falhar, ou a
+# janela for fechada no meio, as duas continuam na versão anterior.
+construir_o_app() {
+  local nova novas
+  CRIPTA_ETIQUETA=:nova scripts/docker.sh build || return 1
+  novas=$(CRIPTA_ETIQUETA=:nova scripts/docker.sh config --images 2>/dev/null) || return 1
+  trap '' INT TERM HUP # As duas trocas de nome não param no meio.
+  for nova in $novas; do
+    [[ $nova == *:nova ]] || continue
+    docker tag "$nova" "${nova%:nova}" ||
+      falhar "Não consegui pôr a versão nova no lugar. Rode de novo: scripts/jogar.sh --atualizar"
+    docker image rm "$nova" >/dev/null 2>&1 || true
+  done
+  trap 'exit 130' INT TERM HUP
+}
+
 subir_com_docker() { # 1 para atualizar o app
   command -v docker >/dev/null || falhar "Não achei o Docker. Use a reserva: scripts/jogar.sh --sem-docker"
   docker info >/dev/null 2>&1 ||
@@ -177,7 +193,7 @@ subir_com_docker() { # 1 para atualizar o app
   copiar_os_dados
   if (($1 || !pronto)); then
     passo "Construindo o app (precisa de internet e demora alguns minutos)"
-    if ! scripts/docker.sh build; then
+    if ! construir_o_app; then
       ((pronto)) ||
         falhar "Não deu para construir o app (leia o erro acima). Na primeira vez é preciso internet."
       destaque "Não deu para atualizar o app (o motivo está acima; sem internet?)." \

@@ -4,7 +4,8 @@ name: cripta
 
 services:
   backend:
-    image: cripta-backend
+    # A etiqueta fica vazia no uso normal; `jogar.sh` constrói com outra e só depois troca.
+    image: cripta-backend${CRIPTA_ETIQUETA:-}
     build:
       context: ./backend
       target: prod
@@ -28,7 +29,7 @@ services:
       - ./docs:/app/docs:ro
 
   frontend:
-    image: cripta-frontend
+    image: cripta-frontend${CRIPTA_ETIQUETA:-}
     build:
       context: ./frontend
       target: prod

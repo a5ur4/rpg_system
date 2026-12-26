@@ -41,7 +41,9 @@ async def identificar(db: AsyncSession, token: str) -> Identidade | None:
         return None
     jogador = await db.get(JogadorDB, acesso.jogador_id) if acesso.jogador_id else None
     return Identidade(
-        papel=acesso.papel, jogador_id=acesso.jogador_id, nome=jogador.nome if jogador else None
+        papel=Papel(acesso.papel),
+        jogador_id=acesso.jogador_id,
+        nome=jogador.nome if jogador else None,
     )
 
 

@@ -3,6 +3,8 @@
 Testes contra a morte: `sucessos == 3` é estável e `falhas == 3` é morto.
 """
 
+from collections.abc import Collection
+
 from app.schemas.base import TipoDano
 from app.schemas.personagem import (
     AjusteCA,
@@ -246,9 +248,9 @@ def descanso_longo(estado: EstadoSessao, derivados: Derivados, humano: bool) -> 
 
 def dano_em_criatura(
     danos: list[tuple[int, TipoDano | None]],
-    resistencias: list[TipoDano] = (),
-    vulnerabilidades: list[TipoDano] = (),
-    imunidades: list[TipoDano] = (),
+    resistencias: Collection[TipoDano] = (),
+    vulnerabilidades: Collection[TipoDano] = (),
+    imunidades: Collection[TipoDano] = (),
     petrificado: bool = False,
 ) -> int:
     """Soma dos danos de um acerto: cada tipo passa por resistência e depois vulnerabilidade."""

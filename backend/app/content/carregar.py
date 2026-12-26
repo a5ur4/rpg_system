@@ -95,7 +95,7 @@ def _caminho(partes: tuple[int | str, ...]) -> str:
     return texto.lstrip(".")
 
 
-def _ler(caminho: Path, nome: str, tipo: object, problemas: list[Problema]) -> object | None:
+def _ler[T](caminho: Path, nome: str, tipo: type[T], problemas: list[Problema]) -> T | None:
     try:
         texto = caminho.read_text(encoding="utf-8")
         json.loads(texto)
@@ -186,6 +186,7 @@ def _conferir_origem(conteudo: Conteudo, problemas: list[Problema]) -> None:
     """Monstro de `content/` que não é adaptação nossa precisa dizer de onde veio no SRD."""
     for entrada in conteudo.colecoes.get("monstros", []):
         monstro = entrada.objeto
+        assert isinstance(monstro, Monstro)  # a coleção só recebe o que `_ler` validou
         if monstro.mestre.adaptacao is not None:
             continue
         origem = {
@@ -218,9 +219,11 @@ def carregar_conteudo(raiz: Path) -> tuple[Conteudo, list[Problema]]:
             colecao, modelo = PASTAS[relativo.parts[0]] if em_pasta else OBJETOS[chave]
             objeto = _ler(caminho, nome, modelo, problemas)
             entradas = [] if objeto is None else [Entrada(nome, "", objeto)]
-            if em_pasta and objeto is not None and objeto.id != caminho.stem:
-                mensagem = f'o arquivo deve se chamar "{objeto.id}.json"'
-                problemas.append(Problema(nome, "id", mensagem))
+            if em_pasta and objeto is not None:
+                assert isinstance(objeto, Personagem | Monstro | Npc)  # os modelos de PASTAS
+                if objeto.id != caminho.stem:
+                    mensagem = f'o arquivo deve se chamar "{objeto.id}.json"'
+                    problemas.append(Problema(nome, "id", mensagem))
         else:
             problemas.append(Problema(nome, "", "arquivo JSON não reconhecido nesta pasta"))
             continue

@@ -31,7 +31,8 @@ NOME_DE_UPLOAD = re.compile(r"uploads/([0-9a-f]{32}(-miniatura|-otimizada)?\.(we
 NOME_DE_ARQUIVO = re.compile(r"[0-9a-f]{32}\.(webp|png|jpg)")
 # Backup de (revisão antiga, revisão atual) que ainda entra: a diferença é só de colunas
 # novas, e aqui está o valor de cada uma para quem ainda não as tinha.
-COLUNAS_NOVAS = {
+# A revisão antiga é a que o arquivo disser: pode ser qualquer valor do JSON.
+COLUNAS_NOVAS: dict[tuple[object, str], dict[str, dict]] = {
     ("0004", "0005"): {
         "sessoes": {"destaque_telao": None, "destaque_celulares": None, "areas_mapa": {}}
     }

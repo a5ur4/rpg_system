@@ -64,7 +64,8 @@ def gravar(pasta: Path, dados: bytes) -> str:
     """Valida pelo conteúdo (não pela extensão), grava as três versões e devolve o nome."""
     try:
         with Image.open(io.BytesIO(dados), formats=("PNG", "JPEG", "WEBP")) as imagem:
-            extensao = EXTENSOES[imagem.format]
+            # O Pillow só deixa `format` vazio em imagem que não veio de um arquivo.
+            extensao = EXTENSOES[imagem.format or ""]
             if imagem.width * imagem.height > MAXIMO_PIXELS:
                 raise ImagemInvalida("Imagem grande demais: o limite é de 50 megapixels.")
             imagem.load()

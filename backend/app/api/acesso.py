@@ -3,6 +3,7 @@
 import asyncio
 import hmac
 import secrets
+from collections.abc import Sequence
 from math import ceil
 from typing import Annotated
 
@@ -59,7 +60,7 @@ def _regras_de_fora(fora: DeFora) -> list[tuple[str, int, float | None]]:
     return [(f"fora:{fora.ip}", 10, None), ("fora", 60, None)]
 
 
-def _contar(request: Request, regras: list[tuple[str, int, float | None]]) -> list[str]:
+def _contar(request: Request, regras: Sequence[tuple[str, int, float | None]]) -> list[str]:
     """Conta a tentativa em cada regra; a primeira estourada recusa. Devolve as chaves."""
     for chave, maximo, janela in regras:
         _limitar(request, chave, maximo, janela)
@@ -151,14 +152,16 @@ async def entrar_jogador(
             if not await asyncio.to_thread(conferir_segredo, corpo.pin, jogador.pin_hash):
                 raise recusar(401, "Já há um jogador com esse nome e o PIN não confere.", "pin")
         else:
-            if await db.scalar(select(func.count()).select_from(JogadorDB)) >= MAXIMO_DE_JOGADORES:
+            na_mesa = select(func.count()).select_from(JogadorDB)
+            if (await db.execute(na_mesa)).scalar_one() >= MAXIMO_DE_JOGADORES:
                 raise recusar(409, "A mesa está cheia.", "mesa-cheia")
             if fora:
                 convite = externo.ler_convite(data_dir)
                 de_fora = select(func.count()).where(
                     JogadorDB.id.in_(externo.criados_por_fora(data_dir))
                 )
-                if await db.scalar(de_fora) >= (convite.vagas if convite else 0):
+                vagas = convite.vagas if convite else 0
+                if (await db.execute(de_fora)).scalar_one() >= vagas:
                     raise recusar(409, "As vagas pelo link acabaram. Fale com o mestre.", "vagas")
             jogador = JogadorDB(
                 id=f"jog-{secrets.token_hex(6)}",

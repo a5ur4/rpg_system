@@ -75,7 +75,7 @@ async def _visoes_do_mestre(db: AsyncSession, linhas: list[ImagemDB]) -> list[Im
     ligacoes: dict[str, list[Associacao]] = {}
     for a in await db.scalars(select(AssociacaoDB)):
         ligacoes.setdefault(a.imagem_id, []).append(
-            Associacao(alvo_tipo=a.alvo_tipo, alvo_id=a.alvo_id)
+            Associacao(alvo_tipo=TipoAlvo(a.alvo_tipo), alvo_id=a.alvo_id)
         )
     retratos = select(PersonagemDB.id, PersonagemDB.retrato_imagem_id)
     for personagem, imagem_id in await db.execute(retratos):
@@ -86,7 +86,7 @@ async def _visoes_do_mestre(db: AsyncSession, linhas: list[ImagemDB]) -> list[Im
     return [
         ImagemMestre(
             id=linha.id,
-            tipo=linha.tipo,
+            tipo=TipoImagem(linha.tipo),
             arquivo=linha.arquivo,
             titulo=linha.titulo,
             url=endereco_da_imagem(linha),

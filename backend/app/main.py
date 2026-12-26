@@ -89,8 +89,8 @@ def criar_app(config: Config | None = None) -> FastAPI:
     app.state.recibos = Recibos()
     app.state.processando = asyncio.Semaphore(2)
 
-    app.add_exception_handler(RequestValidationError, erro_de_validacao)
-    app.add_exception_handler(EstadoInvalido, _gravacao_recusada)
+    app.exception_handler(RequestValidationError)(erro_de_validacao)
+    app.exception_handler(EstadoInvalido)(_gravacao_recusada)
     # O último a entrar fica por fora: o 413 também precisa dos cabeçalhos de CORS.
     app.add_middleware(LimiteDeCorpo, limite=MAXIMO_BYTES + 1024 * 1024, livres=(BACKUP,))
     app.add_middleware(

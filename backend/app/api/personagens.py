@@ -72,7 +72,10 @@ async def _mostrar(
     db: AsyncSession, acervo: Acervo, fora: Fora, quem: Identidade, linha: PersonagemDB
 ) -> Personagem:
     ficha = montar_personagem(linha)
-    return await personagem_de_fora(db, acervo, ficha, quem.jogador_id) if fora else ficha
+    if not fora:
+        return ficha
+    assert quem.jogador_id is not None  # por fora, `exigir` só deixa passar jogador
+    return await personagem_de_fora(db, acervo, ficha, quem.jogador_id)
 
 
 def _salva(ficha: Personagem, previa: Previa) -> FichaSalva:

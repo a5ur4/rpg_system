@@ -200,7 +200,7 @@ async def _destaque(
             tipo=alvo.tipo,
             nome=nome,
             texto=texto,
-            imagem=imagens.get(imagem_id),
+            imagem=imagens.get(imagem_id or ""),
         )
     except ValueError:
         return None
@@ -306,7 +306,8 @@ async def personagens(db: AsyncSession, avisos: Avisos | None = None) -> list[Pe
 async def ids_publicos(db: AsyncSession) -> dict[str, str]:
     """Id da imagem -> id que jogador e telão veem, para as que têm um diferente."""
     consulta = select(ImagemDB.id, ImagemDB.id_publico).where(ImagemDB.id_publico.is_not(None))
-    return dict((await db.execute(consulta)).all())
+    linhas = await db.execute(consulta)
+    return {id_: publico for id_, publico in linhas if publico is not None}
 
 
 def nome_visivel(nome, padrao: str) -> str:
@@ -321,7 +322,7 @@ def resumir(p: Personagem, publicos: dict[str, str]) -> PersonagemResumo:
         jogador=p.jogador,
         especie_id=p.escolhas.especie_id,
         classe_id=p.escolhas.classe_id,
-        retrato_imagem_id=publicos.get(p.retrato_imagem_id, p.retrato_imagem_id),
+        retrato_imagem_id=publicos.get(p.retrato_imagem_id or "", p.retrato_imagem_id),
         pv_atual=p.estado.pv_atual if p.estado else None,
         pv_maximo=p.pv_maximo_em_vigor,
         ca=p.ca_em_vigor,
@@ -348,7 +349,7 @@ def imagem_publica(linha: ImagemDB, areas: dict[str, list[AreaMapa]]) -> ImagemP
     # O `m` manda a rota cobrir o que não foi revelado, mesmo para quem tem cookie de mestre.
     if linha.tipo == TipoImagem.MAPA:
         url += f"&m={marca_das_areas(areas.get(linha.id, []))}"
-    return ImagemPublica(id=id_, tipo=linha.tipo, titulo=linha.titulo, url=url)
+    return ImagemPublica(id=id_, tipo=TipoImagem(linha.tipo), titulo=linha.titulo, url=url)
 
 
 async def ids_visiveis(db: AsyncSession, acervo: Acervo) -> set[str]:
@@ -642,7 +643,7 @@ async def _comum_publico(db: AsyncSession, acervo: Acervo) -> dict:
         "id": sala.id,
         "situacao": sala.situacao,
         "sala_atual": sala_publica,
-        "imagem_telao": imagens.get(na_tela),
+        "imagem_telao": imagens.get(na_tela or ""),
         "imagens_reveladas": [imagens[i] for i in imagens_reveladas(sala) if i in imagens],
         "pistas": pistas,
         "npcs": npcs,
@@ -734,6 +735,7 @@ async def personagem_de_fora(
 async def visao_de_fora(db: AsyncSession, acervo: Acervo, quem: Identidade) -> SessaoJogador:
     """A sessão de quem monta a ficha de casa. Montada do zero: o que não está aqui não vai,
     nem o que o mestre já revelou ou rolou em testes."""
+    assert quem.jogador_id is not None  # quem vem de fora é sempre um jogador
     sala = await sala_de_jogo(db)
     linha = await db.scalar(select(PersonagemDB).where(PersonagemDB.jogador_id == quem.jogador_id))
     meu = ler_personagem(linha) if linha else None

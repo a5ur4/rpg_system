@@ -19,7 +19,8 @@ from app.servicos.rede import endereco_do_site
 from app.servicos.seguranca import preparar_senha
 
 
-def _pedir(metodo: str, caminho: str, token: str | None = None, corpo: dict | None = None):
+def _pedir(metodo: str, caminho: str, token: str | None = None, corpo: dict | None = None) -> dict:
+    """O JSON da resposta; vazio nas que não têm corpo (204)."""
     base = os.environ.get("CRIPTA_API", "http://127.0.0.1:8000")
     cabecalhos = {"Content-Type": "application/json"}
     if token:
@@ -28,7 +29,7 @@ def _pedir(metodo: str, caminho: str, token: str | None = None, corpo: dict | No
     pedido = Request(base + caminho, data=dados, headers=cabecalhos, method=metodo)
     with urlopen(pedido, timeout=10) as resposta:
         texto = resposta.read()
-    return json.loads(texto) if texto else None
+    return json.loads(texto) if texto else {}
 
 
 def _chave_do_telao(config: Config, mestre: str) -> str:

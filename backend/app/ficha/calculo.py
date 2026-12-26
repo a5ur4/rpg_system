@@ -34,6 +34,7 @@ from app.schemas.regras import (
     Especie,
     GrupoEscolha,
     Item,
+    ListaMagia,
     Maestria,
     Magia,
     MetodosAtributos,
@@ -254,7 +255,7 @@ def _escolhas_dos_grupos(
 
 @dataclass
 class _Vaga:
-    lista: str
+    lista: ListaMagia
     quantidade: int
     do_grimorio: bool = False
     talento: str | None = None
@@ -404,7 +405,7 @@ def _ataques(
 ) -> list[Ataque]:
     ataques = []
     for item in inventario:
-        arma = cat.armas.get(item.item_id)
+        arma = cat.armas.get(item.item_id or "")
         if arma is None:
             continue
         propriedades = set(arma.propriedades)
@@ -624,17 +625,19 @@ def calcular(escolhas: EscolhasPersonagem, cat: Catalogo) -> Previa:
     iniciados = [t for t in talentos if t.startswith("iniciado-em-magia-")]
     truques: list[_Vaga] = []
     preparadas: list[_Vaga] = []
-    lista_classe = classe.id if classe and classe.id in NOMES_LISTAS else None
+    lista_classe = ListaMagia(classe.id) if classe and classe.id in NOMES_LISTAS else None
     if lista_classe and do_nivel:
         extra = 1 if "taumaturgo" in ids_opcoes else 0
         if do_nivel.truques:
             truques.append(_Vaga(lista_classe, do_nivel.truques + extra))
         if do_nivel.magias_preparadas:
-            preparadas.append(_Vaga(lista_classe, do_nivel.magias_preparadas, classe.id == "mago"))
+            preparadas.append(
+                _Vaga(lista_classe, do_nivel.magias_preparadas, lista_classe == ListaMagia.MAGO)
+            )
     if "guerreiro-druidico" in ids_opcoes:
-        truques.append(_Vaga("druida", 2))
+        truques.append(_Vaga(ListaMagia.DRUIDA, 2))
     for talento in iniciados:
-        lista = talento.removeprefix("iniciado-em-magia-")
+        lista = ListaMagia(talento.removeprefix("iniciado-em-magia-"))
         truques.append(_Vaga(lista, 2, talento=talento))
         preparadas.append(_Vaga(lista, 1, talento=talento))
 
@@ -793,7 +796,7 @@ def _derivados(
         (
             i
             for i in inventario
-            if (item := cat.itens.get(i.item_id))
+            if (item := cat.itens.get(i.item_id or ""))
             and (item.categoria == CategoriaItem.FOCO or item.id == "grimorio")
         ),
         None,
@@ -815,7 +818,9 @@ def _derivados(
         candidatas = [
             (ataque.bonus, item.item_id in maestrias, item)
             for item, ataque in zip(armas, ataques, strict=True)
-            if not (escudo and PropriedadeArma.DUAS_MAOS in cat.armas[item.item_id].propriedades)
+            if not (
+                escudo and PropriedadeArma.DUAS_MAOS in cat.armas[item.item_id or ""].propriedades
+            )
         ]
         arma = max(candidatas, key=lambda c: c[:2])[2] if candidatas else None
         for item in (vestida and vestida[0], escudo and escudo[0], arma, foco):

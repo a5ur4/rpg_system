@@ -20,9 +20,10 @@ from app.api.deps import AcervoDoJogo, Banco, Configuracao, Mestre, MestreOuTela
 from app.api.portao import encerrar_de_fora
 from app.config import Config
 from app.db.escrita import escrita
-from app.models import AcessoDB, ImagemDB, JogadorDB, PersonagemDB
+from app.models import AcessoDB, AssociacaoDB, ImagemDB, JogadorDB, PersonagemDB
 from app.schemas.api import (
     AcessoExterno,
+    Associacao,
     Identidade,
     Jogador,
     JogadorDeCasa,
@@ -37,6 +38,7 @@ from app.schemas.api import (
     TipoAlvo,
 )
 from app.schemas.aventura import Aventura
+from app.schemas.imagem import Imagem
 from app.schemas.sessao import Destaque, SessaoTelao
 from app.servicos import backup, externo, impressos
 from app.servicos import imagens as arquivos
@@ -76,6 +78,7 @@ async def aventura(quem: Mestre, db: Banco, acervo: AcervoDoJogo) -> Aventura:
 
 async def _entrada(db: AsyncSession, config: Config) -> SalaDeJogo:
     codigo = (await sala_de_jogo(db)).codigo
+    assert codigo is not None  # `sala_de_jogo` cria o que faltar
     url = f"{endereco_do_site(config)}/entrar?{urlencode({'codigo': codigo})}"
     return SalaDeJogo(codigo=codigo, url_jogadores=url)
 
@@ -94,7 +97,9 @@ async def entrada(quem: MestreOuTelao, db: Banco, config: Configuracao) -> SalaD
 @router.get("/telao")
 async def previa_do_telao(quem: Mestre, db: Banco, acervo: AcervoDoJogo) -> SessaoTelao:
     """O que o telão recebe agora, para a prévia do painel."""
-    return await sessao_publica(db, acervo, Identidade(papel=Papel.TELAO))
+    visao = await sessao_publica(db, acervo, Identidade(papel=Papel.TELAO))
+    assert isinstance(visao, SessaoTelao)  # o papel pedido é o do telão
+    return visao
 
 
 @router.get("/celulares")
@@ -324,6 +329,11 @@ async def restaurar(
             # O nome vira caminho em disco: só os que o app gera podem ir para o banco.
             if not all(backup.NOME_DE_ARQUIVO.fullmatch(i["arquivo"]) for i in imagens):
                 raise backup.BackupInvalido("Há um nome de arquivo de imagem inválido no backup.")
+            # Um tipo, título ou alvo inválido entraria no banco e derrubaria a lista de imagens.
+            for i in imagens:
+                Imagem.model_validate({campo: i[campo] for campo in Imagem.model_fields})
+            for a in (await db.execute(select(AssociacaoDB.__table__))).mappings():
+                Associacao(alvo_tipo=a["alvo_tipo"], alvo_id=a["alvo_id"])
             novos = [nome for nome in nomes if not (uploads / nome).exists()]
             try:
                 await asyncio.to_thread(backup.extrair, recebido, nomes, uploads)

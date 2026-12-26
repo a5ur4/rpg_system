@@ -223,6 +223,32 @@ def test_backup_com_nome_de_arquivo_que_o_app_nao_gera_e_recusado(mesa, arquivo)
     assert em_disco(mesa) == antes
 
 
+@pytest.mark.parametrize(
+    "tabela,coluna,valor",
+    [
+        ("imagens", "tipo", "foto"),
+        ("imagens", "titulo", ""),
+        ("associacoes_imagem", "alvo_tipo", "armadilha"),
+        ("associacoes_imagem", "alvo_id", "Com Espaço"),
+    ],
+)
+def test_backup_que_quebraria_a_lista_de_imagens_e_recusado(mesa, tabela, coluna, valor):
+    mestre = mesa.mestre()
+    enviada = mesa.enviar_imagem(mestre, tipo="monstro")
+    alvo = {"alvoTipo": "sala", "alvoId": "sala-teste"}
+    mesa.ok("PUT", f"/api/imagens/{enviada['id']}/associacao", mestre, json=alvo)
+    antes = mesa.ok("GET", "/api/imagens", mestre)
+
+    def estragar(itens):
+        dados = json.loads(itens["dados.json"])
+        dados[tabela][0][coluna] = valor
+        itens["dados.json"] = json.dumps(dados).encode()
+
+    resposta = restaurar(mesa, mestre, refazer(exportar(mesa, mestre).content, estragar))
+    assert resposta.status_code == 422, resposta.text
+    assert mesa.ok("GET", "/api/imagens", mestre) == antes
+
+
 def test_restauracao_recusada_ao_gravar_nao_deixa_arquivos(mesa):
     mestre = mesa.mestre()
     mesa.telao(mestre)

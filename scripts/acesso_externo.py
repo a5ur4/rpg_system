@@ -55,7 +55,7 @@ def ler_convite(dados: Path) -> dict | None:
     try:
         convite = json.loads((dados / "externo" / "convite.json").read_text(encoding="utf-8"))
         datetime.fromisoformat(convite["expiraEm"])
-    except OSError, ValueError, KeyError, TypeError:
+    except (OSError, ValueError, KeyError, TypeError):
         return None
     return convite
 

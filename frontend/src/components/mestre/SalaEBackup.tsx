@@ -143,8 +143,8 @@ function Entrada() {
           <p className="break-all">{sala.urlJogadores}</p>
           {local && (
             <Aviso tom="perigo">
-              O endereço aponta para este computador só. Defina ENDERECO_LAN (ver README) para os
-              celulares entrarem.
+              O endereço aponta para este computador só. Defina ENDERECO_LAN (ver
+              docs/instalacao.md) para os celulares entrarem.
             </Aviso>
           )}
         </div>

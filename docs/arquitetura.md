@@ -168,8 +168,6 @@ recusa data sem fuso.
 Markdown pode ficar em qualquer pasta. JSON com outro nome ou em outro lugar é erro.
 Os tipos precisam bater (`"10"` não vale como número). Os ids não se repetem em cada
 coleção (itens, armas e armaduras contam como uma só; as pistas, somando todas as salas).
-Aventura, imagens, personagens, monstros e NPCs ainda são **exemplos mínimos**, sem
-conferência com o SRD, para serem substituídos.
 
 `app.content.carregar.carregar_conteudo(pasta)` devolve o conteúdo e a lista de
 problemas; o comando `uv run python -m app.content.validate` usa a mesma função.

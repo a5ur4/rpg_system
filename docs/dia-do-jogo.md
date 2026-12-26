@@ -7,7 +7,7 @@ Este é o roteiro do computador e dos aparelhos. O roteiro da história é o
 
 ## O que você precisa
 
-- O notebook do mestre, com o projeto já instalado (veja o [README](../README.md)) e o
+- O notebook do mestre, com o projeto já instalado (veja a [instalação](instalacao.md)) e o
   carregador.
 - Um Wi-Fi em que o notebook e os celulares se enxerguem.
 - A TV e um cabo HDMI (o mais simples: o telão é uma janela do navegador arrastada para a TV).
@@ -22,7 +22,7 @@ Este é o roteiro do computador e dos aparelhos. O roteiro da história é o
    com o link ligado os jogadores ficariam sem acesso. Se o link já foi mandado, deixe para
    depois que todos terminarem e você o desligar.
 
-   Precisa de uv, Node e pnpm instalados (veja o [README](../README.md#sem-docker)) e de
+   Precisa de uv, Node e pnpm instalados (veja [Sem Docker](instalacao.md#sem-docker)) e de
    internet nesta vez. Faça com a mesma versão do projeto que está no app, rodando na pasta:
 
    ```sh

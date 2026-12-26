@@ -249,6 +249,54 @@ def test_backup_que_quebraria_a_lista_de_imagens_e_recusado(mesa, tabela, coluna
     assert mesa.ok("GET", "/api/imagens", mestre) == antes
 
 
+@pytest.mark.parametrize("valor", ["Com Espaço", ""])
+def test_backup_com_id_publico_invalido_e_recusado_sem_mudar_nada(mesa, valor):
+    """É o id que jogador e telão recebem: inválido, a imagem some das telas deles (e o vazio
+    cai no id interno, que numa imagem esperada conta o que ela é)."""
+    mestre = mesa.mestre()
+    mesa.enviar_imagem(mestre, id="cenario-teste")
+
+    def estragar(itens):
+        dados = json.loads(itens["dados.json"])
+        dados["imagens"][0]["id_publico"] = valor
+        itens["dados.json"] = json.dumps(dados).encode()
+
+    copia = refazer(exportar(mesa, mestre).content, estragar)
+    mesa.ok("DELETE", "/api/imagens/cenario-teste", mestre)
+    mesa.enviar_imagem(mestre, titulo="Depois da cópia")
+    antes = mesa.ok("GET", "/api/imagens", mestre), em_disco(mesa)
+
+    resposta = restaurar(mesa, mestre, copia)
+
+    assert resposta.status_code == 422, resposta.text
+    assert (mesa.ok("GET", "/api/imagens", mestre), em_disco(mesa)) == antes
+
+
+@pytest.mark.parametrize("sem_id_publico", [False, True])
+def test_backup_com_imagem_esperada_entra_com_e_sem_id_publico(mesa, sem_id_publico):
+    mestre = mesa.mestre()
+    mesa.enviar_imagem(mestre, id="cenario-teste")
+
+    def imagens_de(copia: bytes) -> list[dict]:
+        with zipfile.ZipFile(io.BytesIO(copia)) as zip_:
+            return json.loads(zip_.read("dados.json"))["imagens"]
+
+    def tirar(itens):
+        dados = json.loads(itens["dados.json"])
+        if sem_id_publico:
+            dados["imagens"][0]["id_publico"] = None
+        itens["dados.json"] = json.dumps(dados).encode()
+
+    copia = refazer(exportar(mesa, mestre).content, tirar)
+    assert (imagens_de(copia)[0]["id_publico"] is None) == sem_id_publico
+    mesa.ok("DELETE", "/api/imagens/cenario-teste", mestre)
+
+    resposta = restaurar(mesa, mestre, copia)
+
+    assert resposta.status_code == 200, resposta.text
+    assert imagens_de(exportar(mesa, mestre).content) == imagens_de(copia)
+
+
 def test_restauracao_recusada_ao_gravar_nao_deixa_arquivos(mesa):
     mestre = mesa.mestre()
     mesa.telao(mestre)

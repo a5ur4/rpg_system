@@ -11,6 +11,7 @@ from urllib.parse import quote, urlencode
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse
+from pydantic import TypeAdapter
 from sqlalchemy import delete, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -38,6 +39,7 @@ from app.schemas.api import (
     TipoAlvo,
 )
 from app.schemas.aventura import Aventura
+from app.schemas.base import Id
 from app.schemas.imagem import Imagem
 from app.schemas.sessao import Destaque, SessaoTelao
 from app.servicos import backup, externo, impressos
@@ -56,6 +58,7 @@ telao = APIRouter(prefix="/api/telao", tags=["telão"])
 
 SEM_ARQUIVO = "X-Imagens-Sem-Arquivo"
 """Cabeçalho do backup: ids das imagens que foram sem arquivo, separados por vírgula."""
+ID = TypeAdapter(Id)
 
 log = logging.getLogger(__name__)
 
@@ -332,6 +335,9 @@ async def restaurar(
             # Um tipo, título ou alvo inválido entraria no banco e derrubaria a lista de imagens.
             for i in imagens:
                 Imagem.model_validate({campo: i[campo] for campo in Imagem.model_fields})
+                # É o id que jogador e telão recebem: inválido, a imagem sumiria das telas deles.
+                if i["id_publico"] is not None:
+                    ID.validate_python(i["id_publico"])
             for a in (await db.execute(select(AssociacaoDB.__table__))).mappings():
                 Associacao(alvo_tipo=a["alvo_tipo"], alvo_id=a["alvo_id"])
             novos = [nome for nome in nomes if not (uploads / nome).exists()]

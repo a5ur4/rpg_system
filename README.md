@@ -143,6 +143,9 @@ Mudanças: [CHANGELOG.md](CHANGELOG.md).
 - **Código:** [MIT](LICENSE).
 - **Conteúdo** (aventura, personagens, textos, mapas e documentos de regras), de Pedro Moreira:
   [CC BY 4.0](content/LICENSE). Os caminhos de cada licença estão em [NOTICE.md](NOTICE.md).
+- **Exceção:** os nomes Costa da Espada, Reinos Esquecidos, Águas Profundas e Estrada do
+  Comércio são da Wizards of the Coast e não entram em nenhuma das duas: veja
+  [NOTICE.md](NOTICE.md).
 - Inclui material do SRD 5.2.1, sob CC BY 4.0, com a atribuição em [NOTICE.md](NOTICE.md).
 
 Material de fã não oficial, sem aprovação nem endosso da Wizards of the Coast.

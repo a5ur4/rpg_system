@@ -150,6 +150,9 @@ Changes: [CHANGELOG.md](CHANGELOG.md).
 - **Code:** [MIT](LICENSE).
 - **Content** (adventure, characters, texts, maps and rules documents), by Pedro Moreira:
   [CC BY 4.0](content/LICENSE). [NOTICE.md](NOTICE.md) lists which paths follow each license.
+- **Exception:** the names Costa da Espada (Sword Coast), Reinos Esquecidos (Forgotten Realms),
+  Águas Profundas (Waterdeep) and Estrada do Comércio (Trade Way) belong to Wizards of the Coast
+  and are not covered by either license: see [NOTICE.md](NOTICE.md).
 - Includes material from the SRD 5.2.1, under CC BY 4.0, with the attribution in
   [NOTICE.md](NOTICE.md).
 

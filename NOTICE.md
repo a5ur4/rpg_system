@@ -4,10 +4,28 @@ This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1
 
 "A Cripta do Último Juramento" é material de fã não oficial. Não é aprovado nem endossado pela Wizards of the Coast.
 
+## Nomes que não fazem parte da licença
+
+A ambientação cita nomes que são da Wizards of the Coast, não vêm do SRD 5.2.1 e aparecem só
+como ambientação:
+
+- Costa da Espada (em inglês, Sword Coast)
+- Reinos Esquecidos (Forgotten Realms)
+- Águas Profundas (Waterdeep)
+- Estrada do Comércio (Trade Way)
+
+Nem a CC BY 4.0 nem a MIT deste projeto dão direito sobre esses nomes. Se você for redistribuir
+ou adaptar o material, recomendamos trocá-los por nomes inventados por você. Eles estão em:
+
+- [docs/mundo.md](docs/mundo.md): os quatro
+- [docs/aventura.md](docs/aventura.md): Águas Profundas
+- [content/npcs/mirela.json](content/npcs/mirela.json): Águas Profundas
+
 ## Licenças
 
-O projeto tem duas licenças. O material do SRD 5.2.1 usado aqui foi traduzido, resumido e
-adaptado, e continua sob a CC BY 4.0, com a atribuição acima.
+O projeto tem duas licenças, e nenhuma delas cobre os nomes listados acima. O material do
+SRD 5.2.1 usado aqui foi traduzido, resumido e adaptado, e continua sob a CC BY 4.0, com a
+atribuição acima.
 
 ### Conteúdo: CC BY 4.0
 

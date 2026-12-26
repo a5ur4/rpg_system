@@ -9,8 +9,9 @@ Uma aventura de RPG de uma sessão para iniciantes (D&D 5e, SRD 5.2.1), em portu
 web que acompanha a mesa: os jogadores usam o celular, o mestre usa o notebook e uma TV faz de
 telão. Tudo roda no computador do mestre, pelo Wi-Fi, sem internet no dia do jogo.
 
-> **Vai jogar esta aventura? Há spoilers.** Não abra `content/` nem
-> [`docs/aventura.md`](docs/aventura.md).
+> **Vai jogar esta aventura? Há spoilers.** Você pode ler o
+> [guia do jogador](docs/guia-do-jogador.md), o [resumo de regras](docs/resumo-de-regras.md) e os
+> [personagens](docs/personagens.md). O resto de `docs/`, além de `content/`, é do mestre.
 
 ## Telas
 
@@ -130,7 +131,7 @@ pulados. Os testes de navegador ficam à parte: veja [Verificar](docs/instalacao
 | `backend/` | API, tempo real, migrações e testes |
 | `frontend/` | site, testes de componente e de navegador |
 | `content/` | regras, aventura, personagens, monstros, NPCs e mapas (**spoilers**) |
-| `docs/` | instalação, uso, arquitetura, API e documentos da aventura |
+| `docs/` | instalação, uso, arquitetura, API e documentos da aventura (**spoilers**: quem vai jogar só lê os três do aviso no começo) |
 | `portao/` | nginx do link externo |
 | `scripts/` | subir, parar, copiar, imprimir e verificar |
 | `data/` | banco e imagens enviadas (fora do git) |

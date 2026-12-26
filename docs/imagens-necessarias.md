@@ -1,5 +1,7 @@
 # Imagens necessárias
 
+> **Documento do mestre: revela a história.** Se você vai jogar, não leia.
+
 O que o mestre precisa enviar. A sessão funciona sem nenhuma imagem; envie as que puder,
 nesta ordem de prioridade: cenários, monstro do chefe, NPCs, o resto.
 

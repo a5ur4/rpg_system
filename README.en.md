@@ -11,8 +11,10 @@ Everything runs on the game master's computer over Wi-Fi, with no internet neede
 
 **The interface and the game content are in Portuguese (Brazil).**
 
-> **Going to play this adventure? Spoilers ahead.** Do not open `content/` or
-> [`docs/aventura.md`](docs/aventura.md).
+> **Going to play this adventure? Spoilers ahead.** You may read the
+> [player's guide](docs/guia-do-jogador.md), the [rules summary](docs/resumo-de-regras.md) and the
+> [characters](docs/personagens.md). The rest of `docs/`, as well as `content/`, is for the game
+> master.
 
 ## Screens
 
@@ -137,7 +139,7 @@ it. Browser tests run separately: see [Verificar](docs/instalacao.md#verificar).
 | `backend/` | API, real time, migrations and tests |
 | `frontend/` | web app, component and browser tests |
 | `content/` | rules, adventure, characters, monsters, NPCs and maps (**spoilers**) |
-| `docs/` | installation, usage, architecture, API and adventure documents |
+| `docs/` | installation, usage, architecture, API and adventure documents (**spoilers**: players read only the three named in the warning at the top) |
 | `portao/` | nginx for the external link |
 | `scripts/` | start, stop, back up, print and check |
 | `data/` | database and uploaded images (not in git) |

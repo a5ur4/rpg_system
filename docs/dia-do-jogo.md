@@ -1,5 +1,7 @@
 # O dia do jogo
 
+> **Documento do mestre: revela a história.** Se você vai jogar, não leia.
+
 Este é o roteiro do computador e dos aparelhos. O roteiro da história é o
 [aventura.md](aventura.md), que também aparece no painel do mestre.
 

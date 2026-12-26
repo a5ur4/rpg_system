@@ -15,6 +15,9 @@ import pytest
 from starlette.websockets import WebSocketDisconnect
 
 from app.api import externo as rotas_do_convite
+from app.realtime import transmissao
+from app.realtime.transmissao import FORA_ENCERRADO, SOBRECARGA
+from app.schemas.api import Papel
 from app.servicos import externo
 from app.servicos.seguranca import hash_token
 from fichas import FICHAS
@@ -472,6 +475,40 @@ def test_convite_encerrado_pelo_script_nao_recebe_mais_nada_mesmo_sem_ping(link)
             recebida = por_fora.receive_json()
             raise AssertionError(f"recebeu {recebida}")
         assert fim.value.code == 4403
+
+
+@pytest.mark.parametrize(("cai_o_de_fora", "codigo"), [(False, SOBRECARGA), (True, FORA_ENCERRADO)])
+def test_quem_cai_durante_a_leitura_do_banco_nao_derruba_os_outros(
+    link, monkeypatch, cai_o_de_fora, codigo
+):
+    """A fila de um aparelho enche, ou o convite vence, com o envio da mudança no meio."""
+    mesa = link.mesa
+    mestre = mesa.mestre()
+    perto, fora = mesa.jogador("Bia"), link.jogador("Ana")
+    ler = transmissao.acervo_do_app
+
+    def cair_e_ler(app):
+        # Chamado depois da primeira leitura do banco, antes de montar as visões.
+        for c in app.state.transmissor.conexoes:
+            if c.quem and c.quem.papel == Papel.JOGADOR and c.fora == cai_o_de_fora:
+                (c.despedir if c.fora else c.derrubar)(codigo)
+        return ler(app)
+
+    with (
+        mesa.cliente.websocket_connect("/ws") as do_mestre,
+        mesa.cliente.websocket_connect("/ws") as no_wifi,
+        link.ws() as por_fora,
+    ):
+        autenticar(do_mestre, mestre)
+        autenticar(no_wifi, perto)
+        autenticar(por_fora, fora)
+        monkeypatch.setattr(transmissao, "acervo_do_app", cair_e_ler)
+        agir(do_mestre, "dados.rolar", dado="d6", resultados=[4])
+        caiu, ficou = (por_fora, no_wifi) if cai_o_de_fora else (no_wifi, por_fora)
+        assert fechamento(caiu) == codigo
+        ficou.send_json({"tipo": "sistema.ping", "dados": {}})
+        while ficou.receive_json()["tipo"] != "sistema.pong":
+            pass
 
 
 def test_por_fora_nao_se_age_na_mesa(link):

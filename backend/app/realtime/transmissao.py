@@ -129,21 +129,24 @@ class Transmissor:
                 conexao.despedir(SEM_ACESSO)
                 conectados.remove(conexao)
             acervo = acervo_do_app(self.app)
-            quens = {(c.quem.papel, c.quem.jogador_id): c.quem for c in conectados if not c.fora}
+            # Uma conexão pode cair a cada espera, e aí fica sem `quem`: daqui em diante,
+            # vale o que foi anotado antes de montar as visões.
+            presentes = [(c, c.quem) for c in conectados if c.quem]
+            quens = {(q.papel, q.jogador_id): q for c, q in presentes if not c.fora}
             novas = await visoes(db, acervo, list(quens.values()))
             de_fora = {
-                quem.jogador_id: await visao_de_fora(db, acervo, quem)
-                for quem in {c.quem.jogador_id: c.quem for c in conectados if c.fora}.values()
+                jogador_id: await visao_de_fora(db, acervo, quem)
+                for jogador_id, quem in {q.jogador_id: q for c, q in presentes if c.fora}.items()
             }
         por_chave = dict(zip(quens, novas, strict=True))
-        for conexao in conectados:
-            # Uma conexão pode ter caído enquanto as visões eram montadas.
-            if conexao.quem is None:
+        for conexao, quem in presentes:
+            # Caiu enquanto as visões eram montadas.
+            if conexao.visao is None:
                 continue
             if conexao.fora:
-                nova = de_fora[conexao.quem.jogador_id]
+                nova = de_fora[quem.jogador_id]
             else:
-                nova = por_chave[conexao.quem.papel, conexao.quem.jogador_id]
+                nova = por_chave[quem.papel, quem.jogador_id]
             for evento in diferencas(conexao.visao, nova):
                 self.enviar(conexao, evento)
             conexao.visao = nova

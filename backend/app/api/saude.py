@@ -5,7 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.api.deps import Banco
 from app.schemas.sistema import Saude
 
-VERSAO = "0.1.0"
+VERSAO = "1.0.0"
 
 router = APIRouter(prefix="/api")
 

@@ -3,6 +3,7 @@
 import io
 import json
 import zipfile
+from pathlib import Path
 
 import httpx2
 import pytest
@@ -268,6 +269,25 @@ def test_backup_do_app_anterior_volta_no_novo(mesa):
     assert mesa.ok("GET", f"/api/personagens/{ficha['id']}", mestre)["id"] == ficha["id"]
     estado = mesa.ok("GET", "/api/sessao", mestre)
     assert (estado["destaqueTelao"], estado["areasMapa"]) == (None, {})
+
+
+def test_backup_feito_na_versao_0_1_0_ainda_entra(mesa):
+    """`dados/backup-0.1.0.zip` foi exportado pelo app 0.1.0, com o conteúdo dos testes: o que
+    decide se um backup entra é a versão do banco, não a do app."""
+    mestre = mesa.mestre()
+    copia = (Path(__file__).parent / "dados" / "backup-0.1.0.zip").read_bytes()
+
+    resposta = restaurar(mesa, mestre, copia)
+
+    assert resposta.status_code == 200, resposta.text
+    assert (resposta.json()["arquivos"], resposta.json()["imagensSemArquivo"]) == (3, [])
+    assert {j["nome"] for j in mesa.ok("GET", "/api/mestre/jogadores", mestre)} == {"Ana", "Bia"}
+    estado = mesa.ok("GET", "/api/sessao", mestre)
+    assert (estado["salaAtualId"], estado["avisos"]) == ("sala-teste", [])
+    assert estado["iniciativa"] and estado["pistasReveladas"] and estado["npcsRevelados"]
+    # O jogador volta com o mesmo nome e PIN, e acha a ficha.
+    (ficha,) = mesa.ok("GET", "/api/personagens", mesa.jogador("Ana"))
+    assert ficha["finalizado"]
 
 
 def test_backup_de_versao_mais_antiga_ou_mais_nova_diz_o_que_houve(mesa):

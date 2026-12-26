@@ -21,7 +21,7 @@ def _um_so_laco_de_eventos():
 def test_health():
     resposta = cliente.get("/api/health", headers={"origin": LAN})
     assert resposta.status_code == 200
-    assert resposta.json() == {"status": "ok", "banco": True, "versao": "0.1.0"}
+    assert resposta.json() == {"status": "ok", "banco": True, "versao": "1.0.0"}
     assert resposta.headers["access-control-allow-origin"] == LAN
 
 

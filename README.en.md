@@ -5,9 +5,10 @@
 [![CI](https://github.com/a5ur4/rpg_system/actions/workflows/ci.yml/badge.svg)](https://github.com/a5ur4/rpg_system/actions/workflows/ci.yml)
 [![License: MIT and CC BY 4.0](https://img.shields.io/badge/license-MIT%20%7C%20CC%20BY%204.0-blue)](#license)
 
-A one-shot tabletop RPG adventure for beginners (D&D 5e, SRD 5.2.1) with a web app that follows
-the table: players use their phones, the game master uses a laptop and a TV is the shared screen.
-Everything runs on the game master's computer over Wi-Fi, with no internet needed on game day.
+A one-shot tabletop RPG adventure for beginners (D&D 5e, SRD 5.2.1) with a companion web app
+for the table: players use their phones, the game master uses a laptop and a TV is the shared
+screen. Everything runs on the game master's computer over Wi-Fi, with no internet needed on game
+day.
 
 **The interface and the game content are in Portuguese (Brazil).**
 
@@ -40,7 +41,7 @@ The screenshots use a demo adventure, so they do not give the story away.
 - **Game master panel:** script per room, combat with initiative, damage on several targets, undo,
   timer, editable monsters and NPCs.
 - **Shared screen:** scenery, images, a map revealed area by area and the combat order.
-- **Real time:** a change on one device shows up on the others, and connections recover by
+- **Real-time updates:** a change on one device shows up on the others, and connections recover by
   themselves.
 - **For the table:** backup as a single ZIP file, character sheets and game master material as
   PDF, and a temporary link so players can build their characters from home.
@@ -88,14 +89,14 @@ The technical documentation is in Portuguese.
 - [**Secrets are filtered on the server.**](docs/arquitetura.md#regra-principal-o-servidor-filtra-segredos-antes-de-enviar)
   Players and the TV never receive game-master-only data: public types are separate from the game
   master types, and tests check it.
-- [**Real time by diffing views.**](docs/arquitetura.md#eventos-em-tempo-real) Nobody publishes
-  events by hand: after each write, the view for each role is rebuilt, compared with the previous
-  one and only the difference is sent.
+- [**Real-time updates by diffing views.**](docs/arquitetura.md#eventos-em-tempo-real) Nobody
+  publishes events by hand: after each write, the view for each role is rebuilt, compared with the
+  previous one and only the difference is sent.
 - [**A single writer.**](docs/arquitetura.md#escritas) Every write goes through one lock, so two
   simultaneous requests cannot undo each other.
 - [**A gate for outside access.**](docs/arquitetura.md#acesso-externo) It is the only thing
-  published to the internet, and whatever is not on the list does not get through, there or on the
-  server.
+  published to the internet, and anything not on the allowlist is blocked, both at the gate and on
+  the server.
 
 ## Running it
 
@@ -136,7 +137,7 @@ it. Browser tests run separately: see [Verificar](docs/instalacao.md#verificar).
 
 | Folder | Contents |
 |---|---|
-| `backend/` | API, real time, migrations and tests |
+| `backend/` | API, real-time layer, migrations and tests |
 | `frontend/` | web app, component and browser tests |
 | `content/` | rules, adventure, characters, monsters, NPCs and maps (**spoilers**) |
 | `docs/` | installation, usage, architecture, API and adventure documents (**spoilers**: players read only the three named in the warning at the top) |

@@ -105,7 +105,8 @@ A senha é `SENHA_MESTRE` no `.env`. Sem ela, o servidor gera uma no primeiro in
 mostra no terminal: sem Docker, grava no `.env`; com Docker, em `data/senha-mestre.txt`
 (veja com `scripts/docker.sh logs backend`). O código da sala aparece no mesmo lugar.
 
-O mestre baixa e restaura tudo (banco e imagens) em um arquivo ZIP pela API: veja
+O mestre baixa e restaura tudo (banco e imagens) em um arquivo ZIP. O painel tem os botões, em
+**Mesa e backup**: **Exportar tudo (ZIP)** e **Restaurar**. O mesmo pode ser feito pela API: veja
 [api.md](api.md). O arquivo tem os hashes dos PINs; guarde-o com cuidado.
 
 ## Verificar

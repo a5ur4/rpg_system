@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    name: scripts/check.sh
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # As mesmas versões de backend/Dockerfile e frontend/Dockerfile.
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.14.0"
+          python-version: "3.14.9"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      # A versão do pnpm vem do campo `packageManager`.
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          package_json_file: frontend/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22.22.1"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      # Sem a imagem, os testes do portão são pulados.
+      - name: Imagem do portão
+        run: docker pull nginx:1.30.9-alpine
+
+      - run: scripts/check.sh

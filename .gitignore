@@ -9,6 +9,9 @@
 .env.*
 !.env.example
 
+# Editor
+.vscode/
+
 # Python
 __pycache__/
 .venv/

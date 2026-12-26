@@ -151,6 +151,7 @@ Esses testes, e os do portão no backend, precisam do Docker com a imagem do por
 | Copiar o guia do jogador, o resumo e a atribuição para o app | `cd frontend && pnpm gen:guia` |
 | Redesenhar os mapas da cripta | `cd frontend && pnpm gen:mapa` |
 | Testes do backend | `cd backend && uv run pytest && uv run ruff check .` |
+| Tipos do backend | `cd backend && uv run pyright` |
 | Testes do frontend | `cd frontend && pnpm lint && pnpm typecheck && pnpm test` |
 
 Dependências só com `uv` (backend) e `pnpm` (frontend).

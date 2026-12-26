@@ -27,8 +27,9 @@ Use só `uv` no backend e só `pnpm` no frontend.
 scripts/check.sh
 ```
 
-Roda o ruff, o pytest (com as migrações), a validação do conteúdo, a conferência dos arquivos
-gerados, o ESLint, os tipos, o Vitest e a construção do site. É o mesmo que o CI roda.
+Roda o ruff, o Pyright (tipos do backend), o pytest (com as migrações), a validação do conteúdo,
+a conferência dos arquivos gerados, o ESLint, os tipos do site, o Vitest e a construção do site.
+É o mesmo que o CI roda.
 
 Para os testes do portão, baixe antes a imagem: `docker pull nginx:1.30.9-alpine`. Os testes de
 navegador (Playwright) ficam à parte: [Verificar](docs/instalacao.md#verificar). Rode-os quando

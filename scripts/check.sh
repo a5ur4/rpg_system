@@ -7,6 +7,7 @@ cd backend
 uv sync --frozen
 uv run ruff check .
 uv run ruff format --check .
+uv run pyright # tipos de app/; o Node dele vem do uv.lock
 uv run pytest -q # inclui subir as migrações do zero e `alembic check`
 uv run python -m app.content.validate
 

@@ -48,7 +48,7 @@ As capturas usam uma aventura de demonstração, para não entregar a história.
 | Site | Next.js, React, TypeScript, Tailwind CSS, pnpm |
 | Tempo real | WebSocket nativo |
 | Execução | Docker Compose; nginx no link externo |
-| Testes | pytest, ruff, Vitest, Playwright |
+| Testes | pytest, ruff, Pyright, Vitest, Playwright |
 
 ## Arquitetura
 

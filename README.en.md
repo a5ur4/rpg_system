@@ -53,7 +53,7 @@ The screenshots use a demo adventure, so they do not give the story away.
 | Web | Next.js, React, TypeScript, Tailwind CSS, pnpm |
 | Real time | Native WebSocket |
 | Running | Docker Compose; nginx for the external link |
-| Tests | pytest, ruff, Vitest, Playwright |
+| Tests | pytest, ruff, Pyright, Vitest, Playwright |
 
 ## Architecture
 

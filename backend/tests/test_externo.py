@@ -14,6 +14,7 @@ import httpx2
 import pytest
 from starlette.websockets import WebSocketDisconnect
 
+from app.api import externo as rotas_do_convite
 from app.servicos import externo
 from app.servicos.seguranca import hash_token
 from fichas import FICHAS
@@ -276,6 +277,21 @@ def test_convite_ausente_errado_antigo_e_vencido(link):
     link.convidar()
     (link.data_dir / "externo" / "convite.json").write_text("{estragado")
     assert link.pedir("GET", "/api/externo/conferir").status_code == 401
+
+
+def test_convite_apagado_no_meio_do_pedido_e_recusado(link, monkeypatch):
+    conferir = rotas_do_convite.situacao_do_convite
+
+    async def conferir_e_apagar(app, segredo):
+        acesso = await conferir(app, segredo)
+        (link.data_dir / "externo" / "convite.json").unlink()
+        return acesso
+
+    monkeypatch.setattr(rotas_do_convite, "situacao_do_convite", conferir_e_apagar)
+    resposta = link.pedir("POST", "/api/externo/convite", json={"convite": link.segredo})
+    assert resposta.status_code == 401
+    assert resposta.headers["x-cripta-fora"] == "sem-convite"
+    assert "set-cookie" not in resposta.headers
 
 
 def test_convite_vira_cookie_seguro(link):

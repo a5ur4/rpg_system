@@ -1,4 +1,4 @@
-"""Critérios da sessão ao vivo, contra o servidor de verdade (uvicorn em outro processo).
+"""A sessão ao vivo, contra o servidor de verdade (uvicorn em outro processo).
 
 Um mestre, quatro jogadores e um telão, cada um com seu WebSocket.
 """

@@ -1,5 +1,4 @@
-"""Ressalvas das revisões: downloads parados, nomes e textos estranhos, concentração,
-0 PV e exaustão."""
+"""Downloads parados, nomes e textos estranhos, concentração, 0 PV e exaustão."""
 
 import io
 import random

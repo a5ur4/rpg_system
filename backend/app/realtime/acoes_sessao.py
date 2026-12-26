@@ -113,17 +113,19 @@ async def mudar_sala(mesa: Mesa, dados: a.DadosMudarSala) -> str:
         await mostrar_cenario_sem_comando(mesa)
     if dados.sala_id is None:
         return "Sair da sala"
+    assert mesa.acervo.aventura is not None  # `sala_id` está em `acervo.salas`
     nome = next(s.publico.nome for s in mesa.acervo.aventura.salas if s.id == dados.sala_id)
     # Só o mestre: o nome de uma sala visitada por engano não precisa ficar à vista.
     mesa.registrar(f"Sala atual: {nome}.", publico=False)
     return f"Mudar para a sala {nome}"
 
 
-async def _nome_do_alvo(mesa: Mesa, alvo: Alvo) -> str:
+async def _descrever(mesa: Mesa, alvo: Alvo) -> tuple[str, str, str | None]:
+    """Nome, texto e imagem do que o mestre mandou mostrar."""
     descricao = await descrever_alvo(mesa.db, mesa.acervo, alvo)
     if descricao is None:
         raise Recusa("Isso não existe mais: não dá para mostrar.")
-    return descricao[0]
+    return descricao
 
 
 def _cartao(mesa: Mesa, alvo: Alvo) -> dict:
@@ -136,7 +138,7 @@ async def mudar_telao(mesa: Mesa, dados: a.DadosMudarTelao) -> str:
     if dados.alvo is not None:
         if dados.modo != ModoTelao.IMAGEM or dados.imagem_id is not None:
             raise Recusa("Um cartão vai no modo imagem, sem `imagemId`.")
-        nome = await _nome_do_alvo(mesa, dados.alvo)
+        nome, _, _ = await _descrever(mesa, dados.alvo)
         mesa.sala.modo_telao = dados.modo
         mesa.sala.imagem_telao_id = None
         mesa.sala.destaque_telao = _cartao(mesa, dados.alvo)
@@ -160,14 +162,13 @@ async def mostrar_celulares(mesa: Mesa, dados: a.DadosMostrarCelulares) -> str:
     if alvo is None:
         mesa.sala.destaque_celulares = None
         return "Fechar o cartão dos celulares"
-    nome = await _nome_do_alvo(mesa, alvo)
+    nome, _, imagem_id = await _descrever(mesa, alvo)
     if alvo.tipo == TipoDestaque.PISTA:
         await revelar_pista(mesa, a.DadosRevelarPista(pista_id=alvo.id))
     elif alvo.tipo == TipoDestaque.NPC:
         await revelar_npc(mesa, a.DadosRevelarNpc(npc_id=alvo.id))
     else:
         # A imagem (se houver) entra na galeria dos jogadores.
-        _, _, imagem_id = await descrever_alvo(mesa.db, mesa.acervo, alvo)
         if imagem_id and await mesa.db.get(ImagemDB, imagem_id):
             await revelar_imagem(mesa, a.DadosRevelarImagem(imagem_id=imagem_id))
     mesa.sala.destaque_celulares = _cartao(mesa, alvo)

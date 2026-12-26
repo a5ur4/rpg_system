@@ -189,28 +189,31 @@ def diferencas(antes: Visao, depois: Visao) -> list:
     lista = []
 
     if mudou & _COMBATE:
-        tipo, dados = (
-            (ev.CombateAtualizadoMestre, ev.CombateMestre)
+        combate = {n: getattr(depois, n) for n in _COMBATE}
+        lista.append(
+            ev.CombateAtualizadoMestre(dados=ev.CombateMestre(**combate))
             if mestre
-            else (ev.CombateAtualizadoPublico, ev.CombatePublico)
+            else ev.CombateAtualizadoPublico(dados=ev.CombatePublico(**combate))
         )
-        lista.append(tipo(dados=dados(**{n: getattr(depois, n) for n in _COMBATE})))
         mudou -= _COMBATE
 
     if "grupo" in mudou:
         velhos = {p.id: p for p in antes.grupo}
         if velhos.keys() - {p.id for p in depois.grupo}:
             return completo
-        for p in depois.grupo:
-            if velhos.get(p.id) != p:
-                lista.append(
-                    ev.PersonagemAtualizado(dados=p)
-                    if mestre
-                    else ev.PersonagemResumoAtualizado(dados=p)
-                )
+        if mestre:
+            lista += [
+                ev.PersonagemAtualizado(dados=p) for p in depois.grupo if velhos.get(p.id) != p
+            ]
+        else:
+            lista += [
+                ev.PersonagemResumoAtualizado(dados=p)
+                for p in depois.grupo
+                if velhos.get(p.id) != p
+            ]
         mudou.remove("grupo")
 
-    if "personagem" in mudou:
+    if isinstance(depois, SessaoJogador) and "personagem" in mudou:
         if depois.personagem is None:
             return completo
         lista.append(ev.PersonagemAtualizado(dados=depois.personagem))
@@ -230,19 +233,18 @@ def diferencas(antes: Visao, depois: Visao) -> list:
         mudou.remove(nome)
 
     if mudou & {"sala_atual", "sala_atual_id"}:
-        tipo, dados = (
-            (ev.SalaAtualizadaMestre, ev.DadosSala)
+        lista.append(
+            ev.SalaAtualizadaMestre(dados=ev.DadosSala(sala=depois.sala_atual))
             if mestre
-            else (ev.SalaAtualizadaPublica, ev.DadosSalaPublica)
+            else ev.SalaAtualizadaPublica(dados=ev.DadosSalaPublica(sala=depois.sala_atual))
         )
-        lista.append(tipo(dados=dados(sala=depois.sala_atual)))
         mudou -= {"sala_atual", "sala_atual_id"}
 
-    if "desfazer" in mudou:
+    if mestre and "desfazer" in mudou:
         lista.append(ev.DesfazerAtualizado(dados=ev.DadosDesfazivel(acoes=depois.desfazer)))
         mudou.remove("desfazer")
 
-    if "imagem_telao" in mudou:
+    if not mestre and "imagem_telao" in mudou:
         lista.append(ev.ImagemTelao(dados=ev.DadosImagemTelao(imagem=depois.imagem_telao)))
         mudou.remove("imagem_telao")
 

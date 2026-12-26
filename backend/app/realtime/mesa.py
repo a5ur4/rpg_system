@@ -196,7 +196,7 @@ def empilhar(mesa: Mesa, descricao: str, antes: dict, lote: str | None = None) -
     if lote:
         item |= {"lote": lote, "primeira": descricao, "alvos": 1}
         topo = pilha[-1] if pilha else None
-        if ler_acao(topo) and topo.get("lote") == lote:
+        if topo is not None and ler_acao(topo) and topo.get("lote") == lote:
             item = _juntar(topo, item)
             pilha = pilha[:-1]
     mesa.sala.historico = [*pilha, item][-LIMITE_DESFAZER:]

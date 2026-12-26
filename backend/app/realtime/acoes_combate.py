@@ -227,11 +227,13 @@ async def adicionar_combatente(mesa: Mesa, d: a.DadosAdicionarCombatente) -> str
         nomes = [nome]
     else:
         tipo = TipoAlvo.MONSTRO if d.monstro_id else TipoAlvo.NPC
+        referencia_id = d.monstro_id or d.npc_id
+        assert referencia_id is not None  # `DadosAdicionarCombatente` exige um dos três
         nomes = await _criar_criaturas(
             mesa,
             lista,
             tipo,
-            d.monstro_id or d.npc_id,
+            referencia_id,
             d.quantidade,
             nome=d.nome,
             iniciativa=d.iniciativa,
@@ -375,7 +377,7 @@ async def cura_combatente(mesa: Mesa, d: a.DadosValorCombatente) -> str:
     if c.tipo == TipoCombatente.PERSONAGEM:
         return curar_ficha(mesa, c.referencia_id, d.valor)
     pv = min(c.pv_maximo, c.pv_atual + d.valor)
-    mudancas = {"pv_atual": pv}
+    mudancas: dict[str, int | None] = {"pv_atual": pv}
     if pv > c.pv_atual:
         # Recuperou PV de verdade: o estado nas telas pode voltar a melhorar.
         mudancas["melhor_estado_publico"] = None

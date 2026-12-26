@@ -188,9 +188,16 @@ def _veste_armadura(mesa: Mesa, estado: EstadoSessao) -> bool:
     )
 
 
+def _reler(linha: PersonagemDB) -> EstadoSessao:
+    """O estado de uma ficha que esta ação já leu, e talvez já tenha regravado."""
+    estado = ler(EstadoSessao, linha.estado)
+    assert estado is not None
+    return estado
+
+
 def _concentrar(mesa: Mesa, personagem_id: str, magia_id: str | None) -> None:
     linha = mesa.fichas[personagem_id]
-    estado = ler(EstadoSessao, linha.estado)
+    estado = _reler(linha)
     _guardar(linha, estado.model_copy(update={"concentracao_magia_id": magia_id}))
 
 
@@ -215,11 +222,13 @@ def _novo_ajuste(
 ) -> AjusteCA:
     """Confere quem conjurou e monta o ajuste a ligar."""
     if d.efeito == EfeitoCA.LIVRE:
+        # `DadosAjusteCA` exige os dois para ligar um ajuste livre.
+        assert d.nome is not None and d.valor is not None
         return AjusteCA(efeito=d.efeito, nome=d.nome, origem=d.origem or "Mestre", bonus=d.valor)
     conjurador_id = d.conjurador_id or d.personagem_id
     conjurador = mesa.fichas.get(conjurador_id)
     situacao = ler(EstadoSessao, conjurador.estado) if conjurador and conjurador.estado else None
-    if situacao is None:
+    if conjurador is None or situacao is None:
         raise Recusa("Não achei quem conjurou a magia.")
     ajuste = AjusteCA(
         efeito=d.efeito,
@@ -270,9 +279,11 @@ async def ajuste_de_ca(mesa: Mesa, d: a.DadosAjusteCA) -> str:
     else:
         nome = atual.nome
     # Relido: conjurar em si mesmo acabou de mudar a concentração desta ficha.
-    estado = ler(EstadoSessao, linha.estado)
+    estado = _reler(linha)
     _guardar(linha, estado.model_copy(update={"ajustes_ca": ficam}))
-    conjurador = mesa.fichas.get(atual.conjurador_id) if atual and not d.ativo else None
+    conjurador = None
+    if atual and atual.conjurador_id and not d.ativo:
+        conjurador = mesa.fichas.get(atual.conjurador_id)
     if (
         d.efeito == EfeitoCA.ESCUDO_DA_FE
         and conjurador
@@ -300,7 +311,7 @@ def encerrar_efeitos(mesa: Mesa) -> None:
         for x in estado.ajustes_ca:
             acabou = x.efeito == EfeitoCA.ARMADURA_ARCANA and _veste_armadura(mesa, estado)
             if x.efeito == EfeitoCA.ESCUDO_DA_FE:
-                conjurador = mesa.fichas.get(x.conjurador_id)
+                conjurador = mesa.fichas.get(x.conjurador_id) if x.conjurador_id else None
                 situacao = ler(EstadoSessao, conjurador.estado) if conjurador else None
                 # Ficha ilegível não encerra nada: o mestre é avisado e decide.
                 acabou = conjurador is None or (
@@ -318,7 +329,7 @@ def encerrar_escudo_arcano(mesa: Mesa, personagem_id: str) -> None:
     """Começou o turno de quem o conjurou (ou não haverá mais turno)."""
     linha = mesa.fichas.get(personagem_id)
     estado = ler(EstadoSessao, linha.estado) if linha and linha.estado else None
-    if estado is None:
+    if linha is None or estado is None:
         return
     ficam = regras.sem_efeitos(estado, EfeitoCA.ESCUDO_ARCANO)
     if len(ficam) != len(estado.ajustes_ca):
@@ -428,7 +439,7 @@ async def concentracao(mesa: Mesa, d: a.DadosConcentracao) -> str:
             ficam = [x for x in antes.ajustes_ca if not _escudo_da_fe_de(x, d.personagem_id)]
             _guardar(outra, antes.model_copy(update={"ajustes_ca": ficam}))
             mesa.registrar(f"{nome_de(outra)}: Escudo da Fé acabou.")
-        estado = ler(EstadoSessao, linha.estado)
+        estado = _reler(linha)
     _guardar(linha, estado.model_copy(update={"concentracao_magia_id": d.magia_id}))
     mesa.registrar(f"Concentração de {nome_de(linha)} mudou.", publico=False)
     return f"Concentração de {nome_de(linha)}"

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { GUIA } from "@/lib/guia";
+import { ATRIBUICAO, AVISO, GUIA } from "@/lib/guia";
 import { Botao } from "./ui";
 
 /** O guia cortado nos títulos "##": no celular, abre uma parte de cada vez. */
@@ -63,6 +63,23 @@ export function Guia() {
           )}
         </section>
       ))}
+      <footer className="mt-4 border-t border-borda pt-3 text-sm text-suave">
+        <div lang="en">
+          <Markdown
+            remarkPlugins={[remarkGfm]}
+            components={{
+              a: (link) => (
+                <a href={link.href} target="_blank" rel="noreferrer" className="text-ouro underline">
+                  {link.children}
+                </a>
+              ),
+            }}
+          >
+            {ATRIBUICAO}
+          </Markdown>
+        </div>
+        <p className="mt-2">{AVISO}</p>
+      </footer>
     </div>
   );
 }

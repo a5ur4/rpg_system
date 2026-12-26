@@ -15,6 +15,7 @@ import shutil
 import sqlite3
 import stat
 import sys
+import tempfile
 from contextlib import closing
 from datetime import datetime
 from pathlib import Path
@@ -62,16 +63,22 @@ def liberar_pastas(raiz: Path) -> None:
 
 
 def _copiar_arquivo(origem: str, destino: str) -> None:
+    pasta, provisorio = os.path.dirname(destino), None
     try:
         # A segunda passada encontra o que a primeira copiou, inclusive só de leitura.
-        _liberar(os.path.dirname(destino))
-        if os.path.lexists(destino):
-            os.unlink(destino)
-        shutil.copy2(origem, destino)
+        _liberar(pasta)
+        # O já copiado só é trocado por uma cópia completa: se a origem sumir, ele fica.
+        descritor, provisorio = tempfile.mkstemp(suffix=".parcial", dir=pasta)
+        os.close(descritor)
+        shutil.copy2(origem, provisorio)
+        os.replace(provisorio, destino)
     except FileNotFoundError:
         # Com o app no ar, um arquivo apagado no meio da cópia não é uma falha.
         if os.path.exists(origem):
             raise
+    finally:
+        if provisorio:
+            Path(provisorio).unlink(missing_ok=True)
 
 
 def copiar_arquivos(dados: Path, destino: Path) -> None:

@@ -2,6 +2,7 @@
 
 import os
 import resource
+import runpy
 import shutil
 import sqlite3
 import subprocess
@@ -295,6 +296,30 @@ def test_arquivo_ilegivel_aborta_dizendo_qual(raiz):
     assert str(trancado) in resultado.stderr and "Permission denied" in resultado.stderr
     assert "Falta espaço" not in resultado.stderr
     assert list((raiz / "backups").iterdir()) == []
+
+
+def test_imagem_apagada_no_meio_da_segunda_passada_fica_na_copia(raiz, tmp_path, monkeypatch):
+    """O app apaga a imagem já listada e ainda não copiada: fica a da primeira passada."""
+    banco(raiz, "0005")
+    imagem = raiz / "data" / "uploads" / "a.webp"
+    copiar = runpy.run_path(str(raiz / "scripts" / "copiar_dados.py"))["copiar"]
+    copiar_de_verdade, vezes = shutil.copy2, []
+
+    def copiar_apagando(origem, destino, **resto):
+        if Path(origem) == imagem:
+            vezes.append(destino)
+            if len(vezes) == 2:
+                imagem.unlink()
+        return copiar_de_verdade(origem, destino, **resto)
+
+    monkeypatch.setattr(shutil, "copy2", copiar_apagando)
+    copia = tmp_path / "copia"
+    copiar(raiz / "data", copia)
+
+    assert len(vezes) == 2
+    # Só a imagem, inteira: nenhum arquivo provisório fica para trás.
+    assert [p.name for p in (copia / "uploads").iterdir()] == ["a.webp"]
+    assert (copia / "uploads" / "a.webp").read_bytes() == b"imagem"
 
 
 def test_copia_com_o_app_gravando(raiz):

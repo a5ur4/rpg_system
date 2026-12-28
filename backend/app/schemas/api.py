@@ -74,8 +74,19 @@ def chave_do_nome(nome: str) -> str:
     return "".join(c for c in nome if not _invisivel(c)).casefold()
 
 
+# Folga para o que a limpeza ainda vai tirar (espaços e invisíveis).
+MAXIMO_A_ARRUMAR = 1000
+
+
+def _arrumar_nome_recebido(nome):
+    """`arrumar_nome` percorre o texto em Python, e o login é aberto: o enorme nem entra."""
+    if isinstance(nome, str) and len(nome) > MAXIMO_A_ARRUMAR:
+        raise PydanticCustomError("string_too_long", "texto longo demais")
+    return arrumar_nome(nome)
+
+
 type NomeDeEntrada = Annotated[
-    str, StringConstraints(min_length=1, max_length=80), BeforeValidator(arrumar_nome)
+    str, StringConstraints(min_length=1, max_length=80), BeforeValidator(_arrumar_nome_recebido)
 ]
 
 # Limites do que se aceita numa ficha, com folga para qualquer uma legal.

@@ -23,6 +23,12 @@ erros em 5 minutos (senha e telão por IP, PIN por nome, código da sala com 10 
 `429` com `Retry-After`. No banco ficam só os hashes dos tokens, dos PINs e da chave do
 telão. A sala aceita até 12 jogadores.
 
+**Prazo.** A sessão vale 7 dias contados do login (o mesmo prazo do cookie), para mestre,
+jogador e telão; usar o app não renova. Vencida, responde `401` na API e nas imagens, e o
+WebSocket fecha com `4401`: é entrar de novo (o telão abre o link outra vez). As sessões do
+mestre também caem quando a senha muda (vale a partir do reinício do servidor), inclusive as
+que voltarem com uma cópia antiga do banco.
+
 ## Erros
 
 `{"detail": "mensagem em português"}`. Em `/finalizar`, `detail` é
@@ -176,8 +182,9 @@ Os links usam `ENDERECO_LAN` (fora do contêiner, detectado se faltar) e `PORTA_
 apontam para as telas `/entrar?codigo=` e `/telao?chave=` do site.
 
 O backup não leva tokens nem a senha do mestre. Depois de restaurar, o mestre segue
-conectado; jogadores entram de novo com o mesmo PIN e o telão abre o link outra vez. Entra
-backup da mesma versão do banco e o da revisão `0004` (a anterior aos cartões do telão).
+conectado (até o [prazo](#acesso-e-permissões) da sessão dele); jogadores entram de novo com o
+mesmo PIN e o telão abre o link outra vez. Entra backup da mesma versão do banco e o da revisão
+`0004` (a anterior aos cartões do telão).
 
 Um arquivo de imagem que sumiu de `data/uploads` não impede o backup:
 
@@ -271,8 +278,8 @@ servidor → {"tipo": "acao.confirmada", "seq": 1798000000002, "dados": {"ref": 
 
 - `seq` cresce a cada mensagem (inclusive depois de reiniciar o servidor); há saltos.
 - Ao reconectar, autentique de novo e **troque** o estado pelo `sessao.estado` recebido.
-- Fechamento `4401`: o token não vale (PIN redefinido, jogador removido, link novo do
-  telão, saída): pare de tentar e entre de novo.
+- Fechamento `4401`: o token não vale (prazo vencido, senha do mestre trocada, PIN
+  redefinido, jogador removido, link novo do telão, saída): pare de tentar e entre de novo.
 - **Qualquer outro fechamento: reconecte**, com espera crescente e um aviso na tela. Inclui
   `1012` (o servidor reiniciou), `1013`, `1011` e `1006` (a rede caiu ou mudou). O site
   espera 0,5, 1, 2, 4 e depois 8 segundos entre as tentativas, sem desistir.

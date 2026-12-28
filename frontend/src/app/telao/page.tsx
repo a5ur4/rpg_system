@@ -11,7 +11,9 @@ import type { Acesso, Regras, SalaDeJogo, SessaoTelao } from "@/lib/api/tipos";
 import { useSessao } from "@/lib/tempo-real/useSessao";
 
 const semAssinatura = () => () => {};
-const PERDEU = "Este link do telão não vale mais. Peça um novo ao mestre e abra-o aqui.";
+const PERDEU =
+  "O acesso do telão venceu ou o link mudou. Abra o link do telão de novo; se ele não " +
+  "entrar, peça um novo ao mestre.";
 
 export default function Telao() {
   return (

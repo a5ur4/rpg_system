@@ -5,12 +5,15 @@ import hashlib
 import hmac
 import secrets
 import time
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from app.config import Config
 
 # Sem 0/O e 1/I/L, para digitar no celular sem erro.
 ALFABETO_CODIGO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+# Contado do login. É também o prazo do cookie das imagens.
+VALIDADE_DA_SESSAO = timedelta(days=7)
 
 
 def _scrypt(segredo: str, sal: bytes) -> bytes:
@@ -35,6 +38,17 @@ def novo_token() -> str:
 def hash_token(token: str) -> str:
     """Para tokens aleatórios longos, um SHA-256 basta."""
     return hashlib.sha256(token.encode()).hexdigest()
+
+
+def hash_token_do_mestre(token: str, senha: str) -> str:
+    """Amarrado à senha: trocada a senha, a sessão antiga não é mais achada, nem depois de
+    voltar a uma cópia do banco."""
+    return hmac.new(senha.encode(), token.encode(), hashlib.sha256).hexdigest()
+
+
+def corte_das_sessoes() -> datetime:
+    """Sessão aberta até este instante já venceu."""
+    return datetime.now(UTC) - VALIDADE_DA_SESSAO
 
 
 def novo_codigo() -> str:

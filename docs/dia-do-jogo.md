@@ -171,6 +171,9 @@ O jogo já está no ar em outra janela. Para recomeçar: `scripts/jogar.sh parar
 Use o link que o `jogar.sh` mostrou. Para vê-lo de novo, feche a janela dele (Ctrl+C) e rode
 outra vez: é o mesmo link, e a TV aberta continua valendo.
 
+O acesso vence 7 dias depois de aberto: se a TV ficou com o telão de um jogo anterior, abra o
+link de novo nela. O mesmo vale para os celulares (nome e PIN) e para o painel (senha).
+
 Evite **Mesa e backup → Gerar link do telão** no painel: ele cria outro link e desliga os telões
 abertos com o anterior, e o `jogar.sh` seguinte cria mais um, desligando o do painel. Se usar,
 abra depois na TV o link que aparecer no terminal.

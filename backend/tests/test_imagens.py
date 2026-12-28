@@ -126,7 +126,7 @@ def test_jogador_e_telao_so_abrem_imagem_revelada(mesa):
     for token in (ana, telao):
         assert mesa.pedir("GET", enviada["url"], token).status_code == 200
         assert mesa.pedir("GET", enviada["urlMiniatura"], token).status_code == 200
-        # O original pode ter metadados da foto: é só do mestre.
+        # O original é só do mestre.
         assert mesa.pedir("GET", f"{base}?versao=original", token).status_code == 403
         [publica] = mesa.ok("GET", "/api/imagens/visiveis", token)
         assert set(publica) == {"id", "tipo", "titulo", "url"}

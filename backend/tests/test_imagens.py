@@ -6,7 +6,7 @@ import random
 import struct
 
 import pytest
-from PIL import Image, ImageOps
+from PIL import Image
 
 from app.servicos import imagens as arquivos_de_imagem
 from app.servicos.imagens import MAXIMO_BYTES
@@ -58,7 +58,7 @@ def test_exif_estragado_nao_impede_o_envio(mesa, monkeypatch, erro):
     def falhar(imagem):
         raise erro("EXIF ilegível")
 
-    monkeypatch.setattr(ImageOps, "exif_transpose", falhar)
+    monkeypatch.setattr(Image.Image, "getexif", falhar)
     mestre = mesa.mestre()
     enviada = mesa.enviar_imagem(mestre, imagem("WEBP", (40, 30)))
     otimizada = mesa.pedir("GET", enviada["url"], mestre)

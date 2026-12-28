@@ -1,9 +1,19 @@
 """O que fica em `uploads/` não leva a localização nem outros metadados da foto."""
 
 import io
+import random
+import struct
 
 import pytest
-from PIL import Image, ImageChops, ImageCms, ImageStat, JpegImagePlugin, PngImagePlugin
+from PIL import (
+    Image,
+    ImageChops,
+    ImageCms,
+    ImageOps,
+    ImageStat,
+    JpegImagePlugin,
+    PngImagePlugin,
+)
 
 from app.servicos import imagens as arquivos_de_imagem
 from app.servicos.imagens import MAXIMO_BYTES, Versao, nome_da_versao
@@ -117,6 +127,61 @@ def test_orientacao_do_exif_vale_para_todas_as_versoes(tmp_path, formato):
         assert alto[0] > alto[2] and baixo[2] > baixo[0], (versao, alto, baixo)
     assert abrir((tmp_path / nome).read_bytes()).format == formato
     original = abrir((tmp_path / nome).read_bytes()).convert("RGB")
+    assert max(ImageStat.Stat(ImageChops.difference(original, esperada)).mean) < 3
+
+
+@pytest.mark.parametrize("orientacao", range(2, 9))
+def test_cada_orientacao_gira_como_o_exif_manda(tmp_path, orientacao):
+    enviada = foto("PNG", orientacao)
+    esperada = ImageOps.exif_transpose(abrir(enviada))
+    original = abrir(gravada(tmp_path, enviada))
+    assert original.size == esperada.size
+    assert original.convert("RGB").tobytes() == esperada.convert("RGB").tobytes()
+
+
+def exif_com_etiqueta_em_texto(etiqueta: int) -> bytes:
+    """Orientação 6 legível ao lado de uma etiqueta numérica gravada como texto (ASCII):
+    o `exif_transpose` do Pillow não consegue reescrever este EXIF."""
+    valores = 8 + 2 + 3 * 12 + 4  # depois do cabeçalho TIFF e das três entradas
+    return (
+        b"Exif\0\0II*\0"
+        + struct.pack("<IH", 8, 3)
+        + struct.pack("<HHII", 0x010F, 2, len(SEGREDO) + 1, valores)
+        + struct.pack("<HHIHH", 0x0112, 3, 1, GIRAR_90, 0)
+        + struct.pack("<HHI4s", etiqueta, 2, 3, b"72\0")
+        + struct.pack("<I", 0)
+        + SEGREDO
+        + b"\0"
+    )
+
+
+@pytest.mark.parametrize("etiqueta", [0x011A, 0x0128])  # XResolution e ResolutionUnit
+@pytest.mark.parametrize("formato", ["JPEG", "PNG", "WEBP"])
+def test_gira_mesmo_com_outra_etiqueta_do_exif_estragada(tmp_path, formato, etiqueta):
+    enviada = salvar(degrade(), formato, exif=exif_com_etiqueta_em_texto(etiqueta))
+    assert abrir(enviada).getexif()[0x0112] == GIRAR_90
+    nome = arquivos_de_imagem.gravar(tmp_path, enviada)
+    for versao in Versao:
+        dados = (tmp_path / nome_da_versao(nome, versao)).read_bytes()
+        sem_metadados(dados)
+        imagem = abrir(dados).convert("RGB")
+        assert imagem.size == (48, 64), versao
+        alto, baixo = imagem.getpixel((24, 10)), imagem.getpixel((24, 54))
+        assert alto[0] > alto[2] and baixo[2] > baixo[0], (versao, alto, baixo)
+
+
+@pytest.mark.parametrize("codigo", [0xE1, 0xEF, 0xFE])
+def test_jpeg_com_byte_estragado_continua_abrindo(tmp_path, codigo):
+    """Um FF00 dos dados comprimidos vira o que parece o começo de outro bloco."""
+    ruido = Image.frombytes("RGB", (64, 48), random.Random(1).randbytes(64 * 48 * 3))
+    enviada = bytearray(foto("JPEG", imagem=ruido, quality=95))
+    enviada[enviada.index(b"\xff\x00", enviada.index(b"\xff\xda")) + 1] = codigo
+    enviada = bytes(enviada)
+    esperada = abrir(enviada).convert("RGB")  # o Pillow aceita o arquivo estragado
+    dados = gravada(tmp_path, enviada)
+    sem_metadados(dados)
+    original = abrir(dados).convert("RGB")
+    assert original.size == esperada.size
     assert max(ImageStat.Stat(ImageChops.difference(original, esperada)).mean) < 3
 
 

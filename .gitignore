@@ -5,6 +5,8 @@
 /backups/
 /data-guardada*
 /data-restaurando/
+# Backup baixado pelo painel: é o jogo de uma mesa de verdade.
+cripta-backup*.zip
 .env
 .env.*
 !.env.example

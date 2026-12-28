@@ -28,6 +28,8 @@ from app.servicos.visao import visao_de_fora, visoes
 
 LIMITE_DA_FILA = 256
 PRAZO_DE_ENVIO = 10
+# Conexões abertas sem `sistema.autenticar`. A mesa cheia são 12 jogadores, mestre e telão.
+MAXIMO_SEM_LOGIN = 32
 # Códigos de fechamento do WebSocket.
 SEM_ACESSO = 4401
 SOBRECARGA = 1013
@@ -46,6 +48,7 @@ class Conexao:
         self.socket = socket
         self.fora = fora
         """Veio pelo portão: recebe só a própria ficha e não age na mesa."""
+        self.chegada = time.monotonic_ns()
         self.convite = convite
         self.fila: asyncio.Queue[str | None] = asyncio.Queue(LIMITE_DA_FILA)
         self.quem: Identidade | None = None
@@ -90,6 +93,18 @@ class Transmissor:
         self.conexoes: set[Conexao] = set()
         # Começa no relógio para continuar crescendo depois de reiniciar o servidor.
         self._seq = itertools.count(time.time_ns() // 1_000_000)
+
+    def admitir(self, conexao: Conexao) -> None:
+        """Conexão nova, ainda sem login. Cheio o teto, sai a que espera há mais tempo: quem é
+        da mesa se identifica na hora, e conexões paradas não trancam a porta dele. O Wi-Fi e o
+        link externo têm cada um o seu teto."""
+        sem_login = [c for c in self.conexoes if c.token_hash is None and c.fora == conexao.fora]
+        if len(sem_login) >= MAXIMO_SEM_LOGIN:
+            antiga = min(sem_login, key=lambda c: c.chegada)
+            # Sai da conta já: o fechamento demora um instante.
+            self.conexoes.discard(antiga)
+            antiga.derrubar(SOBRECARGA)
+        self.conexoes.add(conexao)
 
     def despedir_de_fora(self, codigo: int) -> None:
         for conexao in [c for c in self.conexoes if c.fora]:

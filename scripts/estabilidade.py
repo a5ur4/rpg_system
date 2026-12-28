@@ -246,8 +246,9 @@ def main() -> int:
         )
         registro = Path(pasta) / "servidor.log"
         with registro.open("w") as saida:
+            comando = [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(porta)]
             servidor = subprocess.Popen(
-                [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(porta)],
+                [*comando, "--ws-max-size", "65536"],
                 cwd=BACKEND,
                 env=ambiente,
                 stdout=saida,

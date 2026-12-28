@@ -275,6 +275,16 @@ servidor → {"tipo": "acao.confirmada", "seq": 1798000000002, "dados": {"ref": 
 4. Cada ação é `{"tipo", "dados", "ref"?}` e termina em `acao.confirmada` ou `sistema.erro`
    (mensagem em português), com o mesmo `ref`. Os eventos da própria ação chegam antes.
 
+**Limites da conexão**
+
+- Mensagem de até 64 KiB (4 KiB pelo link externo). Acima disso o servidor fecha com `1009`
+  (é o `--ws-max-size` do uvicorn; quem sobe o app de outro jeito recebe `sistema.erro`).
+- Sem `sistema.autenticar` em 10 segundos, a conexão fecha com `1008`; `sistema.ping` não
+  adia o prazo.
+- Até 32 conexões sem login ao mesmo tempo (o Wi-Fi e o link externo contam à parte).
+  Chegando mais uma, a que espera há mais tempo fecha com `1013`.
+- `combate.iniciar` aceita até 100 `personagemIds` e `dados.rolar`, até 20 `resultados`.
+
 **Regras para o cliente**
 
 - `seq` cresce a cada mensagem (inclusive depois de reiniciar o servidor); há saltos.

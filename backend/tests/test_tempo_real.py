@@ -18,6 +18,7 @@ from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed
 
 from app.realtime.transmissao import SOBRECARGA, Conexao, diferencas
+from app.realtime.websocket import MAIOR_MENSAGEM
 from fichas import FICHAS
 from mesa import BACKEND, SENHA, imagem
 
@@ -41,6 +42,7 @@ class Servidor:
 
     def ligar(self) -> None:
         comando = [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(self.porta)]
+        comando += ["--ws-max-size", str(MAIOR_MENSAGEM)]
         self.processo = subprocess.Popen(comando, cwd=BACKEND, env=self.ambiente)
         prazo = time.monotonic() + 20
         while time.monotonic() < prazo:
@@ -216,6 +218,19 @@ def servidor(configuracao):
 @pytest.fixture
 def cena(servidor) -> Cena:
     return Cena(servidor)
+
+
+def test_o_servidor_corta_a_mensagem_acima_do_teto(servidor):
+    async def rodar():
+        async with connect(f"ws://127.0.0.1:{servidor.porta}/ws", max_size=None) as socket:
+            assert json.loads(await socket.recv())["tipo"] == "sistema.conectado"
+            await socket.send("x" * (MAIOR_MENSAGEM + 1))
+            with pytest.raises(ConnectionClosed) as fechada:
+                await asyncio.wait_for(socket.recv(), 5)
+            # 1009: nem chegou ao app, que responderia "Mensagem grande demais.".
+            assert fechada.value.rcvd.code == 1009
+
+    asyncio.run(rodar())
 
 
 def test_mudanca_de_pv_chega_aos_seis_em_menos_de_500ms(cena):

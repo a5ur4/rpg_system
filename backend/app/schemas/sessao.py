@@ -64,7 +64,7 @@ class NovaRolagem(Esquema):
     modificador: Annotated[int, Field(ge=-999, le=999)] = 0
     modo: ModoRolagem = ModoRolagem.NORMAL
     fonte: FonteRolagem = FonteRolagem.FISICO
-    resultados: list[int] | None = None
+    resultados: Annotated[list[int], Field(max_length=20)] | None = None
     motivo: Annotated[str, Field(max_length=200)] = ""
     secreta: bool = False
     """Só o mestre."""

@@ -117,12 +117,9 @@ async function main() {
   });
 
   console.log("Subindo a API e o site…");
-  const registroApi = iniciar(
-    "uv",
-    ["run", "--frozen", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", String(portaApi)],
-    "backend",
-    env,
-  );
+  const argumentosDaApi = ["run", "--frozen", "uvicorn", "app.main:app", "--host", "127.0.0.1"];
+  argumentosDaApi.push("--port", String(portaApi), "--ws-max-size", "65536");
+  const registroApi = iniciar("uv", argumentosDaApi, "backend", env);
   const registroSite = iniciar(
     "pnpm",
     ["exec", "next", "dev", "--hostname", "127.0.0.1", "--port", String(portaWeb)],

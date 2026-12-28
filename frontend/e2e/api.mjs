@@ -28,7 +28,8 @@ let processo = null;
 function iniciar() {
   if (processo) return;
   // Grupo próprio: encerrar leva junto o uvicorn que o `uv run` abriu.
-  const novo = spawn("uv", ["run", "uvicorn", "app.main:app", "--port", PORTA], {
+  const argumentos = ["run", "uvicorn", "app.main:app", "--port", PORTA, "--ws-max-size", "65536"];
+  const novo = spawn("uv", argumentos, {
     cwd: backend,
     env,
     stdio: "inherit",

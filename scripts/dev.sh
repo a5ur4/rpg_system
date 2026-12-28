@@ -24,7 +24,7 @@ encerrar() {
 trap encerrar EXIT
 trap 'exit 130' INT TERM
 
-(cd backend && exec uv run uvicorn app.main:app --host 0.0.0.0 --port "$PORTA_API" --reload) </dev/null &
+(cd backend && exec uv run uvicorn app.main:app --host 0.0.0.0 --port "$PORTA_API" --ws-max-size 65536 --reload) </dev/null &
 grupos+=($!)
 (cd frontend && exec pnpm dev --hostname 0.0.0.0 --port "$PORTA_WEB") </dev/null &
 grupos+=($!)

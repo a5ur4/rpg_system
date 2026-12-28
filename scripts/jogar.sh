@@ -231,7 +231,7 @@ subir_sem_docker() {
   mkdir -p "$REGISTROS"
   # Cada servidor no seu grupo de processos, para encerrar também os filhos.
   set -m
-  (cd backend && exec uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port "$PORTA_API") \
+  (cd backend && exec uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port "$PORTA_API" --ws-max-size 65536) \
     </dev/null >"$REGISTROS/servidor.log" 2>&1 &
   SERVIDORES+=($!)
   (cd frontend && exec pnpm exec next start --hostname 0.0.0.0 --port "$PORTA_WEB") \

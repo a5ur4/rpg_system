@@ -103,5 +103,11 @@ número da issue no lugar do `n`).
    você testou. Mudança visual vem com captura de tela, feita com dados de mentira.
 5. Deixe o CI verde.
 
+O repositório usa só **Rebase and merge**: cada commit entra na `main` como está, sem commit de
+merge. Por isso cada commit do pull request segue o
+[padrão de título](#títulos-de-commits-issues-e-pull-requests) e faz sentido sozinho; commits de
+ajuste são reorganizados antes do merge. Em pull requests empilhados, depois do merge do de baixo,
+o de cima precisa ser rebaseado sobre a `main`.
+
 Nenhum pull request é incorporado sem a autorização explícita do mantenedor, e não se envia
 commit direto para `main`.

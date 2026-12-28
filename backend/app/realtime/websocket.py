@@ -7,6 +7,7 @@ Por isso a conexão começa anônima (só `sistema.*`) e se identifica na primei
 
 import json
 import logging
+import math
 import re
 from contextlib import suppress
 from datetime import UTC, datetime
@@ -41,7 +42,12 @@ from app.servicos.visao import visao_de_fora, visoes
 router = APIRouter()
 log = logging.getLogger(__name__)
 CLIENTE = TypeAdapter(EventoCliente)
+# Folga de várias vezes para a maior ação da mesa. O `--ws-max-size` de quem sobe o uvicorn
+# é o mesmo número: assim o que passa disso nem chega à memória do app.
+MAIOR_MENSAGEM = 64 * 1024
 MAIOR_MENSAGEM_DE_FORA = 4096
+# Segundos para mandar `sistema.autenticar`. O site manda assim que a conexão abre.
+PRAZO_PARA_ENTRAR = 10
 SO_NO_DIA = "Por este link só dá para montar a ficha. O jogo é no dia, pelo Wi-Fi."
 
 
@@ -66,7 +72,7 @@ async def conectar(socket: WebSocket) -> None:
         return
     transmissor: Transmissor = socket.app.state.transmissor
     conexao = Conexao(socket, fora=fora is not None, convite=segredo)
-    transmissor.conexoes.add(conexao)
+    transmissor.admitir(conexao)
     transmissor.enviar(
         conexao,
         ev.Conectado(
@@ -95,10 +101,20 @@ async def conectar(socket: WebSocket) -> None:
 
 
 async def _ler(socket: WebSocket, conexao: Conexao) -> None:
+    prazo = anyio.current_time() + PRAZO_PARA_ENTRAR
     with suppress(WebSocketDisconnect):
         while True:
-            # `receive_text` quebra com frame binário, que não traz "text".
-            mensagem = await socket.receive()
+            # Sem login há prazo, que o ping não renova.
+            limite = prazo if conexao.token_hash is None else math.inf
+            mensagem = None
+            with anyio.CancelScope(deadline=limite):
+                # `receive_text` quebra com frame binário, que não traz "text".
+                mensagem = await socket.receive()
+            # O relógio também vale para quem não para de mandar: ler o que já chegou não dá
+            # vez ao cancelamento.
+            if mensagem is None or anyio.current_time() >= limite:
+                conexao.despedir(status.WS_1008_POLICY_VIOLATION)
+                return
             if mensagem["type"] == "websocket.disconnect":
                 return
             # Uma ação começada vai até o fim, mesmo que a conexão caia no meio.
@@ -127,7 +143,7 @@ def _recusar_mensagem(app, conexao: Conexao, texto: str, erro: ValidationError) 
 
 async def _tratar(app, conexao: Conexao, texto: str) -> None:
     transmissor: Transmissor = app.state.transmissor
-    if conexao.fora and len(texto) > MAIOR_MENSAGEM_DE_FORA:
+    if len(texto) > (MAIOR_MENSAGEM_DE_FORA if conexao.fora else MAIOR_MENSAGEM):
         _erro(app, conexao, "Mensagem grande demais.")
         return
     try:

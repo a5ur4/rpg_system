@@ -382,7 +382,7 @@ class DadosIniciarCombate(Esquema):
     encontro_id: Id | None = None
     """Encontro da aventura: entram os monstros dele (os NPCs, só se adicionados)."""
     monstros: list[MonstrosDoCombate] = Field(default=[], max_length=20)
-    personagem_ids: list[Id] | None = None
+    personagem_ids: Annotated[list[Id], Field(max_length=100)] | None = None
     """Nulo: todos os personagens finalizados."""
 
 

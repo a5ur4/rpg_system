@@ -163,7 +163,7 @@ def main() -> int:
         )
         comando = [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(porta)]
         servidor = subprocess.Popen(
-            [*comando, "--log-level", "warning"],
+            [*comando, "--ws-max-size", "65536", "--log-level", "warning"],
             cwd=BACKEND,
             env=ambiente,
             stdout=subprocess.DEVNULL,

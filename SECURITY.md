@@ -17,6 +17,9 @@ O app foi feito para a rede local de quem confia nos aparelhos conectados, em HT
 computador do mestre como servidor.
 
 - Não exponha as portas 3000 e 8000 na internet.
+- O `/ws` limita o tamanho das mensagens, o prazo para entrar e as conexões sem login
+  ([limites](docs/api.md#tempo-real-ws)). Isso contém um aparelho com defeito ou abusado; não
+  é defesa contra um ataque de dentro da rede.
 - O único acesso de fora previsto é o link temporário das fichas, que passa pelo portão
   (`portao/`) e pelo Tailscale Funnel: veja
   [docs/arquitetura.md](docs/arquitetura.md#acesso-externo).

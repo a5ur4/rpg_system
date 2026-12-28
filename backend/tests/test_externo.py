@@ -363,6 +363,27 @@ def test_so_a_origem_exata_do_link(link):
 # --- começo do jogo ---------------------------------------------------------------------
 
 
+def test_de_fora_o_teto_da_mensagem_continua_sendo_4096(link):
+    with link.ws() as socket:
+        assert socket.receive_json()["tipo"] == "sistema.conectado"
+        socket.send_text("x" * 4097)
+        assert socket.receive_json()["dados"]["mensagem"] == "Mensagem grande demais."
+        socket.send_text("x" * 4096)
+        assert socket.receive_json()["dados"]["mensagem"] == "Mensagem não reconhecida."
+
+
+def test_conexoes_sem_login_de_fora_nao_tiram_o_lugar_de_quem_esta_no_wifi(link, monkeypatch):
+    monkeypatch.setattr("app.realtime.transmissao.MAXIMO_SEM_LOGIN", 1)
+    with link.mesa.cliente.websocket_connect("/ws") as no_wifi, link.ws() as primeira:
+        assert no_wifi.receive_json()["tipo"] == "sistema.conectado"
+        assert primeira.receive_json()["tipo"] == "sistema.conectado"
+        with link.ws() as segunda:
+            assert segunda.receive_json()["tipo"] == "sistema.conectado"
+            assert fechamento(primeira) == SOBRECARGA
+            no_wifi.send_json({"tipo": "sistema.ping", "dados": {}})
+            assert no_wifi.receive_json()["tipo"] == "sistema.pong"
+
+
 def test_iniciar_a_sessao_derruba_os_de_fora_e_nao_os_do_wifi(link):
     mesa = link.mesa
     mestre = mesa.mestre()

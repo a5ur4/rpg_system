@@ -123,9 +123,17 @@ interno; a rota do arquivo aceita os dois.
 
 Envio: PNG, JPG ou WebP (conferido pelo conteúdo), até 15 MB e 50 megapixels. O servidor
 gera o nome, guarda o original e cria a versão otimizada (até 1920 px) e a miniatura (até
-320 px), em WebP, 8 bits por canal e sem metadados, em `data/uploads`. A orientação do EXIF
-é aplicada; se o EXIF estiver ilegível, a imagem entra sem girar. As `url` são relativas à
-API e mudam quando o arquivo é trocado.
+320 px), em WebP e 8 bits por canal, em `data/uploads`. A orientação do EXIF é aplicada; se
+o EXIF estiver ilegível, a imagem entra sem girar. As `url` são relativas à API e mudam
+quando o arquivo é trocado.
+
+Nenhuma das três versões guarda metadados: EXIF (com o GPS), XMP, IPTC, comentários e o que
+vier depois do fim da imagem (a segunda foto de um MPO, o vídeo de uma foto com movimento) saem.
+O perfil de cor fica. O original mantém o formato e não é recomprimido, a não ser quando o
+EXIF pede giro: aí é regravado já em pé (JPEG com as mesmas tabelas de qualidade; uma
+animação fica só com o primeiro quadro; se passasse de 15 MB, é reduzido). Imagens enviadas
+antes desta regra, inclusive as que voltam de um backup, continuam como estavam: para
+limpar uma, envie o arquivo de novo.
 
 **Mapa** (`tipo: "mapa"`): jogador e telão só recebem as áreas que o mestre revelou
 (`sessao.mapa`); o resto vem coberto pelo servidor. Sem área nenhuma, tudo coberto. A `url`

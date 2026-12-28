@@ -3,7 +3,7 @@
 import { useState, type ChangeEvent } from "react";
 import { Aviso } from "./ui";
 
-/** Escolhe uma foto e manda na hora. O servidor reduz e remove os metadados. */
+/** Escolhe uma foto e manda na hora. O servidor a guarda sem metadados, com cópias reduzidas. */
 export function CampoDeRetrato({
   aoEnviar,
 }: {

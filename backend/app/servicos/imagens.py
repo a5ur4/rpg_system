@@ -2,7 +2,7 @@
 
 Tudo aqui é trabalho pesado e síncrono: as rotas chamam com `asyncio.to_thread`.
 Cada imagem tem três arquivos: o original, a versão otimizada e a miniatura (WebP). Os
-dois últimos saem sem metadados (uma foto de celular pode trazer o local onde foi tirada).
+três saem sem metadados (uma foto de celular pode trazer o local onde foi tirada).
 """
 
 import io
@@ -10,7 +10,9 @@ import uuid
 from enum import StrEnum
 from pathlib import Path
 
-from PIL import Image, ImageMath, ImageOps
+from PIL import ExifTags, Image, ImageMath, ImageOps, JpegImagePlugin
+
+from app.servicos.metadados import sem_metadados
 
 MAXIMO_BYTES = 15 * 1024 * 1024
 MAXIMO_PIXELS = 50_000_000
@@ -60,6 +62,46 @@ def _em_pe(imagem: Image.Image) -> Image.Image:
         return imagem
 
 
+def _pede_giro(imagem: Image.Image) -> bool:
+    try:
+        return imagem.getexif().get(ExifTags.Base.Orientation) in range(2, 9)
+    except Exception:  # EXIF ilegível, como em `_em_pe`
+        return False
+
+
+def _regravar(imagem: Image.Image, em_pe: Image.Image, dados: bytes) -> bytes:
+    """O original já girado, no mesmo formato, para quando o EXIF pedia o giro.
+
+    Uma animação fica só com o primeiro quadro.
+    """
+    formato = "PNG"
+    opcoes: dict = {}
+    if isinstance(imagem, JpegImagePlugin.JpegImageFile):
+        formato = "JPEG"
+        amostragem = JpegImagePlugin.get_sampling(imagem)
+        opcoes = {
+            # As tabelas do enviado: a perda da segunda compressão não se vê.
+            "qtables": imagem.quantization,
+            # 4:2:2 (1) reduz a cor só na horizontal: deitada, perderia de novo.
+            "subsampling": 0 if amostragem in (-1, 1) else amostragem,
+            # Sem `optimize` nem `progressive`: com eles o codificador exige a saída inteira
+            # num buffer estimado, e uma foto muito detalhada seria recusada.
+        }
+    elif imagem.format == "WEBP":
+        formato = "WEBP"
+        opcoes = {"lossless": True} if b"VP8L" in dados else {"quality": 95}
+    opcoes["icc_profile"] = imagem.info.get("icc_profile")
+    copia = em_pe.copy()
+    copia.info = {k: v for k, v in em_pe.info.items() if k == "transparency"}
+    while True:
+        saida = io.BytesIO()
+        copia.save(saida, formato, **opcoes)
+        # Acima do limite do envio o backup não poderia ser restaurado.
+        if saida.tell() <= MAXIMO_BYTES:
+            return saida.getvalue()
+        copia = copia.resize((copia.width * 4 // 5, copia.height * 4 // 5))
+
+
 def gravar(pasta: Path, dados: bytes) -> str:
     """Valida pelo conteúdo (não pela extensão), grava as três versões e devolve o nome."""
     try:
@@ -69,7 +111,14 @@ def gravar(pasta: Path, dados: bytes) -> str:
             if imagem.width * imagem.height > MAXIMO_PIXELS:
                 raise ImagemInvalida("Imagem grande demais: o limite é de 50 megapixels.")
             imagem.load()
-            direita = _em_8_bits(_em_pe(imagem))
+            giro = _pede_giro(imagem)
+            em_pe = _em_pe(imagem)
+            # Sem giro, o original é o arquivo enviado, só que sem os metadados.
+            girada = giro and em_pe is not imagem
+            original = sem_metadados(
+                _regravar(imagem, em_pe, dados) if girada else dados, imagem.format or ""
+            )
+            direita = _em_8_bits(em_pe)
             transparente = direita.has_transparency_data
             direita = direita.convert("RGBA" if transparente else "RGB")
     except ImagemInvalida:
@@ -81,7 +130,7 @@ def gravar(pasta: Path, dados: bytes) -> str:
 
     arquivo = f"{uuid.uuid4().hex}.{extensao}"
     pasta.mkdir(parents=True, exist_ok=True)
-    (pasta / arquivo).write_bytes(dados)
+    (pasta / arquivo).write_bytes(original)
     for versao, lado in TAMANHOS.items():
         copia = direita.copy()
         copia.thumbnail((lado, lado))

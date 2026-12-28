@@ -8,6 +8,7 @@ from sqlalchemy import select
 
 from app.config import Config
 from app.db.base import Base
+from app.schemas.api import MAXIMO_A_ARRUMAR
 from app.servicos.seguranca import (
     conferir_segredo,
     hash_token,
@@ -155,6 +156,28 @@ def test_limite_do_nome_vale_depois_de_normalizar(mesa):
         assert len(entrou["nome"]) == 80
         mesa.ok("POST", "/api/personagens", entrou["token"], json={})
     assert len(mesa.ok("GET", "/api/personagens/grupo", mestre)) == 2
+
+
+def test_nome_enorme_e_recusado_antes_de_ser_arrumado(mesa, monkeypatch):
+    codigo = mesa.codigo(mesa.mestre())
+    olhadas = []
+    monkeypatch.setattr("app.schemas.api._invisivel", lambda c: olhadas.append(c) or False)
+    for tamanho in (MAXIMO_A_ARRUMAR + 1, 1_000_000):
+        entrar = {"codigo": codigo, "nome": "a" * tamanho, "pin": "1234"}
+        resposta = mesa.pedir("POST", "/api/acesso/jogador", json=entrar)
+        assert resposta.status_code == 422, resposta.text
+        assert resposta.json()["detail"] == "Pedido inválido: nome: é longo demais."
+    assert olhadas == []
+
+
+def test_nome_com_emoji_composto_acentos_e_espacos_repetidos_continua_aceito(mesa):
+    codigo = mesa.codigo(mesa.mestre())
+    familia = "\U0001f468\u200d\U0001f469\u200d\U0001f467"
+    # Com as sobras, bem acima de 80; arrumado, cabe.
+    nome = f"  Jose\u0301{' ' * 500}da   Conceição {familia}  "
+    entrar = {"codigo": codigo, "nome": nome, "pin": "1234"}
+    entrou = mesa.ok("POST", "/api/acesso/jogador", json=entrar)
+    assert entrou["nome"] == f"José da Conceição {familia}"
 
 
 def test_codigo_pin_errado_e_bloqueio_por_nome(mesa):

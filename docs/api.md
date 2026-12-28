@@ -58,7 +58,8 @@ M = mestre, J = jogador, T = telão. "J (própria)" = só a ficha do próprio jo
 | `DELETE /api/acesso` | M J T | sair |
 
 O `nome` do jogador é guardado sem caracteres invisíveis, em NFC e sem espaços repetidos;
-o limite de 80 caracteres vale depois disso. O caractere NUL (U+0000) em qualquer texto é
+o limite de 80 caracteres vale depois disso, e acima de 1000 o texto é recusado sem ser
+arrumado. O caractere NUL (U+0000) em qualquer texto é
 recusado com `422` (no WebSocket, `sistema.erro`).
 
 ### Jogo

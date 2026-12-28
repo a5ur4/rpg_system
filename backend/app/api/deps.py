@@ -12,7 +12,7 @@ from app.db.session import obter_sessao
 from app.models import AcessoDB, JogadorDB
 from app.schemas.api import Identidade, Papel
 from app.servicos.acervo import Acervo, acervo_do_app
-from app.servicos.seguranca import hash_token
+from app.servicos.seguranca import corte_das_sessoes, hash_token, hash_token_do_mestre
 
 portador = HTTPBearer(auto_error=False, description="Token devolvido por `/api/acesso/*`.")
 COOKIE = "cripta_{papel}"
@@ -34,11 +34,19 @@ Configuracao = Annotated[Config, Depends(obter_config_do_app)]
 AcervoDoJogo = Annotated[Acervo, Depends(obter_acervo)]
 
 
-async def identificar(db: AsyncSession, token: str) -> Identidade | None:
-    """Também serve ao WebSocket: o papel vem do token, nunca do que o cliente declara."""
+async def buscar_acesso(db: AsyncSession, token: str, senha_mestre: str) -> AcessoDB | None:
+    """A sessão deste token, se ainda vale."""
     acesso = await db.get(AcessoDB, hash_token(token))
-    if acesso is None:
+    # A do mestre é guardada sob a senha; uma sem ela (de versão anterior) não vale.
+    if acesso is None or acesso.papel == Papel.MESTRE:
+        acesso = await db.get(AcessoDB, hash_token_do_mestre(token, senha_mestre))
+    if acesso is None or acesso.criado_em <= corte_das_sessoes():
         return None
+    return acesso
+
+
+async def identificar(db: AsyncSession, acesso: AcessoDB) -> Identidade:
+    """Também serve ao WebSocket: o papel vem do token, nunca do que o cliente declara."""
     jogador = await db.get(JogadorDB, acesso.jogador_id) if acesso.jogador_id else None
     return Identidade(
         papel=Papel(acesso.papel),
@@ -59,9 +67,12 @@ def exigir(*papeis: Papel):
         db: Banco,
         credenciais: Annotated[HTTPAuthorizationCredentials | None, Depends(portador)],
     ) -> Identidade:
-        quem = await identificar(db, credenciais.credentials) if credenciais else None
-        if quem is None:
+        acesso = credenciais and await buscar_acesso(
+            db, credenciais.credentials, request.app.state.senha_mestre
+        )
+        if not acesso:
             raise nao_autenticado()
+        quem = await identificar(db, acesso)
         # Pelo link externo, token de mestre ou de telão não vale.
         if quem.papel not in papeis or (de_fora(request) and quem.papel != Papel.JOGADOR):
             raise HTTPException(403, "Você não tem permissão para isso.")
@@ -86,7 +97,12 @@ async def quem_abre_arquivo(
         tokens = [credenciais.credentials]
     else:
         tokens = [t for p in Papel if (t := request.cookies.get(COOKIE.format(papel=p.value)))]
-    identidades = [quem for token in tokens if (quem := await identificar(db, token))]
+    senha = request.app.state.senha_mestre
+    identidades = [
+        await identificar(db, acesso)
+        for token in tokens
+        if (acesso := await buscar_acesso(db, token, senha))
+    ]
     if de_fora(request):
         identidades = [quem for quem in identidades if quem.papel == Papel.JOGADOR]
     if not identidades:

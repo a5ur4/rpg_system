@@ -13,7 +13,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import COOKIE, Banco, Qualquer, portador
+from app.api.deps import COOKIE, Banco, Qualquer, buscar_acesso, portador
 from app.api.portao import DeFora, Fora
 from app.db.escrita import escrita
 from app.models import AcessoDB, JogadorDB
@@ -27,7 +27,14 @@ from app.schemas.api import (
     chave_do_nome,
 )
 from app.servicos import externo
-from app.servicos.seguranca import conferir_segredo, hash_segredo, hash_token, novo_token
+from app.servicos.seguranca import (
+    VALIDADE_DA_SESSAO,
+    conferir_segredo,
+    hash_segredo,
+    hash_token,
+    hash_token_do_mestre,
+    novo_token,
+)
 from app.servicos.visao import sala_de_jogo
 
 router = APIRouter(prefix="/api/acesso", tags=["acesso"])
@@ -35,7 +42,7 @@ router = APIRouter(prefix="/api/acesso", tags=["acesso"])
 MAXIMO_DE_JOGADORES = 12
 # Por fora, cada login certo abre um acesso novo: de um mesmo jogador ficam os mais novos.
 MAXIMO_DE_ACESSOS_DE_FORA = 3
-VALIDADE_COOKIE = 7 * 24 * 3600
+VALIDADE_COOKIE = int(VALIDADE_DA_SESSAO.total_seconds())
 UM_DIA = 24 * 3600
 ARQUIVOS = "/api/imagens"
 
@@ -77,10 +84,18 @@ def _ip(request: Request) -> str:
 
 
 async def _abrir(
-    db: AsyncSession, resposta: Response, quem: Identidade, seguro: bool = False
+    db: AsyncSession,
+    resposta: Response,
+    quem: Identidade,
+    seguro: bool = False,
+    senha_mestre: str = "",
 ) -> Acesso:
     token = novo_token()
-    db.add(AcessoDB(token_hash=hash_token(token), papel=quem.papel, jogador_id=quem.jogador_id))
+    if quem.papel == Papel.MESTRE:
+        chave = hash_token_do_mestre(token, senha_mestre)
+    else:
+        chave = hash_token(token)
+    db.add(AcessoDB(token_hash=chave, papel=quem.papel, jogador_id=quem.jogador_id))
     await db.commit()
     resposta.set_cookie(
         COOKIE.format(papel=quem.papel.value),
@@ -101,11 +116,13 @@ async def entrar_mestre(
 ) -> Acesso:
     chave = f"mestre:{_ip(request)}"
     _limitar(request, chave)
-    if not hmac.compare_digest(corpo.senha.encode(), request.app.state.senha_mestre.encode()):
+    senha = request.app.state.senha_mestre
+    if not hmac.compare_digest(corpo.senha.encode(), senha.encode()):
         raise HTTPException(401, "Senha errada.")
     request.app.state.limitador.acertou(chave)
     async with escrita(db):
-        return await _abrir(db, resposta, Identidade(papel=Papel.MESTRE))
+        quem = Identidade(papel=Papel.MESTRE)
+        return await _abrir(db, resposta, quem, senha_mestre=senha)
 
 
 @router.post("/jogador")
@@ -225,12 +242,14 @@ async def quem_sou(quem: Qualquer) -> Identidade:
 @router.delete("", status_code=204)
 async def sair(
     quem: Qualquer,
+    request: Request,
     db: Banco,
     resposta: Response,
     credenciais: Annotated[HTTPAuthorizationCredentials, Depends(portador)],
 ) -> None:
     async with escrita(db):
-        acesso = await db.get(AcessoDB, hash_token(credenciais.credentials))
+        senha = request.app.state.senha_mestre
+        acesso = await buscar_acesso(db, credenciais.credentials, senha)
         if acesso:
             await db.delete(acesso)
             await db.commit()

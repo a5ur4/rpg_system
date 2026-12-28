@@ -21,3 +21,5 @@ computador do mestre como servidor.
   (`portao/`) e pelo Tailscale Funnel: veja
   [docs/arquitetura.md](docs/arquitetura.md#acesso-externo).
 - `data/` e `backups/` guardam a senha do mestre e os hashes dos PINs: trate como segredo.
+- Cada login vale 7 dias. Trocar `SENHA_MESTRE` (e reiniciar) encerra as sessões do mestre:
+  faça isso se a senha ou o aparelho dele caiu em outras mãos.

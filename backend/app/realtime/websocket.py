@@ -15,7 +15,7 @@ import anyio
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, status
 from pydantic import TypeAdapter, ValidationError
 
-from app.api.deps import identificar
+from app.api.deps import buscar_acesso, identificar
 from app.api.limites import NUL, tem_nul
 from app.api.portao import de_fora, situacao_do_convite
 from app.db.escrita import escrita
@@ -35,7 +35,7 @@ from app.schemas.api import Papel
 from app.servicos import externo
 from app.servicos.externo import COOKIE_CONVITE, Acesso
 from app.servicos.regras_mesa import Recusa
-from app.servicos.seguranca import hash_token
+from app.servicos.seguranca import VALIDADE_DA_SESSAO
 from app.servicos.visao import visao_de_fora, visoes
 
 router = APIRouter()
@@ -143,6 +143,11 @@ async def _tratar(app, conexao: Conexao, texto: str) -> None:
         if await situacao_do_convite(app, conexao.convite) != Acesso.LIBERADO:
             conexao.despedir(FORA_ENCERRADO)
             return
+    # A sessão pode vencer com a conexão aberta: o ping confere.
+    if conexao.vence_em and datetime.now(UTC) >= conexao.vence_em:
+        _erro(app, conexao, "Entre de novo.", acao.ref)
+        conexao.despedir(SEM_ACESSO)
+        return
     if isinstance(acao, Ping):
         transmissor.enviar(conexao, ev.Pong())
         return
@@ -203,8 +208,9 @@ async def _autenticar(app, conexao: Conexao, token: str, ref: str | None) -> boo
     async with app.state.sessoes() as db:
         # Com a trava, nenhuma mudança escapa entre montar o estado e passar a receber.
         async with escrita(db):
-            quem = await identificar(db, token)
-            if quem is None or (conexao.fora and quem.papel != Papel.JOGADOR):
+            acesso = await buscar_acesso(db, token, app.state.senha_mestre)
+            quem = await identificar(db, acesso) if acesso else None
+            if not acesso or not quem or (conexao.fora and quem.papel != Papel.JOGADOR):
                 conexao.token_hash = None
                 _erro(app, conexao, "Entre de novo.", ref)
                 conexao.despedir(SEM_ACESSO)
@@ -213,6 +219,7 @@ async def _autenticar(app, conexao: Conexao, token: str, ref: str | None) -> boo
                 visao = await visao_de_fora(db, acervo_do_app(app), quem)
             else:
                 [visao] = await visoes(db, acervo_do_app(app), [quem])
-            conexao.quem, conexao.token_hash, conexao.visao = quem, hash_token(token), visao
+            conexao.quem, conexao.token_hash, conexao.visao = quem, acesso.token_hash, visao
+            conexao.vence_em = acesso.criado_em + VALIDADE_DA_SESSAO
             transmissor.enviar(conexao, estado_completo(visao))
     return True

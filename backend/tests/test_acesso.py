@@ -8,7 +8,12 @@ from sqlalchemy import select
 
 from app.config import Config
 from app.db.base import Base
-from app.servicos.seguranca import conferir_segredo, hash_token, preparar_senha
+from app.servicos.seguranca import (
+    conferir_segredo,
+    hash_token,
+    hash_token_do_mestre,
+    preparar_senha,
+)
 from mesa import SENHA
 
 M, J, T = "mestre", "jogador", "telao"
@@ -223,7 +228,8 @@ def test_tokens_e_pins_nao_ficam_em_texto_no_banco(mesa):
         assert not [v for v in valores if segredo in str(v[2])]
     # O que fica no lugar deles é o hash.
     hashes = {a["token_hash"] for a in banco["acessos"]}
-    assert {hash_token(mestre), hash_token(telao), hash_token(token)} <= hashes
+    # O do mestre leva a senha junto (ver `test_sessoes.py`).
+    assert {hash_token_do_mestre(mestre, SENHA), hash_token(telao), hash_token(token)} <= hashes
     assert banco["sessoes"][0]["chave_telao_hash"] == hash_token(chave)
     [ana] = banco["jogadores"]
     assert conferir_segredo("4821", ana["pin_hash"])

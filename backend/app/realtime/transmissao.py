@@ -10,6 +10,7 @@ import itertools
 import logging
 import time
 from contextlib import suppress
+from datetime import datetime
 
 import anyio
 from fastapi import WebSocket
@@ -22,6 +23,7 @@ from app.schemas.sessao import SessaoJogador, SessaoMestre, SessaoTelao
 from app.servicos import externo
 from app.servicos.acervo import acervo_do_app
 from app.servicos.externo import Acesso
+from app.servicos.seguranca import corte_das_sessoes
 from app.servicos.visao import visao_de_fora, visoes
 
 LIMITE_DA_FILA = 256
@@ -48,6 +50,7 @@ class Conexao:
         self.fila: asyncio.Queue[str | None] = asyncio.Queue(LIMITE_DA_FILA)
         self.quem: Identidade | None = None
         self.token_hash: str | None = None
+        self.vence_em: datetime | None = None
         self.visao: Visao | None = None
         self.codigo = 1000
         self.escopo = anyio.CancelScope()
@@ -123,9 +126,10 @@ class Transmissor:
 
     async def _sincronizar(self, conectados: list[Conexao]) -> None:
         async with self.app.state.sessoes() as db:
-            validos = set(await db.scalars(select(AcessoDB.token_hash)))
+            vigentes = select(AcessoDB.token_hash).where(AcessoDB.criado_em > corte_das_sessoes())
+            validos = set(await db.scalars(vigentes))
             for conexao in [c for c in conectados if c.token_hash not in validos]:
-                # PIN redefinido, jogador removido, link novo do telão ou saída.
+                # PIN redefinido, jogador removido, link novo do telão, saída ou prazo vencido.
                 conexao.despedir(SEM_ACESSO)
                 conectados.remove(conexao)
             acervo = acervo_do_app(self.app)

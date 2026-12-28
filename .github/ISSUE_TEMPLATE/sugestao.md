@@ -1,11 +1,14 @@
 ---
 name: Sugestão
 about: Uma ideia para o app ou para a aventura
-title: ""
+title: "feat: "
 labels: enhancement
 ---
 
-<!-- Se o assunto revela a história, comece o título com [spoiler]. -->
+<!--
+Título: "feat(área): o pedido", com a área opcional (ver CONTRIBUTING.md).
+Se o assunto revela a história, ponha [spoiler] logo depois do prefixo: "feat(aventura): [spoiler] ...".
+-->
 
 ## O problema
 

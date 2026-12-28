@@ -7,7 +7,7 @@ from starlette.websockets import WebSocketDisconnect
 from app.config import Config
 from app.main import app
 
-LAN = "http://192.168.0.106:3000"
+LAN = "http://192.168.0.50:3000"
 cliente = TestClient(app)
 
 

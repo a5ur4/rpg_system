@@ -1,8 +1,10 @@
+<!-- Título: "tipo(área): o que mudou" (ver CONTRIBUTING.md). -->
+
 ## O que muda
 
 ## Por quê
 
-<!-- Se resolve uma issue: "Fecha #número". -->
+<!-- Se resolve uma issue: "Closes #n". -->
 
 ## Como testei
 

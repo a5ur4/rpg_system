@@ -1,14 +1,15 @@
 ---
 name: Erro
 about: Algo não funcionou como devia
-title: ""
+title: "fix: "
 labels: bug
 ---
 
 <!--
 Não cole senha do mestre, PIN, código da sala, links, endereço IP nem arquivos de data/ e
 backups/. Falha de segurança não vai aqui: veja SECURITY.md.
-Se o assunto revela a história, comece o título com [spoiler].
+Título: "fix(área): o erro", com a área opcional (ver CONTRIBUTING.md).
+Se o assunto revela a história, ponha [spoiler] logo depois do prefixo: "fix(aventura): [spoiler] ...".
 -->
 
 ## O que aconteceu

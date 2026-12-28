@@ -50,10 +50,16 @@ mudar uma tela.
 
 ## Mensagens de commit
 
-`Área: o que mudou`, em uma linha, dizendo o efeito. Por exemplo:
+[Conventional Commits](https://www.conventionalcommits.org/pt-br/) em português:
+`tipo(área): o que mudou`, em uma linha, dizendo o efeito.
 
-- `Painel: aviso, junto das salas, de quem vê a sala aberta`
-- `Portão: só se diz saudável quando alcança o servidor e o site`
+- Tipos: `feat`, `fix`, `docs`, `test`, `build`, `ci`, `chore`, `refactor` e `perf`.
+- A área é opcional, em minúsculas e sem acento: `painel`, `portao`, `telao`, `link-externo`...
+
+Por exemplo:
+
+- `feat(painel): aviso, junto das salas, de quem vê a sala aberta`
+- `fix(link-externo): convite apagado no meio do pedido é recusado, sem erro 500`
 
 ## Abrir uma issue
 

@@ -25,15 +25,18 @@ def info_das_sessoes(
     """Para o `async_sessionmaker`: as sessões de um app dividem a mesma trava.
 
     `conferir` roda antes de cada `commit` feito dentro da trava e levanta para recusar a
-    gravação. `avisar` roda depois de cada bloco que terminou bem, ainda com a trava: é o
-    tempo real mandando o que mudou, na ordem das gravações.
+    gravação. `avisar` roda depois de cada bloco que terminou bem (menos os `so_leitura`),
+    ainda com a trava: é o tempo real mandando o que mudou, na ordem das gravações.
     """
     return {_TRAVA: asyncio.Lock(), _AVISAR: avisar, _CONFERIR: conferir}
 
 
 @asynccontextmanager
-async def escrita(db: AsyncSession) -> AsyncIterator[None]:
+async def escrita(db: AsyncSession, *, so_leitura: bool = False) -> AsyncIterator[None]:
     """Espera a vez. Dentro do bloco, releia o que for usar e termine com `commit`.
+
+    `so_leitura` é para quem precisa que nada mude enquanto lê e não grava nada: o bloco
+    não chama `avisar`.
 
     Não é reentrante: um bloco dentro de outro trava o pedido para sempre.
     """
@@ -64,7 +67,7 @@ async def escrita(db: AsyncSession) -> AsyncIterator[None]:
             raise
         finally:
             db.commit = gravar
-        if avisar := db.info.get(_AVISAR):
+        if not so_leitura and (avisar := db.info.get(_AVISAR)):
             try:
                 await avisar()
             except Exception:

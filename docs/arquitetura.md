@@ -64,7 +64,11 @@ async with escrita(db):
   Apague só o que era de um registro removido, nunca "o que o banco não conhece".
 - Ao sair do bloco sem erro, o tempo real transmite o que mudou (ver "Eventos em tempo
   real"): grave sempre por aqui, ou as telas não ficam sabendo.
-- Só leitura não precisa da trava.
+- Só leitura não precisa da trava. A exceção é a entrada no tempo real: nada pode mudar entre
+  montar o estado e passar a receber. Ela usa `escrita(db, so_leitura=True)`, que não
+  retransmite; num bloco que grava, não use.
+- O que dá para recusar sem a trava (um token que não vale) é recusado antes dela, e
+  conferido de novo lá dentro: pode ter mudado durante a espera.
 - Apagar imagem ou ficha passa por `app.servicos.remocao`, que limpa as referências.
 - Cada `commit` dentro do bloco passa antes por `app.servicos.conferencia`: se o estado novo
   deixar alguma visão ilegível, levanta `EstadoInvalido` e nada é gravado. Custa cerca de
@@ -185,10 +189,10 @@ união (`EventoMestre`, `EventoJogador`, `EventoTelao`); o cliente manda `Evento
 | `realtime/transmissao.py` | fila por aparelho, `seq` e a diferença entre visões |
 | `servicos/regras_mesa.py` | regras do SRD (funções puras) |
 
-Ninguém publica evento à mão: ao fim de cada `escrita(db)`, ainda com a trava, a visão de
-cada papel é montada de novo (`servicos/visao.py`) e comparada com a última enviada. Assim,
-uma rota REST nova já aparece nas telas, e o filtro de segredos fica num lugar só. As visões
-não podem depender da hora atual.
+Ninguém publica evento à mão: ao fim de cada `escrita(db)` (menos as `so_leitura`), ainda com
+a trava, a visão de cada papel é montada de novo (`servicos/visao.py`) e comparada com a
+última enviada. Assim, uma rota REST nova já aparece nas telas, e o filtro de segredos fica
+num lugar só. As visões não podem depender da hora atual.
 
 No turno de uma criatura oculta, `turnoCombatenteId` vai nulo para jogador e telão.
 

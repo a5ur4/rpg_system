@@ -21,8 +21,9 @@ computador do mestre como servidor.
   pode capturar a senha do mestre, os PINs e os tokens.
 - Por padrão, as portas respondem em todas as redes do computador. Com `SO_REDE_LOCAL=sim`
   ([só na rede local](docs/instalacao.md#só-na-rede-local)), ficam só no IP da rede local e em
-  `127.0.0.1`: isso fecha o acesso por outras redes (cabo, VPN), mas **não** impede a captura
-  por quem está no mesmo Wi-Fi. É a porta presa a um endereço, não um firewall. Só vale com
+  `127.0.0.1`: o app deixa de responder nos endereços das outras redes (cabo, VPN), mas é a
+  porta presa a um endereço, não um firewall, e dessas redes ainda pode dar para chegar ao IP
+  da rede local. Também **não** impede a captura por quem está no mesmo Wi-Fi. Só vale com
   Docker, pelos scripts.
 - O `/ws` limita o tamanho das mensagens, o prazo para entrar e as conexões sem login
   ([limites](docs/api.md#tempo-real-ws)). Isso contém um aparelho com defeito ou abusado; não

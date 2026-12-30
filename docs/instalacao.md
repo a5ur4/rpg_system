@@ -62,8 +62,9 @@ preenchida, é o dela, que aí precisa ser um IP e não um nome. Confira na colu
 `scripts/docker.sh ps`.
 
 **Não use o app em Wi-Fi público ou compartilhado com desconhecidos, nem com a opção ligada.**
-Ela fecha o acesso pelas outras redes do computador (cabo, VPN), mas não impede que alguém no
-mesmo Wi-Fi capture a senha do mestre, os PINs e os tokens: o app usa HTTP.
+Com ela, o app deixa de responder nos endereços das outras redes do computador (cabo, VPN), mas
+isso não é um firewall: dessas redes ainda pode dar para chegar ao IP da rede local. E ela não
+impede que alguém no mesmo Wi-Fi capture a senha do mestre, os PINs e os tokens: o app usa HTTP.
 
 - As portas ficam presas ao IP que o computador tinha quando o app subiu. **Mudou de rede, ou
   ligou o computador antes de o Wi-Fi conectar? Rode o script de novo.** Sem esse IP, os

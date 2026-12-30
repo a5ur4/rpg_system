@@ -15,11 +15,13 @@ from datetime import UTC, datetime
 import anyio
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, status
 from pydantic import TypeAdapter, ValidationError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import buscar_acesso, identificar
 from app.api.limites import NUL, tem_nul
 from app.api.portao import de_fora, situacao_do_convite
 from app.db.escrita import escrita
+from app.models import AcessoDB
 from app.realtime.acoes import SemAcesso, executar
 from app.realtime.recibos import DESCARTADA
 from app.realtime.transmissao import (
@@ -218,19 +220,42 @@ async def _conferir(app, conexao: Conexao, pedido: Conferir) -> None:
     app.state.transmissor.enviar(conexao, ev.AcaoConferida(dados=dados))
 
 
+async def _acesso_para_entrar(
+    app, conexao: Conexao, db: AsyncSession, token: str
+) -> AcessoDB | None:
+    """A sessão deste token, se ele vale por esta conexão."""
+    acesso = await buscar_acesso(db, token, app.state.senha_mestre)
+    # Pelo link externo, token de mestre ou de telão não vale.
+    if acesso and conexao.fora and acesso.papel != Papel.JOGADOR:
+        return None
+    return acesso
+
+
+def _recusar_entrada(app, conexao: Conexao, ref: str | None) -> None:
+    conexao.token_hash = None
+    _erro(app, conexao, "Entre de novo.", ref)
+    conexao.despedir(SEM_ACESSO)
+
+
 async def _autenticar(app, conexao: Conexao, token: str, ref: str | None) -> bool:
     """Identifica a conexão e manda o estado completo do papel dela."""
     transmissor: Transmissor = app.state.transmissor
     async with app.state.sessoes() as db:
+        # Recusado antes da trava: um token errado não entra na fila das ações da mesa.
+        if not await _acesso_para_entrar(app, conexao, db, token):
+            _recusar_entrada(app, conexao, ref)
+            return False
         # Com a trava, nenhuma mudança escapa entre montar o estado e passar a receber.
-        async with escrita(db):
-            acesso = await buscar_acesso(db, token, app.state.senha_mestre)
-            quem = await identificar(db, acesso) if acesso else None
-            if not acesso or not quem or (conexao.fora and quem.papel != Papel.JOGADOR):
-                conexao.token_hash = None
-                _erro(app, conexao, "Entre de novo.", ref)
-                conexao.despedir(SEM_ACESSO)
+        async with escrita(db, so_leitura=True):
+            # Durante a espera, o token pode ter sido revogado, e o convite, encerrado.
+            acesso = await _acesso_para_entrar(app, conexao, db, token)
+            if not acesso:
+                _recusar_entrada(app, conexao, ref)
                 return False
+            if conexao.fora and await situacao_do_convite(app, conexao.convite) != Acesso.LIBERADO:
+                conexao.despedir(FORA_ENCERRADO)
+                return False
+            quem = await identificar(db, acesso)
             if conexao.fora:
                 visao = await visao_de_fora(db, acervo_do_app(app), quem)
             else:

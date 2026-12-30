@@ -303,6 +303,11 @@ servidor → {"tipo": "acao.confirmada", "seq": 1798000000002, "dados": {"ref": 
   A resposta é `acao.conferida` com `{ref, aplicada, mensagem}`. `aplicada: true` é gravada;
   `false` não foi (com o motivo, se houve recusa) e não será, mesmo que a mensagem chegue
   atrasada; `null` quer dizer que o servidor reiniciou: confira o `sessao.estado`.
+- **Pergunte logo ao voltar: o servidor não guarda as respostas para sempre.** Cada token tem
+  as 500 mais recentes, e cada jogador (ou o mestre, ou o telão), 1.000 somando os tokens; aí
+  perde o token que mais guarda. Muitas perguntas ou entradas não apagam as de outra pessoa.
+  A ação ainda sendo gravada nunca é esquecida. Por um `ref` esquecido a resposta é `false`,
+  mesmo que a ação tenha entrado.
 - Nada é enviado antes de estar gravado, e a ordem é a das gravações, venham elas do
   WebSocket ou da API REST. Um aparelho lento não atrasa os outros: é desconectado.
 

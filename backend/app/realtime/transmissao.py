@@ -51,12 +51,24 @@ class Conexao:
         self.chegada = time.monotonic_ns()
         self.convite = convite
         self.fila: asyncio.Queue[str | None] = asyncio.Queue(LIMITE_DA_FILA)
-        self.quem: Identidade | None = None
+        self.dono = ""
+        """A pessoa que entrou (jogador, mestre ou telão). Fica depois da despedida."""
+        self._quem: Identidade | None = None
         self.token_hash: str | None = None
         self.vence_em: datetime | None = None
         self.visao: Visao | None = None
         self.codigo = 1000
         self.escopo = anyio.CancelScope()
+
+    @property
+    def quem(self) -> Identidade | None:
+        return self._quem
+
+    @quem.setter
+    def quem(self, quem: Identidade | None) -> None:
+        self._quem = quem
+        if quem:
+            self.dono = quem.jogador_id or quem.papel.value
 
     def enviar(self, texto: str) -> None:
         try:

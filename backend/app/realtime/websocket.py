@@ -182,7 +182,7 @@ async def _tratar(app, conexao: Conexao, texto: str) -> None:
             await _conferir(app, conexao, acao)
         else:
             if acao.ref:
-                recibo = app.state.recibos.abrir(conexao.token_hash, acao.ref)
+                recibo = app.state.recibos.abrir(conexao.dono, conexao.token_hash, acao.ref)
                 if recibo is None:
                     _erro(app, conexao, DESCARTADA, acao.ref)
                     return
@@ -211,7 +211,7 @@ async def _conferir(app, conexao: Conexao, pedido: Conferir) -> None:
     """Diz se a ação entrou. Espera a que ainda estiver sendo gravada."""
     ref, aplicada, mensagem = pedido.dados.ref, None, None
     if pedido.dados.instancia == app.state.recibos.instancia:
-        recibo = await app.state.recibos.conferir(conexao.token_hash, ref)
+        recibo = await app.state.recibos.conferir(conexao.dono, conexao.token_hash, ref)
         aplicada = recibo.aplicada
         mensagem = None if recibo.mensagem == DESCARTADA else recibo.mensagem
     dados = ev.DadosConferida(ref=ref, aplicada=aplicada, mensagem=mensagem)

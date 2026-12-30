@@ -117,6 +117,7 @@ class Jogo:
         ambiente = os.environ | {
             "PATH": f"{self.base / 'bin'}:{os.environ['PATH']}",
             "ENDERECO_LAN": "",
+            "SO_REDE_LOCAL": "",
             "CRIPTA_VOLTAS": "1",
             "CRIPTA_INTERVALO": "0",
             "CRIPTA_TENTATIVAS": "2",
@@ -550,6 +551,7 @@ def _janela_aberta(jogo, *args):
     ambiente = os.environ | {
         "PATH": f"{jogo.base / 'bin'}:{os.environ['PATH']}",
         "ENDERECO_LAN": "",
+        "SO_REDE_LOCAL": "",
         "CRIPTA_INTERVALO": "20",
         "CRIPTA_PROVA_INIBIDOR": "0.3",
         "CRIPTA_ENERGIA": str(jogo.base / "energia"),

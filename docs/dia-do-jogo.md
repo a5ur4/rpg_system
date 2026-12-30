@@ -11,7 +11,8 @@ Este é o roteiro do computador e dos aparelhos. O roteiro da história é o
 
 - O notebook do mestre, com o projeto já instalado (veja a [instalação](instalacao.md)) e o
   carregador.
-- Um Wi-Fi em que o notebook e os celulares se enxerguem.
+- Um Wi-Fi em que o notebook e os celulares se enxerguem. **Não use Wi-Fi público ou dividido
+  com desconhecidos:** o app usa HTTP, e a senha, os PINs e os tokens podem ser capturados.
 - A TV e um cabo HDMI (o mais simples: o telão é uma janela do navegador arrastada para a TV).
 - Os celulares dos jogadores, com bateria. Carregadores ou uma bateria portátil por perto.
 - Dados de verdade (d4, d6, d8, d10, d12, d20), se tiver. Sem eles, o mestre libera o dado
@@ -90,6 +91,10 @@ Faça na mesa onde vão jogar, com a TV e pelo menos um celular.
    - sobe o app que já está construído (não atualiza) e mostra o **endereço**, o **QR code**, a
      **senha do mestre** e o **link do telão**;
    - impede o computador de suspender. **Deixe essa janela aberta até o fim.**
+
+   Se você ligou [só na rede local](instalacao.md#só-na-rede-local) (`SO_REDE_LOCAL=sim`), o app
+   só responde no IP que o notebook tinha ao subir: conecte no Wi-Fi **antes** deste passo e, se
+   trocar de rede, rode de novo. Isso não protege de quem está no mesmo Wi-Fi.
 4. Abra o painel em `http://localhost:3000/mestre` e entre com a senha.
 5. Abra o link do telão, leve a janela para a TV e toque em **Tela cheia**.
 6. Cada jogador aponta a câmera para o QR code (do terminal ou da TV) e entra com o mesmo nome
@@ -137,7 +142,8 @@ notebook, não no celular.
 ### O servidor caiu ou o computador reiniciou
 
 Se a janela do `jogar.sh` ainda está aberta, feche-a (Ctrl+C). Rode `scripts/jogar.sh` de novo.
-Nada se perde: a sessão continua de onde estava, e celulares e telão voltam sozinhos.
+Nada se perde: a sessão continua de onde estava, e celulares e telão voltam sozinhos. Com
+`SO_REDE_LOCAL=sim`, faça isso sempre que o computador ligar antes de o Wi-Fi conectar.
 
 ### "O jogo já está aberto em outra janela"
 
@@ -160,6 +166,9 @@ scripts/jogar.sh --sem-docker
 
 São os mesmos dados. Assim o jogo roda dentro dessa janela: **Ctrl+C ou fechá-la desliga o
 jogo**. Para ligar de novo, o mesmo comando, com `--sem-docker`. Veja o item do firewall, acima.
+
+**A reserva ignora `SO_REDE_LOCAL`:** o site e a API respondem em todas as redes do notebook, e
+o script avisa ao subir.
 
 ### "A porta está em uso"
 

@@ -46,6 +46,38 @@ usuário 1000, não copia `data/` antes de atualizar e, sem `ENDERECO_LAN`, os l
 jogadores e do telão saem com `localhost` e não abrem nos celulares. Se o IP do computador mudar, rode
 `scripts/docker.sh up -d` de novo.
 
+### Só na rede local
+
+Sem configurar nada, o site e a API respondem em todas as redes do computador: Wi-Fi, cabo,
+VPN, Tailscale. Para publicá-los só no endereço da rede local, ponha no `.env`:
+
+```sh
+SO_REDE_LOCAL=sim
+```
+
+e rode `scripts/docker.sh up -d` (ou `scripts/jogar.sh`). As portas passam a ficar em dois
+endereços: o IP da rede local, para os celulares, e `127.0.0.1`, para o painel em
+`http://localhost:3000/mestre`. O IP é o do Wi-Fi ou, sem ele, o do cabo; com `ENDERECO_LAN`
+preenchida, é o dela, que aí precisa ser um IP e não um nome. Confira na coluna `PORTS` de
+`scripts/docker.sh ps`.
+
+**Não use o app em Wi-Fi público ou compartilhado com desconhecidos, nem com a opção ligada.**
+Ela fecha o acesso pelas outras redes do computador (cabo, VPN), mas não impede que alguém no
+mesmo Wi-Fi capture a senha do mestre, os PINs e os tokens: o app usa HTTP.
+
+- As portas ficam presas ao IP que o computador tinha quando o app subiu. **Mudou de rede, ou
+  ligou o computador antes de o Wi-Fi conectar? Rode o script de novo.** Sem esse IP, os
+  contêineres podem não voltar sozinhos, e aí nem `localhost` abre.
+- Só vale com Docker e pelos scripts (`docker.sh` e `jogar.sh`). `docker compose` direto não a
+  aplica e volta a abrir as portas em todas as redes; `scripts/dev.sh` e
+  `scripts/jogar.sh --sem-docker` também ficam em todas.
+- Ligou ou desligou a opção? Quem aplica é o `up -d`: `start` e `restart` mantêm as portas que
+  os contêineres já tinham.
+- Também vale como variável de ambiente, que prevalece sobre o `.env`, mas só naquele comando.
+  Para deixar ligada, use o `.env`.
+- Com um valor que não seja `sim` ou `nao`, ou sem achar o IP, o script para e nada sobe.
+- Precisa do Docker Compose 2.24.4 ou mais novo.
+
 ### Atualizar para uma versão nova
 
 Atualize sempre com `scripts/docker.sh up -d --build`. Antes de construir, o script copia

@@ -1,0 +1,13 @@
+# SO_REDE_LOCAL=sim: o site e a API só no IP da rede local e neste computador, em vez de em
+# todas as interfaces. Quem inclui este arquivo é `scripts/docker.sh`, que também acha o IP.
+# `!override` troca a lista do compose.yaml (sem ele, o compose juntaria as duas).
+services:
+  backend:
+    ports: !override
+      - "127.0.0.1:${PORTA_API:-8000}:8000"
+      - "${CRIPTA_IP_REDE:?use scripts/docker.sh}:${PORTA_API:-8000}:8000"
+
+  frontend:
+    ports: !override
+      - "127.0.0.1:${PORTA_WEB:-3000}:3000"
+      - "${CRIPTA_IP_REDE:?use scripts/docker.sh}:${PORTA_WEB:-3000}:3000"

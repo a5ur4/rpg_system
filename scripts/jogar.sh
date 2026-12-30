@@ -10,7 +10,8 @@
 #
 # Com Docker, sobe o app que já está construído: atualizar, só com --atualizar (ou na primeira
 # vez, quando não há o que subir). Antes de subir, copia data/ para backups/.
-# Portas: PORTA_API (8000) e PORTA_WEB (3000).
+# Portas: PORTA_API (8000) e PORTA_WEB (3000). SO_REDE_LOCAL=sim, só com Docker: veja
+# docs/instalacao.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -315,6 +316,10 @@ jogar() { # docker|local, 1 para atualizar o app
   [[ -n $endereco ]] ||
     falhar "Este computador não está em nenhuma rede. Conecte no Wi-Fi da mesa e rode de novo."
   export ENDERECO_LAN=$endereco
+  # SO_REDE_LOCAL mal escrita (ou sem IP): para antes de copiar, mexer no link ou subir.
+  local so_rede conferencia=()
+  [[ $1 == docker ]] || conferencia=(--opcao)
+  so_rede=$(scripts/rede-local.sh "${conferencia[@]}") || exit 1
   mkdir -p data
 
   trap encerrar EXIT
@@ -340,6 +345,9 @@ jogar() { # docker|local, 1 para atualizar o app
       "Painel: http://localhost:$PORTA_WEB/mestre (senha em data/senha-mestre.txt)." \
       "Celulares: http://$endereco:$PORTA_WEB"
   [[ $1 == docker ]] || avisar_firewall "$endereco"
+  [[ $1 == docker || -z $so_rede ]] ||
+    destaque "SO_REDE_LOCAL NÃO vale sem Docker: o site e a API respondem em TODAS as redes" \
+      "deste computador. Não use assim em Wi-Fi público ou com desconhecidos."
   avisar_suspensao
   ! na_bateria || avisar_bateria
   echo

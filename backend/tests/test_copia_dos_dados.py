@@ -49,7 +49,10 @@ def banco(raiz: Path, revisao: str) -> None:
 
 
 def docker_sh(raiz: Path, *argumentos: str, **resto) -> tuple[subprocess.CompletedProcess, str]:
-    ambiente = os.environ | {"PATH": f"{raiz.parent / 'bin'}:{os.environ['PATH']}"}
+    ambiente = os.environ | {
+        "PATH": f"{raiz.parent / 'bin'}:{os.environ['PATH']}",
+        "SO_REDE_LOCAL": "",
+    }
     resultado = subprocess.run(
         [str(raiz / "scripts" / "docker.sh"), *argumentos],
         env=ambiente,

@@ -199,6 +199,9 @@ própria página e a porta de `NEXT_PUBLIC_API_PORT` (8000). CORS e a origem do
 WebSocket aceitam IPs privados e `*.local` (`CORS_ORIGIN_REGEX` muda isso). No modo de
 desenvolvimento, o Next libera as mesmas faixas em `allowedDevOrigins`.
 
+Com Docker, `SO_REDE_LOCAL=sim` faz `scripts/docker.sh` incluir `compose.rede-local.yaml`, que
+publica as duas portas só no IP da rede e em `127.0.0.1`. Dentro dos contêineres nada muda.
+
 ## Acesso externo
 
 Para os jogadores montarem a ficha de casa, `scripts/acesso-externo.sh` publica **só o portão**

@@ -248,6 +248,22 @@ def test_ligar_estado_e_desligar(script):
     assert not any("reset" in c for c in script.comandos())
 
 
+def test_com_so_a_rede_local_o_link_nao_recria_o_site_nem_a_api(script, monkeypatch):
+    """O script chama o compose direto, sem o arquivo de SO_REDE_LOCAL: se recriasse o site ou
+    a API, eles voltariam a todas as interfaces."""
+    monkeypatch.setenv("SO_REDE_LOCAL", "sim")
+    monkeypatch.setenv("ENDERECO_LAN", "192.0.2.10")
+    for comando, respostas in (("ligar", "s\nn\n"), ("estado", ""), ("desligar", "s\n")):
+        feito = script.rodar(comando, respostas=respostas)
+        assert feito.returncode == 0, feito.stderr
+
+    mudam = [c for c in script.comandos("docker") if " ps " not in c]
+    assert mudam == [
+        "docker compose --profile externo up -d --no-deps --force-recreate --wait portao",
+        "docker compose --profile externo rm -sf portao",
+    ]
+
+
 def test_estado_e_painel_mostram_quem_terminou_e_quem_falta(script):
     assert script.rodar("ligar").returncode == 0
     mesa = script.mesa
